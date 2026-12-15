@@ -38,6 +38,7 @@ private struct GeneralSettingsView: View {
   @AppStorage(AppSettings.Key.showHidden) private var showHidden = false
   @AppStorage(AppSettings.Key.confirmTrash) private var confirmTrash = true
   @AppStorage(AppSettings.Key.archivesInTree) private var archivesInTree = true
+  @AppStorage(AppSettings.Key.uploadsServerChanges) private var uploadsServerChanges = false
   /// nil until the user flips the switch: then it follows Full Disk Access.
   @AppStorage(AppSettings.Key.backgroundFolderSizes) private var backgroundFolderSizes: Bool?
   @Environment(DiskAccessMonitor.self) private var diskAccess: DiskAccessMonitor?
@@ -113,6 +114,10 @@ private struct GeneralSettingsView: View {
           "zip, tar, 7z and other archives appear in the tree and can be expanded. Double-click still enters them in the file list either way."
         )
       folderSizesToggle
+      Toggle("Upload changes to server files without asking", isOn: $uploadsServerChanges)
+        .help(
+          "When a file opened from a server is saved, Ocelot asks before uploading it. With this on it uploads right away, and still asks when the file on the server was changed meanwhile."
+        )
       LabeledContent("Folder views:") {
         Button("Reset All Folders…") { confirmingReset = true }
       }
@@ -122,6 +127,9 @@ private struct GeneralSettingsView: View {
       Text("Changes apply to newly opened panes and tabs.")
         .font(.caption).foregroundStyle(.secondary)
       AIAssistantSettingsRow()
+      #if OCELOT_SELF_UPDATE
+        UpdateSettingsRow()
+      #endif
     }
     .formStyle(.grouped)
     .alert("Reset every folder's view?", isPresented: $confirmingReset) {

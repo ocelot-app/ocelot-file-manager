@@ -9,14 +9,19 @@ public struct OperationEngine: Sendable {
 
   public init(copier: FileCopier = FileCopier()) { self.copier = copier }
 
+  /// `replacesWithoutTrash`: a Replace whose item cannot go to a Trash deletes
+  /// it permanently. Off, such a Replace waits in `awaitingPermanentReplace`
+  /// for the user's answer; the caller runs those again with it on.
   public func execute(
     plan: OperationPlan,
     resolutions: [Conflict.ID: Resolution],
     mergePolicy: Resolution,
+    replacesWithoutTrash: Bool = false,
     progress: @escaping @Sendable (OperationProgress) -> Void
   ) async throws -> CompletedRecord {
     guard mergePolicy != .merge else { throw OperationEngineError.invalidMergePolicy }
     var state = RunState(kind: plan.kind, total: plan.totalItems, progress: progress)
+    state.replacesWithoutTrash = replacesWithoutTrash
 
     for step in plan.steps {
       if Task.isCancelled { return state.finishCancelled() }
@@ -109,6 +114,17 @@ public struct OperationEngine: Sendable {
     }
     do {
       state.record.didTrash(try fileOperations.trash([conflict.destination]))
+    } catch let error as FileOperationError where Self.isNoTrash(error) {
+      guard state.replacesWithoutTrash else {
+        state.awaitPermanentReplace(conflict)
+        return
+      }
+      do {
+        try fm.removeItem(at: conflict.destination)
+      } catch {
+        state.fail(conflict.source, error)
+        return
+      }
     } catch {
       state.fail(conflict.source, error)
       return
@@ -116,6 +132,13 @@ public struct OperationEngine: Sendable {
     transfer(
       conflict.source, to: conflict.destination, isDirectory: conflict.incomingIsDirectory,
       sameVolume: conflict.sameVolume, state: &state)
+  }
+
+  private static func isNoTrash(_ error: FileOperationError) -> Bool {
+    switch error {
+    case .noTrashOnVolume, .untrashable: return true
+    default: return false
+    }
   }
 
   private func transfer(
@@ -148,7 +171,7 @@ public struct OperationEngine: Sendable {
     let values = try source.resourceValues(forKeys: Self.copyKeys)
     let isPlainDir = (values.isDirectory ?? false) && !(values.isPackage ?? false)
     guard isPlainDir else {
-      try state.copied?.note(source, isPackage: values.isPackage ?? false)
+      try state.copied?.note(source, isPackage: values.isPackage ?? false, copy: target)
       try copyLeaf(source, to: target, values: values, state: &state)
       state.record.didCreate(.of(target))
       state.advance()
@@ -164,7 +187,7 @@ public struct OperationEngine: Sendable {
   private func copyFolder(
     _ source: URL, to target: URL, isTopLevel: Bool, state: inout RunState
   ) throws {
-    try state.copied?.note(source, isPackage: false)
+    try state.copied?.note(source, isPackage: false, copy: target)
     try fm.createDirectory(at: target, withIntermediateDirectories: false)
     if isTopLevel { state.record.didCreate(.of(target)) }
     state.advance()
@@ -226,7 +249,7 @@ public struct OperationEngine: Sendable {
         try copyFolder(child, to: childTarget, isTopLevel: false, state: &state)
         if state.record.cancelled { return }
       } else {
-        try state.copied?.note(child, isPackage: values.isPackage ?? false)
+        try state.copied?.note(child, isPackage: values.isPackage ?? false, copy: childTarget)
         try copyLeaf(child, to: childTarget, values: values, state: &state)
         state.advance()
       }
@@ -335,6 +358,7 @@ public struct OperationEngine: Sendable {
     let total: Int
     let progress: @Sendable (OperationProgress) -> Void
     var record: CompletedRecord
+    var replacesWithoutTrash = false
     /// Set while a move to another volume copies: what it read, so that
     /// only that is removed from the original afterwards.
     var copied: CopiedEntries?
@@ -381,6 +405,15 @@ public struct OperationEngine: Sendable {
     mutating func skip(_ url: URL, count: Int) {
       record.skipped.append(url)
       advance(by: count)
+    }
+
+    /// Nothing done yet: the Replace needs a permanent deletion the user has not agreed to.
+    mutating func awaitPermanentReplace(_ conflict: Conflict) {
+      record.awaitingPermanentReplace.append(conflict)
+      advance(
+        by: ConflictScanner.itemCount(
+          conflict.source, isDirectory: conflict.incomingIsDirectory,
+          atomic: kind == .move && conflict.sameVolume))
     }
 
     mutating func fail(_ url: URL, _ error: Error) {

@@ -12,7 +12,7 @@ extracts a copy to a temporary folder and opens that.
 
 Properties name an archive by its format ("Archive (ZIP)", "Archive
 (TAR.GZ)") and, inside one, say "read-only". Nothing can be changed inside
-an archive: New, Rename, Delete and Paste are unavailable there, and plugin
+an archive: New, Rename, Move to Trash and Paste are unavailable there, and plugin
 commands are disabled unless the plugin says it handles archives.
 
 ## Extracting

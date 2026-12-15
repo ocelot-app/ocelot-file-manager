@@ -140,7 +140,7 @@ struct S3Provider: FileSystemProvider {
     return RemoteTransfers.uniqueURL(for: name, in: dir, isDirectory: isDirectory, taken: taken)
   }
 
-  private func needBucket(_ location: Location) throws -> String {
+  func needBucket(_ location: Location) throws -> String {
     guard let bucket = location.bucket else {
       throw FileSystemError.unsupported(
         String(localized: "Buckets are managed in the storage provider’s console, not here."))

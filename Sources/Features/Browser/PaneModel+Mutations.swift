@@ -8,7 +8,7 @@ extension PaneModel {
 
   func beginRename() {
     guard !isMutating, hasInlineRenameField, selectedItems.count == 1,
-      let item = selectedItems.first
+      let item = selectedItems.first, !refusesEssential([item])
     else { return }
     becomeActive()
     renamingID = item.id
@@ -79,7 +79,8 @@ extension PaneModel {
           name: String(localized: "untitled folder"))
         // a server has no Trash to undo into
         if created.isFileURL {
-          self.undo.register(.create(title: String(localized: "New Folder"), [.of(created)]))
+          self.undo.register(
+            .create(title: String(localized: "New Folder"), [.disposable(created)]))
         }
         await self.reloadAndWait()
         self.selectNewItem(created.path)
@@ -105,7 +106,7 @@ extension PaneModel {
   }
 
   func cutSelection() {
-    guard !selection.isEmpty else { return }
+    guard !selection.isEmpty, !refusesEssential(selectedItems) else { return }
     clipboard.cut(selectedURLs)
   }
 

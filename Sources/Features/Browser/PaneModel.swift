@@ -54,6 +54,9 @@ final class PaneModel {
   weak var plugins: PluginCatalog?
   /// Folder sizes (set by AppServices); nil in panes without one — sizes stay "—".
   weak var folderSizes: FolderSizeService?
+  /// Files opened from a server in another app (set by AppServices); without
+  /// it Open hands out a plain download.
+  @ObservationIgnored weak var remoteEdits: RemoteEdits?
   /// Keeps folders on network volumes fresh, one watch per folder (shared by every pane).
   @ObservationIgnored var networkRefresher = NetworkRefresher.shared
   /// New ▸ Templates; tests hand in one on a temp folder.

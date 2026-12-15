@@ -166,6 +166,46 @@ extension OcelotApp {
     return servers
   }
 
+  /// Files opened from a server in another app: saved changes are listed,
+  /// uploaded on the user's word and never dropped. The folder of the copies
+  /// is watched, and looked at again whenever the app comes forward (a save
+  /// the watch missed is then found at the latest).
+  @MainActor
+  static func makeRemoteEdits(
+    providers: ProviderRegistry, session: SessionCoordinator, opener: WindowOpener
+  ) -> RemoteEdits {
+    let edits = RemoteEdits(resolve: { (try? providers.require($0)) as? any RemoteEditingProvider })
+    edits.present = { [weak opener] in
+      opener?.showServerChanges()
+      WindowService.requestAttention()
+    }
+    edits.notify = { session.notify($0, level: .info) }
+    let events = FileSystemEvents(latency: serverFilesLatency) { [weak edits] _ in
+      Task { @MainActor in await edits?.check() }
+    }
+    edits.store.prepareRoot()
+    events.start(paths: [edits.store.root.path], since: nil, excluding: [])
+    edits.watch = events
+    NotificationCenter.default.addObserver(
+      forName: AppLifecycle.didBecomeActive, object: nil, queue: .main
+    ) { [weak edits] _ in
+      Task { @MainActor in await edits?.check() }
+    }
+    OpenRequestDelegate.confirmQuit = { [weak edits, weak opener] in
+      guard let warning = edits?.quitWarning else { return true }
+      let quits = QuitConfirmation.quitsAnyway(
+        title: String(localized: "Quit before the changes are uploaded?"), message: warning,
+        stay: String(localized: "Review Changes…"), quit: String(localized: "Quit Anyway"))
+      if !quits { opener?.showServerChanges() }
+      return quits
+    }
+    Task { await edits.start() }
+    return edits
+  }
+
+  /// A save should be noticed while the user still looks at the app that made it.
+  private static let serverFilesLatency: CFTimeInterval = 1
+
   @MainActor
   static func makeProviders(servers: RemoteServers) -> ProviderRegistry {
     ProviderRegistry(

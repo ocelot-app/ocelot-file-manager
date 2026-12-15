@@ -249,15 +249,21 @@ final class S3Client: Sendable {
     try checkCreated(response, name: key)
   }
 
-  func putFile(bucket: String, key: String, file: URL) async throws {
+  /// Creates the object by default; with `.unchanged` it replaces the
+  /// object only while it still has that ETag (`RemoteError.changedMeanwhile`),
+  /// and with nil whatever is there.
+  func putFile(
+    bucket: String, key: String, file: URL, precondition: Precondition? = .absent
+  ) async throws {
     let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
     if size > Self.multipartThreshold {
-      try await multipartUpload(bucket: bucket, key: key, file: file, size: size)
+      try await multipartUpload(
+        bucket: bucket, key: key, file: file, size: size, precondition: precondition)
       return
     }
     let response = try await send(
-      "PUT", bucket: bucket, key: key, bodyFile: file, precondition: .absent)
-    try checkCreated(response, name: key)
+      "PUT", bucket: bucket, key: key, bodyFile: file, precondition: precondition)
+    try checkWritten(response, name: key, precondition: precondition)
   }
 
   /// Straight to a file: an object may be larger than memory.
@@ -324,6 +330,15 @@ final class S3Client: Sendable {
     return response.headers["etag"]
   }
 
+  /// The object's ETag and size as a HEAD gives them.
+  func version(bucket: String, key: String) async throws -> RemoteVersion {
+    let response = try await request("HEAD", bucket: bucket, key: key)
+    try check(response, name: key)
+    return RemoteVersion(
+      etag: response.headers["etag"],
+      size: response.headers["content-length"].flatMap { Int64($0) }, modified: nil)
+  }
+
   /// `partSize`, or larger for a file that would need more than `maxParts`
   /// parts of it (over 160 GB): the upload would fail at part 10 001.
   static func partSize(for size: Int64) -> Int64 {
@@ -332,7 +347,9 @@ final class S3Client: Sendable {
 
   /// CreateMultipartUpload → UploadPart… → CompleteMultipartUpload; an
   /// interrupted upload is aborted so the parts do not linger (and cost).
-  private func multipartUpload(bucket: String, key: String, file: URL, size: Int64) async throws {
+  private func multipartUpload(
+    bucket: String, key: String, file: URL, size: Int64, precondition: Precondition?
+  ) async throws {
     let start = try await request("POST", bucket: bucket, key: key, query: [("uploads", "")])
     try check(start, name: key)
     let uploadID = try S3XML.uploadID(in: start.body)
@@ -357,8 +374,8 @@ final class S3Client: Sendable {
       let completion = S3XML.completeMultipart(etags: etags)
       let done = try await send(
         "POST", bucket: bucket, key: key, query: [("uploadId", uploadID)], body: completion,
-        precondition: .absent)
-      try checkCreated(done, name: key)
+        precondition: precondition)
+      try checkWritten(done, name: key, precondition: precondition)
     } catch {
       // Cancellation is how uploads usually stop: a request from this task
       // would fail at once and leave the parts (billed) on the server, so the

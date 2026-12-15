@@ -71,6 +71,8 @@ extension PaneModel {
   /// (grid, filmstrip and the list's name cell all arbitrate the same way).
   func armSlowClickRename(of item: FileItem) {
     slowClickRenameTask?.cancel()
+    // A click on a name that can't change is only a click, never an alert.
+    guard EssentialFolders.listedRefusal(of: [(item.url, item.isSymlink)]) == nil else { return }
     let interval = slowClickInterval()
     slowClickRenameTask = Task { [weak self] in
       try? await Task.sleep(for: .seconds(interval))

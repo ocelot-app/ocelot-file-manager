@@ -88,8 +88,13 @@ final class OpenRequestDelegate: NSObject, NSApplicationDelegate {
     NSApp.reply(toApplicationShouldTerminate: $0)
   }
 
+  /// Asked first: false keeps the app running (the user chose to look at
+  /// what quitting would leave undone). Installed by OcelotApp.
+  @MainActor static var confirmQuit: (() -> Bool)?
+
   @MainActor
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    if let confirm = Self.confirmQuit, !confirm() { return .terminateCancel }
     guard let work = Self.onTerminate else { return .terminateNow }
     let replied = OneShotGate()
     let reply = replyToTermination

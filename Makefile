@@ -10,6 +10,21 @@ export OCELOT_PRO_SOURCES := $(PRO_DIR)/none
 export OCELOT_PRO_TESTS := $(PRO_DIR)/none
 export OCELOT_PRO_FLAG :=
 
+# The app replaces itself with a newer version from the site (Sources/*/Update).
+# `SELF_UPDATE=0` leaves that code out of the app: an edition a store updates
+# must not carry it. The tests still compile and run it.
+SELF_UPDATE ?= 1
+ifeq ($(CONFIG),AppStore)
+  override SELF_UPDATE := 0
+endif
+ifeq ($(SELF_UPDATE),1)
+  export OCELOT_UPDATE_FLAG := OCELOT_SELF_UPDATE
+  export OCELOT_UPDATE_EXCLUDES := */NoUpdate/**
+else
+  export OCELOT_UPDATE_FLAG :=
+  export OCELOT_UPDATE_EXCLUDES := */Update/**
+endif
+
 # The app icon is the author's mark, not part of the open-source core: a
 # build from this repository shows the plain folder.
 export OCELOT_APP_ICON := Resources/AppIcon.icon
@@ -35,7 +50,7 @@ endif
 # from the Xcode toolchain. `make lint` fails on any finding.
 SWIFT_DIRS := $(wildcard Sources Tests Tools PluginSDK)
 
-.PHONY: gen build test test-highload run check clean format lint docs strings strings-check
+.PHONY: gen print-app build test test-highload run check clean format lint docs strings strings-check
 format:
 	xcrun swift-format format --in-place --recursive --parallel $(SWIFT_DIRS)
 lint:
@@ -47,6 +62,9 @@ lint:
 	  { echo "lint: $$class is a load test missing from HIGHLOAD_TESTS in the Makefile"; exit 1; }; done
 gen:
 	xcodegen generate
+# Where the build puts the app; scripts/update-selftest.sh copies it from there.
+print-app:
+	@echo "$(APP)"
 build: gen
 	xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -configuration $(CONFIG) -derivedDataPath $(DD) build
 	@# A rebuild changes files inside the bundle but not the bundle's own date, and

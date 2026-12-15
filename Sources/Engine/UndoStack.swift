@@ -42,6 +42,41 @@ public enum FileOp: Equatable, Sendable {
   }
 
   /// Directories whose listings changed; panes showing them reload.
+  /// Nothing to apply: a step whose undo deleted every item outright.
+  public var isEmpty: Bool {
+    switch self {
+    case .trash(let records): return records.isEmpty
+    case .copy(let created), .create(_, let created): return created.isEmpty
+    case .move(let records): return records.isEmpty
+    case .permissions(_, let records): return records.isEmpty
+    case .composite(_, let parts): return parts.allSatisfy(\.isEmpty)
+    case .rename, .defaultApp, .customIcon: return false
+    }
+  }
+
+  /// The created items an undo of this step moved to the Trash: the inverse's
+  /// Trash records whose original is one of the step's created items.
+  public func trashedCreated(by inverse: FileOp) -> [URL] {
+    let created = Set(createdURLs)
+    return inverse.trashRecords.map(\.original).filter(created.contains)
+  }
+
+  private var createdURLs: [URL] {
+    switch self {
+    case .copy(let created), .create(_, let created): return created.map(\.url)
+    case .composite(_, let parts): return parts.flatMap(\.createdURLs)
+    default: return []
+    }
+  }
+
+  private var trashRecords: [TrashRecord] {
+    switch self {
+    case .trash(let records): return records
+    case .composite(_, let parts): return parts.flatMap(\.trashRecords)
+    default: return []
+    }
+  }
+
   public var affectedDirectories: Set<URL> {
     var dirs = Set<URL>()
     func parent(_ url: URL) { dirs.insert(url.deletingLastPathComponent().standardizedFileURL) }
@@ -153,7 +188,8 @@ public struct UndoStack: Sendable, Equatable {
         source.remove(at: index)
       }
     }
-    if let inverse, !buried { target.append(titled(inverse, like: op)) }
+    // Items deleted outright leave nothing to redo from the Trash.
+    if let inverse, !buried, !inverse.isEmpty { target.append(titled(inverse, like: op)) }
   }
 
   /// The inverse as the other stack keeps it: under the title of the step it
@@ -207,6 +243,27 @@ public struct UndoStack: Sendable, Equatable {
     }
   }
 
+  /// A new folder, document or link still as made is deleted, not trashed:
+  /// it holds nothing to miss, and the Trash would only fill with empties
+  /// (on a disk without a Trash it could not be undone at all). False when
+  /// it must go to the Trash. A folder is emptied of the system's files and
+  /// removed with `rmdir`, which refuses if anything arrived meanwhile.
+  private static func deleteIfUntouched(_ record: CreatedRecord) throws -> Bool {
+    guard record.isUntouched() else { return false }
+    let fm = FileManager.default
+    guard record.fingerprint?.isDirectory == true else {
+      try fm.removeItem(at: record.url)
+      return true
+    }
+    for name in OperationEngine.shellNoise {
+      try? fm.removeItem(at: record.url.appendingPathComponent(name))
+    }
+    return record.url.withUnsafeFileSystemRepresentation { path in
+      guard let path else { return false }
+      return rmdir(path) == 0
+    }
+  }
+
   /// Each created item goes to the Trash only while the entry at its path is
   /// still the one the operation made (edited or not); a different item under
   /// that name, or none, stops the undo there with what was done so far;
@@ -232,7 +289,7 @@ public struct UndoStack: Sendable, Equatable {
         throw stop(record.url, failure)
       }
       do {
-        done += try operations.trash([record.url])
+        if try !deleteIfUntouched(record) { done += try operations.trash([record.url]) }
       } catch {
         throw stop(record.url, Self.failure(error, at: record.url))
       }

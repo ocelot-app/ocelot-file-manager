@@ -26,7 +26,7 @@ change the table (`Sources/App/BuiltinShortcuts.swift`) or the generator
 | Make Alias | ⌃⌘A |
 | Duplicate | ⌘D |
 | Properties | ⌥⌘I |
-| Delete | ⌘⌫ |
+| Move to Trash | ⌘⌫ |
 | Delete Permanently… | ⇧⌘⌫ |
 
 ## Edit
@@ -78,7 +78,7 @@ change the table (`Sources/App/BuiltinShortcuts.swift`) or the generator
 | Open the selection | Return, ⌘↓ |
 | Quick Look | Space |
 | Rename | F2, or a second click on the name of a selected item; several items: Batch Rename |
-| Delete | ⌫ (with nothing selected, ⌫ goes Back) |
+| Move to Trash | ⌫ (with nothing selected, ⌫ goes Back) |
 | Delete Permanently | ⇧⌫ |
 | Back / Forward | ⌘← / ⌘→ |
 | Redo | ⌘Y |

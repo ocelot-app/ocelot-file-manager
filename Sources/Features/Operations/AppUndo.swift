@@ -12,6 +12,8 @@ final class AppUndo {
   var lastError: String?
   /// Called with the directories whose listings changed.
   var onDidApply: ((Set<URL>) -> Void)?
+  /// Shows a line in the front window that needs no answer (the app installs it).
+  @ObservationIgnored var onNotice: ((String) -> Void)?
 
   private(set) var operations: FileOperations
   /// Another mutator is at work (a copy or move in the OperationCenter):
@@ -68,10 +70,12 @@ final class AppUndo {
       guard let inverse = try await invert(op, direction, notes: notes) else { return }
       record(op, inverse: inverse, direction)
       onDidApply?(op.affectedDirectories.union(inverse.affectedDirectories))
+      if direction == .undo { sayTrashed(op.trashedCreated(by: inverse)) }
     } catch UndoError.partial(let inverse, let remaining, let failed, let reason) {
       // Part of it happened: the stack must reflect that, or the next step
       // would retry records that are already gone.
       recordPart(op, inverse: inverse, remaining: remaining, direction)
+      if direction == .undo, let inverse { sayTrashed(op.trashedCreated(by: inverse)) }
       onDidApply?(op.affectedDirectories)
       let name = NameDirection.isolated(failed.lastPathComponent)
       lastError =
@@ -108,6 +112,18 @@ final class AppUndo {
       return try UndoStack.applyInverse(of: op, using: hooked)
     }
     return try result?.get()
+  }
+
+  /// Undoing a copy or a new item moves it to the Trash: said once, without
+  /// a question, so whatever was added to it since is known to be there.
+  private func sayTrashed(_ urls: [URL]) {
+    guard let first = urls.first else { return }
+    if urls.count == 1 {
+      let name = NameDirection.isolated(first.lastPathComponent)
+      onNotice?(String(localized: "“\(name)” was moved to the Trash."))
+    } else {
+      onNotice?(String(localized: "\(urls.count) items were moved to the Trash."))
+    }
   }
 
   /// What came back with parts left behind on the other volume.

@@ -56,7 +56,19 @@ extension S3Client {
 
   /// A create-only write that found its key taken.
   func checkCreated(_ response: Response, name: String) throws {
-    if response.status == 412 { throw RemoteError.exists(S3Provider.lastComponent(of: name)) }
+    try checkWritten(response, name: name, precondition: .absent)
+  }
+
+  /// A 412 says the write's condition did not hold: the key was taken, or
+  /// the object is no longer the version named.
+  func checkWritten(_ response: Response, name: String, precondition: Precondition?) throws {
+    if response.status == 412, let precondition {
+      let last = S3Provider.lastComponent(of: name)
+      switch precondition {
+      case .absent: throw RemoteError.exists(last)
+      case .unchanged: throw RemoteError.changedMeanwhile(last)
+      }
+    }
     try check(response, name: name)
   }
 }

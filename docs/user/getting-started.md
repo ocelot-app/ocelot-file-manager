@@ -3,10 +3,9 @@
 ## Install
 
 Ocelot File Manager runs on macOS 14.4 or later. Download the disk image
-from [getocelot.app](https://getocelot.app/#downloads) or from the
-[releases page](https://github.com/ocelot-app/ocelot-file-manager/releases), open it and drag Ocelot File Manager
-into Applications. Ocelot ▸ Check for Updates… opens the releases page
-when you want to see whether a newer version is out.
+from [getocelot.app](https://getocelot.app/#downloads), open it and drag
+Ocelot File Manager into Applications. From there it keeps itself up to
+date ([Staying up to date](#staying-up-to-date)).
 
 You can also build it from source as
 [CONTRIBUTING.md](../../CONTRIBUTING.md) describes; `make run` opens the
@@ -48,9 +47,28 @@ are waiting, a number says how many, and Dismiss shows the next one.
 
 ## Staying up to date
 
-Ocelot ▸ What's New lists what changed in your version. Ocelot ▸ Check for
-Updates… opens the releases page, where a newer version is published; the
-app does not look for one by itself.
+Ocelot ▸ What's New lists what changed in your version.
+
+Once a day Ocelot asks getocelot.app whether a newer version is out. When
+one is, a window shows what changed in it; **Install and Relaunch**
+downloads it, checks it and reopens the app in the new version, **Later**
+leaves everything as it is. Ocelot ▸ Check for Updates… asks at once.
+Settings ▸ General ▸ **Check for updates automatically** turns the daily
+check off. The request carries the versions of Ocelot and of macOS and
+nothing else.
+
+Before anything is replaced, Ocelot checks that the update information was
+signed by the developer, that the download is exactly the file that
+information describes, and that the new app is signed by the same developer
+and notarized by Apple. If any check fails, nothing is installed and the
+window says why. While files are being copied or moved, the installation
+waits for them.
+
+A copy that cannot replace itself says so and offers the download page
+instead: one opened straight from the downloaded disk image (move it to
+Applications first), one in a folder your account may not change, and one
+you built from the source code. Version 0.9.0 of the beta has no updater
+yet: install the next version over it by hand once.
 
 ## The window
 
@@ -64,7 +82,7 @@ app does not look for one by itself.
   are selected; while an operation runs, its progress and a Cancel button.
 - **Properties** (⌥⌘I) opens a panel on the right with the details of the
   selection: size, dates, flags, Sharing & Permissions, tags, Open With.
-- **Toolbar**: New Folder, Cut, Copy, Paste, Delete, the view modes, Sort
+- **Toolbar**: New Folder, Cut, Copy, Paste, Move to Trash, the view modes, Sort
   and Properties by default. View ▸ Customize Toolbar… (or a right-click on
   the toolbar) changes the set; when the window is narrow, each group folds
   into one pull-down menu.

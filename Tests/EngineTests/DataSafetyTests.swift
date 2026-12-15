@@ -276,6 +276,79 @@ final class DataSafetyTests: XCTestCase {
     XCTAssertEqual(moved.failures, [], "the second mention is not a failed move of a gone file")
   }
 
+  /// Two files with one name from different folders, into a folder that
+  /// already holds that name, answered Replace: only the item the sheet
+  /// showed goes to the Trash. The second arrival lands beside the first.
+  func testTwoSourcesWithOneNameReplaceOnlyTheItemThatWasThere() async throws {
+    let dest = try sandbox.dir("dest")
+    let old = try sandbox.file("x.txt", bytes: 9, in: dest)
+    let first = try sandbox.file("x.txt", bytes: 1, in: try sandbox.dir("a"))
+    let second = try sandbox.file("x.txt", bytes: 2, in: try sandbox.dir("b"))
+
+    let plan = scanner.scan(kind: .move, sources: [first, second], destination: dest)
+    let conflict = try XCTUnwrap(plan.conflicts.first)
+    let record = try await run(plan, [conflict.id: .replace])
+
+    XCTAssertEqual(record.failures, [])
+    XCTAssertEqual(record.trashed.map(\.original.path), [old.path])
+    XCTAssertEqual(try size(of: dest.appendingPathComponent("x.txt")), 1)
+    XCTAssertEqual(try size(of: dest.appendingPathComponent("x 2.txt")), 2)
+    XCTAssertEqual(try size(of: try XCTUnwrap(record.trashed.first).trashed), 9)
+  }
+
+  private func size(of url: URL) throws -> Int? {
+    try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int
+  }
+
+  // MARK: Replace where the item has no Trash
+
+  /// Nothing happens before the user agrees to delete permanently: the
+  /// Replace waits, both items stay. Run again with the answer, it replaces.
+  func testReplaceWithoutATrashWaitsForTheAnswer() async throws {
+    let dest = try sandbox.dir("dest")
+    let old = try sandbox.file("x.txt", bytes: 9, in: dest)
+    let source = try sandbox.file("x.txt", bytes: 1, in: try sandbox.dir("a"))
+    FileOperations.trashLocation = .folderRefusing(sandbox.trash, refused: [old.path])
+    let plan = scanner.scan(kind: .move, sources: [source], destination: dest)
+    let conflict = try XCTUnwrap(plan.conflicts.first)
+
+    let first = try await run(plan, [conflict.id: .replace])
+    XCTAssertEqual(first.failures, [])
+    XCTAssertEqual(first.awaitingPermanentReplace, [conflict])
+    XCTAssertEqual(try size(of: old), 9)
+    XCTAssertTrue(sandbox.exists(source))
+
+    let second = try await engine.execute(
+      plan: plan.replacing(first.awaitingPermanentReplace), resolutions: [conflict.id: .replace],
+      mergePolicy: .skip, replacesWithoutTrash: true
+    ) { _ in }
+    XCTAssertEqual(second.failures, [])
+    XCTAssertEqual(second.trashed, [])
+    XCTAssertEqual(try size(of: old), 1, "the arriving file took the place")
+    XCTAssertFalse(sandbox.exists(source))
+  }
+
+  /// Minutes pass while the question is open: an item changed meanwhile is
+  /// not the one the user agreed to delete.
+  func testReplaceWithoutATrashRefusesAnItemChangedWhileAsked() async throws {
+    let dest = try sandbox.dir("dest")
+    let old = try sandbox.file("x.txt", bytes: 9, in: dest)
+    let source = try sandbox.file("x.txt", bytes: 1, in: try sandbox.dir("a"))
+    FileOperations.trashLocation = .folderRefusing(sandbox.trash, refused: [old.path])
+    let plan = scanner.scan(kind: .copy, sources: [source], destination: dest)
+    let conflict = try XCTUnwrap(plan.conflicts.first)
+    let first = try await run(plan, [conflict.id: .replace])
+
+    try Data("rewritten meanwhile".utf8).write(to: old)
+    let second = try await engine.execute(
+      plan: plan.replacing(first.awaitingPermanentReplace), resolutions: [conflict.id: .replace],
+      mergePolicy: .skip, replacesWithoutTrash: true
+    ) { _ in }
+    XCTAssertEqual(second.failures.count, 1)
+    XCTAssertEqual(
+      try String(contentsOf: old, encoding: .utf8), "rewritten meanwhile", "left as it was")
+  }
+
   // MARK: Undo order
 
   /// A file moved OUT of a folder in the same operation that replaces that

@@ -217,3 +217,44 @@ final class OperationsAndUndoTests: XCTestCase {
     XCTAssertEqual(harness.undo.undoMenuTitle, "Undo Move to Trash")
   }
 }
+
+/// Undoing a new folder: deleted without a word while empty; once it holds a
+/// file it goes to the Trash and the window says so.
+@MainActor
+final class UndoNewFolderNoticeTests: XCTestCase {
+  var harness: PaneHarness!
+  var notices: [String] = []
+
+  override func setUpWithError() throws {
+    harness = try PaneHarness()
+    harness.undo.onNotice = { [unowned self] in self.notices.append($0) }
+  }
+  override func tearDown() { harness.tearDown() }
+
+  private func newFolder(in pane: PaneModel) async throws -> URL {
+    let folder = harness.root.appendingPathComponent("untitled folder")
+    pane.createNewFolder()
+    let made = await waitUntil { self.harness.undo.canUndo }
+    XCTAssertTrue(made)
+    return folder
+  }
+
+  func testAnEmptyNewFolderGoesQuietly() async throws {
+    let pane = await harness.pane()
+    let folder = try await newFolder(in: pane)
+    await harness.undo.undo()
+    XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    XCTAssertEqual(notices, [])
+    XCTAssertFalse(harness.undo.canRedo)
+  }
+
+  func testAFilledNewFolderGoesToTheTrashWithANote() async throws {
+    let pane = await harness.pane()
+    let folder = try await newFolder(in: pane)
+    try harness.file("notes.txt", in: folder)
+    await harness.undo.undo()
+    XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    XCTAssertEqual(notices, [String(localized: "“untitled folder” was moved to the Trash.")])
+    XCTAssertTrue(harness.undo.canRedo, "back from the Trash with Redo")
+  }
+}

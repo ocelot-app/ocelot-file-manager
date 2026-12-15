@@ -21,6 +21,17 @@ struct RemoteCache: Sendable {
     return folder.appendingPathComponent(name)
   }
 
+  /// Marks a downloaded file read-only, so an app it is shown in does not
+  /// save into a copy nobody uploads. Folders are left as they are.
+  static func makeReadOnly(_ file: URL) {
+    guard RemoteEditStore.stamp(of: file) != nil else { return }
+    try? FileManager.default.setAttributes(
+      [.posixPermissions: readOnlyPermissions], ofItemAtPath: file.path)
+  }
+
+  /// r--r--r--.
+  private static let readOnlyPermissions = 0o444
+
   func purge(olderThan age: TimeInterval = TemporaryFolders.maxAge, now: Date = Date()) {
     TemporaryFolders.purge(root, olderThan: age, now: now)
   }

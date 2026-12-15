@@ -137,6 +137,21 @@ final class OperationEngineCrossVolumeTests: XCTestCase {
     XCTAssertTrue(reasons(record).contains("changed during the move"), reasons(record))
   }
 
+  /// A disk can fail quietly: a copy that came out short, or is gone,
+  /// keeps its original, and the report says how many stayed.
+  func testAFileWhoseCopyDoesNotMatchStaysInTheOriginalPlace() async throws {
+    let album = try album()
+    let dest = try sandbox.dir("dest")
+    let copied = dest.appendingPathComponent("Album/inner/b.txt")
+    let record = try await move(album, into: dest, items: 4, once: copied) {
+      try Data("x".utf8).write(to: copied)
+    }
+    XCTAssertTrue(sandbox.exists(album.appendingPathComponent("inner/b.txt")), "kept")
+    XCTAssertFalse(sandbox.exists(album.appendingPathComponent("a.txt")), "the rest went")
+    XCTAssertTrue(reasons(record).contains("doesn’t match"), reasons(record))
+    XCTAssertEqual(record.moved.map(\.from), [album])
+  }
+
   /// One Undo then puts the folder back where it was.
   func testAMoveWithNothingChangedRemovesTheWholeOriginalAndReportsNothing() async throws {
     let album = try album()

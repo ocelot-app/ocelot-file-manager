@@ -10,8 +10,8 @@ moves, renames or creates files, and none reads what is inside a file.
 An AI assistant that supports the Model Context Protocol (an "MCP client")
 can see which folders you have open in Ocelot and what is selected, can
 open folders and show or select items, and can switch between and close the
-front window's tabs. It starts `ocelot-mcp`, a small
-helper inside the app.
+front window's tabs. It cannot move, rename or delete your files. It
+starts `ocelot-mcp`, a small helper inside the app.
 
 1. Settings ▸ General ▸ AI assistants (MCP) ▸ **Copy Configuration**.
    Copying it also turns on **Allow AI assistants to use Ocelot** just

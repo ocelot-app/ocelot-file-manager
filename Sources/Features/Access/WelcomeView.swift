@@ -29,10 +29,23 @@ struct WelcomeView: View {
         Label("Favorites can be imported from Finder", systemImage: "checkmark")
       }
       Text(
-        "Ocelot works without it: macOS asks the first time you open Desktop, Documents or Downloads, and folder sizes stay off. Settings ▸ Access & Startup has this switch later."
+        "Ocelot works without it: macOS asks the first time you open Desktop, Documents or Downloads. Settings ▸ Access & Startup has this switch later."
       )
       .font(.callout).foregroundStyle(.secondary)
       .fixedSize(horizontal: false, vertical: true)
+      // Said once up front: most actions can be undone, but not all of them.
+      Text(
+        "Keep a current backup of anything you cannot afford to lose: deleting permanently and changes on a server cannot be undone."
+      )
+      .font(.callout).foregroundStyle(.secondary)
+      .fixedSize(horizontal: false, vertical: true)
+      #if OCELOT_SELF_UPDATE
+        Text(
+          "Ocelot checks for updates daily. Turn this off in Settings ▸ General."
+        )
+        .font(.callout).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+      #endif
       buttons
     }
     .padding(24)

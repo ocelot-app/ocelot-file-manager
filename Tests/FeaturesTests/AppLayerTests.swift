@@ -66,6 +66,7 @@ final class AppLayerTests: XCTestCase {
         .removeCustomIcon,
         .resetFolderView,
         .selectAll,
+        .serverChanges,
         .showInFinder,
         .showOriginal,
         .sortByDate,
@@ -95,6 +96,21 @@ final class AppLayerTests: XCTestCase {
       guard descriptor.placement == .menuBar else { continue }
       XCTAssertTrue(shown.contains(id), "\(id.rawValue) is registered but no view shows it")
     }
+  }
+
+  /// A launch that finds changes to upload asks for their window before any
+  /// scene has installed the action that opens it.
+  func testTheServerChangesWindowAskedForEarlyOpensOnceItCan() {
+    let opener = WindowOpener()
+    var opened = 0
+    opener.showServerChanges()
+    XCTAssertEqual(opened, 0)
+    opener.openServerChanges = { opened += 1 }
+    XCTAssertEqual(opened, 1)
+    let registry = CommandRegistry()
+    registry.registerAppMenu(windowOpener: opener, openLink: { _ in })
+    registry.performAppAction(.serverChanges)
+    XCTAssertEqual(opened, 2)
   }
 
   /// With every window closed there is no pane, and the app menu still answers.
@@ -132,7 +148,11 @@ final class AppLayerTests: XCTestCase {
       if let url = value as? URL { links.append(url) }
     }
     XCTAssertEqual(
-      links, [try XCTUnwrap(AppIdentity.licenseURL), try XCTUnwrap(AppIdentity.repositoryURL)])
+      links,
+      [
+        try XCTUnwrap(AppIdentity.licenseURL), try XCTUnwrap(AppIdentity.repositoryURL),
+        try XCTUnwrap(AppIdentity.termsURL),
+      ])
   }
 
   /// Two commands on one key combination: the menu would fire only one of them.

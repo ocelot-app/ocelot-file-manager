@@ -25,6 +25,8 @@ The following are treated as security issues:
   unencrypted connection the user did not allow.
 - A crafted archive, listing, manifest, server reply or file name crashes
   the app, hangs its window or fills the disk.
+- The app installs, as an update, anything its developer did not publish,
+  or an older version than the one running.
 
 ## By design
 
@@ -33,8 +35,14 @@ Each protection the app has, with the test that checks it, is listed in
 
 Knowing what the app does on purpose makes reports easier to judge:
 
-- The app has no network of its own and no analytics. Connections go only
+- The app has no analytics. By itself it makes one request, the daily
+  check for a new version on getocelot.app, which carries the versions of
+  the app and of macOS and can be switched off; every other connection goes
   to the servers and shares the user names.
+- An update is installed only when its description is signed with the
+  developer's key, the download matches that description, and the new app
+  is signed by the developer who signed the running copy and notarized. A
+  copy built from the source code does not update itself.
 - Passwords are kept in the Keychain and nowhere else.
 - JavaScript plugins run inside the app's process, each in a context of its
   own, and reach the system only through permission-checked calls. Process

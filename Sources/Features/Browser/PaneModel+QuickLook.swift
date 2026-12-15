@@ -40,6 +40,9 @@ extension PaneModel {
           let local = try await self.localURLs(for: [first.url], retry: { self.showQuickLook() }),
           let url = local.first, generation == self.quickLookGeneration
         else { return }
+        // A look at a server's file is no place to save into: nothing would
+        // carry the change back.
+        if RemoteURL.isRemote(first.url) { RemoteCache.makeReadOnly(url) }
         self.quickLookItems = [url]
       } catch is CancellationError {
       } catch {

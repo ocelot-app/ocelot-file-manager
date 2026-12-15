@@ -82,4 +82,47 @@ final class PermanentDeleteTests: XCTestCase {
     XCTAssertNil(pane.pendingPermanentDelete)
     XCTAssertTrue(pane.alertMessage?.contains("b.txt") ?? false, pane.alertMessage ?? "")
   }
+
+  // MARK: Replace where the item has no Trash
+
+  /// Replace on a volume without a Trash asks once; No leaves both items,
+  /// Yes replaces. Either way the center is free afterwards.
+  private func replaceWithoutTrash(answer: Bool) async throws -> (old: URL, source: URL) {
+    let destination = try harness.dir("dst")
+    let old = try harness.file("f.txt", in: destination, bytes: 9)
+    let source = try harness.file("f.txt", bytes: 1)
+    FileOperations.trashLocation = .folderRefusing(harness.trash, refused: [old.path])
+    let center = harness.operations
+    Task {
+      _ = await waitUntil { center.pending != nil }
+      guard let pending = center.pending, let conflict = pending.plan.conflicts.first else {
+        return
+      }
+      pending.decide(.proceed(resolutions: [conflict.id: .replace], mergePolicy: .skip))
+      _ = await waitUntil { center.pendingPermanentReplace != nil }
+      center.answerPermanentReplace(answer)
+    }
+    _ = await center.run(kind: .copy, sources: [source], destination: destination)
+    XCTAssertFalse(center.isRunning)
+    XCTAssertNil(center.pendingPermanentReplace)
+    return (old, source)
+  }
+
+  private func size(of url: URL) throws -> Int? {
+    try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int
+  }
+
+  func testReplaceWithoutATrashAsksAndNoLeavesBoth() async throws {
+    let (old, source) = try await replaceWithoutTrash(answer: false)
+    XCTAssertEqual(try size(of: old), 9)
+    XCTAssertTrue(exists(source))
+    XCTAssertNil(harness.operations.alertMessage, "declining is not a failure")
+  }
+
+  func testReplaceWithoutATrashAsksAndYesReplaces() async throws {
+    let (old, source) = try await replaceWithoutTrash(answer: true)
+    XCTAssertEqual(try size(of: old), 1)
+    XCTAssertTrue(exists(source), "a copy keeps its source")
+    XCTAssertNil(harness.operations.alertMessage)
+  }
 }

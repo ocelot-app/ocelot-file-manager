@@ -75,8 +75,12 @@ extension PaneModel {
   /// Real files for `urls`: identity for files on disk, extraction for archive
   /// entries, a download for items on a server. Nil when a password prompt
   /// was shown — `retry` runs the whole action again once the user typed one.
-  func localURLs(for urls: [URL], retry: @escaping () -> Void) async throws -> [URL]? {
-    try await localFiles(for: urls, retry: retry)?.urls
+  /// `editing`: the files go to another app that may save them, so a file
+  /// from a server comes from `RemoteEdits`, which keeps what is saved.
+  func localURLs(for urls: [URL], editing: Bool = false, retry: @escaping () -> Void) async throws
+    -> [URL]?
+  {
+    try await localFiles(for: urls, editing: editing, retry: retry)?.urls
   }
 
   /// The real files, and what the downloads among them brought down under
@@ -86,7 +90,9 @@ extension PaneModel {
     let renamed: [RenamedItem]
   }
 
-  func localFiles(for urls: [URL], retry: @escaping () -> Void) async throws -> LocalFiles? {
+  func localFiles(for urls: [URL], editing: Bool = false, retry: @escaping () -> Void)
+    async throws -> LocalFiles?
+  {
     let archived = urls.filter { ArchiveURL.isArchiveURL($0) }
     let remote = urls.filter { RemoteURL.isRemote($0) }
     guard !archived.isEmpty || !remote.isEmpty else { return LocalFiles(urls: urls, renamed: []) }
@@ -108,6 +114,10 @@ extension PaneModel {
       let report = beginLocalCopyProgress(.downloading)
       for (index, url) in remote.enumerated() {
         report(Int64(index), Int64(remote.count))
+        if editing, !url.hasDirectoryPath, let edits = remoteEdits, edits.handles(url) {
+          replacements[url] = try await edits.localCopy(of: url)
+          continue
+        }
         let copy = try await providers.require(url).localCopy(url)
         replacements[url] = copy.url
         renamed += copy.renamed
@@ -182,7 +192,7 @@ extension PaneModel {
       await performMutation(title: String(localized: "Open")) {
         guard
           let locals = try await self.localURLs(
-            for: files.map(\.url), retry: { self.openFiles(files) })
+            for: files.map(\.url), editing: true, retry: { self.openFiles(files) })
         else { return }
         for local in locals { WorkspaceService.open(local) }
       }
@@ -234,9 +244,17 @@ extension PaneModel {
   func extract(_ archives: [URL], into destination: URL, confirmed: Bool = false) {
     guard let provider = archiveProvider else { return }
     Task {
+      let need =
+        (try? await provider.extractionNeed(of: archives.map { ArchiveURL.root(of: $0) }))
+        ?? SpaceNeed()
+      if let shortfall = await Self.extractionShortfall(
+        need, into: destination, space: operations.volumeSpace)
+      {
+        alertMessage = shortfall.message
+        return
+      }
       if !confirmed {
-        let bytes =
-          (try? await provider.extractionSize(of: archives.map { ArchiveURL.root(of: $0) })) ?? 0
+        let bytes = need.bytes
         if bytes > ArchiveProvider.confirmAboveBytes {
           pendingExtraction = PendingExtraction(
             archives: archives, destination: destination, bytes: bytes)
@@ -249,6 +267,22 @@ extension PaneModel {
         }
       }
     }
+  }
+
+  /// Extraction writes everything into the temporary folder on the startup
+  /// disk, then moves it to `destination`: a move within that disk is a
+  /// rename, a move to another disk copies, so both disks need the room.
+  private static func extractionShortfall(
+    _ need: SpaceNeed, into destination: URL, space: VolumeSpace
+  ) async -> SpaceShortfall? {
+    await Task.detached(priority: .userInitiated) {
+      let staging = FileManager.default.temporaryDirectory
+      if let shortfall = SpaceCheck.shortfall(of: need, onVolumeOf: staging, space: space) {
+        return shortfall
+      }
+      guard !FSIdentity.sameVolume(staging, destination) else { return nil }
+      return SpaceCheck.shortfall(of: need, onVolumeOf: destination, space: space)
+    }.value
   }
 
   func confirmPendingExtraction() {

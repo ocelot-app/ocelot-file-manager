@@ -14,4 +14,9 @@ enum WindowService {
   }
 
   static func activateApp() { NSApplication.shared.activate(ignoringOtherApps: true) }
+
+  /// One bounce of the Dock icon while another app is in front; nothing otherwise.
+  static func requestAttention() {
+    NSApplication.shared.requestUserAttention(.informationalRequest)
+  }
 }

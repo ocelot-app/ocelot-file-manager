@@ -8,6 +8,10 @@ struct OcelotApp: App {
   @State private var plugins: PluginCatalog
   @State private var proExtensions: ProExtensions
   private let services: AppServices
+  #if OCELOT_SELF_UPDATE
+    /// Nil in a build without a signing key for updates.
+    @State private var updates: UpdateModel?
+  #endif
 
   init() {
     let undo = AppUndo(operations: FileOperations(defaultApps: SystemDefaultApps()))
@@ -36,6 +40,7 @@ struct OcelotApp: App {
     Self.installReloadOnFileChanges(
       undo: undo, operations: operations, folderSizes: folderSizes, panes: panes,
       proExtensions: proExtensions)
+    undo.onNotice = { text in session.frontmostWindow?.post(text, level: .info) }
     let catalog = Self.makePluginCatalog(session: session, registry: registry, panes: panes)
     ScriptingContext.install(session: session, opener: opener)
     let assistantAccess = AIAssistantAccess(
@@ -57,14 +62,23 @@ struct OcelotApp: App {
     Task.detached(priority: .background) { await StagingLedger.sweep() }
     CloudDrive.listsAppFolders = AppSettings.cloudAppFolders
     let servers = Self.makeServers(session: session, undo: undo)
+    let providers = Self.makeProviders(servers: servers)
     services = AppServices(
-      providers: Self.makeProviders(servers: servers),
+      providers: providers,
       undo: undo, operations: operations, panes: panes, windowOpener: opener,
       session: session, plugins: catalog, folderSizes: folderSizes,
       folderViews: folderViews, servers: servers, assistantAccess: assistantAccess,
-      diskAccess: diskAccess, welcome: WelcomeGate(access: diskAccess))
+      diskAccess: diskAccess, welcome: WelcomeGate(access: diskAccess),
+      remoteEdits: Self.makeRemoteEdits(providers: providers, session: session, opener: opener))
     #if DEBUG
       Self.armDebugTools(registry: registry, panes: panes, catalog: catalog)
+    #endif
+    #if OCELOT_SELF_UPDATE
+      let updates = UpdateSetup.makeModel(
+        channel: proExtensions.updateChannel, operations: operations)
+      if let updates { opener.checkForUpdates = { updates.checkNow() } }
+      updates?.startSchedule()
+      _updates = State(initialValue: updates)
     #endif
     _undo = State(initialValue: undo)
     _registry = State(initialValue: registry)
@@ -87,6 +101,16 @@ struct OcelotApp: App {
     }
     services.windowOpener.openRequest = { request in open(value: request) }
     services.windowOpener.openWhatsNew = { open(id: WhatsNewView.windowID) }
+    // Assigned once: the setter opens the window a launch already asked for.
+    if services.windowOpener.openServerChanges == nil {
+      services.windowOpener.openServerChanges = { open(id: RemoteEditsView.windowID) }
+    }
+    #if OCELOT_SELF_UPDATE
+      updates?.presentWindow = { open(id: UpdateView.windowID) }
+      #if DEBUG
+        if let updates { UpdateProbe.armWindowRun(model: updates) }
+      #endif
+    #endif
     // Help ▸ Welcome to Ocelot: a sheet on the front window, or on a new one.
     services.windowOpener.openWelcome = { [services] in
       if let window = services.session.frontmostWindow {
@@ -132,6 +156,20 @@ struct OcelotApp: App {
     .windowResizability(.contentSize)
     .commandsRemoved()  // the app menu opens it; it is not a document for the Window menu
 
+    #if OCELOT_SELF_UPDATE
+      Window("Software Update", id: UpdateView.windowID) {
+        if let updates { UpdateView().environment(updates) }
+      }
+      .windowResizability(.contentSize)
+      .commandsRemoved()  // the app menu opens it
+    #endif
+
+    Window("Changes to Upload", id: RemoteEditsView.windowID) {
+      RemoteEditsView().environment(services.remoteEdits)
+    }
+    .windowResizability(.contentSize)
+    .commandsRemoved()  // Window ▸ Changes to Upload opens it
+
     Window("Full Disk Access", id: AccessGuideView.windowID) {
       AccessGuideView()
         .environment(services.diskAccess)
@@ -147,6 +185,9 @@ struct OcelotApp: App {
         .environment(services.session.favorites)
         .environment(services.assistantAccess)
         .environment(services.diskAccess)
+        #if OCELOT_SELF_UPDATE
+          .environment(updates)
+        #endif
     }
   }
 }

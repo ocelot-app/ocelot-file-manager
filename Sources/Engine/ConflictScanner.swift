@@ -82,8 +82,25 @@ public struct OperationPlan: Sendable {
   public let rejected: [Rejection]
   /// Deep item count used for progress (same-volume moves count 1 per top-level item).
   public let totalItems: Int
+  /// What each source (by path) writes when it is copied rather than moved
+  /// within its volume; none for an atomic move. Read by `SpaceCheck`.
+  public var footprints: [String: SpaceNeed] = [:]
 
   public var isEmpty: Bool { steps.isEmpty && conflicts.isEmpty }
+
+  /// The Replaces a run left waiting (`awaitingPermanentReplace`), as a plan of
+  /// their own: run with `replacesWithoutTrash` once the user agreed.
+  public func replacing(_ conflicts: [Conflict]) -> OperationPlan {
+    let total = conflicts.reduce(0) { sum, conflict in
+      sum
+        + ConflictScanner.itemCount(
+          conflict.source, isDirectory: conflict.incomingIsDirectory,
+          atomic: kind == .move && conflict.sameVolume)
+    }
+    return OperationPlan(
+      kind: kind, destination: destination, steps: [], conflicts: conflicts, rejected: [],
+      totalItems: total)
+  }
 }
 
 /// Pre-flight for copy/move. Runs BEFORE any mutation: the engine never asks mid-flight.
@@ -97,6 +114,7 @@ public struct ConflictScanner: Sendable {
     var conflicts: [Conflict] = []
     var rejected: [Rejection] = []
     var total = 0
+    var footprints: [String: SpaceNeed] = [:]
     // Names already claimed at the destination by an earlier source, as the
     // volume sees them (`FileNameKey`).
     var plannedNames: Set<String> = []
@@ -118,7 +136,7 @@ public struct ConflictScanner: Sendable {
         rejected: sources.map { Rejection(source: $0, reason: reason) }, totalItems: 0)
     }
     for source in FSIdentity.outermost(sources) {
-      if let reason = Self.rejection(of: source, into: destination) {
+      if let reason = Self.rejection(of: source, into: destination, kind: kind) {
         rejected.append(Rejection(source: source, reason: reason))
         continue
       }
@@ -128,18 +146,21 @@ public struct ConflictScanner: Sendable {
       switch Self.placement(of: source, into: destination, kind: kind, nameTaken: nameTaken) {
       case .nothingToDo:
         continue
-      case .step(let step, let items):
+      case .step(let step, let measured):
         steps.append(step)
-        total += items
-      case .conflict(let conflict, let items):
+        total += measured.items
+        footprints[source.path] = measured.need
+      case .conflict(let conflict, let measured):
         conflicts.append(conflict)
-        total += items
+        total += measured.items
+        footprints[source.path] = measured.need
       }
     }
 
     return OperationPlan(
       kind: kind, destination: destination,
-      steps: steps, conflicts: conflicts, rejected: rejected, totalItems: total)
+      steps: steps, conflicts: conflicts, rejected: rejected, totalItems: total,
+      footprints: footprints)
   }
 
   /// A folder, or a link to one: the pane may stand in a folder entered through a link.
@@ -150,9 +171,16 @@ public struct ConflictScanner: Sendable {
   }
 
   /// Why `source` cannot go into `destination` at all, or nil.
-  private static func rejection(of source: URL, into destination: URL) -> String? {
+  private static func rejection(of source: URL, into destination: URL, kind: OperationKind)
+    -> String?
+  {
     guard FSIdentity.exists(source) else {  // a broken link is still an item to copy
       return String(localized: "The item no longer exists.")
+    }
+    // Copying the Trash or an essential folder out is harmless; moving one
+    // would take the Trash, a disk or the account's folders with it.
+    if kind == .move, let refusal = EssentialFolders.refusal(of: [source]) {
+      return FileOperations.reason(for: refusal)
     }
     // Data-loss guard: never transfer an item into itself or its own descendant.
     if FSIdentity.isDescendant(destination, of: source) {
@@ -163,8 +191,8 @@ public struct ConflictScanner: Sendable {
 
   private enum Placement {
     case nothingToDo
-    case step(TransferStep, items: Int)
-    case conflict(Conflict, items: Int)
+    case step(TransferStep, Measured)
+    case conflict(Conflict, Measured)
   }
 
   private static func placement(
@@ -182,7 +210,7 @@ public struct ConflictScanner: Sendable {
         TransferStep(
           source: source, destination: target, isDirectory: isDir, sameVolume: sameVolume,
           autoKeepBoth: autoKeepBoth, sourceFingerprint: FSIdentity.Fingerprint.of(source)),
-        items: itemCount(source, isDirectory: isDir, atomic: atomic))
+        measure(source, isDirectory: isDir, atomic: atomic))
     }
     // The source already IS the item at the target (its own folder, or the same
     // file reached through a link): a move is nothing, a copy is a duplicate.
@@ -209,11 +237,62 @@ public struct ConflictScanner: Sendable {
       existingHoldsSource: FSIdentity.isDescendant(source, of: target),
       existingFingerprint: FSIdentity.Fingerprint.of(target),
       sourceFingerprint: FSIdentity.Fingerprint.of(source))
-    return .conflict(conflict, items: itemCount(source, isDirectory: isDir, atomic: atomic))
+    return .conflict(conflict, measure(source, isDirectory: isDir, atomic: atomic))
   }
 
   static func nameKey(_ name: String, caseSensitive: Bool) -> String {
     FileNameKey.key(name, caseSensitive: caseSensitive)
+  }
+
+  /// One source's progress items (`itemCount`) and what it writes, from one walk.
+  struct Measured {
+    var items: Int
+    var need: SpaceNeed
+  }
+
+  /// `itemCount` and the bytes the same walk sees. An atomic move writes
+  /// nothing and is not walked. A package is one progress item, but its
+  /// contents are written all the same, so they are added up.
+  static func measure(_ url: URL, isDirectory: Bool, atomic: Bool) -> Measured {
+    guard !atomic else { return Measured(items: 1, need: SpaceNeed()) }
+    let values = try? url.resourceValues(forKeys: [.isPackageKey, .fileSizeKey])
+    guard isDirectory else {
+      let need =
+        values?.isPackage == true
+        ? packageNeed(url) : SpaceNeed(bytes: Int64(values?.fileSize ?? 0), items: 1)
+      return Measured(items: 1, need: need)
+    }
+    var measured = Measured(items: 1, need: SpaceNeed(items: 1))
+    let keys: [URLResourceKey] = [.isPackageKey, .fileSizeKey]
+    guard let enumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: keys)
+    else { return measured }
+    for case let child as URL in enumerator {
+      measured.items += 1
+      let childValues = try? child.resourceValues(forKeys: Set(keys))
+      if childValues?.isPackage == true {
+        enumerator.skipDescendants()
+        measured.need += packageNeed(child)
+      } else {
+        measured.need += SpaceNeed(bytes: Int64(childValues?.fileSize ?? 0), items: 1)
+      }
+      if measured.items.isMultiple(of: Cooperative.cancellationStride), Task.isCancelled { break }
+    }
+    return measured
+  }
+
+  /// Everything inside a package, the package folder included.
+  private static func packageNeed(_ package: URL) -> SpaceNeed {
+    var need = SpaceNeed(items: 1)
+    guard
+      let enumerator = FileManager.default.enumerator(
+        at: package, includingPropertiesForKeys: [.fileSizeKey])
+    else { return need }
+    for case let child as URL in enumerator {
+      let size = (try? child.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+      need += SpaceNeed(bytes: Int64(size), items: 1)
+      if need.items.isMultiple(of: Cooperative.cancellationStride), Task.isCancelled { break }
+    }
+    return need
   }
 
   /// Items the engine will touch for one source: 1 for atomic moves and files,

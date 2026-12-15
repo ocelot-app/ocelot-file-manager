@@ -75,7 +75,7 @@ struct WhatsNewView: View {
 
   /// Backticks, links and bold as the file writes them; a line that is not
   /// valid Markdown still reads as text.
-  nonisolated private static func styled(_ entry: String) -> AttributedString {
+  nonisolated static func styled(_ entry: String) -> AttributedString {
     let options = AttributedString.MarkdownParsingOptions(
       interpretedSyntax: .inlineOnlyPreservingWhitespace)
     return (try? AttributedString(markdown: entry, options: options)) ?? AttributedString(entry)

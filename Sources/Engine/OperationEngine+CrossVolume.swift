@@ -14,6 +14,14 @@ extension OperationEngine {
     try copyTree(source, to: target, state: &state)
     guard !state.record.cancelled, let copied = state.copied else { return }
     let leftovers = copied.removeOriginals()
+    if leftovers.unmatched > 0 {
+      state.report(
+        source,
+        String(
+          localized:
+            "Copied, but \(leftovers.unmatched) items whose copy doesn’t match stay in the original place too."
+        ))
+    }
     if leftovers.changed {
       state.report(
         source,
@@ -84,6 +92,8 @@ struct CopiedEntries {
   struct Entry {
     let url: URL
     let fingerprint: FSIdentity.Fingerprint
+    /// Where its copy went.
+    let copy: URL
   }
 
   /// What removing the originals left in place.
@@ -92,6 +102,8 @@ struct CopiedEntries {
     var changed = false
     /// Why the first entry that could not be removed stayed.
     var failure: String?
+    /// Files kept because their copy is missing or of another size.
+    var unmatched = 0
   }
 
   private(set) var entries: [Entry] = []
@@ -99,19 +111,19 @@ struct CopiedEntries {
   /// A package is copied whole in one call, so everything inside it is
   /// fingerprinted here, before that call reads it. Links inside are
   /// recorded as links, never followed.
-  mutating func note(_ url: URL, isPackage: Bool) throws {
-    add(url)
+  mutating func note(_ url: URL, isPackage: Bool, copy: URL) throws {
+    add(url, copy: copy)
     guard isPackage, let walk = FileManager.default.enumerator(atPath: url.path) else { return }
     for case let relative as String in walk {
       try Task.checkCancellation()
-      add(url.appendingPathComponent(relative))
+      add(url.appendingPathComponent(relative), copy: copy.appendingPathComponent(relative))
     }
   }
 
   /// An entry that is already gone is not recorded: there is nothing of it to remove.
-  private mutating func add(_ url: URL) {
+  private mutating func add(_ url: URL, copy: URL) {
     guard let fingerprint = FSIdentity.Fingerprint.of(url) else { return }
-    entries.append(Entry(url: url, fingerprint: fingerprint))
+    entries.append(Entry(url: url, fingerprint: fingerprint, copy: copy))
   }
 
   /// Bottom up: a folder goes once everything inside it went, so a folder
@@ -129,14 +141,27 @@ struct CopiedEntries {
     return leftovers
   }
 
-  /// A file or link, only with the size and date it had when it was read.
+  /// A file or link, only with the size and date it had when it was read,
+  /// and only while its copy is there with that size: a disk can fail
+  /// quietly, and this is the last moment the original can be kept.
   private static func removeFile(_ entry: Entry, _ leftovers: inout Leftovers) {
     guard let current = FSIdentity.Fingerprint.of(entry.url) else { return }  // removed meanwhile
     guard entry.fingerprint.matches(current) else {
       leftovers.changed = true
       return
     }
+    guard copyMatches(entry) else {
+      leftovers.unmatched += 1
+      return
+    }
     if unlink(entry.url.path) != 0 { leftovers.fail(errno, entry.url) }
+  }
+
+  /// One `lstat` of the copy: no bytes are read again, so the check costs
+  /// next to nothing beside the copy itself, even for many small files.
+  private static func copyMatches(_ entry: Entry) -> Bool {
+    guard let copy = FSIdentity.Fingerprint.of(entry.copy) else { return false }
+    return !copy.isDirectory && copy.size == entry.fingerprint.size
   }
 
   /// A folder, only if it is still the same one and empty now. The system

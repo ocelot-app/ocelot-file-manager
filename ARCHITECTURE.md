@@ -11,7 +11,7 @@ rule at build time.
 | Engine | `Sources/Engine` | File-system logic: listing, sorting, copy and move with conflicts, undo, watchers, search, archives, folder sizes, permissions, links, the remote clients, SQLite stores | Foundation, UniformTypeIdentifiers, Compression, CommonCrypto, zlib (CRC-32), SQLite3 |
 | Extension seams | `Sources/Engine/Extension` | Data and protocols the rest builds on: `FileSystemProvider` and `ProviderRegistry`, `CommandDescriptor` and `AvailabilityRule`, `ColumnSpec`, `PluginManifest`, the RPC framing | Foundation |
 | PluginHost | `Sources/PluginHost` | The plugin catalog, the JavaScript runtime, the process runtime, the permission-checked host API, the sandbox profile, the watchdog | Engine, JavaScriptCore |
-| Services | `Sources/Services` | Thin adapters to AppKit, Quick Look and FSEvents: icons, thumbnails, the pasteboard, the workspace, tags, mounts | Engine, AppKit |
+| Services | `Sources/Services` | Thin adapters to AppKit, Quick Look and FSEvents: icons, thumbnails, the pasteboard, the workspace, tags, mounts; for the updater, the feed's signature and the system's code-signature check (`Sources/Services/Update`) | Engine, AppKit, Security; CryptoKit under `Update` only |
 | Features | `Sources/Features` | SwiftUI views and `@MainActor @Observable` view-models: browser, sidebar, tabs, search, operations, properties, settings, servers | the layers above, SwiftUI |
 | App | `Sources/App` | The entry point, `CommandRegistry`, the menu bar, AppleScript, Shortcuts, the Services menu | everything |
 | MCP helper | `Tools/ocelot-mcp` | The MCP server an AI assistant starts over stdio, copied into the app's `Contents/MacOS`; it reaches the app through a private Apple Event (`Sources/Engine/Automation`) | Foundation |
@@ -82,6 +82,11 @@ authors is in [docs/plugins](docs/plugins/README.md).
 - Every input that crosses a trust boundary is validated and size-capped
   before use: manifests, pasteboards, archive entries, server replies,
   user text turned into predicates.
+- The app replaces itself only after three checks, each of which stops the
+  update alone: the feed's signature, the archive's SHA-256 against that
+  feed, and the new app's code signature (the running copy's developer,
+  notarized). The updater lives in the `Update` folders of Engine, Services,
+  Features and App, and `make … SELF_UPDATE=0` builds the app without them.
 
 ## Tests
 

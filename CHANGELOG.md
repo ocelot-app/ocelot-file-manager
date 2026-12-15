@@ -2,10 +2,46 @@
 
 User-visible changes, newest first.
 
+## Unreleased
+
+- A move to another disk keeps every original whose copy is missing or
+  of another size.
+- Undoing a copy, an archive or an extraction now says that it went to the
+  Trash; an untouched new folder, document or link is deleted outright.
+  Deleting where there is no Trash says "will be deleted immediately".
+- A file opened from a WebDAV or S3 server in another app no longer loses
+  what you save. The save is listed in the new window Changes to Upload
+  (Window menu) and goes to the server on Upload, or by itself with "Upload
+  changes without asking". Ocelot first checks that nobody else changed
+  the file on the server; if someone did, you choose between Replace and
+  Upload as Copy. A changed copy is kept until it is uploaded or you move
+  it to the Trash, and quitting with changes not uploaded asks first.
+- The root of a disk, the system's folders, your home folder and the
+  folders macOS makes in it can no longer be moved to the Trash, deleted,
+  moved or renamed. What is inside them can.
+- Shorter menu and button labels in several languages, as long as the
+  system's own: Delete Permanently in Russian, for one.
+- The command that moves items to the Trash is called Move to Trash
+  instead of Delete.
+- Return answers Cancel when you are asked to delete permanently or to
+  replace an item on a disk without a Trash: those take a click.
+- The welcome window advises keeping a backup: deleting permanently and
+  changes on a server cannot be undone.
+- Ocelot updates itself. Once a day, and from Ocelot ▸ Check for Updates…,
+  it asks getocelot.app for the newest version, shows what changed, and
+  with Install and Relaunch downloads it, checks it and reopens in the new
+  version. Nothing is installed unless the update information is signed by
+  the developer, the download matches it, and the new app is signed by the
+  same developer and notarized by Apple. Settings ▸ General ▸ Check for
+  updates automatically turns the daily check off; the request carries the
+  versions of Ocelot and macOS and nothing else. Version 0.9.0 has no
+  updater: install this version over it by hand once.
+- The About box links to the terms on the website: the licence of each
+  edition, what is and is not promised, and your rights as a consumer.
+
 ## 0.9.0 — 2026-12-14 (public beta)
 
-- The first public release of Ocelot File Manager: a beta of the Lite
-  edition, free until version 1.0. Changes are listed here from this
-  release on.
+- The first public release of Ocelot File Manager, a beta. Changes are
+  listed here from this release on.
 - Report problems and ideas in the repository's Issues; a vulnerability
   goes the private way described in SECURITY.md.

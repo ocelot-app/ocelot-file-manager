@@ -59,6 +59,59 @@ final class S3ConditionsTests: XCTestCase {
     XCTAssertEqual(writes.map { $0.headers["if-none-match"] }, ["*"])
   }
 
+  // MARK: Files opened in another app and written back
+
+  func testAVersionIsTheObjectsETagAndSize() async throws {
+    StubURLProtocol.install { request in
+      request.method == "HEAD"
+        ? StubURLProtocol.Reply(200, headers: ["ETag": "\"e1\"", "Content-Length": "7"])
+        : StubURLProtocol.Reply(500)
+    }
+    let version = try await provider.version(of: root.appendingPathComponent("notes.txt"))
+    XCTAssertEqual(version, RemoteVersion(etag: "\"e1\"", size: 7, modified: nil))
+  }
+
+  func testAnObjectWrittenMeanwhileIsNotReplaced() async throws {
+    let local = try harness.file("notes.txt", bytes: 7)
+    StubURLProtocol.install { _ in StubURLProtocol.Reply(412) }
+    do {
+      try await provider.store(
+        local, at: root.appendingPathComponent("notes.txt"),
+        when: .unchanged(RemoteVersion(etag: "\"e1\"")))
+      XCTFail("the other write would have been replaced")
+    } catch RemoteError.changedMeanwhile(let name) {
+      XCTAssertEqual(name, "notes.txt")
+    }
+    XCTAssertEqual(writes.map { $0.headers["if-match"] }, ["\"e1\""])
+    XCTAssertEqual(writes.map { $0.headers["if-none-match"] }, [nil])
+  }
+
+  /// Nothing names the version to replace: the write carries no condition
+  /// rather than one the storage can only refuse.
+  func testAVersionWithoutAnETagIsWrittenWithoutACondition() async throws {
+    let local = try harness.file("notes.txt", bytes: 7)
+    StubURLProtocol.install { _ in StubURLProtocol.Reply(200) }
+    try await provider.store(
+      local, at: root.appendingPathComponent("notes.txt"), when: .unchanged(RemoteVersion()))
+    XCTAssertEqual(writes.map { $0.headers["if-match"] }, [nil])
+    XCTAssertEqual(writes.map { $0.headers["if-none-match"] }, [nil])
+  }
+
+  func testAnObjectThatIsGoneIsReportedAsGone() async throws {
+    let local = try harness.file("notes.txt", bytes: 7)
+    StubURLProtocol.install { _ in
+      StubURLProtocol.Reply(
+        404, xml: "<Error><Code>NoSuchKey</Code><Message>gone</Message></Error>")
+    }
+    do {
+      try await provider.store(
+        local, at: root.appendingPathComponent("notes.txt"),
+        when: .unchanged(RemoteVersion(etag: "\"e1\"")))
+      XCTFail("nothing is there to replace")
+    } catch RemoteError.notFound {
+    }
+  }
+
   /// Storage that does not know the condition answers 501: the write goes
   /// again without it, and later writes do not ask again.
   func testStorageWithoutConditionalWritesStillTakesUploads() async throws {

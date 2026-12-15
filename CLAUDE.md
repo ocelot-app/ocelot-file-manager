@@ -72,6 +72,12 @@ bundle lookups (`pkill -x OcelotFM`, never `Ocelot`).
    `LocalizedStringResource`. Never localize identifiers, paths, log lines,
    JSON keys, AppleScript terms, MCP tool texts or plugin-manifest titles
    (localizing those is the plugin's job, PLUGINS.md).
+   Translations follow the system's own: a command macOS already has keeps
+   its wording in each language. A short label (menu item, button, title:
+   at most five words, no full stop) is at most 1.7 × the English or
+   220 pt in the system font, whichever is more, the bound 99 % of the
+   system's own labels keep; `make strings-check` fails past it. Shorten
+   the translation the way the system does; never raise the limit.
 8. Do not add third-party dependencies. Apple frameworks only
    (JavaScriptCore is Apple's — allowed, but only where rule 12 says).
 9. Do not create UI tests (XCUITest). Unit tests only: Engine, PluginHost
@@ -159,6 +165,7 @@ invocations.
 ```bash
 make gen     # xcodegen generate  (run after ANY change to project.yml or adding files)
 make build   # xcodebuild build (Debug) into ./DerivedData
+make build CONFIG=Release   # hardened runtime, as distributed
 make test    # xcodebuild test — EngineTests (target OcelotTests), PluginHostTests,
              # FeaturesTests; parallel processes, then TIMING_TESTS one at a time;
              # no GUI; skips the load tests
@@ -169,7 +176,9 @@ make format  # swift-format (Apple's, from Xcode) rewrites the Swift files in pl
 make lint    # swift-format lint --strict, the names check, the document links,
              # the load-test list: fails on any finding
 make docs    # writes docs/user/shortcuts.md from the app's menu table
-make check   # lint + gen + build + test   ← definition of "it works"
+make strings         # adds new string keys to the String Catalogs (after a build)
+make strings-check   # every translation complete, placeholders kept, labels fit
+make check   # lint + gen + build + strings-check + test   ← definition of "it works"
 make check SERIAL=1   # test classes one at a time (default: parallel processes, ~2× faster)
 ```
 
@@ -182,6 +191,9 @@ make check SERIAL=1   # test classes one at a time (default: parallel processes,
   is needed to build.
 - The app is **NOT sandboxed** during development. Do not add sandbox
   entitlements.
+- The self-updater lives in `Sources/*/Update`. `make build SELF_UPDATE=0`
+  leaves those folders out; code elsewhere that needs it sits behind
+  `#if OCELOT_SELF_UPDATE`, and that build must keep compiling.
 - The closed Pro module lives in a separate, private repository. When it is
   checked out next to the core, the Makefile includes its `module.mk`,
   which adds it to the build; `PRO=0` leaves it out.
@@ -206,14 +218,14 @@ make check SERIAL=1   # test classes one at a time (default: parallel processes,
 Sources/
   App/         @main OcelotApp, AppCommands (menu bar), SessionCoordinator,
                CommandRegistry (all user-visible actions; menus render from it),
-               Scripting/ (AppleScript), Shortcuts
+               Scripting/ (AppleScript), Shortcuts, Update/
   Engine/      Foundation + UniformTypeIdentifiers (+ Compression, CommonCrypto, zlib,
                SQLite3 — see layer rules). No SwiftUI, no AppKit,
                no JavaScriptCore, no @MainActor UI types.
                FileItem, DirectoryLoader, SortSpec, NavigationHistory,
                FileOperations (copy/move/trash/rename), ConflictScanner,
                OperationEngine, UndoStack, DirectoryWatcher, SearchEngine,
-               KeepBothNamer, FSIdentity, Archive/, Remote/
+               KeepBothNamer, FSIdentity, Archive/, Remote/, Update/
     Extension/ Plugin-facing seams, pure data + protocols (PLUGINS.md §2):
                FileSystemProvider, LocalFileSystemProvider, ProviderRegistry,
                CommandDescriptor, AvailabilityRule, CommandContext,
@@ -231,7 +243,7 @@ Sources/
   Features/    SwiftUI views + @MainActor @Observable view-models:
                Browser/ (PaneModel, PaneView, FileListView, FileGridView, GalleryView)
                Sidebar/  Breadcrumb/  Tabs/  Operations/  Search/  InfoPanel/  Settings/
-               Servers/  NewDocument/
+               Servers/  NewDocument/  BatchRename/  Update/  About/  Access/
   Support/     Formatters, small extensions
 Tests/
   EngineTests/     XCTest. Compiled together with Sources/Engine into a standalone
@@ -375,9 +387,12 @@ Layer rules:
   Desktop/Documents/Downloads. Show a friendly "No access" pane state with
   an "Open System Settings" hint. Never retry in a loop.
 - **Progress for copy:** Foundation gives no byte-level progress for
-  `copyItem`. The app counts items (pre-scan) and reports per-item
-  progress. Byte-level progress is a deferred feature — do not attempt
-  `copyfile()` callbacks unless asked.
+  `copyItem`. Files are copied by `FileCopier` (`copyfile(3)` with its
+  status callback): bytes reach the progress bar at most every 200 ms,
+  and Cancel stops inside a file. A clone on the same APFS volume
+  finishes at once and reports nothing. Folders are walked by the caller;
+  a package going to another volume is one recursive `copyfile` with the
+  same callback (`FileCopier+Packages`).
 - **KeepBoth naming:** `name 2.ext`, `name 3.ext`, … (folder: `name 2`), the
   system's own style. Implemented once in `KeepBothNamer`, covered by
   tests, reused everywhere (paste, conflicts, undo collisions).

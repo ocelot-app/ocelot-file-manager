@@ -67,7 +67,9 @@ over a downgrade to http.
 
 ## Browsing a server
 
-A server browses like a folder. Quick Look and Open download the file;
+A server browses like a folder. Quick Look and Open download the file
+(what happens when the opened copy is edited is described under
+[Editing a file opened from a server](#editing-a-file-opened-from-a-server));
 copying to and from a local folder uploads and downloads with progress;
 rename and move within the server are one Undo step each; New Folder and
 New Document work; search narrows the folder by name. Large downloads go to
@@ -83,6 +85,72 @@ A server may also keep apart two names that a Mac stores as one, such as
 `Report.pdf` and `report.pdf`. Copying such a folder to your Mac brings
 both: the second one gets a free name (`report 2.pdf`), and a notice above
 the tabs says which items were copied under new names.
+
+## Editing a file opened from a server
+
+Open hands another app a copy of the server's file, kept on your Mac.
+Saving in that app changes the copy, not the file on the server. Ocelot
+watches the copy and never sends or drops a change without your word:
+
+- **A save is listed, not uploaded.** A couple of seconds after the app
+  has saved, the window **Changes to Upload** opens with the file in it.
+  The server gets the change when you click **Upload** (or **Upload All**).
+  Window ▸ Changes to Upload opens the same list at any time.
+- **Upload changes without asking.** With this checkbox (in the window and
+  in Settings ▸ General) every save goes to the server right away and a
+  notice above the tabs says so. The question still comes when the file on
+  the server has changed.
+- **The server's version is checked first.** Before an upload Ocelot asks
+  the server what version of the file it has and compares it with the one
+  you opened. When someone else changed the file meanwhile, nothing is
+  sent, and the row offers **Replace** (your version takes the file's
+  place) or **Upload as Copy** (your version goes beside it under a free
+  name such as `report 2.txt`; the server's file stays). Where the server
+  supports it, the upload itself carries the condition "only if the file is
+  still that version", so a change made in the last moment is refused by
+  the server and shown the same way.
+- **A file that is gone** from the server is put back by Upload as a new
+  file, and only if nothing else has appeared under its name.
+- **After an upload** the size the server reports is compared with what
+  was sent; a difference is reported in the row.
+- **A changed copy is never deleted by Ocelot.** A failed upload (no
+  connection, no space, no permission) leaves it listed with the reason
+  and **Try Again**. To give the changes up, choose **Move Changed Copy to
+  Trash** from the row's menu: the copy goes to the Trash, the server's
+  file is left alone.
+- **Opening the file again** while its changes are not on the server opens
+  your changed copy, not a new download, and shows the list.
+- **Quitting** with changes that were not uploaded asks first (Review
+  Changes… or Quit Anyway). The copies stay, and the next launch lists
+  them again, as it does changes saved while Ocelot was not running.
+
+The copies live in `~/Library/Application Support/OcelotFM/ServerFiles`.
+One that was not changed is removed a day after it was last opened; one
+with changes stays until it is uploaded or moved to the Trash.
+
+What this does not cover:
+
+- **How sure the version check is depends on the server.** Versions are
+  compared by the server's version tag (ETag); a server that sends none is
+  compared by size and modification date; a server that reports none of
+  the three gives nothing to compare, and Upload replaces the file. A
+  server that does not support conditional uploads is protected only by
+  the check just before the upload: a change made by someone else in that
+  instant would be replaced.
+- **Only the opened file is watched.** Other files an app saves next to
+  the copy (exports, linked files) are not uploaded. They are not deleted
+  either: when the copy is cleaned up, a folder that holds anything else
+  goes to the Trash.
+- **Ocelot has to be running** to notice a save and to upload. An app that
+  saves by itself (autosave) makes every save a new change; with "Upload
+  changes without asking" each of them is uploaded.
+- **Only Open keeps track.** Quick Look shows a read-only copy, so that an
+  edit made there is refused by the app instead of being lost. A file
+  copied or dragged from a server to a folder or another app is your own
+  copy; changes to it are not offered for upload.
+- **Mounted shares** (SMB, NFS, AFP, and WebDAV mounted by macOS) are
+  disks to every app: apps save straight to the server and none of this
+  applies.
 
 ## Live updates
 

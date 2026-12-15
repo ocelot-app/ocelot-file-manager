@@ -78,11 +78,22 @@ reverses the letters after it, so that "photo‮gpj.app" would read as
 "photo.jpg" elsewhere. The app shows the real order. Treat such a file with
 care: the trick is used to make a program pass for a document.
 
+## A file edited from a server did not change on the server
+
+An app that opens a file from a WebDAV or S3 server saves into a copy on
+your Mac. The change is uploaded when you say so in Window ▸ Changes to
+Upload, or by itself with Settings ▸ General ▸ "Upload changes to server
+files without asking". A changed copy is kept until it is uploaded or you
+move it to the Trash there, across quits and restarts. See
+[Editing a file opened from a server](network.md#editing-a-file-opened-from-a-server).
+
 ## Starting fresh
 
 Quit the app, then remove its data folder
 `~/Library/Application Support/OcelotFM` (plugins, templates, the
-per-folder views and saved servers live there) and its cache under
+per-folder views, saved servers and, in `ServerFiles`, copies of server
+files with changes that were not uploaded live there: look in Window ▸
+Changes to Upload first) and its cache under
 `~/Library/Caches`. Settings, favorites and the saved session are in the
 app's preferences; saved passwords stay in the Keychain as items named
 "Ocelot — <server>" until you delete them in Keychain Access.

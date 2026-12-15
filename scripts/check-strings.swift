@@ -1,5 +1,5 @@
 // Checks the String Catalogs (`make strings-check`, part of `make check`):
-//   xcrun swift scripts/check-strings.swift [--strict] [--verbose] OBJECTS_DIR CATALOG...
+//   xcrun swift scripts/check-strings.swift [--strict] OBJECTS_DIR CATALOG...
 // 1. Structure: plural keys carry the categories the language needs, and the
 //    placeholders (%@, %lld, %1$@) match the English in number and type — a
 //    mismatch garbles the text or crashes at run time. Keys not yet
@@ -8,9 +8,9 @@
 //    block a contribution.
 // 2. Width: translations are measured in the system font, no window and no
 //    screenshot, against the room of the controls that do not grow with
-//    their text (`fixedControls`, `fixedFiles`). With --verbose, any other
-//    short label more than `growthLimit` × the English is listed as a hint:
-//    menus and stacks grow with it, so it is rarely a problem.
+//    their text (`fixedControls`, `fixedFiles`). Every other short label
+//    (a menu item, a button, a title) may take `labelGrowth` × the English
+//    or `labelRoom` points, whichever is more (CLAUDE.md rule 7).
 // Prints only the problems, one line each; exit 1 if there is any.
 import AppKit
 
@@ -68,12 +68,16 @@ let fixedFiles: [String: (fontSize: CGFloat, room: CGFloat, padding: CGFloat)] =
   "ToolbarControls.swift": (11, 96, 0),
 ]
 
-/// Only a label this much wider than the English is likely to push something out.
-let growthLimit: CGFloat = 2.0
-/// Below this many extra points a longer word is not a layout problem.
-let slackPoints: CGFloat = 50
+/// How far a short label may outgrow the English, taken from the system's own
+/// translations: 99 % of the menu and button labels of the system file
+/// manager and AppKit stay within 1.7 × or 220 pt in the languages we ship.
+/// Past that a label widens its menu or sheet for every other item.
+let labelGrowth: CGFloat = 1.7
+/// Room any short label may take whatever the English: short English words
+/// ("Go Up", "Retry") have no shorter equal in most languages.
+let labelRoom: CGFloat = 220
 /// A control's label has a few words and no full stop; a sentence wraps.
-let labelWords = 4
+let labelWords = 5
 
 let pluralCategories: [String: [String]] = [
   "uk": ["few", "many", "one", "other"], "ru": ["few", "many", "one", "other"],
@@ -83,18 +87,15 @@ let pluralCategories: [String: [String]] = [
 let defaultCategories = ["one", "other"]
 
 var problems: [String] = []
-var hints: [String] = []
 var untranslated: [String: Int] = [:]
 var args = CommandLine.arguments.dropFirst()
 var strict = false
-var verbose = false
 while let flag = args.first, flag.hasPrefix("--") {
   strict = strict || flag == "--strict"
-  verbose = verbose || flag == "--verbose"
   args = args.dropFirst()
 }
 guard let objects = args.first, args.count >= 2 else {
-  print("usage: check-strings.swift [--strict] [--verbose] OBJECTS_DIR CATALOG...")
+  print("usage: check-strings.swift [--strict] OBJECTS_DIR CATALOG...")
   exit(2)
 }
 
@@ -266,18 +267,15 @@ for (lang, keys) in texts.sorted(by: { $0.key < $1.key }) {
       }
       continue
     }
-    let base = width(source, NSFont.systemFontSize)
-    for text in Set(forms) {
-      let points = width(text, NSFont.systemFontSize)
-      if points > base * growthLimit && points - base > slackPoints {
-        hints.append("\(lang): \(Int(points)) pt vs English \(Int(base)) pt (\(file ?? "?")): \(text)")
-      }
+    let allowed = max(width(source, NSFont.systemFontSize) * labelGrowth, labelRoom)
+    for text in Set(forms) where width(text, NSFont.systemFontSize) > allowed {
+      let points = Int(width(text, NSFont.systemFontSize))
+      problems.append("\(lang): \(points) of \(Int(allowed)) pt (\(file ?? "?")): \(source) → \(text)")
     }
   }
 }
 
 for line in problems { print(line) }
-if verbose { for line in hints { print("hint: " + line) } }
 if !strict {
   for (lang, count) in untranslated.sorted(by: { $0.key < $1.key }) {
     print("\(lang): \(count) keys not translated yet (a release runs with --strict)")

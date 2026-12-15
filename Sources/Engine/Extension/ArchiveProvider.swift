@@ -143,7 +143,13 @@ public struct ArchiveProvider: FileSystemProvider {
 
   /// Total uncompressed bytes the given URLs would extract (for the "> 1 GB" confirmation).
   public func extractionSize(of urls: [URL]) async throws -> Int64 {
-    var total: Int64 = 0
+    try await extractionNeed(of: urls).bytes
+  }
+
+  /// What extracting `urls` writes: file sizes and every file and folder,
+  /// for `SpaceCheck`.
+  public func extractionNeed(of urls: [URL]) async throws -> SpaceNeed {
+    var total = SpaceNeed()
     for url in urls {
       let loc = try Self.location(url)
       let opened = try await open(loc.archiveFile)
@@ -155,8 +161,7 @@ public struct ArchiveProvider: FileSystemProvider {
       } else {
         continue
       }
-      let (sum, overflowed) = total.addingReportingOverflow(ArchiveEntry.totalFileSize(of: members))
-      total = overflowed ? Int64.max : sum
+      total += SpaceNeed(bytes: ArchiveEntry.totalFileSize(of: members), items: members.count)
     }
     return total
   }

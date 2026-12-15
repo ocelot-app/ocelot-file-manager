@@ -15,13 +15,14 @@ The name is a backronym: **O**celot **C**an **E**xplore **L**ocal &
 **O**nline **T**rees.
 
 Status: public beta. Download the signed and notarized disk image from
-[Releases](https://github.com/ocelot-app/ocelot-file-manager/releases), or build it yourself (below).
+[getocelot.app](https://getocelot.app/#downloads), or build it yourself
+(below).
 
 ## What it does
 
 **Browsing.** One sidebar tree: Favorites (your bookmarks), Home, the
 startup disk, cloud folders, external disks, Recents, Shared, AirDrop,
-Network, Tags and the Bin. Tabs with drag reorder; one or two panels; a
+Network, Tags and the Bin. Tabs with drag reorder; a
 path bar you can click or type into; Back, Forward and Up. Each folder
 remembers its own view: list, icons in three sizes or a gallery, with its
 sorting and columns. Folder sizes are measured in the background and kept
@@ -53,8 +54,8 @@ password-protected zips. Compress makes zip archives.
 
 **Network.** Nearby computers and their shares in the sidebar; Connect to
 Server (⌘K) mounts SMB, AFP, NFS and WebDAV shares. Slow or vanished
-servers never freeze the window. Built-in WebDAV and S3 clients, in every
-edition, keep saved servers in the sidebar and passwords in the Keychain.
+servers never freeze the window. Built-in WebDAV and S3 clients keep saved
+servers in the sidebar and passwords in the Keychain.
 Share Screen opens the system's Screen Sharing for a Mac in the list.
 
 **Other apps.** "Open in Ocelot" and "Reveal in Ocelot" in the Services
@@ -86,18 +87,16 @@ browser data and other plugins' folders.
 - [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md),
   [SECURITY.md](SECURITY.md).
 
-## Editions
+## Support
 
-- **Lite** is the open-source core: everything above.
-- **Pro** is a closed module compiled into the same app: two panels per
-  tab, Compare with Other Pane, the Shelf, editing access control lists in
-  Sharing & Permissions, Find Duplicates and Sync Folders. The network
-  clients are in every edition.
-
-The beta is a direct download of Lite; Pro and a Mac App Store edition
-come later. Each major version receives security fixes for at least two years
-after its release, free of charge, whether you bought it or built it from
+Each major version receives security fixes for at least two years after
+its release, free of charge, whether you bought it or built it from
 source ([SECURITY.md](SECURITY.md)).
+
+Keep a current backup of anything you cannot afford to lose. Most
+operations can be undone, but Delete Permanently, emptying the Trash and
+changes on a server cannot, and the app comes without warranty (see
+[License](#license)).
 
 ## Building
 

@@ -45,7 +45,7 @@ extension PaneModel {
   }
 
   private func didCreate(_ url: URL, title: String) async {
-    undo.register(.create(title: title, [.of(url)]))
+    undo.register(.create(title: title, [.disposable(url)]))
     await reloadAndWait()
     selectNewItem(url.path)
   }

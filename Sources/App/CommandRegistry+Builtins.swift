@@ -364,10 +364,11 @@ extension CommandRegistry {
 
   }
 
-  /// Delete (Shift makes it permanent: the menu builder swaps them) and Rename.
+  /// Move to Trash (Shift makes it Delete Permanently: the menu builder swaps them)
+  /// and Rename. The title names where the items go, so no one reads "Delete" as gone.
   private func registerDestructive() {
     register(
-      Self.contextMenu(.moveToTrash, "Delete", .destructive, Rule.atLeastOne),
+      Self.contextMenu(.moveToTrash, "Move to Trash", .destructive, Rule.atLeastOne),
       applicable: Self.onDisk,
       enabled: Self.ready
     ) { _, pane in pane.requestTrash() }

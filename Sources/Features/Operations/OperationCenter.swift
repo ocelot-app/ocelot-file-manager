@@ -25,6 +25,38 @@ struct PendingOperation: Identifiable {
   }
 }
 
+/// Replace on a volume without a Trash: the item there would be gone for
+/// good, so the user is asked once for all such items of the run.
+struct PermanentReplaceQuestion: Identifiable {
+  let id = UUID()
+  let names: [String]
+  private let gate = OneShotGate()
+  private let callback: (Bool) -> Void
+
+  init(names: [String], answer: @escaping (Bool) -> Void) {
+    self.names = names
+    self.callback = answer
+  }
+
+  func answer(_ replace: Bool) {
+    guard gate.claim() else { return }
+    callback(replace)
+  }
+
+  var message: String {
+    if names.count == 1, let name = names.first {
+      return String(
+        localized:
+          "“\(NameDirection.isolated(name))” is on a volume without a Trash. Replace it anyway? The item there will be deleted permanently."
+      )
+    }
+    return String(
+      localized:
+        "\(names.count) items are on a volume without a Trash. Replace them anyway? The items there will be deleted permanently."
+    )
+  }
+}
+
 /// One operation at a time: scan → (sheet) → execute → undo → reload.
 /// A copy or move asked for meanwhile waits its turn (OperationCenter+Queue);
 /// other operations are refused while the slot is taken.
@@ -46,8 +78,11 @@ final class OperationCenter {
   @ObservationIgnored private(set) var runGeneration = 0
   private(set) var runningTitle = ""
   var pending: PendingOperation?
+  var pendingPermanentReplace: PermanentReplaceQuestion?
   /// What the alert says when an operation was refused or failed.
   var alertMessage: String?
+  /// How much room a destination has; tests swap in their own answers.
+  var volumeSpace = VolumeSpace.system
   /// Directories whose listings changed — wired by the App to pane reloads.
   var onDidChange: ((Set<URL>) -> Void)?
   /// An operation is starting — background disk work (folder sizes) yields.
@@ -91,6 +126,12 @@ final class OperationCenter {
     pending = nil
   }
 
+  /// The same for the permanent-replace question: no answer is No.
+  func answerPermanentReplace(_ replace: Bool) {
+    pendingPermanentReplace?.answer(replace)
+    pendingPermanentReplace = nil
+  }
+
   /// Entry point for paste and drops. Returns when the operation finished.
   /// `undoPrelude` is what made the operation possible (unlocking locked
   /// items): it undoes together with the transfer.
@@ -119,9 +160,18 @@ final class OperationCenter {
       alertMessage = Self.describe(rejected: plan.rejected)
     }
     guard !plan.isEmpty else { return nil }
+    if let shortfall = await Self.spaceShortfall(plan, resolutions: resolutions, space: volumeSpace)
+    {
+      alertMessage = shortfall.message
+      return nil
+    }
     do {
       let record = try await execute(plan, resolutions: resolutions, mergePolicy: mergePolicy)
+      // Asked before the report: one alert at a time.
+      let waiting = record.cancelled ? [] : record.awaitingPermanentReplace
+      let agreed = waiting.isEmpty ? false : await askToReplaceWithoutTrash(waiting)
       finished(record, of: plan, kind: kind, undoPrelude: undoPrelude)
+      if agreed { try await replaceWithoutTrash(waiting, of: plan) }
       return record
     } catch {
       alertMessage = String(localized: "\(kind.title) failed: \(ErrorText.message(for: error))")
@@ -130,17 +180,54 @@ final class OperationCenter {
     }
   }
 
+  /// Nil when the destination has room for what the plan writes, or does
+  /// not say how much it has. Asked after the conflicts were answered: a
+  /// skipped item writes nothing.
+  private static func spaceShortfall(
+    _ plan: OperationPlan, resolutions: [Conflict.ID: Resolution], space: VolumeSpace
+  ) async -> SpaceShortfall? {
+    await Task.detached(priority: .userInitiated) {
+      let need = SpaceCheck.need(
+        of: plan, resolutions: resolutions, destinationClones: space.clones(plan.destination))
+      return SpaceCheck.shortfall(of: need, onVolumeOf: plan.destination, space: space)
+    }.value
+  }
+
+  /// The Replaces the run held back because their items have no Trash: one
+  /// question for all of them.
+  private func askToReplaceWithoutTrash(_ conflicts: [Conflict]) async -> Bool {
+    let names = conflicts.map { $0.destination.lastPathComponent }
+    return await withCheckedContinuation { continuation in
+      pendingPermanentReplace = PermanentReplaceQuestion(names: names) { replace in
+        continuation.resume(returning: replace)
+      }
+    }
+  }
+
+  /// Runs them again with permanent deletion, as an Undo step of their own.
+  /// The engine checks again that each item is still the one the sheet showed.
+  private func replaceWithoutTrash(_ conflicts: [Conflict], of plan: OperationPlan) async throws {
+    let retry = plan.replacing(conflicts)
+    let resolutions = Dictionary(
+      conflicts.map { ($0.id, Resolution.replace) }, uniquingKeysWith: { first, _ in first })
+    let record = try await execute(
+      retry, resolutions: resolutions, mergePolicy: .skip, replacesWithoutTrash: true)
+    finished(record, of: retry, kind: plan.kind, undoPrelude: nil, addsToReport: true)
+  }
+
   /// Off the main actor; Cancel in the status bar cancels this task.
   private func execute(
     _ plan: OperationPlan, resolutions: [Conflict.ID: Resolution],
-    mergePolicy: Resolution
+    mergePolicy: Resolution, replacesWithoutTrash: Bool = false
   ) async throws -> CompletedRecord {
     let engine = self.engine
     let center = self
     let generation = runGeneration
     let work = Task.detached(priority: .userInitiated) { () throws -> CompletedRecord in
-      try await engine.execute(plan: plan, resolutions: resolutions, mergePolicy: mergePolicy) {
-        update in
+      try await engine.execute(
+        plan: plan, resolutions: resolutions, mergePolicy: mergePolicy,
+        replacesWithoutTrash: replacesWithoutTrash
+      ) { update in
         // Hops land late; one from a finished run must not show over the next.
         Task { @MainActor in
           guard center.runGeneration == generation else { return }
@@ -155,7 +242,8 @@ final class OperationCenter {
 
   /// Undo, reloads of every folder that changed, and the report of what did not happen.
   private func finished(
-    _ record: CompletedRecord, of plan: OperationPlan, kind: OperationKind, undoPrelude: FileOp?
+    _ record: CompletedRecord, of plan: OperationPlan, kind: OperationKind, undoPrelude: FileOp?,
+    addsToReport: Bool = false
   ) {
     if let op = record.undoOperation {
       undo.register(PaneModel.compose(undoPrelude, op, title: kind.title))
@@ -168,7 +256,13 @@ final class OperationCenter {
       (record.trashed + record.trashedSources).map { $0.original.deletingLastPathComponent() })
     onDidChange?(dirs)
     if !record.failures.isEmpty || !plan.rejected.isEmpty {
-      alertMessage = Self.describe(rejected: plan.rejected + record.failures)
+      let report = Self.describe(rejected: plan.rejected + record.failures)
+      // A second pass (Replace without a Trash) adds to the first one's report.
+      if addsToReport, let earlier = alertMessage {
+        alertMessage = "\(earlier)\n\n\(report)"
+      } else {
+        alertMessage = report
+      }
     }
   }
 

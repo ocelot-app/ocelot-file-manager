@@ -190,7 +190,7 @@ extension PaneModel {
           let operations = FileOperations()
           return try sources.map { try make(operations, $0) }
         }.value
-        self.undo.register(.create(title: title, created.map(CreatedRecord.of)))
+        self.undo.register(.create(title: title, created.map(CreatedRecord.disposable)))
         guard self.currentURL == folder.standardizedFileURL else { return }
         await self.reloadAndWait()
         self.selection = Set(created.map(\.path))

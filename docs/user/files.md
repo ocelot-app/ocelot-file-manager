@@ -8,6 +8,9 @@ works between panes, tabs, the sidebar and other apps: a drag within one
 disk moves the items, a drag to another disk copies them, and ⌥⌘-drag makes
 an alias. A move to another disk is a full copy followed by the removal of
 the original; if the copy fails or you cancel, the original stays untouched.
+Before an original goes, its copy is checked to be there with the same
+size; a file whose copy does not match stays where it was, and you are
+told how many stayed. So does a file another app changed during the move.
 
 Every operation shows its progress in the status bar with a Cancel button.
 A copy counts items, not bytes, so a few large files move the bar in steps.
@@ -39,6 +42,13 @@ toolbar.
 Some things have no Undo: Delete Permanently, a deletion on a volume without
 a Trash, and, on servers browsed through the app's own clients, a delete, an
 upload or a copy.
+
+Undoing a copy, a paste, a duplicate, a new archive or an extraction moves
+what it made to the Trash, and the window says so: anything you added to it
+since is there too. A new folder, document or link that you have not
+touched since (an empty folder, a document not edited) is deleted outright
+instead, with no note, and with nothing to redo. On a disk without a Trash
+only those untouched ones can be undone; anything else stays where it is.
 
 Undo is unavailable while an operation runs, and a second operation started
 while one runs is refused with a message. Undo of a move leaves alone a file
@@ -126,6 +136,14 @@ File ▸ Duplicate (⌘D) copies the selection beside the original.
 to the Trash?") until you tick "Do not ask again"; Settings ▸ General ▸ "Ask
 before moving items to the Trash" brings the question back. Dropping items
 on the Bin in the sidebar does not ask. Undo brings the items back.
+
+Some folders never go: the root of a disk, the system's own folders
+(Applications, Library, System, Users and the rest at the top of the
+startup disk), your home folder and the folders macOS makes in it
+(Desktop, Documents, Downloads, Library, Movies, Music, Pictures, Public).
+Moving one to the Trash, deleting, cutting, moving or renaming it is
+refused at once, before any question; what is inside them is yours to
+change. Copying them is allowed.
 
 ⇧⌘⌫ (File ▸ Delete Permanently…) always asks and cannot be undone. A volume
 without a Trash of its own, such as some network shares, offers the

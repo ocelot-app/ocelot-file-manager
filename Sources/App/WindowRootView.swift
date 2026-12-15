@@ -16,6 +16,28 @@ final class WindowOpener {
   var openRequest: ((WindowRequest) -> Void)?
   var openWhatsNew: (() -> Void)?
   var openWelcome: (() -> Void)?
+  /// The list of server files with changes to upload. Asked for before the
+  /// scene installed the action (a launch that finds such files), it opens
+  /// as soon as the action is there.
+  var openServerChanges: (() -> Void)? {
+    didSet {
+      guard serverChangesWanted, let openServerChanges else { return }
+      serverChangesWanted = false
+      openServerChanges()
+    }
+  }
+  private var serverChangesWanted = false
+
+  func showServerChanges() {
+    guard let openServerChanges else {
+      serverChangesWanted = true
+      return
+    }
+    openServerChanges()
+  }
+  /// Set by a build that updates itself; without it "Check for Updates…"
+  /// opens the releases page.
+  var checkForUpdates: (() -> Void)?
 
   func open(_ folder: URL, selecting itemIDs: Set<FileItem.ID> = []) {
     openRequest?(WindowRequest(folder: folder, selection: itemIDs))
@@ -37,6 +59,7 @@ struct AppServices {
   let assistantAccess: AIAssistantAccess
   let diskAccess: DiskAccessMonitor
   let welcome: WelcomeGate
+  let remoteEdits: RemoteEdits
 
   @MainActor
   func makePane(at url: URL) -> PaneModel {
@@ -44,6 +67,7 @@ struct AppServices {
     pane.plugins = plugins
     pane.folderSizes = folderSizes
     pane.folderViews = folderViews
+    pane.remoteEdits = remoteEdits
     panes.register(pane)
     return pane
   }

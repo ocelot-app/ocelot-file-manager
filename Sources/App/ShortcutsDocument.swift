@@ -40,7 +40,7 @@ enum ShortcutsDocument {
     ("Open the selection", "Return, ⌘↓"),
     ("Quick Look", "Space"),
     ("Rename", "F2, or a second click on the name of a selected item; several items: Batch Rename"),
-    ("Delete", "⌫ (with nothing selected, ⌫ goes Back)"),
+    ("Move to Trash", "⌫ (with nothing selected, ⌫ goes Back)"),
     ("Delete Permanently", "⇧⌫"),
     ("Back / Forward", "⌘← / ⌘→"),
     ("Redo", "⌘Y"),

@@ -37,6 +37,9 @@ public struct CompletedRecord: Sendable, Equatable {
   public private(set) var trashedSources: [TrashRecord] = []
   public var skipped: [URL] = []
   public var failures: [Rejection] = []
+  /// Replaces not done: the item there is on a volume without a Trash.
+  /// Untouched, both of them; the caller asks before deleting permanently.
+  public var awaitingPermanentReplace: [Conflict] = []
   public var cancelled = false
   /// Every change in the order it was made, runs of one kind merged.
   public private(set) var journal: [FileOp] = []

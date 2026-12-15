@@ -36,8 +36,11 @@ targets:
     # A closed module joins the build through the Makefile (`make … PRO=0`
     # leaves it out); without one the path points at nothing and `optional`
     # skips it.
+    # The updater's folders (Sources/*/Update) stay out when the Makefile says
+    # so (`make … SELF_UPDATE=0`); the pattern then names them, otherwise nothing.
     sources:
-      - Sources
+      - path: Sources
+        excludes: ["${OCELOT_UPDATE_EXCLUDES}"]
       # Language logos for file-type icons: MIT art, see Resources/FileIcons/SOURCE.md.
       - path: Resources/FileIcons/FileIcons.xcassets
       - path: ACKNOWLEDGEMENTS.md
@@ -91,7 +94,7 @@ targets:
         NSAppleScriptEnabled: true
         OSAScriptingDefinition: Ocelot.sdef
         LSApplicationCategoryType: public.app-category.utilities
-        NSHumanReadableCopyright: Copyright © 2026 Oleksandr Stepanov
+        NSHumanReadableCopyright: Copyright © 2026 Oleksandr Stepanov 🇺🇦
         NSPrincipalClass: NSApplication
         NSHighResolutionCapable: true
         # Connect to Server ▸ Nearby and Network: macOS 15+
@@ -149,7 +152,8 @@ targets:
         GENERATE_INFOPLIST_FILE: "NO"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # OCELOT_PRO only while the module is compiled in; the core's single use is OcelotApp.swift.
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ${OCELOT_PRO_FLAG}"
+        # OCELOT_SELF_UPDATE while the updater is (the Makefile's SELF_UPDATE).
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ${OCELOT_PRO_FLAG} ${OCELOT_UPDATE_FLAG}"
       configs:
         Release:
           ENABLE_HARDENED_RUNTIME: "YES"
@@ -217,7 +221,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.getocelot.OcelotFM.featurestests
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ${OCELOT_PRO_FLAG}"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ${OCELOT_PRO_FLAG} ${OCELOT_UPDATE_FLAG}"
 schemes:
   Ocelot:
     build:

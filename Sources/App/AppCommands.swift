@@ -81,6 +81,8 @@ struct AppCommands: Commands {
       tabItem(.duplicateTab)
       tabItem(.closeOtherTabs)
       Divider()
+      appItem(.serverChanges)
+      Divider()
     }
   }
 

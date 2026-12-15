@@ -72,6 +72,20 @@ struct ContentView: View {
       ConflictSheetView(pending: pending)
         .interactiveDismissDisabled()
     }
+    .alert(
+      "Replace Without the Trash?",
+      isPresented: Binding(
+        get: { model.operations.pendingPermanentReplace != nil },
+        set: { if !$0 { model.operations.answerPermanentReplace(false) } }),
+      presenting: model.operations.pendingPermanentReplace
+    ) { _ in
+      Button("Replace", role: .destructive) { model.operations.answerPermanentReplace(true) }
+      // Without a Trash the replaced item is gone for good: Return keeps it.
+      Button("Cancel", role: .cancel) { model.operations.answerPermanentReplace(false) }
+        .keyboardShortcut(.defaultAction)
+    } message: { question in
+      Text(question.message)
+    }
     // App-wide reports are presented once per window, not once per pane.
     .alert(
       "Transfer Report",

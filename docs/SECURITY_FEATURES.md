@@ -100,13 +100,32 @@ AppleScript dictionary has no command that changes, moves or deletes files.
 | A drag from another app cannot pass for one from Ocelot itself. | `DragDropTests / testOnlyThisProcessesPayloadIsInternal`, `testAForeignProviderOfThePrivateTypeIsNotAnInternalDrop` |
 | The `ocelot` command-line tool installs only its own file and never replaces another one. | `CommandLineToolTests / testInstallWritesAnExecutableUpdatesItsOwnFileAndLeavesOthersAlone`, `testOnlyBundleIDCharactersReachTheScript` |
 
+## Updates
+
+The app replaces itself only with a version its developer published.
+
+| Protection | Test |
+|---|---|
+| The update information is accepted only with the developer's signature over exactly its bytes; a changed, foreign-signed, oversized or garbage file is refused before a field of it is used. | `UpdateFeedTests / testAChangedPayloadIsRefused`, `testAFeedSignedWithAnotherKeyIsRefused`, `testASignatureOfTheWrongLengthIsRefused`, `testAFileOverTheLimitIsRefusedBeforeItIsParsed`, `testGarbageIsNotAFeed` |
+| An older or equal version is never offered, even when signed. | `UpdatePipelineTests / testAnOlderVersionIsNeverOfferedEvenWhenSigned`, `testTheSameVersionIsNotAnUpdate` |
+| Update information for another app, another edition or a newer format is refused. | `UpdateFeedTests / testAFeedForAnotherAppEditionOrFormatIsRefused` |
+| Nothing is asked of, or followed to, an address outside the app's site. | `UpdateFeedTests / testAnArchiveOutsideTheSiteIsRefusedEvenWhenSigned`, `UpdateTransportTests / testAnAddressOutsideTheSiteIsNeverAsked`, `testARedirectLeavingTheSiteIsNotFollowed` |
+| The download must be exactly the file the signed information describes: a truncated, overlong or changed one is refused and removed. | `UpdateTransportTests / testADownloadCutShortIsRefusedAndRemoved`, `testADownloadLongerThanAnnouncedIsRefusedAndRemoved`, `UpdatePipelineTests / testAnArchiveThatIsNotTheSignedOneIsRefused` |
+| The archive must hold this app in the announced version and nothing else; a link in the app's place is refused. | `UpdatePackageTests / testAnArchiveWithAnythingBesideTheAppIsRefused`, `testALinkNamedLikeAnAppIsRefused`, `UpdatePipelineTests / testAnArchiveHoldingAnotherVersionThanAnnouncedIsRefused`, `testAnArchiveHoldingAnotherAppIsRefused` |
+| The new app must carry a valid code signature of the developer who signed the running copy, with Apple's notarization; a file changed or added after signing fails it. Checked again right before the app is replaced. | `UpdatePipelineTests / testAnAppSignedByAnotherDeveloperIsRefused`, `testASignatureThatNoLongerHoldsStopsTheInstall`, `testAnAppChangedWhileItWaitedIsNotInstalled`, `SystemCodeSignatureTests / testAFileChangedAfterSigningIsRefused`, `testAFileAddedAfterSigningIsRefused`, `UpdateModelTests / testAReleaseBuildRefusesAnAppWithoutTheDevelopersSignature` |
+| A copy not signed by the developer never installs an update and never checks by itself. | `UpdatePipelineTests / testACopyNotSignedByTheDeveloperDoesNotInstall`, `UpdateModelTests / testACopyBuiltFromSourceNeverAsksByItself` |
+| A failed or cancelled update changes nothing and leaves no download behind; the app is not replaced while files are being copied. | `UpdateModelTests / testCancellingMidDownloadReturnsToTheOfferAndLeavesNothingBehind`, `testADownloadThatFailsVerificationEndsInAMessageNotAnInstall`, `testRunningFileOperationsHoldTheInstallUntilTheUserAsksAgain`, `UpdatePackageTests / testAFailedExchangeLeavesTheInstalledAppAsItWas` |
+| The update check tells the site the versions of the app and of macOS, and nothing else. | `UpdateTransportTests / testTheRequestSaysOnlyTheAppAndSystemVersions`, `UpdateModelTests / testWithTheSwitchOffNothingIsAsked` |
+
 ## Privacy
 
-The app has no analytics and no network of its own: connections are made
-only to the servers and shares you name. This is checked in the source
-rather than by a test: the only code that opens connections is the WebDAV
-and S3 clients in `Sources/Engine/Remote`, and macOS itself when it mounts a
-share you asked for.
+The app has no analytics. By itself it makes one request: the daily check
+for a new version, described above and switched off in Settings; every
+other connection goes to the servers and shares you name. This is checked
+in the source rather than by a test: the only code that opens connections
+is the updater in `Sources/Engine/Update`, the WebDAV and S3 clients in
+`Sources/Engine/Remote`, and macOS itself when it mounts a share you asked
+for.
 
 ## How the code is reviewed
 

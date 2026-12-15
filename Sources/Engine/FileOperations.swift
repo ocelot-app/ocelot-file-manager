@@ -20,15 +20,40 @@ public struct TrashRecord: Hashable, Sendable {
 public struct CreatedRecord: Hashable, Sendable {
   public let url: URL
   public let fingerprint: FSIdentity.Fingerprint?
-  public init(url: URL, fingerprint: FSIdentity.Fingerprint?) {
+  /// Made from nothing (a new folder, a new document, a link): Undo deletes
+  /// it outright while it is still as made, since it holds nothing the user
+  /// could miss. A copy, an archive or an extraction never is: the original
+  /// may be gone since, and then it is the only one left.
+  public let isDisposable: Bool
+  public init(url: URL, fingerprint: FSIdentity.Fingerprint?, isDisposable: Bool = false) {
     self.url = url
     self.fingerprint = fingerprint
+    self.isDisposable = isDisposable
   }
   /// The item at `url` now. The URL is kept as given: `standardizedFileURL`
   /// rewrites a path differently while the item exists and after it is gone
   /// (`/private/var` → `/var`), so a record must never depend on it.
   public static func of(_ url: URL) -> CreatedRecord {
     CreatedRecord(url: url, fingerprint: FSIdentity.Fingerprint.of(url))
+  }
+
+  /// `of`, for an item made from nothing (`isDisposable`).
+  public static func disposable(_ url: URL) -> CreatedRecord {
+    CreatedRecord(url: url, fingerprint: FSIdentity.Fingerprint.of(url), isDisposable: true)
+  }
+
+  /// Disposable and still as made: a folder holding nothing but the system's
+  /// bookkeeping files, a file or link with the same size and date. One
+  /// listing of the folder itself, never a walk.
+  func isUntouched() -> Bool {
+    guard isDisposable, url.isFileURL, let fingerprint,
+      let current = FSIdentity.Fingerprint.of(url), fingerprint.matches(current)
+    else { return false }
+    guard fingerprint.isDirectory else { return true }
+    guard let names = try? FileManager.default.contentsOfDirectory(atPath: url.path) else {
+      return false
+    }
+    return names.allSatisfy(OperationEngine.shellNoise.contains)
   }
 }
 
@@ -64,6 +89,11 @@ public enum FileOperationError: Error, Equatable, Sendable {
   case partialMove(moved: [MoveRecord], failed: URL, reason: String)
   /// Moving a folder into itself or one of its descendants.
   case destinationInsideSource(URL)
+  /// A Trash folder itself (`TrashFolders`): never deleted, moved or renamed.
+  case trashFolder(URL)
+  /// A volume's root or a folder the system or the account needs
+  /// (`EssentialFolders`): never deleted, moved or renamed.
+  case essentialFolder(URL, EssentialFolders.Kind)
 }
 
 /// Rename and move on a remote server, so Undo can reverse them
@@ -112,6 +142,7 @@ public struct FileOperations: Sendable {
       guard let remote else { throw Self.noRemote }
       return try remote.rename(url, to: name)
     }
+    try EssentialFolders.refuse([url])
     // The caller's spelling stays in what is returned (it lands in records):
     // `standardizedFileURL` would drop `/private` only while the item exists.
     let source = url
@@ -149,6 +180,7 @@ public struct FileOperations: Sendable {
   /// An item on a volume without a Trash does not stop the others: it is
   /// left alone and named in `untrashable`, never deleted here.
   public func trash(_ urls: [URL]) throws -> [TrashRecord] {
+    try EssentialFolders.refuse(urls)
     var done: [TrashRecord] = []
     var untrashable: [URL] = []
     for url in urls {
@@ -232,6 +264,7 @@ public struct FileOperations: Sendable {
   }
 
   public func deletePermanently(_ urls: [URL]) throws {
+    try EssentialFolders.refuse(urls)
     for url in urls { try fm.removeItem(at: url) }
   }
 
@@ -297,6 +330,7 @@ public struct FileOperations: Sendable {
   /// Cross-volume moves go through `moveItem` (copy + delete) without progress;
   /// transfers the user starts go through OperationEngine, which reports it.
   public func move(_ sources: [URL], into dir: URL) throws -> [MoveRecord] {
+    try EssentialFolders.refuse(sources)
     var moved: [MoveRecord] = []
     for source in sources {
       do {
@@ -326,7 +360,20 @@ public struct FileOperations: Sendable {
       return String(localized: "“\(NameDirection.isolated(url.lastPathComponent))” already exists.")
     case .invalidName(let name):
       return String(localized: "“\(NameDirection.isolated(name))” is not a valid name.")
-    case .noTrashOnVolume, .untrashable: return String(localized: "This volume has no Trash.")
+    case .noTrashOnVolume, .untrashable:
+      return String(localized: "Here it can only be deleted immediately.")
+    case .trashFolder:
+      return String(localized: "The Trash itself can’t be deleted, moved or renamed.")
+    case .essentialFolder(let url, .system):
+      return String(
+        localized:
+          "“\(NameDirection.isolated(url.lastPathComponent))” can’t be modified or deleted because it’s required by macOS."
+      )
+    case .essentialFolder(let url, .volume):
+      return String(
+        localized:
+          "“\(NameDirection.isolated(url.lastPathComponent))” is a whole disk: what is on it can be deleted, the disk itself can’t."
+      )
     case .partialTrash(_, _, let reason), .partialCopy(_, _, let reason),
       .partialMove(_, _, let reason):
       return reason

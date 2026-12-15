@@ -17,6 +17,9 @@ final class ProExtensions {
   /// Lists of paths the module keeps with the session; set by the app before
   /// the module installs.
   var storage: (any ModuleListStorage)?
+  /// The edition's update feed: a build with the module must never take the
+  /// release without it, which would remove the module.
+  var updateChannel = "open"
   /// Run after files changed through Ocelot (an operation finished, an undo).
   @ObservationIgnored private(set) var fileChangeObservers: [() -> Void] = []
 

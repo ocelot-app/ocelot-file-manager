@@ -9,7 +9,7 @@ extension PaneModel {
   /// to Trash" do not ask: their target was chosen already.
   func requestTrash() {
     let targets = selectedItems
-    guard !targets.isEmpty else { return }
+    guard !targets.isEmpty, !refusesEssential(targets) else { return }
     if asksBeforeTrash() {
       pendingTrash = targets
     } else {
@@ -54,7 +54,7 @@ extension PaneModel {
           // A server: none of the items has a Trash.
           if let unlock { self.undo.register(unlock) }
           unlockRegistered = true
-          self.askToDeletePermanently(targets, message: Self.noTrashQuestion)
+          self.askToDeletePermanently(targets, message: Self.deletedImmediately(targets.count))
           return
         } catch FileOperationError.untrashable(let done, let items) {
           // The others went to the Trash; only these are asked about.
@@ -64,10 +64,10 @@ extension PaneModel {
           self.askToDeletePermanently(
             targets.filter { left.contains($0.url) },
             message: done.isEmpty
-              ? Self.noTrashQuestion
+              ? Self.deletedImmediately(items.count)
               : String(
                 localized:
-                  "The other items were moved to the Trash. These are on a volume that has no Trash. This cannot be undone."
+                  "The other items were moved to the Trash. These will be deleted immediately. You can’t undo this action."
               ))
           if done.isEmpty { return }
         } catch FileOperationError.partialTrash(let done, let failed, let reason) {
@@ -79,6 +79,16 @@ extension PaneModel {
         self.selection = []
       }
     }
+  }
+
+  /// True, with the reason in the alert, when `items` hold a folder the
+  /// system needs (`EssentialFolders`): refused at once, as the system file
+  /// manager does, rather than asked about and then refused.
+  func refusesEssential(_ items: [FileItem]) -> Bool {
+    let listed = items.map { (url: $0.url, isLink: $0.isSymlink) }
+    guard let refusal = EssentialFolders.listedRefusal(of: listed) else { return false }
+    alertMessage = ErrorText.message(for: refusal)
+    return true
   }
 
   /// Moves `urls` — files anywhere on local volumes, not only in this folder —
@@ -138,14 +148,19 @@ extension PaneModel {
     }
   }
 
-  private static var noTrashQuestion: String {
-    String(localized: "This volume has no Trash. Delete permanently? This cannot be undone.")
+  /// The system file manager's own words where an item can't go to the
+  /// Trash: what happens, not why (a "volume without a Trash" means nothing
+  /// to most people).
+  private static func deletedImmediately(_ count: Int) -> String {
+    count == 1
+      ? String(localized: "This item will be deleted immediately. You can’t undo this action.")
+      : String(localized: "\(count) items will be deleted immediately. You can’t undo this action.")
   }
 
   /// Shift+Delete / "Delete Permanently…": asks first, then `confirmPermanentDelete`.
   func requestPermanentDelete() {
     let targets = selectedItems
-    guard !targets.isEmpty else { return }
+    guard !targets.isEmpty, !refusesEssential(targets) else { return }
     askToDeletePermanently(targets, message: String(localized: "This cannot be undone."))
   }
 

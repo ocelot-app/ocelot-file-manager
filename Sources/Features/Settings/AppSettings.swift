@@ -96,6 +96,8 @@ enum AppSettings {
     static let backgroundFolderSizes = "backgroundFolderSizes"
     /// "Don't show this again" in the welcome window (Help ▸ Welcome to Ocelot still opens it).
     static let welcomeHidden = "welcomeHidden"
+    /// Changes saved into a file opened from a server go up without a question.
+    static let uploadsServerChanges = "uploadsServerChanges"
   }
 
   /// The domain every setting lives in: the app's standard one. A test harness
@@ -147,6 +149,12 @@ enum AppSettings {
   static var welcomeHidden: Bool {
     get { defaults.bool(forKey: Key.welcomeHidden) }
     set { defaults.set(newValue, forKey: Key.welcomeHidden) }
+  }
+
+  /// Off: the app asks before each upload of a file opened from a server.
+  static var uploadsServerChanges: Bool {
+    get { defaults.bool(forKey: Key.uploadsServerChanges) }
+    set { defaults.set(newValue, forKey: Key.uploadsServerChanges) }
   }
 
   /// Which files get Ocelot's type icons instead of the system's.

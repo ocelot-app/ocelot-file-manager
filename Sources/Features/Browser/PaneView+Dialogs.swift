@@ -70,7 +70,10 @@ struct PaneDialogs: ViewModifier {
         titleVisibility: .visible
       ) {
         Button("Delete Permanently", role: .destructive) { model.confirmPermanentDelete() }
+        // Nothing brings these items back, so Return must not be the way to lose them:
+        // deleting takes a click (or Tab and Space).
         Button("Cancel", role: .cancel) { model.pendingPermanentDelete = nil }
+          .keyboardShortcut(.defaultAction)
       } message: {
         Text(model.pendingDeleteMessage)
       }

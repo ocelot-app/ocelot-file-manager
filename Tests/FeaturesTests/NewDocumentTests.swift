@@ -51,14 +51,26 @@ final class NewDocumentTests: XCTestCase {
     )
   }
 
-  func testOneUndoMovesItToTheTrashAndRedoBringsItBack() async throws {
+  /// A new document nobody edited holds nothing to miss: Undo deletes it,
+  /// with nothing to redo. Once edited, Undo moves it to the Trash and Redo
+  /// brings it back.
+  func testUndoDeletesAnUneditedDocumentAndTrashesAnEditedOne() async throws {
     let pane = await pane()
-    pane.createNewDocument(.text)
-    let created = await waitForRename(in: pane, of: DocumentKind.text.defaultFileName)
-    XCTAssertTrue(created)
     let file = harness.root.appendingPathComponent(DocumentKind.text.defaultFileName)
+    pane.createNewDocument(.text)
+    var created = await waitForRename(in: pane, of: DocumentKind.text.defaultFileName)
+    XCTAssertTrue(created)
     XCTAssertEqual(
       harness.undo.undoMenuTitle, String(localized: "Undo \(String(localized: "New Document"))"))
+    await harness.undo.undo()
+    XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "deleted")
+    XCTAssertFalse(harness.undo.canRedo, "nothing in the Trash to bring back")
+
+    pane.cancelRename()
+    pane.createNewDocument(.text)
+    created = await waitForRename(in: pane, of: DocumentKind.text.defaultFileName)
+    XCTAssertTrue(created)
+    try Data("my notes".utf8).write(to: file)
     await harness.undo.undo()
     XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "undone into the Trash")
     await harness.undo.redo()  // restores it, so the Trash keeps nothing from this test
