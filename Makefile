@@ -1,0 +1,108 @@
+# Debug, or Release as it is distributed (project.yml): `make build CONFIG=Release`.
+CONFIG ?= Debug
+
+# A closed module joins the build when it is checked out beside the core, as
+# Pro/ or ../ocelot-pro: its module.mk, included at the end, names its sources
+# and adds its rules. `PRO=0` leaves the module out.
+PRO ?= 1
+PRO_DIR := $(firstword $(wildcard Pro ../ocelot-pro) Pro)
+export OCELOT_PRO_SOURCES := $(PRO_DIR)/none
+export OCELOT_PRO_TESTS := $(PRO_DIR)/none
+export OCELOT_PRO_FLAG :=
+
+# The app icon is the author's mark, not part of the open-source core: a
+# build from this repository shows the plain folder.
+export OCELOT_APP_ICON := Resources/AppIcon.icon
+# The changelog the app carries for What's New, a file at the root
+# (scripts/bundle-changelog.sh copies it into the bundle).
+export OCELOT_CHANGELOG ?= CHANGELOG.md
+
+DD := DerivedData
+# The bundle shows as "Ocelot File Manager"; the process is "OcelotFM" (another
+# app from the Mac App Store is called "Ocelot").
+APP = $(DD)/Build/Products/$(CONFIG)/Ocelot File Manager.app
+
+# Test classes run in parallel processes (about twice as fast). SERIAL=1 runs
+# them one at a time, for a timing-sensitive test that needs a quiet machine.
+SERIAL ?= 0
+ifeq ($(SERIAL),1)
+  PARALLEL_TESTS := NO
+else
+  PARALLEL_TESTS := YES
+endif
+
+# Style: Apple's swift-format on its default configuration (.swift-format),
+# from the Xcode toolchain. `make lint` fails on any finding.
+SWIFT_DIRS := $(wildcard Sources Tests Tools PluginSDK)
+
+.PHONY: gen build test test-highload run check clean format lint docs strings strings-check
+format:
+	xcrun swift-format format --in-place --recursive --parallel $(SWIFT_DIRS)
+lint:
+	xcrun swift-format lint --strict --recursive --parallel $(SWIFT_DIRS)
+	@scripts/names-check.py
+	@scripts/check-docs.py
+	@for class in $$(grep -rhoE 'class [A-Za-z]+LoadTests' Tests $(wildcard $(OCELOT_PRO_TESTS)) | cut -d' ' -f2); do \
+	  echo " $(HIGHLOAD_TESTS) " | grep -q "/$$class " || \
+	  { echo "lint: $$class is a load test missing from HIGHLOAD_TESTS in the Makefile"; exit 1; }; done
+gen:
+	xcodegen generate
+build: gen
+	xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -configuration $(CONFIG) -derivedDataPath $(DD) build
+	@# A rebuild changes files inside the bundle but not the bundle's own date, and
+	@# macOS keys its icon cache to that date: without this the Dock keeps an old icon.
+	@touch "$(APP)"
+# Classes that measure real delays (FSEvents latency, re-walk intervals): they
+# run one at a time after the parallel batch, on the same build, because a
+# machine busy with other test processes stretches every delay they measure.
+TIMING_TESTS := FeaturesTests/FileSystemEventsTests FeaturesTests/BusyFolderSizeTests \
+  FeaturesTests/FolderSizesTests FeaturesTests/FolderSizeFinishingTests \
+  FeaturesTests/FileGridViewClickTests PluginHostTests/ColumnRefreshWatchersTests
+# Load tests: speed at volume (thousands of files, time limits). They are
+# not part of `make test` / `make check`: they compete for the disk with the
+# parallel batch and say nothing about whether a feature works. Every class
+# named `…LoadTests` belongs here (`make lint` checks); `make test-highload` runs them.
+HIGHLOAD_TESTS := OcelotTests/EngineLoadTests FeaturesTests/PaneLoadTests
+XCB_TEST = xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -destination 'platform=macOS' -derivedDataPath $(DD)
+
+# The stamp marks the start, so the leftovers check sees only files this run wrote.
+test: gen
+	@mkdir -p $(DD) && touch $(DD)/.test-started
+	$(XCB_TEST) test -parallel-testing-enabled $(PARALLEL_TESTS) $(addprefix -skip-testing:,$(TIMING_TESTS) $(HIGHLOAD_TESTS))
+	$(XCB_TEST) test-without-building -parallel-testing-enabled NO $(addprefix -only-testing:,$(TIMING_TESTS))
+	scripts/check-test-leftovers.sh $(DD)/.test-started
+test-highload: gen
+	$(XCB_TEST) test -parallel-testing-enabled NO $(addprefix -only-testing:,$(HIGHLOAD_TESTS))
+# A running instance that does not quit would only be brought to the front
+# by `open`, and the old build tested by mistake: stop instead.
+run: build
+	-pkill -x OcelotFM
+	@i=0; while pgrep -x OcelotFM >/dev/null && [ $$i -lt 50 ]; do sleep 0.1; i=$$((i+1)); done
+	@if pgrep -x OcelotFM >/dev/null; then \
+	  echo "run: the running OcelotFM did not quit; quit it (Force Quit if needed), then make run again"; \
+	  exit 1; fi
+	open "$(APP)"
+check: lint build strings-check test
+# The user guide's shortcut page comes from the app's own menu table (a DEBUG
+# launch flag writes it); ShortcutsDocumentTests fails when the page is stale.
+docs: build
+	"$(APP)/Contents/MacOS/OcelotFM" -OcelotWriteShortcutsDoc docs/user/shortcuts.md
+# The String Catalogs follow the code: the compiler lists every localizable
+# string it finds, this writes new keys into the catalogs and marks removed
+# ones stale (docs/LOCALIZATION.md). Commit the catalogs it changes.
+OBJECTS = $(DD)/Build/Intermediates.noindex/Ocelot.build/$(CONFIG)/Ocelot.build/Objects-normal/$(shell uname -m)
+strings: build
+	scripts/sync-strings.sh "$(OBJECTS)" $(MODULE_CATALOG)
+# Every translation is complete, keeps its placeholders and fits its control
+# (scripts/check-strings.swift); reads the build's .stringsdata, so it runs after build.
+CATALOGS = Resources/Localizable.xcstrings Resources/InfoPlist.xcstrings $(MODULE_CATALOG)
+# STRICT=1 (a release) also fails on keys not translated yet.
+STRICT ?= 0
+strings-check:
+	scripts/sync-strings.sh --check "$(OBJECTS)"
+	xcrun swift scripts/check-strings.swift $(if $(filter 1,$(STRICT)),--strict) "$(OBJECTS)" $(CATALOGS)
+clean:
+	rm -rf DerivedData Ocelot.xcodeproj
+
+# The module's sources, its string table and rules of its own.
+-include $(PRO_DIR)/module.mk

@@ -1,0 +1,201 @@
+import Foundation
+
+/// Delete moves to the Trash (asking first if the user wants that); an
+/// item on a volume without a Trash, or Shift+Delete, asks about deleting
+/// permanently. Each goes through `performMutation`, one at a time.
+extension PaneModel {
+  /// Delete, ⌘⌫, the Delete command: asks first (`confirmTrash`) unless the
+  /// user turned that off. Dropping on the Trash and a broken link's "Move
+  /// to Trash" do not ask: their target was chosen already.
+  func requestTrash() {
+    let targets = selectedItems
+    guard !targets.isEmpty else { return }
+    if asksBeforeTrash() {
+      pendingTrash = targets
+    } else {
+      trash(targets)
+    }
+  }
+
+  func confirmTrash() {
+    guard let targets = pendingTrash else { return }
+    pendingTrash = nil
+    trash(targets)
+  }
+
+  func trashSelection() { trash(selectedItems) }
+
+  private func trash(_ selected: [FileItem]) {
+    guard !selected.isEmpty else { return }
+    let title = String(localized: "Move to Trash")
+    Task {
+      // Locked items refuse the Trash: unlock them first (undo re-locks) or leave them out.
+      // Search results can select a folder and an item inside it: the folder
+      // takes the item along; a second pass would only find it gone.
+      let outermost = FSIdentity.outermost(selected.map(\.url))
+      guard let (urls, unlock) = await unlockingIfNeeded(outermost, title: title), !urls.isEmpty
+      else { return }
+      let kept = Set(urls)
+      let targets = selected.filter { kept.contains($0.url) }
+      // Whatever happens below (a refusal by `perform`, an error), the items
+      // stay unlocked: Undo must be able to lock them again.
+      var unlockRegistered = false
+      defer { if !unlockRegistered, let unlock { self.undo.register(unlock) } }
+      await performMutation(title: title) {
+        let provider = try self.providers.require(self.currentURL)
+        do {
+          let records = try await provider.trash(urls)
+          self.undo.register(Self.compose(unlock, .trash(records), title: title))
+          unlockRegistered = true
+          for target in targets where target.isNavigable {
+            self.folderSizes?.folderRemoved(target.url)
+          }
+        } catch FileOperationError.noTrashOnVolume {
+          // A server: none of the items has a Trash.
+          if let unlock { self.undo.register(unlock) }
+          unlockRegistered = true
+          self.askToDeletePermanently(targets, message: Self.noTrashQuestion)
+          return
+        } catch FileOperationError.untrashable(let done, let items) {
+          // The others went to the Trash; only these are asked about.
+          self.registerTrashed(done, unlock: unlock, title: title)
+          unlockRegistered = true
+          let left = Set(items)
+          self.askToDeletePermanently(
+            targets.filter { left.contains($0.url) },
+            message: done.isEmpty
+              ? Self.noTrashQuestion
+              : String(
+                localized:
+                  "The other items were moved to the Trash. These are on a volume that has no Trash. This cannot be undone."
+              ))
+          if done.isEmpty { return }
+        } catch FileOperationError.partialTrash(let done, let failed, let reason) {
+          self.registerPartialTrash(
+            done, failed: failed, reason: reason, unlock: unlock, title: title)
+          unlockRegistered = true
+        }
+        await self.reloadAndWait()
+        self.selection = []
+      }
+    }
+  }
+
+  /// Moves `urls` — files anywhere on local volumes, not only in this folder —
+  /// to the Trash as one Undo step, through the same locked-item and
+  /// no-Trash handling as the selection. Returns what reached the Trash.
+  @discardableResult
+  func moveToTrash(_ urls: [URL]) async -> [URL] {
+    let local = FSIdentity.outermost(urls.filter(\.isFileURL))
+    guard !local.isEmpty else { return [] }
+    let title = String(localized: "Move to Trash")
+    guard let (unlocked, unlock) = await unlockingIfNeeded(local, title: title), !unlocked.isEmpty
+    else { return [] }
+    var trashed: [URL] = []
+    await performMutation(title: title) {
+      let operations = FileOperations()
+      do {
+        let records = try await Task.detached(priority: .userInitiated) {
+          try operations.trash(unlocked)
+        }.value
+        self.undo.register(Self.compose(unlock, .trash(records), title: title))
+        trashed = records.map(\.original)
+      } catch FileOperationError.partialTrash(let done, let failed, let reason) {
+        self.registerPartialTrash(
+          done, failed: failed, reason: reason, unlock: unlock, title: title)
+        trashed = done.map(\.original)
+      } catch FileOperationError.untrashable(let done, let items) {
+        // Nothing is deleted from here without a question: those items stay.
+        self.registerTrashed(done, unlock: unlock, title: title)
+        let error = FileOperationError.untrashable(done: done, items: items)
+        self.alertMessage = String(localized: "\(title) failed: \(ErrorText.message(for: error))")
+        trashed = done.map(\.original)
+      }
+      self.folderSizes?.invalidate(Set(trashed.map { $0.deletingLastPathComponent() }))
+      await self.reloadAndWait()
+    }
+    return trashed
+  }
+
+  /// A Trash that stopped part-way: what went is one Undo step (with the
+  /// unlock, so Undo locks the items again), and the item that stopped it is named.
+  private func registerPartialTrash(
+    _ done: [TrashRecord], failed: URL, reason: String, unlock: FileOp?, title: String
+  ) {
+    registerTrashed(done, unlock: unlock, title: title)
+    alertMessage = String(
+      localized:
+        "Couldn’t move “\(NameDirection.isolated(failed.lastPathComponent))” to Trash: \(reason)")
+  }
+
+  /// What went to the Trash is one Undo step, with the unlock, so Undo
+  /// locks the items again; with nothing trashed, only the unlock.
+  private func registerTrashed(_ done: [TrashRecord], unlock: FileOp?, title: String) {
+    if !done.isEmpty {
+      undo.register(Self.compose(unlock, .trash(done), title: title))
+    } else if let unlock {
+      undo.register(unlock)
+    }
+  }
+
+  private static var noTrashQuestion: String {
+    String(localized: "This volume has no Trash. Delete permanently? This cannot be undone.")
+  }
+
+  /// Shift+Delete / "Delete Permanently…": asks first, then `confirmPermanentDelete`.
+  func requestPermanentDelete() {
+    let targets = selectedItems
+    guard !targets.isEmpty else { return }
+    askToDeletePermanently(targets, message: String(localized: "This cannot be undone."))
+  }
+
+  /// Shows the question and fingerprints the items it shows: the answer
+  /// may come minutes later, and deletes only those same items.
+  private func askToDeletePermanently(_ targets: [FileItem], message: String) {
+    let urls = targets.map(\.url)
+    pendingDeleteCheck = Task.detached(priority: .userInitiated) { DeletionCheck.taking(urls) }
+    pendingDeleteMessage = message
+    pendingPermanentDelete = targets
+  }
+
+  func confirmPermanentDelete() {
+    guard let targets = pendingPermanentDelete, let check = pendingDeleteCheck else { return }
+    pendingPermanentDelete = nil
+    pendingDeleteCheck = nil
+    let title = String(localized: "Delete")
+    let asked = targets.map(\.url)
+    Task {
+      let outcome = await Task.detached(priority: .userInitiated) {
+        await check.value.sort(asked)
+      }.value
+      defer { if !outcome.changed.isEmpty { self.reportChangedBeforeDeletion(outcome.changed) } }
+      // Checked before unlocking: an item that took another's place is not unlocked either.
+      // Nothing to undo after a permanent deletion, so the unlocking is not registered.
+      guard !outcome.deletable.isEmpty,
+        let (urls, _) = await unlockingIfNeeded(outcome.deletable, title: title), !urls.isEmpty
+      else { return }
+      await performMutation(title: title) {
+        let provider = try self.providers.require(self.currentURL)
+        try await provider.deletePermanently(urls)
+        await self.reloadAndWait()
+        self.selection = []
+      }
+    }
+  }
+
+  /// Said after the deletion, unless its own failure is being said already.
+  private func reportChangedBeforeDeletion(_ changed: [URL]) {
+    guard alertMessage == nil else { return }
+    if changed.count == 1, let name = changed.first?.lastPathComponent {
+      alertMessage = String(
+        localized:
+          "“\(NameDirection.isolated(name))” changed after you chose to delete it, so it was not deleted."
+      )
+    } else {
+      alertMessage = String(
+        localized:
+          "\(changed.count) items changed after you chose to delete them, so they were not deleted."
+      )
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "dev.ocelot.git-status",
+  "name": "Git Status",
+  "version": "1.1.0",
+  "runtime": "javascript",
+  "hostAPI": { "min": "0.9", "max": "1" },
+  "permissions": ["process.spawn:git"],
+  "commands": [
+    { "id": "gitstatus.refresh", "title": "Refresh Git Status",
+      "placement": "pluginsMenu",
+      "availability": { "minSelection": 0, "schemes": ["file"] } }
+  ],
+  "columns": [ { "id": "gitstatus.state", "title": "Git", "width": 56, "badge": true,
+                 "refreshWhenChanged": [".git/index"] } ],
+  "entry": "main.js"
+}

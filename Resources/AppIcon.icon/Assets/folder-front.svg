@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDD1D7"/><stop offset="1" stop-color="#A9AEB6"/></linearGradient></defs><g transform="scale(1.242718) translate(-100 -100)"><path d="M176 372 C176 348 195 330 219 330 L805 330 C829 330 848 348 848 372 L848 788 C848 812 829 830 805 830 L219 830 C195 830 176 812 176 788 Z" fill="url(#front)"/></g>
+</svg>

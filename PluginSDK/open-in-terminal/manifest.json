@@ -1,0 +1,18 @@
+{
+  "id": "dev.ocelot.open-in-terminal",
+  "name": "Open in Terminal",
+  "version": "1.1.0",
+  "runtime": "javascript",
+  "hostAPI": { "min": "0.9", "max": "1" },
+  "permissions": ["app.open:com.apple.Terminal"],
+  "commands": [
+    { "id": "openInTerminal.here", "title": "Open in Terminal",
+      "placement": "contextMenu",
+      "availability": { "minSelection": 0, "schemes": ["file"] } },
+    { "id": "openInTerminal.tab", "title": "Open Tab Folder in Terminal",
+      "placement": "tabMenu",
+      "availability": { "minSelection": 0, "schemes": ["file"] } }
+  ],
+  "columns": [],
+  "entry": "main.js"
+}

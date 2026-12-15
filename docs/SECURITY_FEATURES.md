@@ -1,0 +1,145 @@
+# Security features, and the tests that check them
+
+What Ocelot File Manager does to keep your files, your passwords and your
+Mac safe. Each protection is enforced in the code and pinned by an
+automated test in this repository: a change that breaks one fails the test
+suite, and no change is merged with a failing suite. You can run every test
+yourself (see [Checking it yourself](#checking-it-yourself)).
+
+To report a problem, see [SECURITY.md](../SECURITY.md).
+
+Tests are named as `Class / test`. Classes in `Tests/EngineTests` belong to
+the target `OcelotTests`, the others to the target of their folder
+(`PluginHostTests`, `FeaturesTests`).
+
+## Your files
+
+Nothing is overwritten, removed or moved without your say, even when the
+disk changes while an operation runs.
+
+| Protection | Test |
+|---|---|
+| A copy never writes over an existing file. | `FileCopierTests / testAnExistingTargetIsNeverWrittenOver` |
+| Replace moves to the Trash only the item the conflict dialog showed; if that item changed or vanished since, nothing is replaced. | `DataSafetyTests / testReplaceRefusesADestinationThatChangedSinceThePlan`, `testReplaceRefusesADestinationRewrittenSinceThePlan`, `testReplaceRefusesADestinationDeletedSinceThePlan` |
+| Two names that are one file on a Mac (case, Unicode forms) are a conflict, never an overwrite. | `DataSafetyTests / testCaseOnlyNameClashIsAConflictNeverAnOverwrite`, `testDecomposedAndPrecomposedNamesClashInsteadOfOverwriting` |
+| A folder is never moved into itself, also through a symbolic link. | `OperationEngineTests / testCompositeOrderAndMoveIntoDescendantMutatesNothing`, `FSIdentityTests / testDescendantGuardSeesThroughSymlinksInTheDestination`, `LinkSafetyTests / testMovingAFolderIntoALinkThatPointsInsideItIsRejected` |
+| A move to another disk removes the original only after the copy, and never a file that was edited or added meanwhile; Cancel leaves the original whole. | `OperationEngineCrossVolumeTests / testAFileEditedDuringTheMoveStaysWithItsFolder`, `testAFileAddedDuringTheMoveIsNotRemoved`, `testACancelledCrossVolumeMoveLeavesTheOriginalWhole` |
+| Delete Permanently deletes only the items you were asked about; one replaced while the question was open stays. | `PermanentDeleteTests / testAnItemReplacedWhileTheQuestionWasOpenIsNotDeleted`, `DeletionCheckTests / testAnItemReplacedMeanwhileIsNotDeletable` |
+| Undo never removes a file that took the place of the one it recorded. | `UndoStackTests / testUndoOfACopyLeavesAnItemThatReplacedTheCopyAlone` |
+| Deleting or replacing a symbolic link leaves the item it points to alone. | `LinkSafetyTests / testDeletingAndTrashingALinkLeaveTheTargetAlone`, `testReplacingADestinationThatIsALinkReplacesOnlyTheLink` |
+| A cancelled or interrupted copy leaves no half-written file; the cleanup after a crash removes only the app's own temporary files. | `FileCopierTests / testCancelInsideTheFileStopsAndLeavesNoPartialCopy`, `StagingLedgerTests / testASweepRemovesWhatADeadRunLeftAndForgetsIt`, `testASweepNeverRemovesAnItemWithoutAStagingName` |
+| A long random run of file operations, conflicts included, keeps every file, and undoing it restores the tree exactly. | `OperationInvariantTests / testRandomOperationsKeepEveryFileAndUndoExactly` |
+
+## Archives and downloads
+
+Archives open read-only. A crafted archive cannot write outside its folder,
+and a download keeps the mark that makes macOS check it.
+
+| Protection | Test |
+|---|---|
+| Entry names that leave the archive's folder (`../`, absolute paths) are refused. | `ArchiveTests / testIndexNormalizesAndRejectsHostilePaths`, `testCraftedZipWithTraversalNamesListsOnlySafeEntries` |
+| Symbolic links in an archive are listed, never written to disk. | `ArchiveTests / testZipSymlinksAreListedButNeverExtractedAsFiles` |
+| An entry that lies about its size or checksum is refused. | `ArchiveTests / testDeclaredSizeLiesAndBadCRCAreRefused`, `ZipReaderTests / testZip64EntrySizesNearTheLimitListAndRefuseExtraction` |
+| Two entries that would be one file on a Mac are refused. | `ArchiveTests / testEntriesThatWouldShareAFileOnDiskAreRefused` |
+| An archive cannot be changed through the app. | `ArchiveTests / testProviderListsMaterializesAndRefusesMutations` |
+| Files taken out of a downloaded archive keep the download's quarantine mark, so Gatekeeper checks an app, a disk image or an installer found inside it. | `ArchiveMaterializerOriginTests / testEverythingTakenFromAMarkedArchiveCarriesItsMark`, `testTheFoldersAboveAnExtractedFileAreMarked` |
+| Files downloaded from a WebDAV or S3 server get the same mark, naming the server without the user name or password. | `QuarantineMarkTests / testADownloadsMarkNamesTheServerWithoutCredentials`, `WebDAVTests / testDownloadLandsInTheCacheAndUploadWalksAFolder`, `S3Tests / testDotKeysAreNeverListedAndChildrenStayInTheFolder` |
+
+## Plugins
+
+A plugin is installed turned off, runs only with the files and permissions
+you turned it on with, and cannot reach past its sandbox. The rules are in
+[PLUGINS.md](../PLUGINS.md), section 4.
+
+| Protection | Test |
+|---|---|
+| A new plugin is installed turned off; an update asking for more permissions turns off again. | `PluginInstallerTests / testAFolderIsInstalledUnderItsIDAndTurnedOff`, `testAnUpdateAskingForMorePermissionsStartsTurnedOff`, `testAStaleConsentDoesNotTurnOnAFreshInstall` |
+| A plugin package with a link, a name that leaves its folder, or too many files or bytes is refused. | `PluginInstallerTests / testAZipWithALinkIsRefused`, `ZipUnpackerTests / testNamesThatLeaveTheFolderFailTheUnpack`, `testTheLimitsHoldOnFilesBytesAndDepth` |
+| A plugin runs only with the files it was turned on with: changed files turn it off until you turn it on again. | `PluginConsentTests / testChangedFilesTurnThePluginOffUntilItIsTurnedOnAgain`, `testFilesSwappedAfterTheScanDoNotStartARuntime`, `ProcessPluginRuntimeTests / testARelaunchRunsOnlyTheConsentedFiles` |
+| Your consents cannot be forged: they are signed with a key kept in the Keychain, in a file no plugin may write. | `PluginConsentTests / testAConsentFileWrittenWithoutTheKeyEnablesNothing`, `testASignatureCoversEveryConsent`, `testConsentsLiveInAFileNoPluginMayWrite` |
+| A process plugin, and every tool it starts, writes only to its own folders. | `PluginSeatbeltTests / testWritesStayInsideTheDataAndTemporaryFolders`, `SandboxedToolTests / testAShellWritesOnlyToThePluginsOwnFolders`, `ProcessPluginRuntimeTests / testConfinedPluginReadsTheSelectionButWritesOnlyItsOwnFolders` |
+| It cannot read other plugins' data or the private areas of your home folder. | `PluginSeatbeltTests / testOtherPluginsFoldersAreUnreadable`, `testPrivateHomeAreasAreUnreadableOtherReadsStayOpen` |
+| It reaches the network only with the `network.client` permission. | `PluginSeatbeltTests / testNetworkNeedsTheNetworkClientPermission`, `SandboxedToolTests / testSpawnedToolsNeedNetworkClientToConnect` |
+| The clipboard, the Keychain, preferences and launchd are out of its reach. | `PluginSeatbeltTests / testClipboardKeychainAndLaunchdServicesAreOutOfReach`, `testPreferencesCannotBeWrittenThroughTheSystemService` |
+| Without the sandbox, nothing runs. | `ProcessPluginRuntimeTests / testMissingSandboxLauncherFailsClosed`, `SandboxedToolTests / testSpawnFailsClosedWithoutTheLauncher` |
+| A hung or crashing plugin cannot freeze the app; it is stopped and, after repeated failures, turned off. | `ProcessPluginRuntimeTests / testTimeoutTerminatesStrikesAndAutoDisablesWithoutHangingTheHost`, `testAWorkerThatCrashesCostsAStrikeAndThreeDisableIt`, `PluginCallGateTests / testAHungCommandCostsOneStrikeAndTheCallBehindItNeverRuns` |
+| Floods and malformed messages from a plugin are cut off. | `SandboxedToolTests / testAFloodOfOutputIsCappedAndTheToolStopped`, `PluginRPCTests / testHostileNumbersAndOversizedFramesAreRejected`, `testDeeplyNestedFramesAreRefusedBeforeDecoding` |
+| A manifest that asks for unknown permissions, or names paths or flags in them, is refused. | `PluginManifestTests / testUnknownPermissionFlagsManifestIncompatible`, `testPermissionGrammarRejectsPathsFlagsAndNonsense` |
+
+## Servers and passwords
+
+| Protection | Test |
+|---|---|
+| Passwords are kept in the Keychain; removing a server removes its password. | `RemoteServersTests / testServersRoundTripWithTheirSecretsAndRemovalForgetsBoth` |
+| A WebDAV password goes only to the host, port and scheme it was entered for; a redirect to another server, or from https to http, is not followed. | `WebDAVTests / testThePasswordGoesOnlyToTheHostPortAndSchemeAsked`, `testRedirectsStayOnTheServerAndNeverDowngrade`, `testARedirectToAnotherHostFailsTheCallAndSendsNothingThere` |
+| An upload never replaces a file that appeared on the server meanwhile; a move stops before any delete when its source changed. | `WebDAVCreateOnlyTests / testAPutAsksTheServerNotToReplaceAndA412IsReported`, `S3ConditionsTests / testAKeyThatAppearedSinceTheListingIsNeverReplaced`, `testASourceChangedBeforeItsCopyStopsTheMoveBeforeAnyDelete` |
+| A hostile server listing is bounded in size, depth and count, and its names cannot leave the download folder. | `WebDAVTests / testHostileMultistatusIsBounded`, `testAFolderDownloadIsBoundedInDepthCountAndCycles`, `S3Tests / testAListingWhoseTokenNeverAdvancesStops`, `testDotKeysAreNeverListedAndChildrenStayInTheFolder` |
+
+## AI assistants and scripts
+
+AI assistants connect through the Model Context Protocol helper and can only
+look and navigate: see what is selected, open folders, arrange tabs. No tool
+reads a file's contents, or writes, moves, renames or deletes anything.
+
+| Protection | Test |
+|---|---|
+| Assistants are off until you turn them on; a damaged setting keeps them out. | `AutomationAccessStoreTests / testOffUntilTurnedOnAndTheChoiceIsKept`, `testADamagedOrOversizedFileKeepsAssistantsOut`, `AutomationToolsTests / testTheEndpointRefusesEverythingWhileAssistantsAreOff` |
+| The tools name items but never return their contents. | `AutomationToolsTests / testTheSelectionNamesItemsButNeverTheirContents`, `MCPServerTests / testToolsListDescribesEveryToolWithAClosedSchema` |
+| Malformed, oversized or deeply nested requests are refused before they reach the app, and the app checks each request again. | `MCPServerTests / testBadArgumentsNeverReachTheApp`, `testDeeplyNestedInputIsRefusedBeforeDecoding`, `MCPLineReaderTests / testAnEndlessLineIsDroppedAsItGrowsAndTheStreamRecovers`, `AutomationRequestTests / testHostileArgumentsAreRefused`, `AutomationToolsTests / testTheEndpointChecksTheRequestAgain` |
+
+The switch for AI assistants covers the assistants' connection. AppleScript
+is governed by macOS: a program can script Ocelot only after you allow it
+under Privacy & Security ▸ Automation, as with any scriptable app. The
+AppleScript dictionary has no command that changes, moves or deletes files.
+
+## Names and other apps
+
+| Protection | Test |
+|---|---|
+| A file name with control characters or a text-direction override cannot disguise itself (`invoice‮fdp.app` shows as what it is). | `NameDirectionTests / testNamesWithADirectionOverrideAreMarkedAndOthersAreNot`, `testControlCharactersInANameAreShownAsSymbols` |
+| A drag from another app cannot pass for one from Ocelot itself. | `DragDropTests / testOnlyThisProcessesPayloadIsInternal`, `testAForeignProviderOfThePrivateTypeIsNotAnInternalDrop` |
+| The `ocelot` command-line tool installs only its own file and never replaces another one. | `CommandLineToolTests / testInstallWritesAnExecutableUpdatesItsOwnFileAndLeavesOthersAlone`, `testOnlyBundleIDCharactersReachTheScript` |
+
+## Privacy
+
+The app has no analytics and no network of its own: connections are made
+only to the servers and shares you name. This is checked in the source
+rather than by a test: the only code that opens connections is the WebDAV
+and S3 clients in `Sources/Engine/Remote`, and macOS itself when it mounts a
+share you asked for.
+
+## How the code is reviewed
+
+- **Rules for every change.** Every input that comes from outside the app
+  (files, archives, plugins, server replies, the pasteboard, scripts) is
+  checked and size-limited before use; plugin permissions are checked first
+  in every call; a fix lands with the test that would have caught the
+  problem. The rules are in [CLAUDE.md](../CLAUDE.md).
+- **Whole-code reviews.** Before the first public release the code was
+  reviewed for security and data safety on 2026-10-18, 2026-10-25 and
+  2026-10-26, and the code changed since then again on 2026-12-12, by two
+  independent reads. Problems found are fixed with a test, as in the tables
+  above.
+- **Release builds** are signed with the hardened runtime and carry no
+  debugging entitlement; the release script checks both and refuses a build
+  that fails. Apple notarizes every release: an automated malware scan, not
+  a review of the code.
+
+These are the project's own reviews, not an independent audit.
+
+## Checking it yourself
+
+Everything above is in the public source. With Xcode installed:
+
+```bash
+make test
+```
+
+runs the whole suite. One class, for example the archive tests:
+
+```bash
+xcodebuild test -project Ocelot.xcodeproj -scheme Ocelot -only-testing:OcelotTests/ArchiveTests
+```
+
+Generate the project with `make gen` first. See [CONTRIBUTING.md](../CONTRIBUTING.md)
+for the requirements.

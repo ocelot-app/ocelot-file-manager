@@ -1,0 +1,372 @@
+import Foundation
+
+/// One S3 endpoint over URLSession: ListBuckets, ListObjectsV2,
+/// GET / PUT / DELETE / CopyObject, multipart upload. Every request is
+/// signed with Signature V4; the service's own regional hosts are
+/// virtual-hosted, every other endpoint path-style. Answers are size-capped.
+final class S3Client: Sendable {
+  static let maxResponseBytes = 32 * 1_024 * 1_024
+  /// The most keys S3 returns in one listing page.
+  static let keysPerPage = 1_000
+  /// A folder with more keys than this is listed up to here; it also bounds
+  /// how many pages a listing reads from a server that never ends it.
+  static let maxListedKeys = 100_000
+  /// Objects larger than this are uploaded in parts (S3 requires parts of 5 MB or more).
+  static let multipartThreshold: Int64 = 64 * 1_024 * 1_024
+  /// Small enough to retry cheaply, large enough to keep the request count down.
+  static let partSize: Int64 = 16 * 1_024 * 1_024
+  /// S3 accepts at most this many parts per upload.
+  static let maxParts: Int64 = 10_000
+  static let requestTimeout: TimeInterval = 30
+  static let transferTimeout: TimeInterval = 6 * 60 * 60
+
+  struct Object: Equatable, Sendable {
+    let key: String
+    let size: Int64
+    let modified: Date?
+    /// What the listing said the object's ETag is: a later write changes it.
+    var etag: String? = nil
+  }
+
+  struct Listing: Equatable, Sendable {
+    var folders: [String] = []  // common prefixes, each ending in "/"
+    var objects: [Object] = []
+  }
+
+  let endpoint: URL
+  let credentials: SigV4.Credentials
+  /// The service's own hosts take the bucket as a subdomain; others as the first path segment.
+  let virtualHosted: Bool
+  private let session: URLSession
+  /// Which conditional headers this server turned down (S3Client+Conditions).
+  let conditions = S3Conditions()
+  /// Tests pin the clock so signatures can be compared.
+  let now: @Sendable () -> Date
+
+  init(
+    endpoint: URL, credentials: SigV4.Credentials, virtualHosted: Bool,
+    configuration: URLSessionConfiguration = .ephemeral,
+    now: @escaping @Sendable () -> Date = { Date() }
+  ) {
+    self.endpoint = endpoint
+    self.credentials = credentials
+    self.virtualHosted = virtualHosted
+    self.now = now
+    configuration.timeoutIntervalForRequest = Self.requestTimeout
+    configuration.timeoutIntervalForResource = Self.transferTimeout
+    session = URLSession(configuration: configuration)
+  }
+
+  /// The service's own endpoint for a region.
+  static func standardEndpoint(region: String) -> URL? {
+    URL(string: "https://s3.\(region).amazonaws.com")
+  }
+
+  // MARK: Requests
+
+  struct Response {
+    let status: Int
+    let headers: [String: String]
+    let body: Data
+  }
+
+  /// The request URL and the signed path for `bucket` + `key`.
+  func target(bucket: String?, key: String) -> (url: URL, path: String, host: String)? {
+    guard var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: false),
+      let endpointHost = endpoint.host
+    else { return nil }
+    var path = ""
+    if let bucket, !bucket.isEmpty {
+      if virtualHosted {
+        components.host = "\(bucket).\(endpointHost)"
+      } else {
+        path = "/" + bucket
+      }
+    }
+    if !key.isEmpty { path += "/" + key }
+    let encodedPath = path.isEmpty ? "/" : SigV4.encodedPath(path)
+    components.percentEncodedPath = encodedPath
+    guard let url = components.url, let host = components.host else { return nil }
+    let hostHeader = components.port.map { "\(host):\($0)" } ?? host
+    return (url, encodedPath, hostHeader)
+  }
+
+  func request(
+    _ method: String, bucket: String?, key: String, query: [(String, String)] = [],
+    headers extra: [String: String] = [:], body: Data? = nil, bodyFile: URL? = nil,
+    signedPayload: Bool = true, maxBytes: Int = S3Client.maxResponseBytes
+  ) async throws -> Response {
+    let urlRequest = try signedRequest(
+      method, bucket: bucket, key: key, query: query, headers: extra, body: body,
+      bodyFile: bodyFile, signedPayload: signedPayload)
+    let data: Data
+    let response: URLResponse
+    do {
+      if let bodyFile {
+        (data, response) = try await session.upload(for: urlRequest, fromFile: bodyFile)
+      } else {
+        let (bytes, streamed) = try await session.bytes(for: urlRequest)
+        response = streamed
+        data = try await BoundedBody.collect(bytes, of: streamed, upTo: maxBytes, describing: key)
+      }
+    } catch let error as URLError where error.code == .timedOut {
+      throw FileSystemError.timedOut(path: key)
+    }
+    guard let http = response as? HTTPURLResponse else {
+      throw RemoteError.malformedResponse("no HTTP status")
+    }
+    guard data.count <= maxBytes else { throw RemoteError.tooLarge("\(data.count) bytes") }
+    return Response(status: http.statusCode, headers: http.lowercasedHeaders, body: data)
+  }
+
+  /// The request for `bucket` + `key`, signed; the payload hash covers `body`
+  /// or `bodyFile` (or marks the payload unsigned).
+  private func signedRequest(
+    _ method: String, bucket: String?, key: String, query: [(String, String)] = [],
+    headers extra: [String: String] = [:], body: Data? = nil, bodyFile: URL? = nil,
+    signedPayload: Bool = true
+  ) throws -> URLRequest {
+    guard let target = target(bucket: bucket, key: key) else {
+      throw RemoteError.malformedResponse("endpoint")
+    }
+    var components = URLComponents(url: target.url, resolvingAgainstBaseURL: false)
+    if !query.isEmpty { components?.percentEncodedQuery = SigV4.canonicalQuery(query) }
+    guard let url = components?.url else { throw RemoteError.malformedResponse("request URL") }
+    let payloadHash: String
+    if let bodyFile {
+      payloadHash =
+        signedPayload ? SigV4.hex(try SigV4.sha256(ofFile: bodyFile)) : SigV4.unsignedPayload
+    } else {
+      payloadHash = SigV4.hex(SigV4.sha256(body ?? Data()))
+    }
+    let date = now()
+    var headers = extra
+    headers["host"] = target.host
+    headers["x-amz-content-sha256"] = payloadHash
+    headers["x-amz-date"] = SigV4.amzDate(date)
+    let signed = SigV4.Request(
+      method: method, path: target.path, query: query, headers: headers, payloadHash: payloadHash,
+      date: date)
+    var urlRequest = URLRequest(url: url)
+    urlRequest.httpMethod = method
+    for (name, value) in headers where name != "host" {
+      urlRequest.setValue(value, forHTTPHeaderField: name)
+    }
+    urlRequest.setValue(SigV4.sign(signed, with: credentials), forHTTPHeaderField: "Authorization")
+    if let body { urlRequest.httpBody = body }
+    return urlRequest
+  }
+
+  func check(_ response: Response, name: String) throws {
+    guard !(200..<300).contains(response.status) else { return }
+    let error = S3XML.error(in: response.body)
+    switch (response.status, error?.code) {
+    case (403, _), (401, _): throw RemoteError.authenticationFailed(endpoint.host ?? "S3")
+    case (404, _), (_, "NoSuchKey"), (_, "NoSuchBucket"): throw RemoteError.notFound(name)
+    default:
+      throw RemoteError.server(
+        status: response.status, message: error.map { "\($0.code): \($0.message)" } ?? "")
+    }
+  }
+
+  // MARK: Operations
+
+  func listBuckets() async throws -> [String] {
+    let response = try await request("GET", bucket: nil, key: "")
+    try check(response, name: "buckets")
+    return try S3XML.buckets(in: response.body)
+  }
+
+  /// One "folder" level: the common prefixes and the objects right under `prefix`, page by page.
+  func list(bucket: String, prefix: String) async throws -> Listing {
+    var listing = Listing()
+    var query = [("list-type", "2"), ("delimiter", "/"), ("max-keys", String(Self.keysPerPage))]
+    if !prefix.isEmpty { query.append(("prefix", prefix)) }
+    // A listing may end at the cap: it shows what it can.
+    _ = try await forEachPage(bucket: bucket, query: query, name: prefix) { page in
+      listing.folders += page.folders
+      listing.objects += page.objects.filter { $0.key != prefix }  // the folder marker itself
+      return listing.folders.count + listing.objects.count
+    }
+    return listing
+  }
+
+  /// Every object under `prefix`, no delimiter (a folder's whole subtree),
+  /// with the ETags listed. For changes: a list cut short at the cap would
+  /// rename or delete part of a folder and call it done, so it is refused.
+  func keys(bucket: String, under prefix: String) async throws -> [Object] {
+    var objects: [Object] = []
+    let query = [("list-type", "2"), ("max-keys", String(Self.keysPerPage)), ("prefix", prefix)]
+    let end = try await forEachPage(bucket: bucket, query: query, name: prefix) { page in
+      objects += page.objects
+      return objects.count
+    }
+    switch end {
+    case .last: return objects
+    case .capped: throw RemoteError.tooManyObjects(S3Provider.lastComponent(of: prefix))
+    case .stuck: throw RemoteError.malformedResponse("the listing of \(prefix) does not advance")
+    }
+  }
+
+  /// How a listing ended: on the server's last page, at the key cap (or
+  /// the pages it allows), or on a continuation token that repeats.
+  enum ListingEnd {
+    case last
+    case capped
+    case stuck
+  }
+
+  /// Walks a ListObjectsV2 query's pages; `consume` returns how many keys are
+  /// collected so far.
+  private func forEachPage(
+    bucket: String, query: [(String, String)], name: String,
+    consume: (S3XML.Page) -> Int
+  ) async throws -> ListingEnd {
+    var token: String?
+    var pages = 0
+    let maxPages = Self.maxListedKeys / Self.keysPerPage
+    repeat {
+      var query = query
+      if let token { query.append(("continuation-token", token)) }
+      let response = try await request("GET", bucket: bucket, key: "", query: query)
+      try check(response, name: name)
+      let page = try S3XML.listing(in: response.body)
+      let collected = consume(page)
+      pages += 1
+      try Task.checkCancellation()
+      guard let next = page.nextToken else { return .last }
+      guard next != token else { return .stuck }
+      guard collected < Self.maxListedKeys, pages < maxPages else { return .capped }
+      token = next
+    } while true
+  }
+
+  /// Creates the object; one that appeared under the key since the
+  /// listing is never replaced (`RemoteError.exists`).
+  func put(bucket: String, key: String, data: Data) async throws {
+    let response = try await send(
+      "PUT", bucket: bucket, key: key, body: data, precondition: .absent)
+    try checkCreated(response, name: key)
+  }
+
+  func putFile(bucket: String, key: String, file: URL) async throws {
+    let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+    if size > Self.multipartThreshold {
+      try await multipartUpload(bucket: bucket, key: key, file: file, size: size)
+      return
+    }
+    let response = try await send(
+      "PUT", bucket: bucket, key: key, bodyFile: file, precondition: .absent)
+    try checkCreated(response, name: key)
+  }
+
+  /// Straight to a file: an object may be larger than memory.
+  func download(bucket: String, key: String, to local: URL) async throws {
+    let urlRequest = try signedRequest("GET", bucket: bucket, key: key)
+    let (temp, response): (URL, URLResponse)
+    do {
+      (temp, response) = try await session.download(for: urlRequest)
+    } catch let error as URLError where error.code == .timedOut {
+      throw FileSystemError.timedOut(path: key)
+    }
+    guard let http = response as? HTTPURLResponse else {
+      throw RemoteError.malformedResponse("no HTTP status")
+    }
+    guard (200..<300).contains(http.statusCode) else {
+      // The error body (if any) is short XML; read only as much as a reason needs.
+      let body = (try? FileHandle(forReadingFrom: temp))?.readData(ofLength: Self.maxErrorBodyBytes)
+      try? FileManager.default.removeItem(at: temp)
+      try check(Response(status: http.statusCode, headers: [:], body: body ?? Data()), name: key)
+      return
+    }
+    try? FileManager.default.removeItem(at: local)
+    try FileManager.default.moveItem(at: temp, to: local)
+  }
+
+  static let maxErrorBodyBytes = 4_096
+
+  /// With `etag`, only while the object still has it: false when it was
+  /// written since, and it is left alone.
+  @discardableResult
+  func delete(bucket: String, key: String, etag: String? = nil) async throws -> Bool {
+    let response = try await send(
+      "DELETE", bucket: bucket, key: key, precondition: etag.map { .unchanged(etag: $0) })
+    if response.status == 412 { return false }
+    try check(response, name: key)
+    return true
+  }
+
+  /// Copies onto a free key only, and with `sourceETag` only the version
+  /// listed: either failing is `RemoteError.changedMeanwhile`.
+  func copy(bucket: String, from source: String, to key: String, sourceETag: String? = nil)
+    async throws
+  {
+    var headers = ["x-amz-copy-source": SigV4.encode("/" + bucket + "/" + source, keepSlash: true)]
+    if let sourceETag { headers["x-amz-copy-source-if-match"] = sourceETag }
+    let response = try await send(
+      "PUT", bucket: bucket, key: key, headers: headers, precondition: .absent)
+    if response.status == 412 { throw await refusedCopy(bucket: bucket, from: source, to: key) }
+    try check(response, name: key)
+  }
+
+  /// Either condition refuses with the same 412: a key at the target that
+  /// appeared meanwhile, or a source written anew. The target decides which.
+  private func refusedCopy(bucket: String, from source: String, to key: String) async -> Error {
+    let target = try? await request("HEAD", bucket: bucket, key: key)
+    if target?.status == 200 { return RemoteError.exists(S3Provider.lastComponent(of: key)) }
+    return RemoteError.changedMeanwhile(source)
+  }
+
+  /// The object's ETag, nil when the server sends none.
+  func etag(bucket: String, key: String) async throws -> String? {
+    let response = try await request("HEAD", bucket: bucket, key: key)
+    try check(response, name: key)
+    return response.headers["etag"]
+  }
+
+  /// `partSize`, or larger for a file that would need more than `maxParts`
+  /// parts of it (over 160 GB): the upload would fail at part 10 001.
+  static func partSize(for size: Int64) -> Int64 {
+    max(partSize, (size + maxParts - 1) / maxParts)
+  }
+
+  /// CreateMultipartUpload → UploadPart… → CompleteMultipartUpload; an
+  /// interrupted upload is aborted so the parts do not linger (and cost).
+  private func multipartUpload(bucket: String, key: String, file: URL, size: Int64) async throws {
+    let start = try await request("POST", bucket: bucket, key: key, query: [("uploads", "")])
+    try check(start, name: key)
+    let uploadID = try S3XML.uploadID(in: start.body)
+    var etags: [String] = []
+    do {
+      let handle = try FileHandle(forReadingFrom: file)
+      defer { try? handle.close() }
+      var number = 1
+      let partBytes = Int(Self.partSize(for: size))
+      while let part = try handle.read(upToCount: partBytes), !part.isEmpty {
+        try Task.checkCancellation()
+        let response = try await request(
+          "PUT", bucket: bucket, key: key,
+          query: [("partNumber", String(number)), ("uploadId", uploadID)], body: part)
+        try check(response, name: key)
+        guard let etag = response.headers["etag"] else {
+          throw RemoteError.malformedResponse("no ETag for part \(number)")
+        }
+        etags.append(etag)
+        number += 1
+      }
+      let completion = S3XML.completeMultipart(etags: etags)
+      let done = try await send(
+        "POST", bucket: bucket, key: key, query: [("uploadId", uploadID)], body: completion,
+        precondition: .absent)
+      try checkCreated(done, name: key)
+    } catch {
+      // Cancellation is how uploads usually stop: a request from this task
+      // would fail at once and leave the parts (billed) on the server, so the
+      // abort runs on a task of its own.
+      await Task.detached(priority: .utility) { [self] in
+        _ = try? await request("DELETE", bucket: bucket, key: key, query: [("uploadId", uploadID)])
+      }.value
+      throw error
+    }
+  }
+}

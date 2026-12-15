@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<!-- The terms and four-letter codes are the system file manager's wherever
+     it has the term, so a script written for it compiles here unchanged
+     apart from the application's name. No command deletes, moves, renames
+     or creates files. "item" is AppKit's own base class: the classes below
+     carry an item's properties themselves. Values that may be a reference,
+     a file, an alias or a path are declared "any" (ScriptValue reads them):
+     the class "file" hides the built-in file type. -->
+<dictionary title="Ocelot File Manager Terminology">
+  <suite name="Standard Suite" code="CoRe" description="Common terms.">
+    <!-- First in the dictionary: placed after a class, it breaks the terms
+         of that class for the script compiler. -->
+    <class-extension extends="item" description="Items have names (references by name need it).">
+      <property name="name" code="pnam" type="text" access="r"/>
+    </class-extension>
+
+    <command name="open" code="aevtodoc" description="Opens folders as tabs and shows files selected in their folder.">
+      <cocoa class="OcelotOpenCommand"/>
+      <direct-parameter type="any" description="The folders and files."/>
+    </command>
+    <command name="close" code="coreclos" description="Closes a window or a tab.">
+      <cocoa class="NSCloseCommand"/>
+      <direct-parameter type="specifier" description="The window or tab."/>
+    </command>
+    <command name="quit" code="aevtquit" description="Quits Ocelot File Manager.">
+      <cocoa class="NSQuitCommand"/>
+    </command>
+    <command name="count" code="corecnte" description="The number of elements of a class within an object.">
+      <cocoa class="NSCountCommand"/>
+      <direct-parameter type="specifier" description="The object whose elements are counted."/>
+      <parameter name="each" code="kocl" type="type" optional="yes" hidden="yes">
+        <cocoa key="ObjectClass"/>
+      </parameter>
+      <result type="integer"/>
+    </command>
+    <command name="exists" code="coredoex" description="Whether an object, file or folder exists.">
+      <cocoa class="OcelotExistsCommand"/>
+      <direct-parameter type="any" description="A reference, a file or a POSIX path."/>
+      <result type="boolean"/>
+    </command>
+    <command name="make" code="corecrel" description="Opens a new Finder window.">
+      <cocoa class="OcelotMakeCommand"/>
+      <parameter name="new" code="kocl" type="type" description="Finder window.">
+        <cocoa key="ObjectClass"/>
+      </parameter>
+      <parameter name="to" code="to  " type="any" optional="yes" description="The folder it shows (default: Home).">
+        <cocoa key="Target"/>
+      </parameter>
+      <result type="any" description="The new window."/>
+    </command>
+    <command name="get" code="coregetd" hidden="yes" description="Gets an object or a value; items also as alias, alias list or text.">
+      <cocoa class="OcelotGetCommand"/>
+      <direct-parameter type="specifier"/>
+      <result type="any"/>
+    </command>
+    <command name="select" code="miscslct" description="Selects items of the folder the front window shows.">
+      <cocoa class="OcelotSelectCommand"/>
+      <direct-parameter type="any" description="The items to select."/>
+    </command>
+    <command name="activate" code="miscactv" description="Brings Ocelot File Manager, or one of its windows, to the front.">
+      <cocoa class="OcelotActivateCommand"/>
+      <direct-parameter type="any" optional="yes" description="The window."/>
+    </command>
+
+    <class name="application" code="capp" description="Ocelot File Manager.">
+      <cocoa class="NSApplication"/>
+      <property name="name" code="pnam" type="text" access="r"/>
+      <property name="frontmost" code="pisf" type="boolean" access="r">
+        <cocoa key="isActive"/>
+      </property>
+      <property name="version" code="vers" type="text" access="r"/>
+      <property name="selection" code="sele" access="rw" description="The items selected in the front window; set it to select items that window shows.">
+        <cocoa key="scriptSelection"/>
+        <type type="item" list="yes"/>
+        <type type="any"/>
+      </property>
+      <property name="insertion location" code="pins" type="container" access="r" description="The folder the front window shows (the Desktop when no window is open).">
+        <cocoa key="scriptInsertionLocation"/>
+      </property>
+      <property name="home" code="home" type="folder" access="r" description="Your home folder.">
+        <cocoa key="scriptHome"/>
+      </property>
+      <property name="startup disk" code="sdsk" type="disk" access="r">
+        <cocoa key="scriptStartupDisk"/>
+      </property>
+      <element type="window" access="r">
+        <cocoa key="scriptWindows"/>
+      </element>
+      <element type="Finder window" access="r">
+        <cocoa key="scriptFinderWindows"/>
+      </element>
+      <element type="disk" access="r">
+        <cocoa key="scriptDisks"/>
+      </element>
+      <responds-to command="quit">
+        <cocoa method="handleQuitScriptCommand:"/>
+      </responds-to>
+    </class>
+
+  </suite>
+
+  <suite name="Finder Basics" code="fndr" description="Windows, folders, files and disks.">
+    <command name="reveal" code="miscmvis" description="Shows items selected in their folder, in a new tab.">
+      <cocoa class="OcelotRevealCommand"/>
+      <direct-parameter type="any" description="The items to show."/>
+    </command>
+
+    <enumeration name="ecvw" code="ecvw">
+      <enumerator name="icon view" code="icnv"/>
+      <enumerator name="list view" code="lsvw"/>
+      <enumerator name="column view" code="clvw" description="Shown as the list: Ocelot has no column view."/>
+      <enumerator name="flow view" code="flvw" description="The gallery."/>
+    </enumeration>
+
+    <class name="window" code="cwin" plural="windows" description="A browser window, frontmost first; every one is a Finder window.">
+      <cocoa class="OcelotScriptableWindow"/>
+      <property name="id" code="ID  " type="text" access="r">
+        <cocoa key="uniqueID"/>
+      </property>
+      <property name="name" code="pnam" type="text" access="r" description="The name of the folder it shows."/>
+      <property name="target" code="fvtg" access="rw" description="The folder it shows; set it to go to another folder.">
+        <cocoa key="target"/>
+        <type type="container"/>
+        <type type="any"/>
+      </property>
+      <property name="current view" code="pvew" type="ecvw" access="rw">
+        <cocoa key="currentView"/>
+      </property>
+      <element type="tab" access="r">
+        <cocoa key="scriptTabs"/>
+      </element>
+      <responds-to command="close">
+        <cocoa method="handleCloseScriptCommand:"/>
+      </responds-to>
+    </class>
+    <class name="Finder window" code="brow" inherits="window" plural="Finder windows" description="A browser window, frontmost first.">
+      <cocoa class="OcelotScriptableFinderWindow"/>
+    </class>
+
+    <class name="container" code="ctnr" plural="containers" description="A folder or a disk.">
+      <cocoa class="OcelotScriptableContainer"/>
+      <property name="name" code="pnam" type="text" access="r"/>
+      <property name="name extension" code="nmxt" type="text" access="r">
+        <cocoa key="nameExtension"/>
+      </property>
+      <property name="kind" code="kind" type="text" access="r"/>
+      <property name="size" code="ptsz" type="number" access="r" description="Files only."/>
+      <property name="creation date" code="ascd" type="date" access="r">
+        <cocoa key="creationDate"/>
+      </property>
+      <property name="modification date" code="asmo" type="date" access="r">
+        <cocoa key="modificationDate"/>
+      </property>
+      <property name="container" code="ctnr" type="container" access="r">
+        <cocoa key="parentContainer"/>
+      </property>
+      <property name="URL" code="pURL" type="text" access="r">
+        <cocoa key="urlText"/>
+      </property>
+      <element type="item" access="r">
+        <cocoa key="scriptItems"/>
+      </element>
+      <element type="folder" access="r">
+        <cocoa key="scriptFolders"/>
+      </element>
+      <element type="file" access="r">
+        <cocoa key="scriptFiles"/>
+      </element>
+    </class>
+
+    <class name="folder" code="cfol" inherits="container" plural="folders">
+      <cocoa class="OcelotScriptableFolder"/>
+    </class>
+
+    <class name="disk" code="cdis" inherits="container" plural="disks" description="The startup disk or a mounted volume.">
+      <cocoa class="OcelotScriptableDisk"/>
+    </class>
+
+    <class name="file" code="file" plural="files" description="A file; apps and other packages too.">
+      <cocoa class="OcelotScriptableFile"/>
+      <property name="name" code="pnam" type="text" access="r"/>
+      <property name="name extension" code="nmxt" type="text" access="r">
+        <cocoa key="nameExtension"/>
+      </property>
+      <property name="kind" code="kind" type="text" access="r"/>
+      <property name="size" code="ptsz" type="number" access="r"/>
+      <property name="creation date" code="ascd" type="date" access="r">
+        <cocoa key="creationDate"/>
+      </property>
+      <property name="modification date" code="asmo" type="date" access="r">
+        <cocoa key="modificationDate"/>
+      </property>
+      <property name="container" code="ctnr" type="container" access="r">
+        <cocoa key="parentContainer"/>
+      </property>
+      <property name="URL" code="pURL" type="text" access="r">
+        <cocoa key="urlText"/>
+      </property>
+    </class>
+
+    <class name="alias list" code="alst" description="Use “as alias list” for a list of files instead of a list of references."/>
+  </suite>
+
+  <suite name="Ocelot Suite" code="OcLt" description="Tabs of browser windows.">
+    <class name="tab" code="OcTB" plural="tabs" description="A tab of a Finder window.">
+      <cocoa class="OcelotScriptableTab"/>
+      <property name="id" code="ID  " type="text" access="r">
+        <cocoa key="uniqueID"/>
+      </property>
+      <property name="name" code="pnam" type="text" access="r"/>
+      <property name="target" code="fvtg" access="rw" description="The folder it shows; set it to go to another folder.">
+        <cocoa key="target"/>
+        <type type="container"/>
+        <type type="any"/>
+      </property>
+      <responds-to command="close">
+        <cocoa method="handleCloseScriptCommand:"/>
+      </responds-to>
+    </class>
+  </suite>
+</dictionary>

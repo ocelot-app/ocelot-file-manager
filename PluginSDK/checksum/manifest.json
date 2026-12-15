@@ -1,0 +1,15 @@
+{
+  "id": "dev.ocelot.checksum",
+  "name": "Checksum",
+  "version": "1.0.0",
+  "runtime": "process",
+  "hostAPI": { "min": "0.9", "max": "1" },
+  "permissions": ["selection.read"],
+  "commands": [
+    { "id": "checksum.sha256", "title": "SHA-256 of Selection",
+      "placement": "contextMenu",
+      "availability": { "minSelection": 1, "maxSelection": 10, "schemes": ["file"] } }
+  ],
+  "columns": [],
+  "entry": "checksum"
+}

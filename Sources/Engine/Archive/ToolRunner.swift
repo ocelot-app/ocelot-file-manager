@@ -1,0 +1,195 @@
+import Foundation
+
+/// Runs a system tool with a deadline and bounded output. Synchronous and
+/// blocking: callers run it off the main actor. The environment is minimal
+/// and `LANG=C` so the output format never depends on the user's locale.
+struct ToolRunner {
+  struct Result {
+    let status: Int32
+    let stdout: Data
+    let stderr: String
+    let timedOut: Bool
+  }
+
+  static let defaultTimeout: TimeInterval = 60
+  static let defaultStdoutCap = 64 * 1_024 * 1_024
+  /// stderr is for messages; a tool that writes more is repeating itself.
+  static let stderrCap = 64 * 1_024
+
+  /// Collects stdout up to `stdoutCap` bytes (beyond it the child is terminated).
+  static func run(
+    _ executable: String, arguments: [String], timeout: TimeInterval = defaultTimeout,
+    stdoutCap: Int = defaultStdoutCap, stopWhenStderrContains marker: String? = nil
+  ) throws -> Result {
+    var collected = Data()
+    let result = try run(
+      executable, arguments: arguments, timeout: timeout, stopWhenStderrContains: marker
+    ) { chunk in
+      guard collected.count + chunk.count <= stdoutCap else { return false }
+      collected.append(chunk)
+      return true
+    }
+    return Result(
+      status: result.status, stdout: collected, stderr: result.stderr, timedOut: result.timedOut)
+  }
+
+  /// Streams stdout to `sink`; a sink returning false stops the child (output
+  /// limit reached). `marker` in stderr stops it too: a tool that asks for
+  /// input it can never get (stdin is /dev/null) would otherwise ask again
+  /// until the deadline. `sink` runs on the calling thread only and never outlives
+  /// this call: a reader thread queues the chunks, this thread hands them on.
+  /// (Handing `sink` to a pipe's readabilityHandler let Foundation keep it
+  /// after `run` returned — a trap under `withoutActuallyEscaping`.)
+  static func run(
+    _ executable: String, arguments: [String], timeout: TimeInterval = defaultTimeout,
+    stopWhenStderrContains marker: String? = nil, sink: (Data) -> Bool
+  ) throws -> Result {
+    let (process, out, err) = makeProcess(executable, arguments: arguments)
+    let finished = DispatchSemaphore(value: 0)
+    let state = RunState()
+    let chunks = ChunkQueue()
+    process.terminationHandler = { _ in finished.signal() }
+    try process.run()
+    // Set after launch so the handler can stop the child by its pid (plain data
+    // across threads); anything written before is still in the pipe.
+    let pid = process.processIdentifier
+    let markerBytes = marker.map { Data($0.utf8) }
+    err.fileHandleForReading.readabilityHandler = { handle in
+      let data = handle.availableData
+      guard !data.isEmpty else { return }
+      if state.appendStderr(data, watchingFor: markerBytes) { kill(pid, SIGTERM) }
+    }
+    startReading(out.fileHandleForReading, into: chunks)
+
+    let deadline = DispatchTime.now() + timeout
+    let timedOut = deliver(chunks, to: sink, until: deadline) { process.terminate() }
+    if timedOut || finished.wait(timeout: deadline) == .timedOut {
+      stop(process, finished: finished)
+    }
+    err.fileHandleForReading.readabilityHandler = nil
+    // the child is done: nothing to stop
+    _ = state.appendStderr(err.fileHandleForReading.readDataToEndOfFile(), watchingFor: nil)
+    return Result(
+      status: process.isRunning ? -1 : process.terminationStatus, stdout: Data(),
+      stderr: String(decoding: state.stderr, as: UTF8.self), timedOut: timedOut || process.isRunning
+    )
+  }
+
+  /// A fixed environment (the tool's own messages in English, for the
+  /// stderr marker), no stdin, and pipes for both outputs.
+  private static func makeProcess(_ executable: String, arguments: [String]) -> (
+    Process, out: Pipe, err: Pipe
+  ) {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: executable)
+    process.arguments = arguments
+    process.environment = ["PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"]
+    process.standardInput = FileHandle.nullDevice
+    let out = Pipe()
+    let err = Pipe()
+    process.standardOutput = out
+    process.standardError = err
+    return (process, out, err)
+  }
+
+  /// A blocking read loop needs its own thread; it captures nothing but the pipe and the queue.
+  private static func startReading(_ reader: FileHandle, into chunks: ChunkQueue) {
+    Thread.detachNewThread {
+      while true {
+        let data = reader.availableData
+        if data.isEmpty {
+          chunks.end()
+          return
+        }
+        chunks.push(data)
+      }
+    }
+  }
+
+  /// Hands queued stdout to `sink` until the end of output; after the sink
+  /// says stop, the rest is read and dropped. Returns true on timeout.
+  private static func deliver(
+    _ chunks: ChunkQueue, to sink: (Data) -> Bool, until deadline: DispatchTime,
+    stopChild: () -> Void
+  ) -> Bool {
+    var overflowed = false
+    while true {
+      switch chunks.next(until: deadline) {
+      case .data(let data):
+        if !overflowed, !sink(data) {
+          overflowed = true
+          stopChild()
+        }
+      case .end:
+        return false
+      case .timedOut:
+        return true
+      }
+    }
+  }
+
+  /// The deadline passed: ask, then insist.
+  private static func stop(_ process: Process, finished: DispatchSemaphore) {
+    process.terminate()
+    if finished.wait(timeout: .now() + 2) == .timedOut {
+      kill(process.processIdentifier, SIGKILL)
+      _ = finished.wait(timeout: .now() + 2)
+    }
+  }
+
+  /// stdout chunks from the reader thread, in order, then one end marker.
+  private final class ChunkQueue: @unchecked Sendable {
+    enum Next {
+      case data(Data)
+      case end, timedOut
+    }
+    private let lock = NSLock()
+    /// Counts what can be taken: every chunk plus the end marker.
+    private let available = DispatchSemaphore(value: 0)
+    // Guarded by `lock`. `next` returns `.end` only once `chunks` is empty.
+    private var chunks: [Data] = []
+
+    func push(_ data: Data) {
+      lock.lock()
+      chunks.append(data)
+      lock.unlock()
+      available.signal()
+    }
+
+    func end() { available.signal() }
+
+    func next(until deadline: DispatchTime) -> Next {
+      guard available.wait(timeout: deadline) == .success else { return .timedOut }
+      lock.lock()
+      defer { lock.unlock() }
+      guard !chunks.isEmpty else { return .end }
+      return .data(chunks.removeFirst())
+    }
+  }
+
+  /// stderr bytes are written from the pipe handler's thread.
+  private final class RunState: @unchecked Sendable {
+    private let lock = NSLock()
+    // Guarded by `lock`: at most `stderrCap` bytes; `markerSeen` turns true once.
+    private var stderrBytes = Data()
+    private var markerSeen = false
+
+    /// Keeps the first `stderrCap` bytes. True exactly once: the first time
+    /// `marker` shows up (a marker split across two reads is found too).
+    func appendStderr(_ data: Data, watchingFor marker: Data?) -> Bool {
+      lock.lock()
+      defer { lock.unlock() }
+      stderrBytes.append(data.prefix(max(0, ToolRunner.stderrCap - stderrBytes.count)))
+      guard let marker, !markerSeen else { return false }
+      let window = stderrBytes.suffix(data.count + marker.count)
+      markerSeen = window.range(of: marker) != nil || data.range(of: marker) != nil
+      return markerSeen
+    }
+
+    var stderr: Data {
+      lock.lock()
+      defer { lock.unlock() }
+      return stderrBytes
+    }
+  }
+}

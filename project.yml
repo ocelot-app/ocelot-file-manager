@@ -1,0 +1,231 @@
+name: Ocelot
+options:
+  bundleIdPrefix: app.getocelot
+  deploymentTarget:
+    macOS: "14.4"
+  createIntermediateGroups: true
+  # English is the language of the source strings; translations live in
+  # String Catalogs (docs/LOCALIZATION.md).
+  developmentLanguage: en
+# Debug is the daily build; Release is the one that is distributed, with the
+# hardened runtime. An `AppStore` configuration comes with the sandboxed App
+# Store edition.
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.4"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: "NO"
+    GENERATE_INFOPLIST_FILE: "YES"
+    # The compiler writes the localizable strings it finds into .stringsdata
+    # files; `make strings` syncs the catalogs from them.
+    SWIFT_EMIT_LOC_STRINGS: "YES"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+    # The one place the version is set; Info.plist reads both (release phases bump them).
+    MARKETING_VERSION: "0.9.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Ocelot:
+    type: application
+    platform: macOS
+    # A closed module joins the build through the Makefile (`make … PRO=0`
+    # leaves it out); without one the path points at nothing and `optional`
+    # skips it.
+    sources:
+      - Sources
+      # Language logos for file-type icons: MIT art, see Resources/FileIcons/SOURCE.md.
+      - path: Resources/FileIcons/FileIcons.xcassets
+      - path: ACKNOWLEDGEMENTS.md
+        buildPhase: resources
+      # AppleScript dictionary; Info.plist names it in OSAScriptingDefinition.
+      - path: Resources/Ocelot.sdef
+        buildPhase: resources
+      # The core's strings. The Pro module's are in its own table, Pro.xcstrings
+      # inside the module, so this catalog holds only the core's.
+      - path: Resources/Localizable.xcstrings
+      # Info.plist strings shown to the user (the local network prompt, the Services items).
+      - path: Resources/InfoPlist.xcstrings
+      # The app icon, an Icon Composer document (light and dark appearances on
+      # macOS 26; actool also writes the single icon earlier systems show).
+      # The Makefile names it: the plain placeholder in Resources/ unless a
+      # closed module brings another.
+      - path: "${OCELOT_APP_ICON}"
+        type: file
+        buildPhase: resources
+      - path: "${OCELOT_PRO_SOURCES}"
+        optional: true
+    # What's New reads the changelog this script copies into the bundle: the
+    # file the Makefile names; it stops the build when there is none.
+    postCompileScripts:
+      - name: Bundle the changelog
+        script: '"$SRCROOT/scripts/bundle-changelog.sh" "${OCELOT_CHANGELOG}"'
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CHANGELOG.md
+    # The MCP helper ships next to the app's own executable (Contents/MacOS),
+    # where MCP clients are told to find it.
+    dependencies:
+      - target: ocelot-mcp
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
+    info:
+      path: Resources/Info.plist
+      properties:
+        # Names: "Ocelot" in the menu bar (CFBundleName, at most
+        # 15 characters); "Ocelot File Manager" is the bundle's FILE name, which
+        # Finder, Spotlight, Launchpad and Privacy & Security show (macOS ignores
+        # CFBundleDisplayName unless the name is localized); the executable,
+        # process and module are "OcelotFM", the system name: another Mac App
+        # Store app is called "Ocelot".
+        CFBundleName: Ocelot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Ocelot File Manager
+        NSAppleScriptEnabled: true
+        OSAScriptingDefinition: Ocelot.sdef
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHumanReadableCopyright: Copyright © 2026 Oleksandr Stepanov
+        NSPrincipalClass: NSApplication
+        NSHighResolutionCapable: true
+        # Connect to Server ▸ Nearby and Network: macOS 15+
+        # refuses Bonjour browsing without the usage string and the explicit
+        # service list — every type BonjourBrowser browses must be here.
+        NSLocalNetworkUsageDescription: Ocelot looks for file servers and Macs sharing their screen on your local network to list them under Network.
+        NSBonjourServices: [_smb._tcp, _afpovertcp._tcp, _nfs._tcp, _rfb._tcp]
+        # Folders: "Alternate" so Ocelot can be chosen (Settings ▸ Default file manager)
+        # without stealing the default at install time. Any item: "None" so files
+        # handed over by "Show in Finder" can be received, never as a default opener.
+        # Services menu. An empty NSRequiredContext turns the items on
+        # by default; NSSendFileTypes makes them appear for files and folders.
+        NSServices:
+          - NSMenuItem: { default: Open in Ocelot }
+            NSMessage: openInOcelot
+            NSPortName: OcelotFM
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.item]
+          - NSMenuItem: { default: Reveal in Ocelot }
+            NSMessage: revealInOcelot
+            NSPortName: OcelotFM
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.item]
+        # Plugin packages (PluginPackage): a zip named .ocelotplugin, owned by
+        # Ocelot so a double-click reaches Install Plugin…. Declared as plain
+        # data, not a zip archive, so nothing that handles zips (an unarchiver,
+        # a browser that unpacks downloads) takes it for one. The name is
+        # localized in InfoPlist.xcstrings, keyed by the name itself.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.getocelot.ocelotplugin
+            UTTypeDescription: Ocelot File Manager Plugin
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [ocelotplugin]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Ocelot File Manager Plugin
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [app.getocelot.ocelotplugin]
+            CFBundleTypeIconSystemGenerated: 1
+          - CFBundleTypeName: Folder
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.folder, public.directory]
+          - CFBundleTypeName: Any File
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: None
+            LSItemContentTypes: [public.item]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.getocelot.OcelotFM
+        PRODUCT_NAME: Ocelot File Manager
+        EXECUTABLE_NAME: OcelotFM
+        PRODUCT_MODULE_NAME: OcelotFM
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # OCELOT_PRO only while the module is compiled in; the core's single use is OcelotApp.swift.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ${OCELOT_PRO_FLAG}"
+      configs:
+        Release:
+          ENABLE_HARDENED_RUNTIME: "YES"
+          CODE_SIGN_ENTITLEMENTS: Resources/OcelotFM.entitlements
+          # The injected base entitlements hold get-task-allow, which notarization refuses.
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: "NO"
+  # The MCP server an MCP client starts over stdio; it reaches the app through
+  # a private Apple Event (Sources/Engine/Automation), so macOS asks the user
+  # before a client may control Ocelot. Foundation only. Under the hardened
+  # runtime a process sends Apple Events only with the entitlement for it.
+  ocelot-mcp:
+    type: tool
+    platform: macOS
+    sources:
+      - Tools/ocelot-mcp
+      - Sources/Engine/Automation
+      - Sources/Engine/JSONValue.swift
+      - Sources/Engine/AppIdentity.swift
+    settings:
+      base:
+        PRODUCT_NAME: ocelot-mcp
+        PRODUCT_BUNDLE_IDENTIFIER: app.getocelot.OcelotFM.mcp
+        SKIP_INSTALL: "YES"
+      configs:
+        Release:
+          ENABLE_HARDENED_RUNTIME: "YES"
+          CODE_SIGN_ENTITLEMENTS: Resources/ocelot-mcp.entitlements
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: "NO"
+  OcelotTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/EngineTests
+      - Tests/Shared
+      - Sources/Engine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.getocelot.OcelotFM.tests
+  PluginHostTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/PluginHostTests
+      - Tests/Shared
+      - Sources/Engine
+      - Sources/PluginHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.getocelot.OcelotFM.pluginhosttests
+  # View-models and app services (no app host, no XCUITest): the whole source
+  # tree minus the @main entry point. Tests drive PaneModel & co. headlessly.
+  FeaturesTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/FeaturesTests
+      - Tests/Shared
+      - path: Sources
+        excludes: ["App/OcelotApp.swift", "App/OcelotApp+Wiring.swift"]
+      - path: Resources/FileIcons/FileIcons.xcassets
+      - path: "${OCELOT_PRO_SOURCES}"
+        optional: true
+      - path: "${OCELOT_PRO_TESTS}"
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.getocelot.OcelotFM.featurestests
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ${OCELOT_PRO_FLAG}"
+schemes:
+  Ocelot:
+    build:
+      targets: { Ocelot: all }
+    run: { config: Debug }
+    test:
+      config: Debug
+      targets: [OcelotTests, PluginHostTests, FeaturesTests]
+    profile: { config: Release }
+    analyze: { config: Debug }
+    archive: { config: Release }

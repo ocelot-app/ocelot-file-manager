@@ -1,0 +1,187 @@
+import XCTest
+
+/// Full Disk Access on the first launch: the shared probe, folder sizes that
+/// wait for the access unless the user chose otherwise, and the welcome
+/// window that opens by itself only once.
+@MainActor
+final class DiskAccessTests: XCTestCase {
+  private var harness: PaneHarness!
+  override func setUpWithError() throws { harness = try PaneHarness() }
+  override func tearDown() { harness.tearDown() }
+
+  private func monitor(_ granted: Flag) -> DiskAccessMonitor {
+    DiskAccessMonitor(probe: { granted.value }, observesActivation: false)
+  }
+
+  // MARK: The probe
+
+  func testTheMonitorReportsChangesOnly() async {
+    let granted = Flag(false)
+    let access = monitor(granted)
+    var changes: [Bool] = []
+    access.onChange = { changes.append($0) }
+    XCTAssertNil(access.hasFullDiskAccess, "no answer before the first probe")
+    await access.refresh()
+    await access.refresh()
+    granted.value = true
+    await access.refresh()
+    XCTAssertEqual(access.hasFullDiskAccess, true)
+    XCTAssertEqual(changes, [false, true], "an unchanged answer is not reported again")
+  }
+
+  /// Activating the app twice quickly starts two probes: the older one must
+  /// not overwrite the newer answer when it lands last.
+  func testALateProbeFromAnEarlierActivationIsDropped() async {
+    let probe = ScriptedProbe([(answer: true, delay: 0.3), (answer: false, delay: 0)])
+    let access = DiskAccessMonitor(probe: { probe.next() }, observesActivation: false)
+    async let slow = access.refresh()
+    try? await Task.sleep(for: .milliseconds(50))
+    let fast = await access.refresh()
+    XCTAssertFalse(fast)
+    _ = await slow
+    XCTAssertEqual(access.hasFullDiskAccess, false, "the newer probe's answer stands")
+  }
+
+  func testTheMonitorProbesAgainWhenTheAppBecomesActive() async {
+    let granted = Flag(false)
+    let access = DiskAccessMonitor(probe: { granted.value }, observesActivation: true)
+    defer { access.retire() }
+    await access.refresh()
+    granted.value = true
+    NotificationCenter.default.post(name: AppLifecycle.didBecomeActive, object: nil)
+    let updated = await waitUntil { access.hasFullDiskAccess == true }
+    XCTAssertTrue(updated, "granting the access in System Settings needs no relaunch of Ocelot")
+  }
+
+  // MARK: Folder sizes
+
+  func testSizesFollowTheAccessUntilTheUserChooses() {
+    XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: nil, hasFullDiskAccess: nil))
+    XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: nil, hasFullDiskAccess: false))
+    XCTAssertTrue(FolderSizeSwitch.isEnabled(userChoice: nil, hasFullDiskAccess: true))
+    XCTAssertTrue(FolderSizeSwitch.isEnabled(userChoice: true, hasFullDiskAccess: false))
+    XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: false, hasFullDiskAccess: true))
+  }
+
+  func testTheSettingIsUnsetUntilTheUserFlipsIt() {
+    XCTAssertNil(AppSettings.backgroundFolderSizes, "a fresh install made no choice")
+    AppSettings.backgroundFolderSizes = false
+    XCTAssertEqual(AppSettings.backgroundFolderSizes, false)
+    AppSettings.backgroundFolderSizes = nil
+    XCTAssertNil(harness.settings.object(forKey: AppSettings.Key.backgroundFolderSizes))
+  }
+
+  func testGrantedAccessStartsTheWalksOfTheFoldersOnScreen() async throws {
+    let folder = try harness.dir("a")
+    try harness.file("payload", in: folder, bytes: 2_000)
+    let granted = Flag(false)
+    let access = monitor(granted)
+    let sizeSwitch = FolderSizeSwitch(sizes: harness.sizes, access: access, userChoice: { nil })
+    access.onChange = { _ in sizeSwitch.update() }
+    await access.refresh()
+    sizeSwitch.update()
+    XCTAssertFalse(harness.sizes.backgroundEnabled)
+    XCTAssertTrue(harness.sizes.waitsForDiskAccess)
+
+    let pane = await harness.pane()
+    pane.visibleItemsChanged(pane.items)
+    try? await Task.sleep(for: .milliseconds(300))
+    XCTAssertEqual(harness.sizes.walksStarted, 0, "no access, no walks: no privacy questions")
+    XCTAssertNotNil(pane.folderSizesHint, "the Size header says why it shows dashes")
+
+    granted.value = true
+    await access.refresh()
+    XCTAssertTrue(harness.sizes.backgroundEnabled)
+    XCTAssertNil(pane.folderSizesHint)
+    let measured = await waitUntil {
+      pane.item(withID: folder.path).map { pane.sizeText(for: $0) != "—" } ?? false
+    }
+    XCTAssertTrue(measured, "the folders already on screen are measured")
+
+    granted.value = false
+    await access.refresh()
+    XCTAssertFalse(harness.sizes.backgroundEnabled, "access taken back: the walks stop")
+  }
+
+  func testTheUsersChoiceBeatsTheAccess() async {
+    let access = monitor(Flag(false))
+    await access.refresh()
+    var choice: Bool? = true
+    let sizeSwitch = FolderSizeSwitch(sizes: harness.sizes, access: access, userChoice: { choice })
+    sizeSwitch.update()
+    XCTAssertTrue(harness.sizes.backgroundEnabled, "switched on by hand: macOS may ask, so be it")
+    XCTAssertFalse(harness.sizes.waitsForDiskAccess, "nothing waits for the access")
+    choice = false
+    sizeSwitch.update()
+    XCTAssertFalse(harness.sizes.backgroundEnabled)
+    XCTAssertFalse(harness.sizes.waitsForDiskAccess, "off by the user's own choice")
+  }
+
+  // MARK: The welcome window
+
+  func testTheWelcomeOpensAtEveryLaunchUntilHidden() async {
+    var hidden = false
+    var opened = 0
+    let gate = WelcomeGate(access: monitor(Flag(false)), isHidden: { hidden })
+    await gate.showIfDue { opened += 1 }
+    await gate.showIfDue { opened += 1 }
+    XCTAssertEqual(opened, 1, "a second window of the same launch does not open it again")
+
+    let nextLaunch = WelcomeGate(access: monitor(Flag(false)), isHidden: { hidden })
+    await nextLaunch.showIfDue { opened += 1 }
+    XCTAssertEqual(opened, 2, "Not Now closes it for one launch only")
+
+    hidden = true  // "Don't show this again"
+    let afterThat = WelcomeGate(access: monitor(Flag(false)), isHidden: { hidden })
+    await afterThat.showIfDue { opened += 1 }
+    XCTAssertEqual(opened, 2)
+  }
+
+  /// Help ▸ Welcome to Ocelot with no window open: the window it opens
+  /// shows the sheet even when the access is there and the box is ticked.
+  func testHelpWithoutAWindowShowsTheSheetOnTheNextOne() async {
+    var opened = 0
+    let gate = WelcomeGate(access: monitor(Flag(true)), isHidden: { true })
+    gate.showOnNextWindow()
+    await gate.showIfDue { opened += 1 }
+    XCTAssertEqual(opened, 1)
+    await gate.showIfDue { opened += 1 }
+    XCTAssertEqual(opened, 1, "asked once, shown once")
+  }
+
+  func testTheWelcomeStaysClosedWhenTheAccessIsThere() async {
+    var opened = 0
+    let gate = WelcomeGate(access: monitor(Flag(true)), isHidden: { false })
+    await gate.showIfDue { opened += 1 }
+    XCTAssertEqual(opened, 0, "nothing to ask for")
+  }
+
+  func testHelpOpensTheWelcomeWhateverTheFlag() {
+    AppSettings.welcomeHidden = true
+    let opener = WindowOpener()
+    var opened = 0
+    opener.openWelcome = { opened += 1 }
+    let registry = CommandRegistry()
+    registry.registerAppMenu(windowOpener: opener, openLink: { _ in })
+    registry.performAppAction(.welcome)
+    XCTAssertEqual(opened, 1)
+    XCTAssertEqual(registry.title(for: .welcome), "Welcome to Ocelot")
+  }
+}
+
+/// Answers in order, each after its delay (seconds), from a background thread.
+private final class ScriptedProbe: @unchecked Sendable {
+  private let lock = NSLock()
+  // Guarded by `lock`.
+  private var script: [(answer: Bool, delay: TimeInterval)]
+
+  init(_ script: [(answer: Bool, delay: TimeInterval)]) { self.script = script }
+
+  func next() -> Bool {
+    lock.lock()
+    let step = script.isEmpty ? (answer: false, delay: 0) : script.removeFirst()
+    lock.unlock()
+    Thread.sleep(forTimeInterval: step.delay)
+    return step.answer
+  }
+}

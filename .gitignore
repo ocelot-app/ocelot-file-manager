@@ -1,0 +1,9 @@
+DerivedData*/
+Ocelot.xcodeproj/
+xcuserdata/
+.DS_Store
+build/
+PluginSDK/checksum/.build/
+Resources/Info.plist
+.idea/
+.claude/launch.json
