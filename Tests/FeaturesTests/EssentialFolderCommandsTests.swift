@@ -82,6 +82,24 @@ final class EssentialFolderCommandsTests: XCTestCase {
     XCTAssertNil(pane.alertMessage)
   }
 
+  /// The Trash folder itself (shown with hidden files) gets no rename field
+  /// and no Trash question either.
+  func testTheTrashFolderRefusesWithoutAField() async throws {
+    let trash = try harness.dir(".Trash", in: home)
+    let pane = await harness.pane(at: home)
+    pane.includeHidden = true
+    _ = await waitUntil { pane.item(withID: trash.path) != nil }
+    pane.asksBeforeTrash = { true }
+    pane.selection = [trash.path]
+    pane.renameSelection()
+    XCTAssertNil(pane.renamingID)
+    XCTAssertEqual(pane.alertMessage, "The Trash itself can’t be deleted, moved or renamed.")
+    pane.alertMessage = nil
+    pane.requestTrash()
+    XCTAssertNil(pane.pendingTrash, "no question")
+    XCTAssertNotNil(pane.alertMessage)
+  }
+
   /// Ordinary items next to them still ask as before.
   func testOrdinaryItemsStillAsk() async throws {
     let notes = try harness.file("notes.txt", in: home)
@@ -101,12 +119,19 @@ final class EssentialFolderCommandsTests: XCTestCase {
     XCTAssertTrue(refuses("/", false))
     XCTAssertTrue(refuses("/Volumes/Backup", false))
     XCTAssertTrue(refuses("/Applications", false))
+    XCTAssertTrue(refuses("/Applications/Utilities", false))
     XCTAssertTrue(refuses("/private/var", false))
     XCTAssertTrue(refuses(real.path, false))
     XCTAssertTrue(refuses(real.appendingPathComponent("documents").path, false))
     XCTAssertFalse(refuses("/tmp", true), "a link is only a link")
     XCTAssertFalse(refuses("/Applications/Calculator.app", false))
+    XCTAssertFalse(refuses("/Applications/Utilities/Terminal.app", false))
     XCTAssertFalse(refuses(real.appendingPathComponent("Projects").path, false))
     XCTAssertFalse(refuses("/Volumes/Backup/Photos", false))
+    XCTAssertTrue(refuses(real.appendingPathComponent(".Trash").path, false))
+    XCTAssertTrue(refuses("/.Trashes", false))
+    XCTAssertTrue(refuses("/Volumes/Backup/.Trashes/501", false))
+    XCTAssertFalse(refuses(real.appendingPathComponent("Projects/.Trash").path, false))
+    XCTAssertFalse(refuses("/Volumes/Backup/.Trashes/501/old.txt", false))
   }
 }

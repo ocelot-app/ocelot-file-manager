@@ -57,6 +57,7 @@ public enum EssentialFolders {
       let parent = (path as NSString).deletingLastPathComponent
       if path == "/" || parent == "/volumes" { return .essentialFolder(item.url, .volume) }
       let name = (path as NSString).lastPathComponent
+      if isListedTrash(path, home: home) { return .trashFolder(item.url) }
       if listedSystemPaths.contains(path) || path == home
         || (parent == home && homeFolders.contains(name))
       {
@@ -64,6 +65,18 @@ public enum EssentialFolders {
       }
     }
     return nil
+  }
+
+  /// `~/.Trash`, a volume's `.Trashes` or a per-user folder in it, by path
+  /// (`TrashFolders` checks again by identity before anything changes).
+  private static func isListedTrash(_ path: String, home: String) -> Bool {
+    let parent = (path as NSString).deletingLastPathComponent
+    let name = (path as NSString).lastPathComponent
+    if name == ".trash" { return parent == home }
+    let trashes = name == ".trashes" ? path : parent
+    guard (trashes as NSString).lastPathComponent == ".trashes" else { return false }
+    let volume = (trashes as NSString).deletingLastPathComponent
+    return volume == "/" || (volume as NSString).deletingLastPathComponent == "/volumes"
   }
 
   /// `systemPaths` as a listing spells them: the folders, not the links to them.
@@ -94,10 +107,12 @@ public enum EssentialFolders {
   private static let lock = NSLock()
   nonisolated(unsafe) private static var storedTestHome: URL?
 
-  /// Top-level folders of the startup disk. `/tmp`, `/etc` and `/var` are
-  /// links into `/private`; their targets are what is refused.
+  /// Top-level folders of the startup disk, and Utilities, which macOS keeps
+  /// in /Applications where an administrator may write. `/tmp`, `/etc` and
+  /// `/var` are links into `/private`; their targets are what is refused.
   private static let systemPaths = [
-    "/Applications", "/Library", "/System", "/Users", "/Volumes", "/bin", "/cores", "/dev",
+    "/Applications", "/Applications/Utilities", "/Library", "/System", "/Users", "/Volumes", "/bin",
+    "/cores", "/dev",
     "/opt", "/private", "/sbin", "/usr", "/tmp", "/etc", "/var",
   ]
 

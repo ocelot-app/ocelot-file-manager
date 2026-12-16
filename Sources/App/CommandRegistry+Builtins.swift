@@ -75,6 +75,7 @@ extension CommandRegistry {
     registerFileMutations(undo: undo)
     registerClipboard()
     registerDestructive()
+    registerRename()
     registerSorting()
     registerLinks()
     registerNewDocument()
@@ -123,6 +124,24 @@ extension CommandRegistry {
       Self.contextMenu(.extractTo, "Extract All…", .primary, Rule.atLeastOne),
       applicable: Self.selectedArchives, enabled: Self.ready
     ) { _, pane in pane.extractSelectionChoosingFolder() }
+  }
+
+  /// Rename stands in a group of its own between Move to Trash and Properties.
+  private func registerRename() {
+    // One item gets the inline field, several the Batch Rename sheet.
+    register(
+      Self.contextMenu(.rename, "Rename", .rename, Rule.atLeastOne),
+      applicable: { pane, items in
+        Self.placeOnDisk(pane) && (items.count > 1 || pane.hasInlineRenameField)
+      },
+      // A right-click outside the selection renames that one item: the
+      // pane's selection is only the subject when it holds several.
+      enabled: { Self.ready($0) && ($0.selection.count <= 1 || Self.canBatchRename($0)) },
+      title: { _, items in
+        items.count > 1
+          ? String(localized: "Rename \(items.count) Items…") : String(localized: "Rename")
+      },
+      execute: { _, pane in pane.renameSelection() })
   }
 
   private func registerInfoCommands() {
@@ -364,8 +383,8 @@ extension CommandRegistry {
 
   }
 
-  /// Move to Trash (Shift makes it Delete Permanently: the menu builder swaps them)
-  /// and Rename. The title names where the items go, so no one reads "Delete" as gone.
+  /// Move to Trash (Shift makes it Delete Permanently: the menu builder swaps them).
+  /// The title names where the items go, so no one reads "Delete" as gone.
   private func registerDestructive() {
     register(
       Self.contextMenu(.moveToTrash, "Move to Trash", .destructive, Rule.atLeastOne),
@@ -379,20 +398,6 @@ extension CommandRegistry {
     ) { _, pane in
       pane.requestPermanentDelete()
     }
-    // One item gets the inline field, several the Batch Rename sheet.
-    register(
-      Self.contextMenu(.rename, "Rename", .destructive, Rule.atLeastOne),
-      applicable: { pane, items in
-        Self.placeOnDisk(pane) && (items.count > 1 || pane.hasInlineRenameField)
-      },
-      // A right-click outside the selection renames that one item: the
-      // pane's selection is only the subject when it holds several.
-      enabled: { Self.ready($0) && ($0.selection.count <= 1 || Self.canBatchRename($0)) },
-      title: { _, items in
-        items.count > 1
-          ? String(localized: "Rename \(items.count) Items…") : String(localized: "Rename")
-      },
-      execute: { _, pane in pane.renameSelection() })
   }
 
   /// Search results span folders, each checked when its rename runs; a

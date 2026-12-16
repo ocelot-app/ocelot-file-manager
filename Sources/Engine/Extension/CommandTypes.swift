@@ -22,8 +22,10 @@ public enum CommandSurface: String, Codable, Sendable {
 }
 
 /// Context-menu section, in render order. Plugins always land in `.extensions`.
+/// Rename has a group of its own, so a slip of the mouse lands on neither
+/// Move to Trash nor Properties.
 public enum CommandSection: String, Codable, Sendable, CaseIterable {
-  case primary, favorites, clipboard, destructive, info, extensions
+  case primary, favorites, clipboard, destructive, rename, info, extensions
 }
 
 /// Declarative availability. The HOST evaluates this — a plugin is never
