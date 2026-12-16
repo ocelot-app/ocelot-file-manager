@@ -6,7 +6,6 @@ import SwiftUI
 struct CollapsibleSection<Content: View>: View {
   private let title: LocalizedStringResource
   @AppStorage private var expanded: Bool
-  @Environment(\.layoutDirection) private var layoutDirection
   private let content: () -> Content
 
   init(
@@ -26,12 +25,12 @@ struct CollapsibleSection<Content: View>: View {
         withAnimation(.easeInOut(duration: 0.15)) { expanded.toggle() }
       } label: {
         HStack(spacing: 6) {
-          // "forward" points left in a right-to-left layout; turning it
-          // down then takes the opposite rotation.
+          // "forward" points left in a right-to-left layout, and the rotation
+          // is mirrored with it: the same quarter turn points it down in both.
           Image(systemName: "chevron.forward")
             .font(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
-            .rotationEffect(.degrees(expanded ? (layoutDirection == .rightToLeft ? -90 : 90) : 0))
+            .rotationEffect(.degrees(expanded ? 90 : 0))
             .frame(width: 12)
           Text(title).font(.subheadline.bold())
           Spacer(minLength: 0)

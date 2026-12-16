@@ -27,6 +27,18 @@ enum PaneKey: Equatable {
     default: return nil
     }
   }
+
+  /// The key in reading order. ← and → name sides of the screen, but the
+  /// pane thinks in reading order (← back, the previous item): in a
+  /// right-to-left layout the next item and Forward are on the left.
+  func inReadingOrder(rightToLeft: Bool) -> PaneKey {
+    guard rightToLeft else { return self }
+    switch self {
+    case .left: return .right
+    case .right: return .left
+    default: return self
+    }
+  }
 }
 
 enum PaneKeyAction: Equatable {

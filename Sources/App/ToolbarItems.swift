@@ -47,7 +47,7 @@ struct BrowserToolbarItems: CustomizableToolbarContent {
     CommandButton(id: .undo, symbol: "arrow.uturn.backward"),
     CommandButton(id: .redo, symbol: "arrow.uturn.forward"),
     // The split view puts no sidebar button of its own on this toolbar.
-    CommandButton(id: .toggleSidebar, symbol: "sidebar.left"),
+    CommandButton(id: .toggleSidebar, symbol: "sidebar.leading"),
     // Not the eye: that is Quick Look's.
     CommandButton(
       id: .toggleHidden, symbol: "circle.dashed", onSymbol: "circle.dashed.inset.filled",
@@ -70,10 +70,10 @@ struct BrowserToolbarItems: CustomizableToolbarContent {
 
   var body: some CustomizableToolbarContent {
     ToolbarItem(id: CommandID.goBack.rawValue, placement: .navigation) {
-      command(.goBack, "chevron.left")
+      command(.goBack, "chevron.backward")
     }
     ToolbarItem(id: CommandID.goForward.rawValue, placement: .navigation) {
-      command(.goForward, "chevron.right")
+      command(.goForward, "chevron.forward")
     }
     ToolbarItem(id: CommandID.goUp.rawValue, placement: .navigation) {
       command(.goUp, "arrow.turn.left.up")

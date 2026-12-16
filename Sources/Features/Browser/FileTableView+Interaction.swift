@@ -103,9 +103,11 @@ extension FileTableView.Coordinator {
 
   func handleKey(_ event: NSEvent) -> Bool {
     guard editingRow == nil, let key = PaneKey(event: event) else { return false }
+    let rightToLeft = table?.userInterfaceLayoutDirection == .rightToLeft
     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
     return model.handle(
-      key, command: flags.contains(.command), shift: flags.contains(.shift), registry: registry)
+      key.inReadingOrder(rightToLeft: rightToLeft), command: flags.contains(.command),
+      shift: flags.contains(.shift), registry: registry)
   }
 
   // MARK: Context menu

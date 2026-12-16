@@ -4,6 +4,13 @@ import SwiftUI
 struct SearchFilterBar: View {
   @Bindable var pane: PaneModel
 
+  /// A pop-up button shows its widest item, so these caps decide which titles
+  /// get cut: they leave room for the longest translation (`make strings-check`
+  /// measures every language against them).
+  private static let filterPopUpWidth: CGFloat = 170
+  private static let groupingPopUpWidth: CGFloat = 160
+  private static let tagsMenuWidth: CGFloat = 125
+
   var body: some View {
     HStack(spacing: 10) {
       fieldPicker
@@ -40,7 +47,7 @@ struct SearchFilterBar: View {
         ForEach(ResultGrouping.allCases, id: \.self) { Text($0.title).tag($0) }
       }
       .labelsHidden()
-      .frame(maxWidth: 120)
+      .frame(maxWidth: Self.groupingPopUpWidth)
       .help("Group results by folder or by where the text matched")
 
       Spacer()
@@ -94,7 +101,7 @@ struct SearchFilterBar: View {
         }
       }
     }
-    .frame(maxWidth: 110)
+    .frame(maxWidth: Self.tagsMenuWidth)
   }
 
   private var countText: String {
@@ -122,6 +129,6 @@ struct SearchFilterBar: View {
       ForEach(all, id: \.self) { Text(label($0)).tag($0) }
     }
     .labelsHidden()
-    .frame(maxWidth: 150)
+    .frame(maxWidth: Self.filterPopUpWidth)
   }
 }

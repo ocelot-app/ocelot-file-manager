@@ -27,6 +27,7 @@ struct ToolbarCommandButton: View {
   /// The label is the pane's title ("Unlock"), not the short one.
   let followsPane: Bool
   let symbol: (WindowState) -> String
+  @Environment(\.layoutDirection) private var layoutDirection
 
   init(window: WindowState, registry: CommandRegistry, id: CommandID, symbol: String) {
     self.init(window: window, registry: registry, id: id) { _ in symbol }
@@ -60,7 +61,8 @@ struct ToolbarCommandButton: View {
       // The short title by default: the label sits in the toolbar ("Undo");
       // the tooltip names what it does now ("Undo Move").
       Label(
-        registry.title(for: id, pane: followsPane ? model : nil), systemImage: symbol(window))
+        registry.title(for: id, pane: followsPane ? model : nil),
+        systemImage: DirectionalSymbol.name(symbol(window), in: layoutDirection))
     }
     .disabled(!enabled)
     .help(toolbarTooltip(id, registry: registry, pane: model))

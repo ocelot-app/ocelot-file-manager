@@ -289,7 +289,10 @@ extension FileTableView.Coordinator: NSMenuDelegate {
     let type = model.pluginColumns.first { $0.id == column }?.type ?? .text
     let value = model.pluginValue(column, for: item) ?? .empty
     cell.imageView?.image = nil
-    cell.textField?.alignment = (type == .number || type == .size) ? .right : .left
+    // Numbers line up on the side away from the text, as the Size column does.
+    let numberSide: NSTextAlignment =
+      cell.userInterfaceLayoutDirection == .rightToLeft ? .left : .right
+    cell.textField?.alignment = (type == .number || type == .size) ? numberSide : .natural
     switch value {
     case .badge(let symbol, let color):
       cell.textField?.stringValue = ""

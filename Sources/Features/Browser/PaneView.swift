@@ -5,6 +5,7 @@ struct PaneView: View {
   @Bindable var model: PaneModel
   @Environment(CommandRegistry.self) private var registry
   @Environment(DiskAccessMonitor.self) private var diskAccess: DiskAccessMonitor?
+  @Environment(\.layoutDirection) private var layoutDirection
   @State private var showSpinner = false
   @State private var dropTargeted = false
 
@@ -140,7 +141,12 @@ struct PaneView: View {
       .leftArrow, .rightArrow, .upArrow, .downArrow, .delete, .deleteForward, .space, .return,
       .escape, .f2, .home, .end,
     ]) { press in
-      guard let key = Self.paneKey(press.key) else { return .ignored }
+      guard
+        let key = Self.paneKey(press.key)?.inReadingOrder(
+          rightToLeft: layoutDirection == .rightToLeft)
+      else {
+        return .ignored
+      }
       let handled = model.handle(
         key, command: press.modifiers.contains(.command), shift: press.modifiers.contains(.shift),
         registry: registry)

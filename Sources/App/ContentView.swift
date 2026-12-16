@@ -119,6 +119,7 @@ private struct ResizeHandle: View {
   /// The resize cursor is on the stack: closing the panel under the pointer
   /// gives no hover-exit, so it is popped on disappear too.
   @State private var cursorPushed = false
+  @Environment(\.layoutDirection) private var layoutDirection
 
   var body: some View {
     Divider()
@@ -147,7 +148,11 @@ private struct ResizeHandle: View {
               .onChanged { value in
                 let base = startWidth ?? width
                 startWidth = base
-                width = min(range.upperBound, max(range.lowerBound, base - value.translation.width))
+                // The panel is on the trailing side: dragging towards it narrows it.
+                let towardsPanel =
+                  layoutDirection == .rightToLeft
+                  ? -value.translation.width : value.translation.width
+                width = min(range.upperBound, max(range.lowerBound, base - towardsPanel))
               }
               .onEnded { _ in startWidth = nil }
           )

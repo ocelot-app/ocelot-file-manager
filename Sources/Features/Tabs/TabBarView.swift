@@ -14,6 +14,7 @@ import UniformTypeIdentifiers
 /// swallowed the drops.
 struct TabBarView: View {
   @Bindable var window: WindowState
+  @Environment(\.layoutDirection) private var layoutDirection
 
   static let dropTypes: [UTType] = [
     DragDrop.tabType, DragDrop.pathsType, .fileURL, .utf8PlainText, .plainText,
@@ -28,6 +29,7 @@ struct TabBarView: View {
   @State private var tabFrames: [TabState.ID: CGRect] = [:]
 
   private var maxOffset: CGFloat { max(0, contentWidth - viewportWidth) }
+  private var rightToLeft: Bool { layoutDirection == .rightToLeft }
   private var overflowing: Bool { contentWidth > viewportWidth + 1 }
 
   var body: some View {
@@ -48,8 +50,10 @@ struct TabBarView: View {
       }
       .frame(height: Self.stripHeight)
       if overflowing {  // both pagers together at the trailing end
-        pager(symbol: "chevron.left", enabled: offset > 0.5, help: "Previous Tabs") { page(by: -1) }
-        pager(symbol: "chevron.right", enabled: offset < maxOffset - 0.5, help: "Next Tabs") {
+        pager(symbol: "chevron.backward", enabled: offset > 0.5, help: "Previous Tabs") {
+          page(by: -1)
+        }
+        pager(symbol: "chevron.forward", enabled: offset < maxOffset - 0.5, help: "Next Tabs") {
           page(by: 1)
         }
       }
@@ -105,8 +109,24 @@ struct TabBarView: View {
     .help(help)
   }
 
+  /// `offset` counts in reading order, as SwiftUI mirrors `.offset(x:)` in a
+  /// right-to-left layout, while measured frames stay in screen coordinates
+  /// (x from the left). This puts a tab's frame in the offset's terms.
+  static func readingOrder(_ frame: CGRect, contentWidth: CGFloat, rightToLeft: Bool) -> CGRect {
+    guard rightToLeft else { return frame }
+    var mirrored = frame
+    mirrored.origin.x = contentWidth - frame.maxX
+    return mirrored
+  }
+
+  private func tabFrame(_ id: TabState.ID) -> CGRect? {
+    tabFrames[id].map {
+      Self.readingOrder($0, contentWidth: contentWidth, rightToLeft: rightToLeft)
+    }
+  }
+
   private func isVisible(_ id: TabState.ID) -> Bool {
-    guard let frame = tabFrames[id] else { return true }
+    guard let frame = tabFrame(id) else { return true }
     return frame.maxX - offset > 0 && frame.minX - offset < viewportWidth
   }
 
@@ -118,10 +138,12 @@ struct TabBarView: View {
   }
 
   /// Wheel/trackpad: positive delta = content moves right (AppKit already applies
-  /// the natural-scrolling preference).
+  /// the natural-scrolling preference); in a right-to-left layout the strip
+  /// starts at the right, so moving it right goes further along.
   private func scroll(by delta: CGFloat) {
     guard overflowing else { return }
-    offset = min(maxOffset, max(0, offset - delta))
+    let along = rightToLeft ? delta : -delta
+    offset = min(maxOffset, max(0, offset + along))
   }
 
   private func clampOffset() {
@@ -131,7 +153,7 @@ struct TabBarView: View {
 
   /// Minimal scroll that brings the tab fully into the viewport.
   private func ensureVisible(_ id: TabState.ID?) {
-    guard let id, let frame = tabFrames[id], viewportWidth > 0 else { return }
+    guard let id, let frame = tabFrame(id), viewportWidth > 0 else { return }
     var target = offset
     if frame.minX < offset { target = frame.minX }
     if frame.maxX > offset + viewportWidth { target = frame.maxX - viewportWidth }

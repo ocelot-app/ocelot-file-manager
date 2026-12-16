@@ -8,6 +8,7 @@ import SwiftUI
 /// presence delays the first click by the double-click interval.
 struct FileGridView: View {
   @Bindable var model: PaneModel
+  @Environment(\.layoutDirection) private var layoutDirection
   /// The grid takes the keyboard when clicked: a lazy grid has no keyboard navigation of its own.
   @FocusState private var focused: Bool
   /// Measured, for the number of columns ↑↓ move over.
@@ -103,16 +104,18 @@ struct FileGridView: View {
     }
   }
 
-  /// ←→ step one item, ↑↓ one row, Shift extends the selection; other
-  /// modified arrows are the pane's (⌘← Back, ⌘↑ Up, ⌘↓ Open).
+  /// ←→ step one item (the grid fills from the right in a right-to-left
+  /// layout, so there ← is the next one), ↑↓ one row, Shift extends the
+  /// selection; other modified arrows are the pane's (⌘← Back, ⌘↑ Up, ⌘↓ Open).
   private func arrow(_ press: KeyPress) -> KeyPress.Result {
     guard !model.isEditingText, press.modifiers.intersection([.command, .option, .control]).isEmpty
     else { return .ignored }
     let columns = Self.columnCount(width: width, minimum: minimumColumnWidth)
+    let next = layoutDirection == .rightToLeft ? -1 : 1
     let offset: Int
     switch press.key {
-    case .leftArrow: offset = -1
-    case .rightArrow: offset = 1
+    case .leftArrow: offset = -next
+    case .rightArrow: offset = next
     case .upArrow: offset = -columns
     default: offset = columns
     }

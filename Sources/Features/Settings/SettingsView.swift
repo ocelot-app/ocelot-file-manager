@@ -13,7 +13,7 @@ struct SettingsView: View {
         .tabItem { Label("General", systemImage: "gearshape") }
         .tag(SettingsTab.general.rawValue)
       SidebarSettingsView()
-        .tabItem { Label("Sidebar", systemImage: "sidebar.left") }
+        .tabItem { Label("Sidebar", systemImage: "sidebar.leading") }
         .tag(SettingsTab.sidebar.rawValue)
       AccessSettingsView()
         .tabItem { Label("Access & Startup", systemImage: "lock.shield") }

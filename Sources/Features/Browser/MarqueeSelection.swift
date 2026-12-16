@@ -72,6 +72,7 @@ struct MarqueeSelection: ViewModifier {
     var pointer: CGPoint
   }
 
+  @Environment(\.layoutDirection) private var layoutDirection
   @State private var drag: Drag?
   @State private var autoscroll: Task<Void, Never>?
 
@@ -80,13 +81,18 @@ struct MarqueeSelection: ViewModifier {
       .background {
         Color.clear.contentShape(Rectangle()).gesture(gesture)
       }
-      .overlay(alignment: .topLeading) {
+      .overlay {
+        // The rectangle is in screen coordinates (x from the left), as the
+        // drag and the cell frames are; `.offset` would be mirrored in a
+        // right-to-left layout, so this layer is always left to right.
         if let rect = drag?.rect {
           Rectangle()
             .fill(Color.accentColor.opacity(0.15))
             .overlay(Rectangle().stroke(Color.accentColor.opacity(0.8), lineWidth: 1))
             .frame(width: rect.width, height: rect.height)
             .offset(x: rect.minX, y: rect.minY)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .environment(\.layoutDirection, .leftToRight)
             .allowsHitTesting(false)
         }
       }
@@ -142,12 +148,21 @@ struct MarqueeSelection: ViewModifier {
   }
 
   /// -1 past the leading/top edge, +1 past the trailing/bottom one, nil inside.
+  /// The pointer is in screen coordinates: in a right-to-left strip the
+  /// leading edge is the right one.
   private func edge(of pointer: CGPoint) -> Int? {
     let position = axis == .vertical ? pointer.y : pointer.x
     let length = axis == .vertical ? frames.viewport.height : frames.viewport.width
-    if position < Self.edgeZone { return -1 }
-    if position > length - Self.edgeZone { return 1 }
-    return nil
+    let side: Int
+    if position < Self.edgeZone {
+      side = -1
+    } else if position > length - Self.edgeZone {
+      side = 1
+    } else {
+      return nil
+    }
+    let mirrored = axis == .horizontal && layoutDirection == .rightToLeft
+    return mirrored ? -side : side
   }
 
   /// While the pointer stays past an edge, one item further per tick; the

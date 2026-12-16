@@ -44,7 +44,8 @@ struct GalleryView: View {
       flags.intersection([.option, .control]).isEmpty, let key = PaneKey(event: event)
     else { return event }
     let handled = model.handleGalleryKey(
-      key, command: flags.contains(.command), shift: flags.contains(.shift), registry: registry)
+      key.inReadingOrder(rightToLeft: view.userInterfaceLayoutDirection == .rightToLeft),
+      command: flags.contains(.command), shift: flags.contains(.shift), registry: registry)
     return handled ? nil : event
   }
 }

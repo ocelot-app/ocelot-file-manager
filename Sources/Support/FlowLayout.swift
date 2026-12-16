@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Lays children out left to right and wraps to a new line when the width
+/// Lays children out in reading order and wraps to a new line when the width
 /// runs out (tag chips in Properties).
 struct FlowLayout: Layout {
   var spacing: CGFloat = 6

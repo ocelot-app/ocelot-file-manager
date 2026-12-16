@@ -49,6 +49,33 @@ let fixedControls = [
   Control(
     name: "Search scope", keys: ["This Folder", "Include Subfolders"], fontSize: 13, room: 160,
     layout: .each, padding: 30),
+  // SearchFilterBar: the filter pop-up buttons are `.frame(maxWidth: 170)` and
+  // clip a longer title; the arrows take about 30 pt.
+  Control(
+    name: "Search kind", keys: ["Any Kind", "Folders", "Documents", "Images", "Videos", "Audio", "Archives"],
+    fontSize: 13, room: 170, layout: .each, padding: 30),
+  Control(
+    name: "Search date",
+    keys: ["Any Date", "Today", "This Week", "This Month", "This Year", "Older Than a Year"],
+    fontSize: 13, room: 170, layout: .each, padding: 30),
+  Control(
+    name: "Search size", keys: ["Any Size", "< 1 MB", "1–10 MB", "10–100 MB", "100 MB – 1 GB", "> 1 GB"],
+    fontSize: 13, room: 170, layout: .each, padding: 30),
+  Control(
+    name: "Search match", keys: ["Plain Text", "Regex"], fontSize: 13, room: 170, layout: .each,
+    padding: 30),
+  // SearchFilterBar: the results-grouping pop-up is `.frame(maxWidth: 160)`.
+  Control(
+    name: "Search grouping", keys: ["No Grouping", "By Folder", "By Match"], fontSize: 13,
+    room: 160, layout: .each, padding: 30),
+  // SearchFilterBar: the tags menu is `.frame(maxWidth: 125)`.
+  Control(
+    name: "Search tags", keys: ["Tags", "Tags (%lld)"], fontSize: 13, room: 125, layout: .each,
+    padding: 30),
+  // ArchivePasswordSheet: a 360 pt sheet with 20 pt margins, Cancel and Unlock side by side.
+  Control(
+    name: "Archive password buttons", keys: ["Cancel", "Unlock"], fontSize: 13, room: 320,
+    layout: .row, padding: 28),
   // ConflictSheetView: a 560 pt sheet, Stop on the left and up to four choices.
   Control(
     name: "Conflict buttons", keys: ["Stop", "Skip", "Replace", "Keep Both", "Merge"],
@@ -82,7 +109,10 @@ let labelWords = 5
 let pluralCategories: [String: [String]] = [
   "uk": ["few", "many", "one", "other"], "ru": ["few", "many", "one", "other"],
   "pl": ["few", "many", "one", "other"], "cs": ["few", "many", "one", "other"],
-  "ja": [], "ko": [], "zh-Hans": [], "zh-Hant": [],
+  "sk": ["few", "many", "one", "other"], "ro": ["few", "one", "other"],
+  "hr": ["few", "one", "other"], "he": ["many", "one", "other", "two"],
+  "ar": ["few", "many", "one", "other", "two", "zero"],
+  "ja": [], "ko": [], "zh-Hans": [], "zh-Hant": [], "vi": [], "th": [], "id": [], "ms": [],
 ]
 let defaultCategories = ["one", "other"]
 
