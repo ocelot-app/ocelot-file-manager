@@ -5,6 +5,18 @@
       "comment": "The prompt macOS shows before Ocelot looks for servers and screen sharing on the local network.",
       "extractionState": "manual",
       "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot hledá v místní síti souborové servery a Macy, které sdílejí obrazovku, aby je zobrazil v části Síť."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot søger efter arkivservere og Mac-computere, der deler deres skærm, på dit lokale netværk for at vise dem under Netværk."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
@@ -21,6 +33,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ocelot busca servidores de archivos y Macs que comparten su pantalla en tu red local para mostrarlos en Red."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot busca servidores de archivos y computadoras Mac que comparten su pantalla en tu red local para mostrarlos en Red."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot etsii paikallisesta verkostasi tiedostopalvelimia ja näyttöään jakavia Maceja näyttääkseen ne Verkko-kohdassa."
           }
         },
         "fr": {
@@ -47,6 +71,24 @@
             "value": "Ocelot은 로컬 네트워크에서 파일 서버와 화면을 공유하는 Mac을 찾아 네트워크 아래에 나열합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ser etter filtjenere og Macer som deler skjermen sin, på det lokale nettverket ditt, for å vise dem under Nettverk."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot zoekt op je lokale netwerk naar bestandsservers en Macs die hun scherm delen, om ze onder Netwerk te tonen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot szuka serwerów plików i Maców udostępniających ekran w Twojej sieci lokalnej, aby pokazać je w sekcji Sieć."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
@@ -57,6 +99,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ocelot ищет файловые серверы и компьютеры Mac с общим экраном в вашей локальной сети, чтобы показать их в разделе «Сеть»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot letar efter filservrar och Mac-datorer som delar sin skärm i ditt lokala nätverk för att visa dem under Nätverk."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot, yerel ağınızdaki dosya sunucularını ve ekranını paylaşan Mac’leri Ağ altında listelemek için arar."
           }
         },
         "uk": {
@@ -70,6 +124,12 @@
             "state": "needs_review",
             "value": "Ocelot 会在你的本地网络中查找文件服务器和共享屏幕的 Mac，并将它们列在“网络”下。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot會在你的區域網路上尋找檔案伺服器和共享螢幕的Mac，並將其列在「網路」下方。"
+          }
         }
       }
     },
@@ -77,6 +137,18 @@
       "comment": "The kind of a .ocelotplugin file in Get Info and the Kind column (document type name and type description).",
       "extractionState": "manual",
       "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plugin Ocelot File Manager"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager-plugin"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
@@ -93,6 +165,18 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Plugin de Ocelot File Manager"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plugin de Ocelot File Manager"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager -lisäosa"
           }
         },
         "fr": {
@@ -119,6 +203,24 @@
             "value": "Ocelot File Manager 플러그인"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager-tillegg"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager-plug-in"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wtyczka Ocelot File Manager"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
@@ -131,6 +233,18 @@
             "value": "Плагин Ocelot File Manager"
           }
         },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plugin för Ocelot File Manager"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager Eklentisi"
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
@@ -141,6 +255,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ocelot File Manager 插件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager外掛模組"
           }
         }
       }

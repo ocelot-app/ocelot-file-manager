@@ -21,6 +21,11 @@ User-visible changes, newest first.
   moved or renamed. What is inside them can.
 - Shorter menu and button labels in several languages, as long as the
   system's own: Delete Permanently in Russian, for one.
+- Ten more languages: Latin American Spanish, Dutch, Polish, Traditional
+  Chinese, Swedish, Turkish, Czech, Danish, Norwegian and Finnish. Ocelot
+  follows the language of macOS; the new translations use the system's
+  own words for its commands and will be refined as speakers of each
+  language read them.
 - The command that moves items to the Trash is called Move to Trash
   instead of Delete.
 - Return answers Cancel when you are asked to delete permanently or to
