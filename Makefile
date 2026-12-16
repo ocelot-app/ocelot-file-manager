@@ -28,8 +28,8 @@ endif
 # The app icon is the author's mark, not part of the open-source core: a
 # build from this repository shows the plain folder.
 export OCELOT_APP_ICON := Resources/AppIcon.icon
-# The changelog the app carries for What's New, a file at the root
-# (scripts/bundle-changelog.sh copies it into the bundle).
+# The readers' changelog, a file at the root: scripts/release.sh takes a
+# release's notes for the update window from its section.
 export OCELOT_CHANGELOG ?= CHANGELOG.md
 
 DD := DerivedData

@@ -62,14 +62,6 @@ targets:
         buildPhase: resources
       - path: "${OCELOT_PRO_SOURCES}"
         optional: true
-    # What's New reads the changelog this script copies into the bundle: the
-    # file the Makefile names; it stops the build when there is none.
-    postCompileScripts:
-      - name: Bundle the changelog
-        script: '"$SRCROOT/scripts/bundle-changelog.sh" "${OCELOT_CHANGELOG}"'
-        basedOnDependencyAnalysis: false
-        outputFiles:
-          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CHANGELOG.md
     # The About box shows the day the app was built, in UTC, instead of the
     # build number. Stamped into the built Info.plist after it is processed and
     # before the signature seals it.
