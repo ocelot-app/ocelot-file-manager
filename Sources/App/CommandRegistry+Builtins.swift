@@ -74,8 +74,8 @@ extension CommandRegistry {
     registerTabMenu(windowOpener: windowOpener)
     registerFileMutations(undo: undo)
     registerClipboard()
-    registerDestructive()
     registerRename()
+    registerDestructive()
     registerSorting()
     registerLinks()
     registerNewDocument()
@@ -126,11 +126,12 @@ extension CommandRegistry {
     ) { _, pane in pane.extractSelectionChoosingFolder() }
   }
 
-  /// Rename stands in a group of its own between Move to Trash and Properties.
+  /// Rename comes first in the group with Move to Trash: the item it
+  /// changes stays, so the one that removes it is at the group's end.
   private func registerRename() {
     // One item gets the inline field, several the Batch Rename sheet.
     register(
-      Self.contextMenu(.rename, "Rename", .rename, Rule.atLeastOne),
+      Self.contextMenu(.rename, "Rename", .destructive, Rule.atLeastOne),
       applicable: { pane, items in
         Self.placeOnDisk(pane) && (items.count > 1 || pane.hasInlineRenameField)
       },

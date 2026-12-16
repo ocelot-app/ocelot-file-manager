@@ -24,8 +24,7 @@ final class SelectionMenuLayoutTests: XCTestCase {
   private static let fileMenu: [[SelectionMenuEntry]] = [
     [.command(.open), .openWith, .command(.compress), .command(.quickLook), .command(.makeAlias)],
     [.command(.cut), .command(.copy)],
-    [.command(.moveToTrash)],
-    [.command(.rename)],
+    [.command(.rename), .command(.moveToTrash)],
     [.command(.getInfo), .tags],
   ]
 
@@ -36,8 +35,7 @@ final class SelectionMenuLayoutTests: XCTestCase {
     ],
     [.command(.addToFavorites)],
     [.command(.cut), .command(.copy)],
-    [.command(.moveToTrash)],
-    [.command(.rename)],
+    [.command(.rename), .command(.moveToTrash)],
     [.command(.getInfo), .tags],
   ]
 
@@ -141,7 +139,7 @@ final class SelectionMenuLayoutTests: XCTestCase {
     let subject = try items(["a.txt"], in: pane)
     let sections = SelectionMenuLayout.sections(
       registry: registry, pane: pane, selection: subject, deletesPermanently: true)
-    XCTAssertEqual(sections[2], [.command(.deletePermanently)])
+    XCTAssertEqual(sections[2], [.command(.rename), .command(.deletePermanently)])
   }
 
   func testAnArchiveEntryGetsNoFileSystemCommands() async throws {
