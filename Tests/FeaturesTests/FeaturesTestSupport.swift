@@ -229,13 +229,6 @@ final class Flag: @unchecked Sendable {
   }
 }
 
-extension AppActions {
-  /// A Pro context whose actions do nothing (tests that do not exercise Shortcuts).
-  @MainActor static var inert: AppActions {
-    AppActions(open: { _ in }, reveal: { _ in }, selection: { [] })
-  }
-}
-
 /// Default-app settings in memory (Open With tests); can be told to refuse
 /// like a user who says no to the system's confirmation.
 final class FakeDefaultApps: DefaultAppStore, @unchecked Sendable {

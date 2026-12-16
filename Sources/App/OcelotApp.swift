@@ -25,9 +25,9 @@ struct OcelotApp: App {
     // build; this is the core's only mention of it.
     let proExtensions = ProExtensions()
     proExtensions.storage = session
-    let actions = Self.makeAppActions(session: session, opener: opener)
+    Self.installAppActions(session: session, opener: opener)
     #if OCELOT_PRO
-      OcelotProModule().install(into: proExtensions, registry: registry, app: actions)
+      OcelotProModule().install(into: proExtensions, registry: registry)
     #endif
     registry.registerFavoritesImport(into: session.favorites)
     AppLifecycle.startVolumeObservation()

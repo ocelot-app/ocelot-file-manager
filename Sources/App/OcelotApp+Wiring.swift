@@ -124,7 +124,7 @@ extension OcelotApp {
   /// Open and Reveal as the system hands them over (Services, Shortcuts, the
   /// dock, AppleScript): each folder in a window, the items selected.
   @MainActor
-  static func makeAppActions(session: SessionCoordinator, opener: WindowOpener) -> AppActions {
+  static func installAppActions(session: SessionCoordinator, opener: WindowOpener) {
     let open: ([URL]) -> Void = { urls in
       session.reveal(urls) { opener.open($0, selecting: $1) }
     }
@@ -136,7 +136,6 @@ extension OcelotApp {
     ServicesProvider.onOpen = open
     ServicesProvider.onReveal = reveal
     OpenRequestDelegate.onOpen = open
-    return actions
   }
 
   /// Quit: the delegate holds termination until this returns (a task started
