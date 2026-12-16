@@ -23183,6 +23183,208 @@
         }
       }
     },
+    "Allow in System Settings…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "السماح في إعدادات النظام…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permet a Configuració del Sistema…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Povolit v Nastavení systému…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tillad i Systemindstillinger…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In Systemeinstellungen erlauben …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Επιτρέψτε στις Ρυθμίσεις συστήματος…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir en Ajustes del Sistema…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir en Configuración del Sistema…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salli Järjestelmäasetuksissa…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser dans Réglages Système…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "אישור ב״הגדרות המערכת״…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "सिस्टम सेटिंग में अनुमति दें…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dopusti u Postavkama sustava…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Engedélyezés a Rendszerbeállításokban…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Izinkan di Pengaturan Sistem…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consenti in Impostazioni di Sistema…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "システム設定で許可…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "시스템 설정에서 허용…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Benarkan dalam Seting Sistem…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tillat i Systeminnstillinger…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sta toe in Systeeminstellingen…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pozwól w Ustawieniach systemowych…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir nos Ajustes do Sistema…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permiteți în Configurări sistem…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Разрешить в Системных настройках…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Povoliť v Systémových nastaveniach…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tillåt i Systeminställningar…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "อนุญาตในการตั้งค่าระบบ…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistem Ayarları’nda İzin Ver…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Дозволити в Системних параметрах…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cho phép trong Cài đặt hệ thống…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在“系统设置”中允许…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在「系統設定」中允許⋯"
+          }
+        }
+      }
+    },
     "Also look inside zip, tar and other archives met along the way (up to 200 MB each)": {
       "localizations": {
         "ar": {
@@ -66710,6 +66912,7 @@
       }
     },
     "Favorites can be imported from Finder": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -70352,6 +70555,7 @@
       }
     },
     "Folder sizes appear in the list": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -74993,6 +75197,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "前往檔案夾⋯"
+          }
+        }
+      }
+    },
+    "Good to know": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "من المفيد معرفته"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bo de saber"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dobré vědět"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Godt at vide"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gut zu wissen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Καλό να γνωρίζετε"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conviene saber"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es bueno saber"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hyvä tietää"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bon à savoir"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "כדאי לדעת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "जानने योग्य"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dobro je znati"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jó tudni"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Perlu diketahui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Buono a sapersi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "知っておくこと"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "알아두기"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Perlu diketahui"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Greit å vite"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Goed om te weten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Warto wiedzieć"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bom saber"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bine de știut"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Полезно знать"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dobré vedieť"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bra att veta"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ข้อควรรู้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilmekte yarar var"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Корисно знати"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nên biết"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "须知"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "注意事項"
           }
         }
       }
@@ -84311,7 +84717,210 @@
         }
       }
     },
+    "Keep a backup of anything you cannot afford to lose: deleting permanently and changes on a server cannot be undone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "احتفظ بنسخة احتياطية من كل ما لا يمكنك تحمّل فقدانه: لا يمكن التراجع عن الحذف النهائي ولا عن التغييرات على الخادم."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fes una còpia de seguretat de tot el que no et pots permetre perdre: l’eliminació definitiva i els canvis en un servidor no es poden desfer."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zálohujte vše, o co nesmíte přijít: trvalé smazání a změny na serveru nelze vrátit."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hav en sikkerhedskopi af alt, du ikke har råd til at miste: permanent sletning og ændringer på en server kan ikke fortrydes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sichere alles, was du nicht verlieren darfst: Endgültiges Löschen und Änderungen auf einem Server lassen sich nicht widerrufen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Κρατάτε αντίγραφο ασφαλείας όσων δεν θέλετε να χάσετε: η οριστική διαγραφή και οι αλλαγές σε διακομιστή δεν αναιρούνται."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guarda una copia de seguridad de todo lo que no puedas perder: eliminar definitivamente y los cambios en un servidor no se pueden deshacer."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guarda un respaldo de todo lo que no puedas perder: eliminar definitivamente y los cambios en un servidor no se pueden deshacer."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Varmuuskopioi kaikki, mitä et voi menettää: pysyvää poistoa ja palvelimella tehtyjä muutoksia ei voi kumota."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gardez une sauvegarde de tout ce que vous ne pouvez pas perdre : la suppression définitive et les modifications sur un serveur sont irréversibles."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "יש לשמור גיבוי של כל מה שאסור לאבד: לא ניתן לבטל מחיקה לצמיתות ושינויים בשרת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "जो कुछ भी आप खो नहीं सकते, उसका बैकअप रखें: स्थायी रूप से डिलीट करना और सर्वर पर किए गए बदलाव पहले जैसे नहीं किए जा सकते।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Čuvajte sigurnosnu kopiju svega što ne smijete izgubiti: trajno brisanje i promjene na poslužitelju ne mogu se poništiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Készítsen biztonsági másolatot mindarról, amit nem veszíthet el: a végleges törlés és a szerveren végzett módosítások nem vonhatók vissza."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan cadangan apa pun yang tidak boleh hilang: menghapus secara permanen dan perubahan di server tidak dapat diurungkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conserva un backup di tutto ciò che non puoi perdere: l’eliminazione definitiva e le modifiche su un server non si possono annullare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "失いたくないものはバックアップを取っておいてください。完全な削除とサーバ上の変更は取り消せません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "잃어서는 안 되는 항목은 백업해 두십시오. 영구 삭제와 서버에서의 변경 사항은 실행 취소할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan sandaran apa-apa yang tidak boleh hilang: pemadaman kekal dan perubahan pada pelayan tidak boleh dibuat asal."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ta sikkerhetskopi av alt du ikke har råd til å miste: permanent sletting og endringer på en tjener kan ikke angres."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Maak een reservekopie van alles wat je niet kunt missen: definitief verwijderen en wijzigingen op een server kun je niet ongedaan maken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Miej kopię zapasową wszystkiego, czego nie możesz stracić: trwałego usunięcia i zmian na serwerze nie można cofnąć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantenha um backup de tudo o que você não pode perder: apagar permanentemente e alterações em um servidor não podem ser desfeitas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Păstrați o copie de rezervă a tot ce nu vă permiteți să pierdeți: ștergerea definitivă și modificările pe un server nu pot fi anulate."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Храните резервную копию всего, что нельзя потерять: удаление навсегда и изменения на сервере отменить нельзя."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zálohujte všetko, o čo nesmiete prísť: trvalé vymazanie a zmeny na serveri sa nedajú vrátiť."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Säkerhetskopiera allt du inte har råd att förlora: att radera permanent och ändringar på en server kan inte ångras."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "สำรองข้อมูลทุกอย่างที่คุณไม่อาจสูญเสียได้ การลบถาวรและการเปลี่ยนแปลงบนเซิร์ฟเวอร์ไม่สามารถเลิกทำได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaybetmeyi göze alamayacağınız her şeyin yedeğini alın: kalıcı silme ve sunucudaki değişiklikler geri alınamaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Зберігайте резервну копію всього, що не можна втратити: остаточне видалення і зміни на сервері скасувати неможливо."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hãy sao lưu mọi thứ bạn không thể để mất: xóa vĩnh viễn và các thay đổi trên máy chủ không thể hoàn tác."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请备份不能丢失的内容：永久删除和服务器上的更改无法撤销。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "請備份不能遺失的內容：永久刪除和伺服器上的更改無法還原。"
+          }
+        }
+      }
+    },
     "Keep a current backup of anything you cannot afford to lose: deleting permanently and changes on a server cannot be undone.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -85923,6 +86532,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "將此項目留在原處，不要傳送"
+          }
+        }
+      }
+    },
+    "Let Ocelot open all your folders?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هل تريد السماح لـ Ocelot بفتح كل مجلداتك؟"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vols que l’Ocelot obri totes les carpetes?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Povolit Ocelotu otevírat všechny složky?"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vil du lade Ocelot åbne alle dine mapper?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Soll Ocelot alle deine Ordner öffnen dürfen?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Να ανοίγει το Ocelot όλους τους φακέλους σας;"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Permitir que Ocelot abra todas tus carpetas?"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Permitir que Ocelot abra todas tus carpetas?"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saako Ocelot avata kaikki kansiosi?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser Ocelot à ouvrir tous vos dossiers ?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לאפשר ל-Ocelot לפתוח את כל התיקיות שלך?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "क्या Ocelot को आपके सभी फ़ोल्डर खोलने दें?"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dopustiti Ocelotu otvaranje svih mapa?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Megnyithatja az Ocelot az összes mappát?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Izinkan Ocelot membuka semua folder Anda?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consentire a Ocelot di aprire tutte le tue cartelle?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelotにすべてのフォルダを開くことを許可しますか?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot이 모든 폴더를 열도록 허용하겠습니까?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Benarkan Ocelot membuka semua folder anda?"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vil du la Ocelot åpne alle mappene dine?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot toestaan al je mappen te openen?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pozwolić Ocelot otwierać wszystkie foldery?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir que o Ocelot abra todas as suas pastas?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permiteți ca Ocelot să deschidă toate dosarele?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Разрешить Ocelot открывать все папки?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Povoliť Ocelotu otvárať všetky priečinky?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Låta Ocelot öppna alla dina mappar?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "อนุญาตให้ Ocelot เปิดโฟลเดอร์ทั้งหมดของคุณหรือไม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tüm klasörlerinizi açabilsin mi?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Дозволити Ocelot відкривати всі папки?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cho phép Ocelot mở tất cả thư mục của bạn?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "允许 Ocelot 打开你的所有文件夹吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "要允許 Ocelot 打開你的所有檔案夾嗎？"
           }
         }
       }
@@ -102495,6 +103306,208 @@
         }
       }
     },
+    "Ocelot can open all your folders.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يمكن لـ Ocelot فتح كل مجلداتك."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’Ocelot pot obrir totes les carpetes."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot může otevírat všechny složky."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan åbne alle dine mapper."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kann alle deine Ordner öffnen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το Ocelot μπορεί να ανοίγει όλους τους φακέλους σας."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot puede abrir todas tus carpetas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot puede abrir todas tus carpetas."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot voi avata kaikki kansiosi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot peut ouvrir tous vos dossiers."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot יכול לפתוח את כל התיקיות שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot आपके सभी फ़ोल्डर खोल सकता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot može otvarati sve mape."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az Ocelot az összes mappát megnyithatja."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot dapat membuka semua folder Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot può aprire tutte le tue cartelle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelotはすべてのフォルダを開けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot이 모든 폴더를 열 수 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot boleh membuka semua folder anda."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan åpne alle mappene dine."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan al je mappen openen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot może otwierać wszystkie foldery."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Ocelot pode abrir todas as suas pastas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot poate deschide toate dosarele."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot может открывать все папки."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot môže otvárať všetky priečinky."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan öppna alla dina mappar."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot สามารถเปิดโฟลเดอร์ทั้งหมดของคุณได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tüm klasörlerinizi açabilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot може відкривати всі папки."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot có thể mở tất cả thư mục của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot 可以打开你的所有文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot 可以打開你的所有檔案夾。"
+          }
+        }
+      }
+    },
     "Ocelot cannot read Finder’s sidebar list: macOS keeps it private. Grant Full Disk Access in Settings ▸ Access & Startup, then try again.": {
       "localizations": {
         "ar": {
@@ -102900,6 +103913,7 @@
       }
     },
     "Ocelot checks for updates daily. Turn this off in Settings ▸ General.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -103097,6 +104111,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ocelot每天會檢查更新項目。你可以在「設定 ▸ 一般」中關閉此功能。"
+          }
+        }
+      }
+    },
+    "Ocelot checks for updates once a day. Turn this off in Settings ▸ General.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يتحقق Ocelot من وجود تحديثات مرة واحدة يوميًا. يمكنك إيقاف ذلك من الإعدادات ◂ عام."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’Ocelot cerca actualitzacions un cop al dia. Pots desactivar-ho a Configuració ▸ General."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot jednou denně vyhledává aktualizace. Vypnout to můžete v Nastavení ▸ Obecné."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot søger efter opdateringer én gang om dagen. Slå det fra i Indstillinger ▸ Generelt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot sucht einmal täglich nach Updates. Aus: Einstellungen ▸ Allgemein."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το Ocelot ελέγχει για ενημερώσεις μία φορά την ημέρα. Μπορείτε να το απενεργοποιήσετε στις Ρυθμίσεις ▸ Γενικά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot busca actualizaciones una vez al día. Desactívalo en Ajustes ▸ General."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot busca actualizaciones una vez al día. Puedes desactivarlo en Configuración ▸ General."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tarkistaa päivitykset kerran päivässä. Voit laittaa tämän pois päältä kohdassa Asetukset ▸ Yleiset."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot cherche les mises à jour une fois par jour. Désactiver : Réglages ▸ Général."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot בודק אם יש עדכונים פעם ביום. ניתן לכבות זאת ב״הגדרות״ ◂ ״כללי״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot दिन में एक बार अपडेट के लिए जाँच करता है। इसे सेटिंग ▸ सामान्य में बंद करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot jednom dnevno provjerava ima li ažuriranja. To možete isključiti u Postavke ▸ Općenito."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az Ocelot naponta egyszer keres frissítéseket. Ez a Beállítások ▸ Általános részben kapcsolható ki."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot memeriksa pembaruan sekali sehari. Matikan di Pengaturan ▸ Umum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot controlla gli aggiornamenti una volta al giorno. Si disattiva in Impostazioni ▸ Generali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelotは1日1回アップデートを確認します。“設定”▸“一般”でオフにできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot은 하루에 한 번 업데이트를 확인합니다. 설정 ▸ 일반에서 끌 수 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot menyemak kemas kini sekali sehari. Matikannya dalam Seting ▸ Umum."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ser etter oppdateringer én gang om dagen. Slå dette av i Innstillinger ▸ Generelt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot zoekt eenmaal per dag naar updates. Schakel dit uit via Instellingen ▸ Algemeen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot raz dziennie sprawdza dostępność uaktualnień. Możesz to wyłączyć w Ustawienia ▸ Ogólne."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Ocelot busca atualizações uma vez por dia. Desative em Ajustes ▸ Geral."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot caută actualizări o dată pe zi. Puteți dezactiva acest lucru în Configurări ▸ General."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot проверяет обновления раз в день. Отключить: Настройки ▸ Основные."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot raz denne vyhľadáva aktualizácie. Vypnúť to môžete v Nastaveniach ▸ Všeobecné."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot söker efter uppdateringar en gång om dagen. Stäng av det i Inställningar ▸ Allmänt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot จะตรวจหารายการอัปเดตวันละครั้ง ปิดได้ในการตั้งค่า ▸ ทั่วไป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot güncellemeleri günde bir kez denetler. Bunu Ayarlar ▸ Genel bölümünden kapatabilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot перевіряє оновлення раз на день. Вимкнути: Параметри ▸ Загальні."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kiểm tra cập nhật mỗi ngày một lần. Tắt tính năng này trong Cài đặt ▸ Cài đặt chung."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot 每天检查一次更新，可在“设置 ▸ 通用”中关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot每天會檢查一次更新項目。你可以在「設定 ▸ 一般」中關閉此功能。"
           }
         }
       }
@@ -104516,6 +105732,7 @@
       }
     },
     "Ocelot works without it: macOS asks the first time you open Desktop, Documents or Downloads. Settings ▸ Access & Startup has this switch later.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -108152,6 +109369,7 @@
       }
     },
     "Open System Settings…": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -182966,6 +184184,208 @@
         }
       }
     },
+    "You can skip this: macOS will ask the first time you open such a folder. Change it later in Settings ▸ Access & Startup.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يمكنك تخطي هذا: سيسأل macOS في أول مرة تفتح فيها مجلدًا كهذا. يمكنك تغيير ذلك لاحقًا من الإعدادات ◂ الوصول وبدء التشغيل."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pots ometre-ho: el macOS preguntarà el primer cop que obris una d’aquestes carpetes. Canvia-ho més endavant a Configuració ▸ Accés i inici."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tento krok můžete přeskočit: macOS se zeptá, až takovou složku poprvé otevřete. Později to změníte v Nastavení ▸ Přístup a spouštění."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du kan springe det over: macOS spørger, første gang du åbner sådan en mappe. Skift det senere i Indstillinger ▸ Adgang og start."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du kannst das überspringen: macOS fragt, wenn du einen solchen Ordner zum ersten Mal öffnest. Später änderbar unter Einstellungen ▸ Zugriff & Start."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Μπορείτε να το παραλείψετε: το macOS θα ρωτήσει την πρώτη φορά που θα ανοίξετε τέτοιο φάκελο. Αλλάξτε το αργότερα στις Ρυθμίσεις ▸ Πρόσβαση και εκκίνηση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Puedes omitirlo: macOS preguntará la primera vez que abras una de esas carpetas. Cámbialo más tarde en Ajustes ▸ Acceso y arranque."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Puedes omitirlo: macOS preguntará la primera vez que abras una de esas carpetas. Puedes cambiarlo después en Configuración ▸ Acceso y arranque."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voit ohittaa tämän: macOS kysyy, kun avaat tällaisen kansion ensimmäisen kerran. Muuta myöhemmin kohdassa Asetukset ▸ Käyttöoikeudet ja käynnistys."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pouvez passer cette étape : macOS demandera la première fois que vous ouvrirez un tel dossier. Modifiable plus tard dans Réglages ▸ Accès et démarrage."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "אפשר לדלג על כך: macOS ישאל בפעם הראשונה שפותחים תיקיה כזו. ניתן לשנות זאת מאוחר יותר ב״הגדרות״ ◂ ״גישה והפעלה״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आप इसे छोड़ सकते हैं: ऐसा फ़ोल्डर पहली बार खोलने पर macOS पूछेगा। इसे बाद में सेटिंग ▸ ऐक्सेस और स्टार्टअप में बदलें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ovo možete preskočiti: macOS će pitati kad prvi put otvorite takvu mapu. Kasnije to možete promijeniti u Postavke ▸ Pristup i pokretanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ez kihagyható: a macOS rákérdez, amikor először nyit meg egy ilyen mappát. Később a Beállítások ▸ Hozzáférés és indítás részben módosítható."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Anda dapat melewatinya: macOS akan bertanya saat pertama kali Anda membuka folder seperti itu. Ubah nanti di Pengaturan ▸ Akses & Mulai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Puoi saltare questo passaggio: macOS chiederà la prima volta che apri una di queste cartelle. Si può cambiare in Impostazioni ▸ Accesso e avvio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "スキップしても構いません。そのようなフォルダを初めて開くときにmacOSが確認します。あとで“設定”▸“アクセスと起動”で変更できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "건너뛰어도 됩니다. 그런 폴더를 처음 열 때 macOS가 묻습니다. 나중에 설정 ▸ 접근 및 시작에서 변경할 수 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Anda boleh melangkau ini: macOS akan bertanya kali pertama anda membuka folder sedemikian. Tukar kemudian dalam Seting ▸ Akses & Permulaan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du kan hoppe over dette: macOS spør første gang du åpner en slik mappe. Endre det senere i Innstillinger ▸ Tilgang og oppstart."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je kunt dit overslaan: macOS vraagt het de eerste keer dat je zo'n map opent. Wijzig het later via Instellingen ▸ Toegang en opstarten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Możesz to pominąć: macOS zapyta przy pierwszym otwarciu takiego folderu. Zmienisz to później w Ustawienia ▸ Dostęp i uruchamianie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Você pode pular isso: o macOS perguntará na primeira vez que você abrir uma dessas pastas. Altere depois em Ajustes ▸ Acesso e Inicialização."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Puteți sări peste acest pas: macOS va întreba prima dată când deschideți un astfel de dosar. Schimbați ulterior în Configurări ▸ Acces și pornire."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Можно пропустить: macOS спросит, когда вы впервые откроете такую папку. Изменить это можно позже в Настройках ▸ Доступ и запуск."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tento krok môžete preskočiť: macOS sa opýta, keď taký priečinok prvýkrát otvoríte. Neskôr to zmeníte v Nastaveniach ▸ Prístup a spúšťanie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du kan hoppa över det här: macOS frågar första gången du öppnar en sådan mapp. Ändra det senare i Inställningar ▸ Åtkomst och start."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "คุณสามารถข้ามขั้นตอนนี้ได้ macOS จะถามเมื่อคุณเปิดโฟลเดอร์ดังกล่าวเป็นครั้งแรก เปลี่ยนภายหลังได้ในการตั้งค่า ▸ การเข้าถึงและการเริ่มต้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bunu atlayabilirsiniz: macOS böyle bir klasörü ilk açtığınızda soracaktır. Daha sonra Ayarlar ▸ Erişim ve Başlangıç bölümünden değiştirin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Можна пропустити: macOS запитає, коли ви вперше відкриєте таку папку. Змінити це можна пізніше в Параметрах ▸ Доступ і запуск."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bạn có thể bỏ qua: macOS sẽ hỏi vào lần đầu bạn mở thư mục như vậy. Thay đổi sau trong Cài đặt ▸ Truy cập & khởi động."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你可以跳过此步骤：首次打开此类文件夹时 macOS 会询问。之后可在“设置 ▸ 访问与启动”中更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你可以略過此步驟：首次打開這類檔案夾時 macOS 會詢問。之後可在「設定 ▸ 取用權限與啟動」中更改。"
+          }
+        }
+      }
+    },
     "You can’t take away your own read access: you would lock yourself out.": {
       "localizations": {
         "ar": {
@@ -186602,7 +188022,210 @@
         }
       }
     },
+    "macOS guards folders such as Desktop, Documents and Mail. With Full Disk Access, Ocelot opens them without asking each time and shows how big every folder is.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يحمي macOS مجلدات مثل سطح المكتب والمستندات والبريد. مع الوصول الكامل إلى القرص، يفتحها Ocelot دون أن يسأل في كل مرة ويعرض حجم كل مجلد."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El macOS protegeix carpetes com l’Escriptori, Documents i Mail. Amb l’accés total al disc, l’Ocelot les obre sense preguntar cada vegada i mostra la mida de cada carpeta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS chrání složky jako Plocha, Dokumenty a Mail. S plným přístupem k disku je Ocelot otevírá bez ptaní a ukazuje velikost každé složky."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS beskytter mapper som Skrivebord, Dokumenter og Mail. Med fuld diskadgang åbner Ocelot dem uden at spørge hver gang og viser, hvor stor hver mappe er."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS schützt Ordner wie „Schreibtisch“, „Dokumente“ und „Mail“. Mit Festplattenvollzugriff öffnet Ocelot sie, ohne jedes Mal zu fragen, und zeigt die Größe jedes Ordners."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το macOS προστατεύει φακέλους όπως Γραφείο εργασίας, Έγγραφα και Mail. Με πλήρη πρόσβαση στον δίσκο, το Ocelot τους ανοίγει χωρίς να ρωτά κάθε φορά και δείχνει το μέγεθος κάθε φακέλου."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS protege carpetas como Escritorio, Documentos y Mail. Con acceso total al disco, Ocelot las abre sin preguntar cada vez y muestra el tamaño de cada carpeta."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS protege carpetas como Escritorio, Documentos y Mail. Con acceso total al disco, Ocelot las abre sin preguntar cada vez y muestra el tamaño de cada carpeta."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS suojaa kansioita, kuten Työpöytä, Dokumentit ja Mail. Koko levyn käytön avulla Ocelot avaa ne kysymättä joka kerta ja näyttää jokaisen kansion koon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS protège des dossiers comme Bureau, Documents et Mail. Avec l’accès complet au disque, Ocelot les ouvre sans demander à chaque fois et affiche la taille de chaque dossier."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS מגן על תיקיות כמו ״מכתבה״, ״מסמכים״ ו״דואר״. עם גישה מלאה לדיסק, Ocelot פותח אותן בלי לשאול בכל פעם ומציג את הגודל של כל תיקיה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS डेस्कटॉप, दस्तावेज़ और मेल जैसे फ़ोल्डर की सुरक्षा करता है। पूर्ण डिस्क ऐक्सेस के साथ Ocelot उन्हें हर बार पूछे बिना खोलता है और हर फ़ोल्डर का आकार दिखाता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS štiti mape poput Radne površine, Dokumenata i Maila. S potpunim pristupom disku Ocelot ih otvara bez pitanja svaki put i prikazuje veličinu svake mape."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A macOS védi az olyan mappákat, mint az Íróasztal, a Dokumentumok és a Mail. Teljes lemezhozzáféréssel az Ocelot kérdezés nélkül nyitja meg őket, és megmutatja minden mappa méretét."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS melindungi folder seperti Desktop, Dokumen, dan Mail. Dengan Akses Disk Penuh, Ocelot membukanya tanpa bertanya setiap kali dan menampilkan ukuran setiap folder."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS protegge cartelle come Scrivania, Documenti e Mail. Con l’accesso completo al disco, Ocelot le apre senza chiedere ogni volta e mostra le dimensioni di ogni cartella."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOSは“デスクトップ”、“書類”、“メール”などのフォルダを保護しています。フルディスクアクセスがあると、Ocelotは毎回確認せずにそれらを開き、各フォルダのサイズを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS는 데스크탑, 문서, Mail 같은 폴더를 보호합니다. 전체 디스크 접근 권한이 있으면 Ocelot이 매번 묻지 않고 폴더를 열고 모든 폴더의 크기를 보여줍니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS melindungi folder seperti Desktop, Dokumen dan Mail. Dengan Akses Cakera Penuh, Ocelot membukanya tanpa bertanya setiap kali dan menunjukkan saiz setiap folder."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS beskytter mapper som Skrivebord, Dokumenter og Mail. Med full disktilgang åpner Ocelot dem uten å spørre hver gang og viser hvor stor hver mappe er."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS beschermt mappen zoals Bureaublad, Documenten en Mail. Met volledige schijftoegang opent Ocelot ze zonder telkens te vragen en toont het hoe groot elke map is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS chroni foldery takie jak Biurko, Dokumenty i Poczta. Z pełnym dostępem do dysku Ocelot otwiera je bez pytania za każdym razem i pokazuje rozmiar każdego folderu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O macOS protege pastas como Mesa, Documentos e Mail. Com Acesso Total ao Disco, o Ocelot as abre sem perguntar toda vez e mostra o tamanho de cada pasta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS protejează dosare precum Desktop, Documente și Mail. Cu acces complet la disc, Ocelot le deschide fără să întrebe de fiecare dată și arată cât de mare este fiecare dosar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS охраняет такие папки, как Рабочий стол, Документы и Почта. С полным доступом к диску Ocelot открывает их, не спрашивая каждый раз, и показывает размер каждой папки."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS chráni priečinky ako Plocha, Dokumenty a Mail. S úplným prístupom k disku ich Ocelot otvára bez pýtania a ukazuje veľkosť každého priečinka."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS skyddar mappar som Skrivbord, Dokument och Mail. Med full skivåtkomst öppnar Ocelot dem utan att fråga varje gång och visar hur stor varje mapp är."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS ปกป้องโฟลเดอร์ต่างๆ เช่น เดสก์ท็อป เอกสาร และเมล เมื่อมีการเข้าถึงดิสก์เต็มรูปแบบ Ocelot จะเปิดโฟลเดอร์เหล่านั้นโดยไม่ต้องถามทุกครั้งและแสดงขนาดของทุกโฟลเดอร์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS; Masaüstü, Belgeler ve Mail gibi klasörleri korur. Tam Disk Erişimi ile Ocelot bunları her seferinde sormadan açar ve her klasörün boyutunu gösterir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS захищає такі папки, як Робочий стіл, Документи й Пошта. З повним доступом до диска Ocelot відкриває їх, не питаючи щоразу, і показує розмір кожної папки."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS bảo vệ các thư mục như Màn hình nền, Tài liệu và Mail. Với quyền truy cập toàn bộ ổ đĩa, Ocelot mở chúng mà không phải hỏi mỗi lần và hiển thị kích thước của từng thư mục."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS 会保护“桌面”、“文稿”和“邮件”等文件夹。有了完全磁盘访问权限，Ocelot 打开它们时无需每次询问，并能显示每个文件夹的大小。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS 會保護「桌面」、「文件」和「郵件」等檔案夾。有了完整磁碟取用權限，Ocelot 打開它們時不必每次詢問，還能顯示每個檔案夾的大小。"
+          }
+        }
+      }
+    },
     "macOS stops asking about each protected folder": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -186800,6 +188423,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "macOS不再針對每個受保護的檔案夾詢問"
+          }
+        }
+      }
+    },
+    "macOS will not ask about each protected folder, and the list shows how big every folder is. Change this in Settings ▸ Access & Startup.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لن يسأل macOS عن كل مجلد محمي، وتعرض القائمة حجم كل مجلد. يمكنك تغيير ذلك من الإعدادات ◂ الوصول وبدء التشغيل."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El macOS no preguntarà per cada carpeta protegida, i la llista mostra la mida de cada carpeta. Canvia-ho a Configuració ▸ Accés i inici."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS se nebude ptát na každou chráněnou složku a seznam ukazuje velikost každé složky. Změníte to v Nastavení ▸ Přístup a spouštění."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS spørger ikke om hver beskyttet mappe, og listen viser, hvor stor hver mappe er. Skift det i Indstillinger ▸ Adgang og start."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS fragt nicht mehr bei jedem geschützten Ordner, und die Liste zeigt die Größe jedes Ordners. Änderbar unter Einstellungen ▸ Zugriff & Start."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το macOS δεν θα ρωτά για κάθε προστατευμένο φάκελο και η λίστα δείχνει το μέγεθος κάθε φακέλου. Αλλάξτε το στις Ρυθμίσεις ▸ Πρόσβαση και εκκίνηση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS no preguntará por cada carpeta protegida, y la lista muestra el tamaño de cada carpeta. Cámbialo en Ajustes ▸ Acceso y arranque."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS no preguntará por cada carpeta protegida, y la lista muestra el tamaño de cada carpeta. Puedes cambiarlo en Configuración ▸ Acceso y arranque."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS ei kysy jokaisesta suojatusta kansiosta, ja luettelo näyttää jokaisen kansion koon. Muuta tätä kohdassa Asetukset ▸ Käyttöoikeudet ja käynnistys."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS ne demandera plus pour chaque dossier protégé, et la liste affiche la taille de chaque dossier. Modifiable dans Réglages ▸ Accès et démarrage."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS לא ישאל על כל תיקיה מוגנת, והרשימה מציגה את הגודל של כל תיקיה. ניתן לשנות זאת ב״הגדרות״ ◂ ״גישה והפעלה״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS हर सुरक्षित फ़ोल्डर के बारे में नहीं पूछेगा, और सूची हर फ़ोल्डर का आकार दिखाती है। इसे सेटिंग ▸ ऐक्सेस और स्टार्टअप में बदलें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS neće pitati za svaku zaštićenu mapu, a popis prikazuje veličinu svake mape. To možete promijeniti u Postavke ▸ Pristup i pokretanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A macOS nem kérdez rá minden védett mappára, és a lista minden mappa méretét mutatja. A Beállítások ▸ Hozzáférés és indítás részben módosítható."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS tidak akan bertanya tentang setiap folder yang dilindungi, dan daftar menampilkan ukuran setiap folder. Ubah di Pengaturan ▸ Akses & Mulai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS non chiederà per ogni cartella protetta e l’elenco mostra le dimensioni di ogni cartella. Si può cambiare in Impostazioni ▸ Accesso e avvio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOSは保護されたフォルダごとに確認しなくなり、リストに各フォルダのサイズが表示されます。“設定”▸“アクセスと起動”で変更できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS가 보호된 폴더마다 묻지 않으며, 목록에 모든 폴더의 크기가 표시됩니다. 설정 ▸ 접근 및 시작에서 변경할 수 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS tidak akan bertanya tentang setiap folder yang dilindungi, dan senarai menunjukkan saiz setiap folder. Tukar dalam Seting ▸ Akses & Permulaan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS spør ikke om hver beskyttede mappe, og listen viser hvor stor hver mappe er. Endre dette i Innstillinger ▸ Tilgang og oppstart."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS vraagt niet meer naar elke beschermde map, en de lijst toont hoe groot elke map is. Wijzig dit via Instellingen ▸ Toegang en opstarten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nie będzie pytać o każdy chroniony folder, a lista pokazuje rozmiar każdego folderu. Zmienisz to w Ustawienia ▸ Dostęp i uruchamianie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O macOS não perguntará sobre cada pasta protegida, e a lista mostra o tamanho de cada pasta. Altere em Ajustes ▸ Acesso e Inicialização."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nu va mai întreba pentru fiecare dosar protejat, iar lista arată cât de mare este fiecare dosar. Schimbați în Configurări ▸ Acces și pornire."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS не будет спрашивать о каждой защищённой папке, а в списке виден размер каждой папки. Изменить это можно в Настройках ▸ Доступ и запуск."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS sa nebude pýtať na každý chránený priečinok a zoznam ukazuje veľkosť každého priečinka. Zmeníte to v Nastaveniach ▸ Prístup a spúšťanie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS frågar inte om varje skyddad mapp, och listan visar hur stor varje mapp är. Ändra det i Inställningar ▸ Åtkomst och start."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS จะไม่ถามเกี่ยวกับโฟลเดอร์ที่ได้รับการปกป้องแต่ละโฟลเดอร์ และรายการจะแสดงขนาดของทุกโฟลเดอร์ เปลี่ยนได้ในการตั้งค่า ▸ การเข้าถึงและการเริ่มต้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS her korunan klasör için sormaz ve liste her klasörün boyutunu gösterir. Bunu Ayarlar ▸ Erişim ve Başlangıç bölümünden değiştirin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS не питатиме про кожну захищену папку, а в списку видно розмір кожної папки. Змінити це можна в Параметрах ▸ Доступ і запуск."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS sẽ không hỏi về từng thư mục được bảo vệ và danh sách hiển thị kích thước của từng thư mục. Thay đổi trong Cài đặt ▸ Truy cập & khởi động."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS 不会再为每个受保护的文件夹询问，列表会显示每个文件夹的大小。可在“设置 ▸ 访问与启动”中更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS 不會再為每個受保護的檔案夾詢問，列表會顯示每個檔案夾的大小。可在「設定 ▸ 取用權限與啟動」中更改。"
           }
         }
       }

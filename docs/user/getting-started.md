@@ -17,14 +17,15 @@ The app is called "Ocelot File Manager" in the Applications folder and
 
 ## First launch
 
-The first launch shows a welcome window about Full Disk Access. With it,
-macOS stops asking about each protected folder and the list shows folder
-sizes. "Open System Settings…" opens the right pane, with a small guide
-beside it that shows where the switch is: turn Ocelot File Manager on and
-choose Quit & Reopen when macOS offers it. If Ocelot is not in the list,
-drag the icon from the guide into it. "Not Now"
-closes the window until the next launch; "Don't show this again" keeps it
-away, and Help ▸ Welcome to Ocelot shows it again.
+The first launch asks whether Ocelot may open all your folders, which
+macOS calls Full Disk Access. With it, macOS stops asking about each
+protected folder and the list shows folder sizes. "Allow in System
+Settings…" opens the right pane, with a small guide beside it that shows
+where the switch is: turn Ocelot File Manager on and choose Quit & Reopen
+when macOS offers it. If Ocelot is not in the list, drag the icon from the
+guide into it. "Not Now" closes the window until the next launch; "Don't
+show this again" keeps it away, and Help ▸ Welcome to Ocelot shows it again.
+Once the access is granted, it no longer opens by itself.
 
 Without Full Disk Access the app works as well. The first time it reads
 your Desktop, Documents or Downloads folder, macOS asks whether to allow

@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The sheet on the first window while Full Disk Access is missing: what the access
-/// gives, how to grant it, and an equal way to go on without it (an unknown
-/// developer asking for the whole disk must be easy to refuse). Opens by
-/// itself until "Don't show this again" (`WelcomeGate`), and from Help ▸
-/// Welcome to Ocelot.
+/// The sheet on the first window while Full Disk Access is missing: one
+/// question in plain words, what saying yes gives, and an equal way to go on
+/// without it (an unknown developer asking for the whole disk must be easy to
+/// refuse). Below a rule, two things worth knowing once. Opens by itself until
+/// "Don't show this again" (`WelcomeGate`), and from Help ▸ Welcome to Ocelot.
 struct WelcomeView: View {
   private static let width: CGFloat = 500
 
@@ -16,36 +16,25 @@ struct WelcomeView: View {
   private var granted: Bool { access?.hasFullDiskAccess == true }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 18) {
+    VStack(alignment: .leading, spacing: 16) {
       Text("Welcome to Ocelot").font(.largeTitle)
-      VStack(alignment: .leading, spacing: 8) {
-        HStack {
-          Text("Full Disk Access").font(.headline)
-          Spacer()
-          AccessStatus(granted: granted)
-        }
-        Label("macOS stops asking about each protected folder", systemImage: "checkmark")
-        Label("Folder sizes appear in the list", systemImage: "checkmark")
-        Label("Favorites can be imported from Finder", systemImage: "checkmark")
-      }
-      Text(
-        "Ocelot works without it: macOS asks the first time you open Desktop, Documents or Downloads. Settings ▸ Access & Startup has this switch later."
-      )
-      .font(.callout).foregroundStyle(.secondary)
-      .fixedSize(horizontal: false, vertical: true)
-      // Said once up front: most actions can be undone, but not all of them.
-      Text(
-        "Keep a current backup of anything you cannot afford to lose: deleting permanently and changes on a server cannot be undone."
-      )
-      .font(.callout).foregroundStyle(.secondary)
-      .fixedSize(horizontal: false, vertical: true)
-      #if OCELOT_SELF_UPDATE
-        Text(
-          "Ocelot checks for updates daily. Turn this off in Settings ▸ General."
+      if granted {
+        Text("Ocelot can open all your folders.").font(.title3.weight(.semibold))
+        paragraph(
+          "macOS will not ask about each protected folder, and the list shows how big every folder is. Change this in Settings ▸ Access & Startup."
         )
-        .font(.callout).foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-      #endif
+      } else {
+        Text("Let Ocelot open all your folders?").font(.title3.weight(.semibold))
+        paragraph(
+          "macOS guards folders such as Desktop, Documents and Mail. With Full Disk Access, Ocelot opens them without asking each time and shows how big every folder is."
+        )
+        paragraph(
+          "You can skip this: macOS will ask the first time you open such a folder. Change it later in Settings ▸ Access & Startup."
+        )
+        .foregroundStyle(.secondary)
+      }
+      Divider()
+      goodToKnow
       buttons
     }
     .padding(24)
@@ -53,6 +42,33 @@ struct WelcomeView: View {
     .onAppear {
       Task { await access?.refresh() }
     }
+  }
+
+  /// Said once up front: most actions can be undone, but not all of them;
+  /// and the one request Ocelot makes by itself.
+  private var goodToKnow: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text("Good to know").font(.headline)
+      bullet(
+        "Keep a backup of anything you cannot afford to lose: deleting permanently and changes on a server cannot be undone."
+      )
+      #if OCELOT_SELF_UPDATE
+        bullet("Ocelot checks for updates once a day. Turn this off in Settings ▸ General.")
+      #endif
+    }
+    .font(.callout)
+  }
+
+  private func paragraph(_ text: LocalizedStringKey) -> some View {
+    Text(text).fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func bullet(_ text: LocalizedStringKey) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
+      Text(verbatim: "•")
+      Text(text).fixedSize(horizontal: false, vertical: true)
+    }
+    .foregroundStyle(.secondary)
   }
 
   /// Without the access both buttons weigh the same; once it is granted the
@@ -70,7 +86,7 @@ struct WelcomeView: View {
         Button("Not Now") { dismiss() }
           .keyboardShortcut(.cancelAction)
         // The guide takes over beside System Settings; this window has said its part.
-        Button("Open System Settings…") {
+        Button("Allow in System Settings…") {
           openWindow(id: AccessGuideView.windowID)
           WorkspaceService.openFullDiskAccessSettings()
           dismiss()
@@ -78,6 +94,7 @@ struct WelcomeView: View {
       }
     }
     .controlSize(.large)
+    .padding(.top, 4)
   }
 }
 
