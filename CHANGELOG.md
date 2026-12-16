@@ -2,7 +2,7 @@
 
 User-visible changes, newest first.
 
-## Unreleased
+## 0.9.1 — 2026-12-16 (public beta)
 
 - A move to another disk keeps every original whose copy is missing or
   of another size.
