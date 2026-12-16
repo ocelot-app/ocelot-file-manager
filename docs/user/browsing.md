@@ -121,12 +121,3 @@ Settings ▸ General ▸ "Calculate folder sizes in the background" turns the
 measuring off: the list then shows "—" for a folder, and a folder's size is
 counted only while Properties show it.
 
-## Two panels (Pro)
-
-View ▸ Two Panels Side by Side or Two Panels Stacked splits a tab into two
-panes with their own folders. A click anywhere inside a pane makes it the
-active one, which the menus and the toolbar act on. "Compare with Other
-Pane" marks what differs between the two folders: items that exist only on
-one side, and items whose size or date differ, with filter chips and counts
-above both lists. The Lite edition shows one pane per tab; a session saved
-with two panes opens each folder in its own tab there.

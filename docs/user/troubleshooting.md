@@ -41,8 +41,8 @@ and says which folder it skipped. See [Network and servers](network.md).
 Properties ▸ Sharing & Permissions can show "Read & Write" on your row while
 an access control entry further down denies the write; such entries show as
 "Custom". In Terminal, `ls -le <path>` prints every entry and `chmod -a# N`
-removes one. The Lite edition shows these entries but cannot change them;
-the Pro edition can. See [Permissions](permissions.md).
+removes one. The app shows these entries but does not change them. See
+[Permissions](permissions.md).
 
 ## The Size column shows "—" or "> 12 GB"
 

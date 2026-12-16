@@ -87,5 +87,4 @@ change the table (`Sources/App/BuiltinShortcuts.swift`) or the generator
 | Clear the selection | Esc |
 
 ⌘H hides the app and ⌥⌘H hides the other apps, as in every Mac app.
-Plugins cannot bind shortcuts. The Pro edition adds ⇧⌘S (Show Shelf) and
-⇧⌘D (Find Duplicates…).
+Plugins cannot bind shortcuts.

@@ -34,7 +34,7 @@ the four levels: a deny entry, or a set of rights made by hand ("read,
 write" without the attribute rights that usually go with them, or "delete"
 alone). Such entries come from `chmod +a` in Terminal, from server and
 management tools, or from other apps. The app keeps them exactly as they
-are; the only change it offers is removing the entry with "−". A Unix class
+are. A Unix class
 whose bits fit no level, such as a folder that can be read but not searched,
 shows Custom too.
 
@@ -44,8 +44,7 @@ entry. Terminal does: `ls -le <path>` prints every entry, `chmod +a` and
 
 ## Changing permissions
 
-Pick a level in a row's menu, "+" to add a user or group (Pro), "−" to
-remove the selected ACL entry. The changes wait: a bar under the section
+Pick a level in a row's menu. The changes wait: a bar under the section
 counts them, Reset discards them, and Apply lists them and asks before
 writing. One Apply is one Undo step. Showing other items drops unapplied
 changes.
@@ -61,21 +60,13 @@ A few rules the app enforces:
 - Volumes without ACL support (FAT, exFAT, many network shares) show the
   Unix permissions only.
 
-"+" adds an *allow* entry with Read only; on a folder it is inherited by new
-items inside. Choosing No Access on an ACL row removes the entry.
+## ACL entries
 
-## Lite and Pro
-
-The Lite edition shows the whole table, ACL entries included, but changes
-only the Unix rows: ACL entries are listed in grey with their level. They
-still apply, so a Lite user can see "Read & Write" on their own row and be
-refused by a deny entry further down. The Pro edition edits, adds and
-removes ACL entries, with an account picker for "+".
-
-**Apply to Enclosed Items…** (Pro, in the ⋯ menu of the section) copies a
-folder's permissions and ACL onto everything inside. Files keep their own
-execute bits, and inheritance flags are dropped on files. The change shows a
-count and progress, can be cancelled, and is one Undo step.
+The app shows the whole table, ACL entries included, but changes only the
+Unix rows: ACL entries are listed in grey with their level. They still
+apply, so you can see "Read & Write" on your own row and be refused by a
+deny entry further down. Terminal changes them: `chmod +a` adds an entry,
+`chmod -a# N` removes one.
 
 ## When you may write but cannot
 

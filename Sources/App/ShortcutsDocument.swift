@@ -74,8 +74,7 @@ enum ShortcutsDocument {
     lines += [
       "",
       "⌘H hides the app and ⌥⌘H hides the other apps, as in every Mac app.",
-      "Plugins cannot bind shortcuts. The Pro edition adds ⇧⌘S (Show Shelf) and",
-      "⇧⌘D (Find Duplicates…).",
+      "Plugins cannot bind shortcuts.",
     ]
     return lines.joined(separator: "\n") + "\n"
   }

@@ -8,7 +8,7 @@ table, so it is always current.
 | Page | What it covers |
 |---|---|
 | [Getting started](getting-started.md) | First launch, access to your folders, the parts of the window, Settings, opening folders from other apps and from Terminal. |
-| [Browsing](browsing.md) | The sidebar, tabs, the path bar, views and columns, folder sizes, two panels. |
+| [Browsing](browsing.md) | The sidebar, tabs, the path bar, views and columns, folder sizes. |
 | [Working with files](files.md) | Copy, move, drag, name clashes, undo, rename, new documents, the Trash, aliases, tags, icons, Open With. |
 | [Permissions](permissions.md) | Sharing & Permissions, access control lists, the "Custom" entry. |
 | [Search](search.md) | Name and content search, filters, grouping, searching inside archives. |
@@ -21,7 +21,5 @@ table, so it is always current.
 
 Plugins have a guide of their own: [the plugin guide](../plugins/README.md).
 
-Some features belong to the Pro edition and are marked "Pro" where they come
-up: two panels per tab, Compare with Other Pane, the Shelf, editing access
-control lists, Find Duplicates and Sync Folders. Everything else, the
-network clients included, is in every edition.
+These guides describe the Lite edition, the open-source core; the network
+clients are included. The Pro edition is in development.
