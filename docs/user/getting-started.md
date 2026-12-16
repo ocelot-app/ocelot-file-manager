@@ -172,6 +172,8 @@ AppleScript, Shortcuts and AI assistants: see [Automation](automation.md).
 | Settings, favorites, the saved session | the app's preferences |
 | Passwords of saved servers and shares | the Keychain, as items named "Ocelot — <server>" |
 
-Nothing leaves your Mac. The app has no analytics and makes no network
-connection of its own; the only connections are the ones you open to your
-servers and shares.
+Nothing of yours leaves your Mac. The app has no analytics; the one request
+it sends to the internet by itself is the daily check for a new version,
+which carries only the versions of the app and of macOS (Settings ▸ General
+turns it off). Otherwise it connects to the servers and shares you open, and
+looks for them on the local network while Network is open in the sidebar.

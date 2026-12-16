@@ -290,21 +290,42 @@ final class RemoteEdits {
       if current.differs(from: record.server) { return current }
       condition = .unchanged(current)
     }
-    let snapshot = try await Self.offMain { try store.snapshot(of: record) }
-    defer { Task.detached(priority: .utility) { store.removeSnapshot(of: record) } }
-    try await provider.store(snapshot.file, at: remote, when: condition)
+    let sent = try await withSnapshot(of: record) { file, stamp in
+      try await provider.store(file, at: remote, when: condition)
+      return stamp
+    }
     // What the server holds now is the copy's new origin. An answer that
     // names another size is someone else's write (or a cut-short upload):
     // the record keeps the old version, so the next upload asks.
     let after = try? await provider.version(of: remote)
-    if let size = after?.size, size != snapshot.stamp.size {
+    if let size = after?.size, size != sent.size {
       throw Failure.sizeDiffers(RemoteEditStore.fileName(for: remote))
     }
     var updated = record
-    updated.baseline = snapshot.stamp
+    updated.baseline = sent
     if let after { updated.server = after }
     try await Self.offMain { try store.save(updated) }
     return nil
+  }
+
+  /// Runs `body` on a snapshot of the copy, and removes the snapshot before
+  /// returning, whatever `body` did. The removal is awaited: the next upload
+  /// of the file (Try Again) takes its snapshot at the same path, and a
+  /// removal that came late would take that one away while it is sent.
+  private func withSnapshot<T>(
+    of record: RemoteEditStore.Record,
+    _ body: (_ file: URL, _ stamp: RemoteEditStore.Stamp) async throws -> T
+  ) async throws -> T {
+    let store = store
+    let snapshot = try await Self.offMain { try store.snapshot(of: record) }
+    do {
+      let result = try await body(snapshot.file, snapshot.stamp)
+      await Self.offMain { store.removeSnapshot(of: record) }
+      return result
+    } catch {
+      await Self.offMain { store.removeSnapshot(of: record) }
+      throw error
+    }
   }
 
   /// Leaves the server's file as it is and uploads the changes beside it
@@ -319,14 +340,15 @@ final class RemoteEdits {
       guard let record = await Self.offMain({ store.record(for: item.remote) }) else {
         throw RemoteEditStore.Failure.notAFile(item.name)
       }
-      let snapshot = try await Self.offMain { try store.snapshot(of: record) }
-      defer { Task.detached(priority: .utility) { store.removeSnapshot(of: record) } }
-      let landed = try await provider.upload(
-        snapshot.file, into: item.remote.deletingLastPathComponent(), progress: { _, _ in })
+      let (landed, sent) = try await withSnapshot(of: record) { file, stamp in
+        let landed = try await provider.upload(
+          file, into: item.remote.deletingLastPathComponent(), progress: { _, _ in })
+        return (landed, stamp)
+      }
       // The changes are safe on the server; the copy's origin stays the
       // file it was opened from, so a later save asks again.
       var updated = record
-      updated.baseline = snapshot.stamp
+      updated.baseline = sent
       try await Self.offMain { try store.save(updated) }
       finish(id)
       notify?(Self.uploadedText(item, as: landed.lastPathComponent))

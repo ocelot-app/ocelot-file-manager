@@ -129,9 +129,15 @@ final class PaneModelTests: XCTestCase {
     let pane = await harness.pane(at: child)
     let built = await pane.references?.value ?? []
     XCTAssertGreaterThanOrEqual(built.count, 2, "the folder and its ancestors have inode handles")
+    // The ancestors' watchers are made with the folder's own, so once the
+    // folder's reports a change, theirs are live too.
+    let armed = try await armWatch(in: child) {
+      pane.items.contains { $0.name.hasPrefix("arming-") }
+    }
+    XCTAssertTrue(armed, "the pane's watcher never reported a change")
     let renamed = harness.root.appendingPathComponent("renamed parent", isDirectory: true)
     try FileManager.default.moveItem(at: parent, to: renamed)
-    let followed = await waitUntil {
+    let followed = await waitUntil(watchEventDeadline) {
       pane.currentURL == renamed.appendingPathComponent("child").standardizedFileURL
     }
     XCTAssertTrue(followed, "\(pane.currentURL.path)")

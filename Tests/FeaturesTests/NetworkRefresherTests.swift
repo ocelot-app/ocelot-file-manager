@@ -106,16 +106,17 @@ final class NetworkRefresherTests: XCTestCase {
     refresher.subscribe(first, to: folder)
     refresher.subscribe(second, to: folder)
     _ = await waitUntil { refresher.notificationWatchCount == 1 }
-    try Data().write(to: folder.appendingPathComponent("new.txt"))
-    let delivered = await waitUntil { first.changes > 0 && second.changes > 0 }
+    let delivered = try await armWatch(in: folder) { first.changes > 0 && second.changes > 0 }
     XCTAssertTrue(delivered)
     second.wantsNetworkChecks = false
     let before = second.changes
+    let firstBefore = first.changes
     try Data().write(to: folder.appendingPathComponent("another.txt"))
-    _ = await waitUntil { first.changes > 1 }
+    let woken = await waitUntil(watchEventDeadline) { first.changes > firstBefore }
+    XCTAssertTrue(woken)
     XCTAssertEqual(second.changes, before, "a hidden pane is not woken by events")
     try FileManager.default.moveItem(at: folder, to: sandbox.appendingPathComponent("renamed"))
-    let lost = await waitUntil { first.losses == 1 && second.losses == 1 }
+    let lost = await waitUntil(watchEventDeadline) { first.losses == 1 && second.losses == 1 }
     XCTAssertTrue(lost, "every pane learns the folder is gone")
     XCTAssertEqual(
       refresher.notificationWatchCount, 0, "the dead descriptor is dropped; checks continue")

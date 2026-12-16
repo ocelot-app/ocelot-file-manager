@@ -161,6 +161,12 @@ final class RemoteEditsTests: XCTestCase {
     _ = try FileManager.default.replaceItemAt(url, withItemAt: fresh)
   }
 
+  /// What uploads left in the store's folder: snapshots taken for them.
+  private func snapshots() -> [String] {
+    let names = (try? FileManager.default.contentsOfDirectory(atPath: edits.store.root.path)) ?? []
+    return names.filter { $0.hasSuffix(".upload") }
+  }
+
   private func text(at url: URL) -> String? {
     (try? Data(contentsOf: url)).map { String(decoding: $0, as: UTF8.self) }
   }
@@ -245,6 +251,7 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertEqual(edits.items, [])
     XCTAssertEqual(notices.count, 1)
     XCTAssertEqual(text(at: local), "my edit", "the copy stays for the app that has it open")
+    XCTAssertEqual(snapshots(), [], "the snapshot is gone once the upload returns")
 
     // The copy is now the server's new version: a second save goes up against it.
     try save("second edit", to: local)
@@ -297,6 +304,7 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertEqual(put.body, Data("my edit".utf8))
     XCTAssertEqual(edits.items, [])
     XCTAssertEqual(text(at: local), "my edit")
+    XCTAssertEqual(snapshots(), [], "the snapshot is gone once the upload returns")
   }
 
   func testAFileGoneFromTheServerIsPutBackOnlyAsANewFile() async throws {
@@ -340,6 +348,9 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertTrue(reason.contains("507"), reason)
     XCTAssertEqual(text(at: local), "my edit")
     XCTAssertEqual(server.text, "hello")
+    // Try Again takes its snapshot at the same path: one removed later would
+    // take that one away while it is being sent.
+    XCTAssertEqual(snapshots(), [], "the snapshot is gone once the upload returns")
 
     StubURLProtocol.install { file.answer($0) }
     await edits.upload(remote.absoluteString)  // Try Again

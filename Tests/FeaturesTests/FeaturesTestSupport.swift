@@ -184,6 +184,31 @@ func waitUntil(_ timeout: Duration = .seconds(10), _ condition: @MainActor () ->
 /// it is quick.
 let tagWriteDeadline: Duration = .seconds(60)
 
+/// How long a test waits for a kqueue event to reach a model. Watchers
+/// deliver on a utility-priority queue, which a loaded machine (the parallel
+/// test batch) holds back past the default wait. Waiting longer costs
+/// nothing when it is quick.
+let watchEventDeadline: Duration = .seconds(60)
+
+/// A kqueue watch starts delivering a moment after it is made, and a change
+/// made before that is never reported. Files are added to `folder` until
+/// `reached` holds, so no fixed pause decides whether the watch is live.
+/// Returns whether it held within `watchEventDeadline`.
+@MainActor
+func armWatch(in folder: URL, until reached: @MainActor () -> Bool) async throws -> Bool {
+  /// One file per wait: often enough to arm quickly, few enough files that
+  /// every one of them is listed and watched without effort.
+  let pause: Duration = .milliseconds(500)
+  let deadline = ContinuousClock.now + watchEventDeadline
+  var index = 0
+  while !reached(), ContinuousClock.now < deadline {
+    try Data().write(to: folder.appendingPathComponent("arming-\(index)"))
+    index += 1
+    _ = await waitUntil(pause) { reached() }
+  }
+  return reached()
+}
+
 /// A value a background reader (a `@Sendable` closure) sees while the test changes it.
 final class Flag: @unchecked Sendable {
   private let lock = NSLock()
