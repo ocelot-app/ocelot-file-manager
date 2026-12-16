@@ -17,6 +17,26 @@ enum UpdateRelauncher {
   /// `leftovers` is the update's staging folder, which now holds the previous version.
   @MainActor
   static func relaunch(app: URL, leftovers: URL) {
+    relaunch(
+      app: app, leftovers: leftovers, start: { try $0.run() },
+      tellUser: showReopenAlert,
+      quit: {
+        // The relaunch is asked for from a main-actor task. AppKit's quit waits
+        // in a nested event loop for the app's reply, which main-actor tasks
+        // deliver, and none can run while the task that asked is still running:
+        // the quit must start from the run loop, outside any task.
+        NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
+      })
+  }
+
+  /// The new version is already in place when this runs. If the shell cannot
+  /// start (a managed Mac may forbid it), the app would close and not come
+  /// back: the user is told to open it again before it quits.
+  @MainActor
+  static func relaunch(
+    app: URL, leftovers: URL, start: (Process) throws -> Void, tellUser: () -> Void,
+    quit: () -> Void
+  ) {
     let shell = Process()
     shell.executableURL = URL(fileURLWithPath: "/bin/sh")
     shell.arguments = [
@@ -27,14 +47,21 @@ enum UpdateRelauncher {
     shell.standardOutput = FileHandle.nullDevice
     shell.standardError = FileHandle.nullDevice
     do {
-      try shell.run()
+      try start(shell)
     } catch {
       NSLog("Update: the relaunch helper did not start: %@", String(describing: error))
+      tellUser()
     }
-    // The relaunch is asked for from a main-actor task. AppKit's quit waits
-    // in a nested event loop for the app's reply, which main-actor tasks
-    // deliver, and none can run while the task that asked is still running:
-    // the quit must start from the run loop, outside any task.
-    NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
+    quit()
+  }
+
+  @MainActor
+  private static func showReopenAlert() {
+    let alert = NSAlert()
+    alert.messageText = String(localized: "The update is installed")
+    alert.informativeText = String(
+      localized: "Ocelot could not reopen by itself. Open it again to use the new version.")
+    alert.addButton(withTitle: String(localized: "OK"))
+    alert.runModal()
   }
 }

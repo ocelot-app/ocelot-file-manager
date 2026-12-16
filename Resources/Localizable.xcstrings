@@ -104317,6 +104317,208 @@
         }
       }
     },
+    "Ocelot could not reopen by itself. Open it again to use the new version.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعذّر على Ocelot إعادة فتح نفسه. افتحه مرة أخرى لاستخدام الإصدار الجديد."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’Ocelot no s’ha pogut tornar a obrir sol. Torna’l a obrir per fer servir la versió nova."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot se nemohl sám znovu otevřít. Otevřete ho znovu a používejte novou verzi."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kunne ikke åbne sig selv igen. Åbn det igen for at bruge den nye version."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot konnte sich nicht selbst neu öffnen. Öffne es erneut, um die neue Version zu verwenden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το Ocelot δεν μπόρεσε να ανοίξει ξανά μόνο του. Ανοίξτε το ξανά για να χρησιμοποιήσετε τη νέα έκδοση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no ha podido volver a abrirse solo. Ábrelo de nuevo para usar la nueva versión."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no pudo volver a abrirse solo. Ábrelo de nuevo para usar la nueva versión."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ei pystynyt avautumaan itsestään uudelleen. Avaa se uudelleen, niin voit käyttää uutta versiota."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot n’a pas pu se rouvrir de lui-même. Ouvrez-le à nouveau pour utiliser la nouvelle version."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot לא הצליח להיפתח מחדש בעצמו. יש לפתוח אותו שוב כדי להשתמש בגירסה החדשה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot अपने आप फिर से नहीं खुल सका। नए संस्करण का उपयोग करने के लिए इसे फिर से खोलें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot se nije mogao sam ponovno otvoriti. Otvorite ga ponovno da biste koristili novu verziju."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az Ocelot nem tudta magát újranyitni. Nyissa meg újra az új verzió használatához."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tidak dapat membuka kembali dengan sendirinya. Buka lagi untuk menggunakan versi baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot non è riuscito a riaprirsi da solo. Aprilo di nuovo per usare la nuova versione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelotを自動で開き直せませんでした。新しいバージョンを使うには、もう一度開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot이 스스로 다시 열리지 못했습니다. 새 버전을 사용하려면 다시 여십시오."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tidak dapat membuka semula dengan sendiri. Bukanya semula untuk menggunakan versi baharu."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kunne ikke åpne seg selv igjen. Åpne det igjen for å bruke den nye versjonen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kon zichzelf niet opnieuw openen. Open het opnieuw om de nieuwe versie te gebruiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nie mógł sam się ponownie otworzyć. Otwórz go ponownie, aby używać nowej wersji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Ocelot não conseguiu reabrir sozinho. Abra-o novamente para usar a nova versão."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nu s-a putut redeschide singur. Deschideți-l din nou pentru a folosi noua versiune."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot не смог перезапуститься сам. Откройте его снова, чтобы пользоваться новой версией."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot sa nemohol sám znova otvoriť. Otvorte ho znova a používajte novú verziu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kunde inte öppna sig själv igen. Öppna det igen för att använda den nya versionen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ไม่สามารถเปิดตัวเองใหม่ได้ เปิดอีกครั้งเพื่อใช้เวอร์ชันใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kendini yeniden açamadı. Yeni sürümü kullanmak için onu yeniden açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot не зміг перезапуститися сам. Відкрийте його знову, щоб користуватися новою версією."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot không thể tự mở lại. Hãy mở lại ứng dụng để dùng phiên bản mới."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot 无法自行重新打开。请再次打开它以使用新版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot 無法自行重新打開。請再次打開它以使用新版本。"
+          }
+        }
+      }
+    },
     "Ocelot is not ready yet.": {
       "localizations": {
         "ar": {
@@ -166175,6 +166377,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "更新資訊未經開發者簽署。"
+          }
+        }
+      }
+    },
+    "The update is installed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم تثبيت التحديث"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’actualització s’ha instal·lat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizace je nainstalována"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opdateringen er installeret"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Update ist installiert"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η ενημέρωση εγκαταστάθηκε"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La actualización está instalada"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La actualización está instalada"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Päivitys on asennettu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La mise à jour est installée"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "העדכון הותקן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "अपडेट इंस्टॉल हो गया है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ažuriranje je instalirano"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A frissítés telepítve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pembaruan telah diinstal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’aggiornamento è installato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アップデートがインストールされました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "업데이트가 설치되었습니다"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kemas kini telah dipasang"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oppdateringen er installert"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De update is geïnstalleerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uaktualnienie zostało zainstalowane"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A atualização foi instalada"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizarea este instalată"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Обновление установлено"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizácia je nainštalovaná"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uppdateringen är installerad"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ติดตั้งรายการอัปเดตแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Güncelleme yüklendi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оновлення встановлено"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bản cập nhật đã được cài đặt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "更新已安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "更新項目已安裝"
           }
         }
       }
