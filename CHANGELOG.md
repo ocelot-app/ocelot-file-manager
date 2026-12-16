@@ -4,8 +4,9 @@ User-visible changes, newest first.
 
 ## 0.9.1 — 2026-12-16 (public beta)
 
-- A move to another disk keeps every original whose copy is missing or
-  of another size.
+- Moving items to another disk no longer risks losing them: an original
+  is deleted only after its copy is there and has the same size.
+  Otherwise the original stays where it was.
 - Undoing a copy, an archive or an extraction now says that it went to the
   Trash; an untouched new folder, document or link is deleted outright.
   Deleting where there is no Trash says "will be deleted immediately".
@@ -27,9 +28,7 @@ User-visible changes, newest first.
   ones: Latin American Spanish, Dutch, Polish, Traditional Chinese,
   Swedish, Turkish, Czech, Danish, Norwegian, Finnish, Hungarian,
   Romanian, Slovak, Croatian, Greek, Catalan, Vietnamese, Thai,
-  Indonesian, Malay, Hindi, Arabic and Hebrew. Ocelot follows the
-  language of macOS; the new translations use the system's own words for
-  its commands and will be refined as speakers of each language read them.
+  Indonesian, Malay, Hindi, Arabic and Hebrew.
 - In Arabic and Hebrew the window is mirrored, as the system's own apps
   are: the arrow keys, Back and Forward and the tab bar read from right
   to left.

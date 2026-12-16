@@ -100,7 +100,6 @@ struct OcelotApp: App {
       settings()
     }
     services.windowOpener.openRequest = { request in open(value: request) }
-    services.windowOpener.openWhatsNew = { open(id: WhatsNewView.windowID) }
     // Assigned once: the setter opens the window a launch already asked for.
     if services.windowOpener.openServerChanges == nil {
       services.windowOpener.openServerChanges = { open(id: RemoteEditsView.windowID) }
@@ -149,12 +148,6 @@ struct OcelotApp: App {
     }
     // The breadcrumb already shows the folder; the title would only take toolbar width.
     .windowToolbarStyle(.unified(showsTitle: false))
-
-    Window("What's New", id: WhatsNewView.windowID) {
-      WhatsNewView()
-    }
-    .windowResizability(.contentSize)
-    .commandsRemoved()  // the app menu opens it; it is not a document for the Window menu
 
     #if OCELOT_SELF_UPDATE
       Window("Software Update", id: UpdateView.windowID) {

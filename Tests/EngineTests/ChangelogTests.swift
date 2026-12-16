@@ -34,21 +34,6 @@ final class ChangelogTests: XCTestCase {
       ])
   }
 
-  func testAReleaseShowsItsOwnSectionAndOlderOnes() {
-    XCTAssertEqual(
-      Changelog.whatsNew(in: file, version: "1.2.0").map(\.title),
-      ["1.2.0 — 2026-12-01", "1.1.0"], "unreleased notes stay out of a released build")
-    XCTAssertEqual(Changelog.whatsNew(in: file, version: "1.1.0").map(\.title), ["1.1.0"])
-  }
-
-  func testABuildWithoutASectionShowsEverything() {
-    XCTAssertEqual(Changelog.whatsNew(in: file, version: "1.3.0").count, 3)
-  }
-
-  func testAVersionMatchesWholeNotAsAPrefix() {
-    XCTAssertEqual(Changelog.whatsNew(in: file, version: "1.2").count, 3)
-  }
-
   func testAnEntryWithoutAnEntryAboveDoesNotCrash() {
     XCTAssertEqual(
       Changelog.sections(in: "## 1.0\n  indented first line\n- next").first?.entries,

@@ -70,6 +70,13 @@ targets:
         basedOnDependencyAnalysis: false
         outputFiles:
           - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CHANGELOG.md
+    # The About box shows the day the app was built, in UTC, instead of the
+    # build number. Stamped into the built Info.plist after it is processed and
+    # before the signature seals it.
+    postBuildScripts:
+      - name: Stamp the build date
+        script: '"$SRCROOT/scripts/stamp-build-date.sh"'
+        basedOnDependencyAnalysis: false
     # The MCP helper ships next to the app's own executable (Contents/MacOS),
     # where MCP clients are told to find it.
     dependencies:
@@ -94,7 +101,7 @@ targets:
         NSAppleScriptEnabled: true
         OSAScriptingDefinition: Ocelot.sdef
         LSApplicationCategoryType: public.app-category.utilities
-        NSHumanReadableCopyright: Copyright © 2026 Oleksandr Stepanov 🇺🇦
+        NSHumanReadableCopyright: "Copyright © 2026 Oleksandr Stepanov\nMade in Ukraine 🇺🇦"
         NSPrincipalClass: NSApplication
         NSHighResolutionCapable: true
         # Connect to Server ▸ Nearby and Network: macOS 15+

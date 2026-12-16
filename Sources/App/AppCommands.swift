@@ -23,7 +23,6 @@ struct AppCommands: Commands {
   @CommandsBuilder private var appItems: some Commands {
     CommandGroup(replacing: .appInfo) {
       appItem(.about)
-      appItem(.whatsNew)
       appItem(.checkForUpdates)
     }
     CommandGroup(after: .help) {

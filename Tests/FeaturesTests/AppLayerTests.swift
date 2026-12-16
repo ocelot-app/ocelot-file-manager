@@ -85,7 +85,6 @@ final class AppLayerTests: XCTestCase {
         .viewGridSmall,
         .viewList,
         .welcome,
-        .whatsNew,
         .zoomIn,
         .zoomOut,
         .zoomReset,
@@ -116,25 +115,21 @@ final class AppLayerTests: XCTestCase {
   /// With every window closed there is no pane, and the app menu still answers.
   func testAppMenuCommandsRunWithoutAPane() throws {
     let opener = WindowOpener()
-    var whatsNewOpened = 0
-    opener.openWhatsNew = { whatsNewOpened += 1 }
     var links: [URL] = []
     let registry = CommandRegistry()
     registry.registerAppMenu(windowOpener: opener, openLink: { links.append($0) })
-    registry.performAppAction(.whatsNew)
-    XCTAssertEqual(whatsNewOpened, 1)
     registry.performAppAction(.checkForUpdates)
     XCTAssertEqual(links, [try XCTUnwrap(AppIdentity.releasesURL)])
-    XCTAssertFalse(registry.isEnabled(.whatsNew, pane: nil), "pane commands stay pane commands")
+    XCTAssertFalse(registry.isEnabled(.about, pane: nil), "pane commands stay pane commands")
   }
 
-  func testWhatsNewKeepsTheChangelogsInlineMarkup() throws {
-    let changelog = "## 1.0\n- The `ocelot` tool\n  is new."
-    let section = try XCTUnwrap(WhatsNewView.sections(from: changelog, version: "1.0").first)
-    XCTAssertEqual(section.title, "1.0")
-    let entry = try XCTUnwrap(section.entries.first)
-    XCTAssertEqual(String(entry.characters), "The ocelot tool is new.")
-    XCTAssertTrue(entry.runs.contains { $0.inlinePresentationIntent == .code })
+  func testTheAboutVersionIsTheVersionAndTheUTCBuildDate() {
+    XCTAssertEqual(
+      AboutPanelService.versionText(version: "0.9.1", buildDate: "2026-12-16"),
+      "0.9.1 (2026-12-16)")
+    XCTAssertEqual(AboutPanelService.versionText(version: "0.9.1", buildDate: nil), "0.9.1")
+    XCTAssertEqual(AboutPanelService.versionText(version: "0.9.1", buildDate: ""), "0.9.1")
+    XCTAssertEqual(AboutPanelService.versionText(version: nil, buildDate: nil), "?")
   }
 
   func testTheAboutCreditsCarryTheLegalNotices() throws {

@@ -10,14 +10,9 @@ public struct ChangelogSection: Equatable, Sendable {
     self.title = title
     self.entries = entries
   }
-
-  /// A release's heading starts with its version: `## 1.2.0 — 2026-12-01`.
-  func isRelease(_ version: String) -> Bool {
-    title.split(separator: " ").first.map(String.init) == version
-  }
 }
 
-/// The app's changelog as What's New shows it. The file is written by hand:
+/// The app's changelog as the update window reads a release's notes. The file is written by hand:
 /// `## ` opens a section, `- ` an entry, an indented line continues the entry
 /// above it (the lines are wrapped for the editor, not for the reader).
 public enum Changelog {
@@ -46,14 +41,5 @@ public enum Changelog {
     }
     closeSection()
     return sections
-  }
-
-  /// The running version's section and the older ones below it, so notes on
-  /// work still unreleased never reach a released build. A build ahead of its
-  /// last release has no section of its own and shows everything.
-  public static func whatsNew(in text: String, version: String) -> [ChangelogSection] {
-    let all = sections(in: text)
-    guard let own = all.firstIndex(where: { $0.isRelease(version) }) else { return all }
-    return Array(all[own...])
   }
 }

@@ -3,14 +3,32 @@ import AppKit
 /// The system's About panel with the full name and the notices the GPL asks
 /// an interactive program to show: the licence, the absence of a warranty and
 /// where to read the licence, and a link to the terms of the paid edition.
-/// The copyright line comes from Info.plist.
+/// The copyright lines come from Info.plist.
 @MainActor
 enum AboutPanelService {
+  /// The Info.plist key the build stamps with the day it was made (UTC).
+  static let buildDateKey = "OcelotBuildDate"
+
   static func show() {
+    let info = Bundle.main.infoDictionary
     NSApp.orderFrontStandardAboutPanel(options: [
       .applicationName: AppIdentity.fullName,
+      .applicationVersion: versionText(
+        version: info?["CFBundleShortVersionString"] as? String,
+        buildDate: info?[buildDateKey] as? String),
+      // Empty, so the panel leaves out the build number it would add in
+      // brackets after the version.
+      .version: "",
       .credits: credits,
     ])
+  }
+
+  /// "0.9.1 (2026-12-16)": the version and, when the build stamped one, the
+  /// day it was made in UTC. A missing version reads as an unknown one.
+  static func versionText(version: String?, buildDate: String?) -> String {
+    let version = version ?? "?"
+    guard let buildDate, !buildDate.isEmpty else { return version }
+    return "\(version) (\(buildDate))"
   }
 
   /// Worded for both editions: the core is free software in every build.

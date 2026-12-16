@@ -22375,6 +22375,7 @@
       }
     },
     "All Releases": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -158280,6 +158281,7 @@
       }
     },
     "The release notes could not be loaded.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -180540,6 +180542,7 @@
       }
     },
     "What's New": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {

@@ -137,9 +137,16 @@ struct UpdateView: View {
     }
   }
 
-  /// The notes are written like a changelog section: one entry per `- ` line,
-  /// with the same inline markup What's New shows.
+  /// The notes are written like a changelog section: one entry per `- ` line.
   static func entries(of notes: String) -> [AttributedString] {
-    Changelog.sections(in: "## notes\n" + notes).flatMap(\.entries).map(WhatsNewView.styled)
+    Changelog.sections(in: "## notes\n" + notes).flatMap(\.entries).map(styled)
+  }
+
+  /// Backticks, links and bold as the file writes them; a line that is not
+  /// valid Markdown still reads as text.
+  nonisolated static func styled(_ entry: String) -> AttributedString {
+    let options = AttributedString.MarkdownParsingOptions(
+      interpretedSyntax: .inlineOnlyPreservingWhitespace)
+    return (try? AttributedString(markdown: entry, options: options)) ?? AttributedString(entry)
   }
 }

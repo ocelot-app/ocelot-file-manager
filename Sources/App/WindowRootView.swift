@@ -14,7 +14,6 @@ struct WindowRequest: Codable, Hashable {
 @MainActor
 final class WindowOpener {
   var openRequest: ((WindowRequest) -> Void)?
-  var openWhatsNew: (() -> Void)?
   var openWelcome: (() -> Void)?
   /// The list of server files with changes to upload. Asked for before the
   /// scene installed the action (a launch that finds such files), it opens

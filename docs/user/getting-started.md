@@ -47,8 +47,6 @@ are waiting, a number says how many, and Dismiss shows the next one.
 
 ## Staying up to date
 
-Ocelot ▸ What's New lists what changed in your version.
-
 Once a day Ocelot asks getocelot.app whether a newer version is out. When
 one is, a window shows what changed in it; **Install and Relaunch**
 downloads it, checks it and reopens the app in the new version, **Later**
