@@ -21,13 +21,15 @@ User-visible changes, newest first.
   moved or renamed. What is inside them can.
 - Shorter menu and button labels in several languages, as long as the
   system's own: Delete Permanently in Russian, for one.
-- Twenty-three more languages: Latin American Spanish, Dutch, Polish,
-  Traditional Chinese, Swedish, Turkish, Czech, Danish, Norwegian,
-  Finnish, Hungarian, Romanian, Slovak, Croatian, Greek, Catalan,
-  Vietnamese, Thai, Indonesian, Malay, Hindi, Arabic and Hebrew. Ocelot
-  follows the language of macOS; the new translations use the system's
-  own words for its commands and will be refined as speakers of each
-  language read them.
+- Ocelot now speaks 34 languages, twenty-three of them new. The 11 it
+  had: English, Ukrainian, Russian, German, French, Japanese, Simplified
+  Chinese, Spanish, Brazilian Portuguese, Italian and Korean. The new
+  ones: Latin American Spanish, Dutch, Polish, Traditional Chinese,
+  Swedish, Turkish, Czech, Danish, Norwegian, Finnish, Hungarian,
+  Romanian, Slovak, Croatian, Greek, Catalan, Vietnamese, Thai,
+  Indonesian, Malay, Hindi, Arabic and Hebrew. Ocelot follows the
+  language of macOS; the new translations use the system's own words for
+  its commands and will be refined as speakers of each language read them.
 - In Arabic and Hebrew the window is mirrored, as the system's own apps
   are: the arrow keys, Back and Forward and the tab bar read from right
   to left.
