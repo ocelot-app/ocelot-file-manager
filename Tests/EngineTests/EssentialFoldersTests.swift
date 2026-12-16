@@ -73,6 +73,19 @@ final class EssentialFoldersTests: XCTestCase {
     XCTAssertEqual(try ops.trash([project]).count, 1)
   }
 
+  /// The folders macOS keeps in ~/Library stay; what is in them, and the
+  /// folders apps make there, are ordinary.
+  func testLibrarysSystemFoldersStayAndTheirContentsDoNot() throws {
+    let library = try sandbox.dir("Library", in: home)
+    let support = try sandbox.dir("Application Support", in: library)
+    let leftover = try sandbox.dir("OldApp", in: support)
+    let appMade = try sandbox.dir("SomeVendor", in: library)
+    let keychains = try sandbox.dir("Keychains", in: library)
+    assertRefused { _ = try ops.trash([support]) }
+    assertRefused { _ = try ops.rename(keychains, to: "Keys") }
+    XCTAssertEqual(try ops.trash([leftover, appMade]).count, 2)
+  }
+
   /// APFS finds ~/documents as ~/Documents, in either Unicode form.
   func testHomeFolderNamesMatchWithoutCase() {
     XCTAssertEqual(EssentialFolders.kind(of: home.appendingPathComponent("DOCUMENTS")), .system)

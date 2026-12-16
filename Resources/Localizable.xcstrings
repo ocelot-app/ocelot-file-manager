@@ -146566,6 +146566,7 @@
       }
     },
     "The Trash itself can’t be deleted, moved or renamed.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -192664,7 +192665,7 @@
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Елемент «%@» не вдається змінити чи видалити, оскільки він потрібний для роботи macOS."
+            "value": "Елемент «%@» не може бути змінений чи видалений, оскільки він потрібний для роботи macOS."
           }
         },
         "vi": {

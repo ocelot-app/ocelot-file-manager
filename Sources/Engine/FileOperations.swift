@@ -362,9 +362,8 @@ public struct FileOperations: Sendable {
       return String(localized: "“\(NameDirection.isolated(name))” is not a valid name.")
     case .noTrashOnVolume, .untrashable:
       return String(localized: "Here it can only be deleted immediately.")
-    case .trashFolder:
-      return String(localized: "The Trash itself can’t be deleted, moved or renamed.")
-    case .essentialFolder(let url, .system):
+    // The Trash is a folder macOS needs like any other: one message for all.
+    case .trashFolder(let url), .essentialFolder(let url, .system):
       return String(
         localized:
           "“\(NameDirection.isolated(url.lastPathComponent))” can’t be modified or deleted because it’s required by macOS."

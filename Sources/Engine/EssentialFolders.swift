@@ -60,6 +60,7 @@ public enum EssentialFolders {
       if isListedTrash(path, home: home) { return .trashFolder(item.url) }
       if listedSystemPaths.contains(path) || path == home
         || (parent == home && homeFolders.contains(name))
+        || (parent == home + "/library" && libraryFolders.contains(name))
       {
         return .essentialFolder(item.url, .system)
       }
@@ -116,9 +117,24 @@ public enum EssentialFolders {
     "/opt", "/private", "/sbin", "/usr", "/tmp", "/etc", "/var",
   ]
 
-  /// The folders macOS creates in every home folder.
+  /// The folders macOS creates in every home folder; Applications holds
+  /// the web apps and other apps installed for this user alone.
   private static let homeFolders: Set<String> = [
-    "desktop", "documents", "downloads", "library", "movies", "music", "pictures", "public",
+    "applications", "desktop", "documents", "downloads", "library", "movies", "music",
+    "pictures", "public",
+  ]
+
+  /// The folders macOS keeps directly in ~/Library: the keychains, every
+  /// app's settings and data, mail, messages, iCloud Drive and the cloud
+  /// services. Without one of them passwords, mail or sync break. What is
+  /// inside stays ordinary (an uninstalled app's leftovers can go), and so
+  /// do the folders apps make there themselves.
+  private static let libraryFolders: Set<String> = [
+    "accounts", "application scripts", "application support", "autosave information", "caches",
+    "calendars", "cloudstorage", "containers", "cookies", "daemon containers", "fonts",
+    "group containers", "httpstorages", "keychains", "launchagents", "logs", "mail", "messages",
+    "mobile documents", "preferences", "safari", "saved application state", "shortcuts",
+    "webkit",
   ]
 
   private static func systemFolders() -> [FSIdentity.Fingerprint] {
@@ -138,10 +154,12 @@ public enum EssentialFolders {
     }
   }
 
-  /// Home itself, or one of its standard folders. Names compare without
+  /// Home itself, one of its standard folders or one macOS keeps in its
+  /// Library. Names compare without
   /// case and in one Unicode form: APFS finds ~/documents as ~/Documents.
   private static func isHomeFolder(_ name: String, in holder: String, home: String) -> Bool {
     if holder + "/" + name == home || (holder == "/" && "/" + name == home) { return true }
+    if folded(holder) == folded(home + "/Library") { return libraryFolders.contains(folded(name)) }
     guard holder == home else { return false }
     return homeFolders.contains(folded(name))
   }

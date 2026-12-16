@@ -93,7 +93,9 @@ final class EssentialFolderCommandsTests: XCTestCase {
     pane.selection = [trash.path]
     pane.renameSelection()
     XCTAssertNil(pane.renamingID)
-    XCTAssertEqual(pane.alertMessage, "The Trash itself can’t be deleted, moved or renamed.")
+    XCTAssertEqual(
+      pane.alertMessage, "“.Trash” can’t be modified or deleted because it’s required by macOS.",
+      "the same words as for Desktop")
     pane.alertMessage = nil
     pane.requestTrash()
     XCTAssertNil(pane.pendingTrash, "no question")
@@ -123,6 +125,12 @@ final class EssentialFolderCommandsTests: XCTestCase {
     XCTAssertTrue(refuses("/private/var", false))
     XCTAssertTrue(refuses(real.path, false))
     XCTAssertTrue(refuses(real.appendingPathComponent("documents").path, false))
+    XCTAssertTrue(refuses(real.appendingPathComponent("Applications").path, false))
+    XCTAssertTrue(refuses(real.appendingPathComponent("Library/Keychains").path, false))
+    XCTAssertTrue(refuses(real.appendingPathComponent("Library/Mobile Documents").path, false))
+    XCTAssertFalse(refuses(real.appendingPathComponent("Library/SomeVendor").path, false))
+    XCTAssertFalse(
+      refuses(real.appendingPathComponent("Library/Application Support/OldApp").path, false))
     XCTAssertFalse(refuses("/tmp", true), "a link is only a link")
     XCTAssertFalse(refuses("/Applications/Calculator.app", false))
     XCTAssertFalse(refuses("/Applications/Utilities/Terminal.app", false))
