@@ -188426,204 +188426,204 @@
         }
       }
     },
-    "macOS guards folders such as Desktop, Documents and Mail. With Full Disk Access, Ocelot opens them without asking each time and shows how big every folder is.": {
+    "macOS guards folders such as Desktop, Documents or Mail.\nWith Full Disk Access, Ocelot opens them without asking each time and shows how big every folder is.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "يحمي macOS مجلدات مثل سطح المكتب والمستندات والبريد. مع الوصول الكامل إلى القرص، يفتحها Ocelot دون أن يسأل في كل مرة ويعرض حجم كل مجلد."
+            "value": "يحمي macOS مجلدات مثل سطح المكتب أو المستندات أو البريد.\nمع الوصول الكامل إلى القرص، يفتحها Ocelot دون أن يسأل في كل مرة ويعرض حجم كل مجلد."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El macOS protegeix carpetes com l’Escriptori, Documents i Mail. Amb l’accés total al disc, l’Ocelot les obre sense preguntar cada vegada i mostra la mida de cada carpeta."
+            "value": "El macOS protegeix carpetes com l’Escriptori, Documents o Mail.\nAmb l’accés total al disc, l’Ocelot les obre sense preguntar cada vegada i mostra la mida de cada carpeta."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS chrání složky jako Plocha, Dokumenty a Mail. S plným přístupem k disku je Ocelot otevírá bez ptaní a ukazuje velikost každé složky."
+            "value": "macOS chrání složky jako Plocha, Dokumenty nebo Mail.\nS plným přístupem k disku je Ocelot otevírá bez ptaní a ukazuje velikost každé složky."
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS beskytter mapper som Skrivebord, Dokumenter og Mail. Med fuld diskadgang åbner Ocelot dem uden at spørge hver gang og viser, hvor stor hver mappe er."
+            "value": "macOS beskytter mapper som Skrivebord, Dokumenter eller Mail.\nMed fuld diskadgang åbner Ocelot dem uden at spørge hver gang og viser, hvor stor hver mappe er."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS schützt Ordner wie „Schreibtisch“, „Dokumente“ und „Mail“. Mit Festplattenvollzugriff öffnet Ocelot sie, ohne jedes Mal zu fragen, und zeigt die Größe jedes Ordners."
+            "value": "macOS schützt Ordner wie „Schreibtisch“, „Dokumente“ oder „Mail“.\nMit Festplattenvollzugriff öffnet Ocelot sie, ohne jedes Mal zu fragen, und zeigt die Größe jedes Ordners."
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Το macOS προστατεύει φακέλους όπως Γραφείο εργασίας, Έγγραφα και Mail. Με πλήρη πρόσβαση στον δίσκο, το Ocelot τους ανοίγει χωρίς να ρωτά κάθε φορά και δείχνει το μέγεθος κάθε φακέλου."
+            "value": "Το macOS προστατεύει φακέλους όπως Γραφείο εργασίας, Έγγραφα ή Mail.\nΜε πλήρη πρόσβαση στον δίσκο, το Ocelot τους ανοίγει χωρίς να ρωτά κάθε φορά και δείχνει το μέγεθος κάθε φακέλου."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS protege carpetas como Escritorio, Documentos y Mail. Con acceso total al disco, Ocelot las abre sin preguntar cada vez y muestra el tamaño de cada carpeta."
+            "value": "macOS protege carpetas como Escritorio, Documentos o Mail.\nCon acceso total al disco, Ocelot las abre sin preguntar cada vez y muestra el tamaño de cada carpeta."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS protege carpetas como Escritorio, Documentos y Mail. Con acceso total al disco, Ocelot las abre sin preguntar cada vez y muestra el tamaño de cada carpeta."
+            "value": "macOS protege carpetas como Escritorio, Documentos o Mail.\nCon acceso total al disco, Ocelot las abre sin preguntar cada vez y muestra el tamaño de cada carpeta."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS suojaa kansioita, kuten Työpöytä, Dokumentit ja Mail. Koko levyn käytön avulla Ocelot avaa ne kysymättä joka kerta ja näyttää jokaisen kansion koon."
+            "value": "macOS suojaa kansioita, kuten Työpöytä, Dokumentit tai Mail.\nKoko levyn käytön avulla Ocelot avaa ne kysymättä joka kerta ja näyttää jokaisen kansion koon."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS protège des dossiers comme Bureau, Documents et Mail. Avec l’accès complet au disque, Ocelot les ouvre sans demander à chaque fois et affiche la taille de chaque dossier."
+            "value": "macOS protège des dossiers comme Bureau, Documents ou Mail.\nAvec l’accès complet au disque, Ocelot les ouvre sans demander à chaque fois et affiche la taille de chaque dossier."
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS מגן על תיקיות כמו ״מכתבה״, ״מסמכים״ ו״דואר״. עם גישה מלאה לדיסק, Ocelot פותח אותן בלי לשאול בכל פעם ומציג את הגודל של כל תיקיה."
+            "value": "macOS מגן על תיקיות כמו ״מכתבה״, ״מסמכים״ או ״דואר״.\nעם גישה מלאה לדיסק, Ocelot פותח אותן בלי לשאול בכל פעם ומציג את הגודל של כל תיקיה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS डेस्कटॉप, दस्तावेज़ और मेल जैसे फ़ोल्डर की सुरक्षा करता है। पूर्ण डिस्क ऐक्सेस के साथ Ocelot उन्हें हर बार पूछे बिना खोलता है और हर फ़ोल्डर का आकार दिखाता है।"
+            "value": "macOS डेस्कटॉप, दस्तावेज़ या मेल जैसे फ़ोल्डर की सुरक्षा करता है।\nपूर्ण डिस्क ऐक्सेस के साथ Ocelot उन्हें हर बार पूछे बिना खोलता है और हर फ़ोल्डर का आकार दिखाता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS štiti mape poput Radne površine, Dokumenata i Maila. S potpunim pristupom disku Ocelot ih otvara bez pitanja svaki put i prikazuje veličinu svake mape."
+            "value": "macOS štiti mape poput Radne površine, Dokumenata ili Maila.\nS potpunim pristupom disku Ocelot ih otvara bez pitanja svaki put i prikazuje veličinu svake mape."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "A macOS védi az olyan mappákat, mint az Íróasztal, a Dokumentumok és a Mail. Teljes lemezhozzáféréssel az Ocelot kérdezés nélkül nyitja meg őket, és megmutatja minden mappa méretét."
+            "value": "A macOS védi az olyan mappákat, mint az Íróasztal, a Dokumentumok vagy a Mail.\nTeljes lemezhozzáféréssel az Ocelot kérdezés nélkül nyitja meg őket, és megmutatja minden mappa méretét."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS melindungi folder seperti Desktop, Dokumen, dan Mail. Dengan Akses Disk Penuh, Ocelot membukanya tanpa bertanya setiap kali dan menampilkan ukuran setiap folder."
+            "value": "macOS melindungi folder seperti Desktop, Dokumen, atau Mail.\nDengan Akses Disk Penuh, Ocelot membukanya tanpa bertanya setiap kali dan menampilkan ukuran setiap folder."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS protegge cartelle come Scrivania, Documenti e Mail. Con l’accesso completo al disco, Ocelot le apre senza chiedere ogni volta e mostra le dimensioni di ogni cartella."
+            "value": "macOS protegge cartelle come Scrivania, Documenti o Mail.\nCon l’accesso completo al disco, Ocelot le apre senza chiedere ogni volta e mostra le dimensioni di ogni cartella."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOSは“デスクトップ”、“書類”、“メール”などのフォルダを保護しています。フルディスクアクセスがあると、Ocelotは毎回確認せずにそれらを開き、各フォルダのサイズを表示します。"
+            "value": "macOSは“デスクトップ”、“書類”、“メール”などのフォルダを保護しています。\nフルディスクアクセスがあると、Ocelotは毎回確認せずにそれらを開き、各フォルダのサイズを表示します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS는 데스크탑, 문서, Mail 같은 폴더를 보호합니다. 전체 디스크 접근 권한이 있으면 Ocelot이 매번 묻지 않고 폴더를 열고 모든 폴더의 크기를 보여줍니다."
+            "value": "macOS는 데스크탑, 문서 또는 Mail 같은 폴더를 보호합니다.\n전체 디스크 접근 권한이 있으면 Ocelot이 매번 묻지 않고 폴더를 열고 모든 폴더의 크기를 보여줍니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS melindungi folder seperti Desktop, Dokumen dan Mail. Dengan Akses Cakera Penuh, Ocelot membukanya tanpa bertanya setiap kali dan menunjukkan saiz setiap folder."
+            "value": "macOS melindungi folder seperti Desktop, Dokumen atau Mail.\nDengan Akses Cakera Penuh, Ocelot membukanya tanpa bertanya setiap kali dan menunjukkan saiz setiap folder."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS beskytter mapper som Skrivebord, Dokumenter og Mail. Med full disktilgang åpner Ocelot dem uten å spørre hver gang og viser hvor stor hver mappe er."
+            "value": "macOS beskytter mapper som Skrivebord, Dokumenter eller Mail.\nMed full disktilgang åpner Ocelot dem uten å spørre hver gang og viser hvor stor hver mappe er."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS beschermt mappen zoals Bureaublad, Documenten en Mail. Met volledige schijftoegang opent Ocelot ze zonder telkens te vragen en toont het hoe groot elke map is."
+            "value": "macOS beschermt mappen zoals Bureaublad, Documenten of Mail.\nMet volledige schijftoegang opent Ocelot ze zonder telkens te vragen en toont het hoe groot elke map is."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS chroni foldery takie jak Biurko, Dokumenty i Poczta. Z pełnym dostępem do dysku Ocelot otwiera je bez pytania za każdym razem i pokazuje rozmiar każdego folderu."
+            "value": "macOS chroni foldery takie jak Biurko, Dokumenty lub Poczta.\nZ pełnym dostępem do dysku Ocelot otwiera je bez pytania za każdym razem i pokazuje rozmiar każdego folderu."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "O macOS protege pastas como Mesa, Documentos e Mail. Com Acesso Total ao Disco, o Ocelot as abre sem perguntar toda vez e mostra o tamanho de cada pasta."
+            "value": "O macOS protege pastas como Mesa, Documentos ou Mail.\nCom Acesso Total ao Disco, o Ocelot as abre sem perguntar toda vez e mostra o tamanho de cada pasta."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS protejează dosare precum Desktop, Documente și Mail. Cu acces complet la disc, Ocelot le deschide fără să întrebe de fiecare dată și arată cât de mare este fiecare dosar."
+            "value": "macOS protejează dosare precum Desktop, Documente sau Mail.\nCu acces complet la disc, Ocelot le deschide fără să întrebe de fiecare dată și arată cât de mare este fiecare dosar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS охраняет такие папки, как Рабочий стол, Документы и Почта. С полным доступом к диску Ocelot открывает их, не спрашивая каждый раз, и показывает размер каждой папки."
+            "value": "macOS охраняет такие папки, как Рабочий стол, Документы или Почта.\nС полным доступом к диску Ocelot открывает их, не спрашивая каждый раз, и показывает размер каждой папки."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS chráni priečinky ako Plocha, Dokumenty a Mail. S úplným prístupom k disku ich Ocelot otvára bez pýtania a ukazuje veľkosť každého priečinka."
+            "value": "macOS chráni priečinky ako Plocha, Dokumenty alebo Mail.\nS úplným prístupom k disku ich Ocelot otvára bez pýtania a ukazuje veľkosť každého priečinka."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS skyddar mappar som Skrivbord, Dokument och Mail. Med full skivåtkomst öppnar Ocelot dem utan att fråga varje gång och visar hur stor varje mapp är."
+            "value": "macOS skyddar mappar som Skrivbord, Dokument eller Mail.\nMed full skivåtkomst öppnar Ocelot dem utan att fråga varje gång och visar hur stor varje mapp är."
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS ปกป้องโฟลเดอร์ต่างๆ เช่น เดสก์ท็อป เอกสาร และเมล เมื่อมีการเข้าถึงดิสก์เต็มรูปแบบ Ocelot จะเปิดโฟลเดอร์เหล่านั้นโดยไม่ต้องถามทุกครั้งและแสดงขนาดของทุกโฟลเดอร์"
+            "value": "macOS ปกป้องโฟลเดอร์ต่างๆ เช่น เดสก์ท็อป เอกสาร หรือเมล\nเมื่อมีการเข้าถึงดิสก์เต็มรูปแบบ Ocelot จะเปิดโฟลเดอร์เหล่านั้นโดยไม่ต้องถามทุกครั้งและแสดงขนาดของทุกโฟลเดอร์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS; Masaüstü, Belgeler ve Mail gibi klasörleri korur. Tam Disk Erişimi ile Ocelot bunları her seferinde sormadan açar ve her klasörün boyutunu gösterir."
+            "value": "macOS; Masaüstü, Belgeler veya Mail gibi klasörleri korur.\nTam Disk Erişimi ile Ocelot bunları her seferinde sormadan açar ve her klasörün boyutunu gösterir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS захищає такі папки, як Робочий стіл, Документи й Пошта. З повним доступом до диска Ocelot відкриває їх, не питаючи щоразу, і показує розмір кожної папки."
+            "value": "macOS захищає такі папки, як Робочий стіл, Документи чи Пошта.\nЗ повним доступом до диска Ocelot відкриває їх, не питаючи щоразу, і показує розмір кожної папки."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS bảo vệ các thư mục như Màn hình nền, Tài liệu và Mail. Với quyền truy cập toàn bộ ổ đĩa, Ocelot mở chúng mà không phải hỏi mỗi lần và hiển thị kích thước của từng thư mục."
+            "value": "macOS bảo vệ các thư mục như Màn hình nền, Tài liệu hoặc Mail.\nVới quyền truy cập toàn bộ ổ đĩa, Ocelot mở chúng mà không phải hỏi mỗi lần và hiển thị kích thước của từng thư mục."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS 会保护“桌面”、“文稿”和“邮件”等文件夹。有了完全磁盘访问权限，Ocelot 打开它们时无需每次询问，并能显示每个文件夹的大小。"
+            "value": "macOS 会保护“桌面”、“文稿”或“邮件”等文件夹。\n有了完全磁盘访问权限，Ocelot 打开它们时无需每次询问，并能显示每个文件夹的大小。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS 會保護「桌面」、「文件」和「郵件」等檔案夾。有了完整磁碟取用權限，Ocelot 打開它們時不必每次詢問，還能顯示每個檔案夾的大小。"
+            "value": "macOS 會保護「桌面」、「文件」或「郵件」等檔案夾。\n有了完整磁碟取用權限，Ocelot 打開它們時不必每次詢問，還能顯示每個檔案夾的大小。"
           }
         }
       }

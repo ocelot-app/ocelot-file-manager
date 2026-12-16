@@ -26,7 +26,7 @@ struct WelcomeView: View {
       } else {
         Text("Let Ocelot open all your folders?").font(.title3.weight(.semibold))
         paragraph(
-          "macOS guards folders such as Desktop, Documents and Mail. With Full Disk Access, Ocelot opens them without asking each time and shows how big every folder is."
+          "macOS guards folders such as Desktop, Documents or Mail.\nWith Full Disk Access, Ocelot opens them without asking each time and shows how big every folder is."
         )
         paragraph(
           "You can skip this: macOS will ask the first time you open such a folder. Change it later in Settings ▸ Access & Startup."
