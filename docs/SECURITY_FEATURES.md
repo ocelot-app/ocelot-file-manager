@@ -53,7 +53,7 @@ you turned it on with, and cannot reach past its sandbox. The rules are in
 
 | Protection | Test |
 |---|---|
-| A new plugin is installed turned off; an update asking for more permissions turns off again. | `PluginInstallerTests / testAFolderIsInstalledUnderItsIDAndTurnedOff`, `testAnUpdateAskingForMorePermissionsStartsTurnedOff`, `testAStaleConsentDoesNotTurnOnAFreshInstall` |
+| A new plugin is installed turned off; an update asking for more permissions turns off again. | `PluginInstallerTests / testAFolderIsInstalledUnderItsIDAndTurnedOff`, `testAnUpdateAskingForMorePermissionsStartsTurnedOff`, `testAStaleConsentDoesNotTurnOnAFreshInstall`, `testAConsentUnderTheIDInAnotherCaseDoesNotTurnOnAnInstall` |
 | A plugin package with a link, a name that leaves its folder, or too many files or bytes is refused. | `PluginInstallerTests / testAZipWithALinkIsRefused`, `ZipUnpackerTests / testNamesThatLeaveTheFolderFailTheUnpack`, `testTheLimitsHoldOnFilesBytesAndDepth` |
 | A plugin runs only with the files it was turned on with: changed files turn it off until you turn it on again. | `PluginConsentTests / testChangedFilesTurnThePluginOffUntilItIsTurnedOnAgain`, `testFilesSwappedAfterTheScanDoNotStartARuntime`, `ProcessPluginRuntimeTests / testARelaunchRunsOnlyTheConsentedFiles` |
 | Your consents cannot be forged: they are signed with a key kept in the Keychain, in a file no plugin may write. | `PluginConsentTests / testAConsentFileWrittenWithoutTheKeyEnablesNothing`, `testASignatureCoversEveryConsent`, `testConsentsLiveInAFileNoPluginMayWrite` |
@@ -63,6 +63,7 @@ you turned it on with, and cannot reach past its sandbox. The rules are in
 | The clipboard, the Keychain, preferences and launchd are out of its reach. | `PluginSeatbeltTests / testClipboardKeychainAndLaunchdServicesAreOutOfReach`, `testPreferencesCannotBeWrittenThroughTheSystemService` |
 | Without the sandbox, nothing runs. | `ProcessPluginRuntimeTests / testMissingSandboxLauncherFailsClosed`, `SandboxedToolTests / testSpawnFailsClosedWithoutTheLauncher` |
 | A hung or crashing plugin cannot freeze the app; it is stopped and, after repeated failures, turned off. | `ProcessPluginRuntimeTests / testTimeoutTerminatesStrikesAndAutoDisablesWithoutHangingTheHost`, `testAWorkerThatCrashesCostsAStrikeAndThreeDisableIt`, `PluginCallGateTests / testAHungCommandCostsOneStrikeAndTheCallBehindItNeverRuns` |
+| A plugin's notice shows after the label "Plugin" and the plugin's name, which the app adds: whatever its text says, it cannot pass for the app's own. | `JSPluginRuntimeTests / testANoticeCarriesTheManifestsNameWhateverItsTitleSays`, `WindowNoticesTests / testAPluginsNoticeOpensWithTheAppsLabelNamingThePlugin`, `testAPluginsNameAndTextCannotReorderTheLabel` |
 | Floods and malformed messages from a plugin are cut off. | `SandboxedToolTests / testAFloodOfOutputIsCappedAndTheToolStopped`, `PluginRPCTests / testHostileNumbersAndOversizedFramesAreRejected`, `testDeeplyNestedFramesAreRefusedBeforeDecoding` |
 | A manifest that asks for unknown permissions, or names paths or flags in them, is refused. | `PluginManifestTests / testUnknownPermissionFlagsManifestIncompatible`, `testPermissionGrammarRejectsPathsFlagsAndNonsense` |
 
@@ -97,6 +98,7 @@ AppleScript dictionary has no command that changes, moves or deletes files.
 | Protection | Test |
 |---|---|
 | A file name with control characters or a text-direction override cannot disguise itself (`invoice‮fdp.app` shows as what it is). | `NameDirectionTests / testNamesWithADirectionOverrideAreMarkedAndOthersAreNot`, `testControlCharactersInANameAreShownAsSymbols` |
+| A regular expression in Batch Rename that searches for minutes never freezes the app: the preview is made in the background, and the next change or Cancel stops it. | `BatchRenameTests / testAPatternThatBacktracksLeavesTheSheetLiveUntilTheNextChange`, `testAClosedSheetPlansNothingMore`, `BatchRenamePlannerTests / testCancellingStopsAPatternThatBacktracks` |
 | A drag from another app cannot pass for one from Ocelot itself. | `DragDropTests / testOnlyThisProcessesPayloadIsInternal`, `testAForeignProviderOfThePrivateTypeIsNotAnInternalDrop` |
 | The `ocelot` command-line tool installs only its own file and never replaces another one. | `CommandLineToolTests / testInstallWritesAnExecutableUpdatesItsOwnFileAndLeavesOthersAlone`, `testOnlyBundleIDCharactersReachTheScript` |
 

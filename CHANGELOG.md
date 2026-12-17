@@ -2,6 +2,16 @@
 
 User-visible changes, newest first.
 
+## Unreleased
+
+- A plugin's notice now opens with "Plugin" and the plugin's name in
+  bold, so it can never be taken for a message from Ocelot itself.
+- Batch Rename no longer freezes the app on a regular expression that
+  takes long on the selected names: the preview is made in the background,
+  a spinner shows while it takes, and the next change or Cancel stops it.
+- Installing a plugin no longer turns it on through a consent left by an
+  earlier plugin whose id differs only in letter case.
+
 ## 0.9.1 — 2026-12-16 (public beta)
 
 - Moving items to another disk no longer risks losing them: an original
