@@ -182,4 +182,7 @@ public enum ArchiveReadError: Error, Equatable, Sendable {
   case integrity(String)
   case toolFailed(status: Int32, message: String)
   case timedOut
+  /// An entry grew past its listed size until only the reserve was left
+  /// on the startup disk (`StartupDiskReserve`).
+  case wouldFillStartupDisk
 }

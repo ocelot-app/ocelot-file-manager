@@ -12,6 +12,9 @@ struct ToolRunner {
   }
 
   static let defaultTimeout: TimeInterval = 60
+  /// How often `shouldStop` is asked while the tool runs: a quarter second
+  /// of writing is far less than any reserve it guards.
+  static let watchInterval: TimeInterval = 0.25
   static let defaultStdoutCap = 64 * 1_024 * 1_024
   /// stderr is for messages; a tool that writes more is repeating itself.
   static let stderrCap = 64 * 1_024
@@ -19,11 +22,13 @@ struct ToolRunner {
   /// Collects stdout up to `stdoutCap` bytes (beyond it the child is terminated).
   static func run(
     _ executable: String, arguments: [String], timeout: TimeInterval = defaultTimeout,
-    stdoutCap: Int = defaultStdoutCap, stopWhenStderrContains marker: String? = nil
+    stdoutCap: Int = defaultStdoutCap, stopWhenStderrContains marker: String? = nil,
+    shouldStop: () -> Bool = { false }
   ) throws -> Result {
     var collected = Data()
     let result = try run(
-      executable, arguments: arguments, timeout: timeout, stopWhenStderrContains: marker
+      executable, arguments: arguments, timeout: timeout, stopWhenStderrContains: marker,
+      shouldStop: shouldStop
     ) { chunk in
       guard collected.count + chunk.count <= stdoutCap else { return false }
       collected.append(chunk)
@@ -36,13 +41,16 @@ struct ToolRunner {
   /// Streams stdout to `sink`; a sink returning false stops the child (output
   /// limit reached). `marker` in stderr stops it too: a tool that asks for
   /// input it can never get (stdin is /dev/null) would otherwise ask again
-  /// until the deadline. `sink` runs on the calling thread only and never outlives
+  /// until the deadline. `shouldStop`, asked every `watchInterval`, stops
+  /// it for a reason only the caller can see (a disk filling up).
+  /// `sink` runs on the calling thread only and never outlives
   /// this call: a reader thread queues the chunks, this thread hands them on.
   /// (Handing `sink` to a pipe's readabilityHandler let Foundation keep it
   /// after `run` returned — a trap under `withoutActuallyEscaping`.)
   static func run(
     _ executable: String, arguments: [String], timeout: TimeInterval = defaultTimeout,
-    stopWhenStderrContains marker: String? = nil, sink: (Data) -> Bool
+    stopWhenStderrContains marker: String? = nil, shouldStop: () -> Bool = { false },
+    sink: (Data) -> Bool
   ) throws -> Result {
     let (process, out, err) = makeProcess(executable, arguments: arguments)
     let finished = DispatchSemaphore(value: 0)
@@ -62,7 +70,9 @@ struct ToolRunner {
     startReading(out.fileHandleForReading, into: chunks)
 
     let deadline = DispatchTime.now() + timeout
-    let timedOut = deliver(chunks, to: sink, until: deadline) { process.terminate() }
+    let timedOut = deliver(chunks, to: sink, until: deadline, shouldStop: shouldStop) {
+      process.terminate()
+    }
     if timedOut || finished.wait(timeout: deadline) == .timedOut {
       stop(process, finished: finished)
     }
@@ -107,23 +117,31 @@ struct ToolRunner {
   }
 
   /// Hands queued stdout to `sink` until the end of output; after the sink
-  /// says stop, the rest is read and dropped. Returns true on timeout.
+  /// or `shouldStop` says stop, the rest is read and dropped. Returns true
+  /// on timeout.
   private static func deliver(
     _ chunks: ChunkQueue, to sink: (Data) -> Bool, until deadline: DispatchTime,
-    stopChild: () -> Void
+    shouldStop: () -> Bool, stopChild: () -> Void
   ) -> Bool {
-    var overflowed = false
+    var stopped = false
+    func stop() {
+      stopped = true
+      stopChild()
+    }
+    var nextWatch = DispatchTime.now() + watchInterval
     while true {
-      switch chunks.next(until: deadline) {
+      switch chunks.next(until: min(deadline, nextWatch)) {
       case .data(let data):
-        if !overflowed, !sink(data) {
-          overflowed = true
-          stopChild()
-        }
+        if !stopped, !sink(data) { stop() }
       case .end:
         return false
       case .timedOut:
-        return true
+        if DispatchTime.now() >= deadline { return true }
+      }
+      // Asked on time even while output keeps coming.
+      if DispatchTime.now() >= nextWatch {
+        nextWatch = .now() + watchInterval
+        if !stopped, shouldStop() { stop() }
       }
     }
   }

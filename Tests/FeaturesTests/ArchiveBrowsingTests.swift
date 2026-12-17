@@ -129,8 +129,9 @@ final class ArchiveBrowsingTests: XCTestCase {
   }
 
   /// Opened from the archive and saved by an app (same size): Extract Here
-  /// still gives the archive's bytes, and the user learns where the edit is.
-  func testExtractHereAfterAnEditGivesTheArchivesContentAndKeepsTheEdit() async throws {
+  /// still gives the archive's bytes. It writes straight into its folder,
+  /// so the edited copy is neither used nor moved.
+  func testExtractHereAfterAnEditGivesTheArchivesContentAndLeavesTheEdit() async throws {
     let pane = await harness.pane()
     let entry = ArchiveURL.url(archiveFile: zip, innerPath: "a.txt")
     let opened = try await pane.localURLs(for: [entry], retry: {})
@@ -142,12 +143,11 @@ final class ArchiveBrowsingTests: XCTestCase {
     let extracted = harness.root.appendingPathComponent("x/a.txt")
     let done = await waitUntil {
       FileManager.default.fileExists(atPath: extracted.path) && !pane.isMutating
-        && pane.alertMessage != nil
     }
     XCTAssertTrue(done, pane.alertMessage ?? "")
     XCTAssertEqual(try String(contentsOf: extracted, encoding: .utf8), "AAAAA")
-    XCTAssertTrue(pane.alertMessage?.contains("a.txt") ?? false, pane.alertMessage ?? "")
-    XCTAssertTrue(pane.alertMessage?.contains("changed after") ?? false, pane.alertMessage ?? "")
+    XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "EDIT!")
+    XCTAssertNil(pane.alertMessage)
   }
 
   func testDroppingAnEntryOutOfAnArchiveCopiesTheExtractedFile() async throws {

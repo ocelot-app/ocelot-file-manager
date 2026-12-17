@@ -19,13 +19,16 @@ commands are disabled unless the plugin says it handles archives.
 
 "Extract to Here" in the context menu of an archive unpacks it beside
 itself; "Extract All…" asks for a folder first. Both show progress with
-Cancel and are one Undo step. Dragging or copying items out of an archive
-extracts just those items. Copying a folder out of a 7z or rar archive
-extracts it in one pass.
+Cancel and are one Undo step. They write straight into the new folder, so
+extracting onto another disk needs room only there. Dragging or copying
+items out of an archive, Quick Look and Open extract just those items into
+a temporary folder on the startup disk. Copying a folder out of a 7z or rar
+archive extracts it in one pass.
 
-Cancelling an extraction stops it and leaves no half-written files. An
-archive entry the tool could not extract leaves nothing behind that could
-pass for the real file.
+Every extraction checks the free space first and refuses what does not
+fit. Cancelling one stops it and leaves no half-written files. An archive
+entry the tool could not extract leaves nothing behind that could pass for
+the real file.
 
 ## Passwords
 
@@ -46,6 +49,13 @@ refused entry by entry, never extracted outside the destination:
 - two entries that would be one file on a case-insensitive disk ("a.txt"
   and "A.txt"): both are refused rather than one overwriting the other;
 - symbolic links inside a zip: listed, but not extracted as files.
+
+A zip holding a file larger than 4 GB, made without the ZIP64 extension
+as the system's own Compress makes it, lists that file smaller than it is. Such a file is
+extracted whole; but if it keeps growing until only 1 GB is left on the
+startup disk, the extraction stops and what it wrote is removed, so an
+archive made to fill the disk cannot. On another disk it stops when that
+disk is full.
 
 ## Compress
 

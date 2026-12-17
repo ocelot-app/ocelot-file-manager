@@ -12,6 +12,8 @@ struct ZipReader: ArchiveReader {
   /// multiples of 4 GB (see `makeSink`). Off where the declared sizes must be
   /// a hard bound, as when a whole archive is unpacked under a size limit.
   var allowsWrappedSizes = true
+  /// Where an entry that grows past its listed size must stop.
+  var reserve = StartupDiskReserve.system
 
   /// Larger central directories are refused: a hostile header must not make
   /// the host allocate without bound. 256 MB is ~2 million entries.
@@ -340,7 +342,7 @@ struct ZipReader: ArchiveReader {
     do {
       let sink = try Self.makeSink(
         for: entry, compression: compression, compressedSize: compressedSize,
-        destination: destination, allowsWrapping: allowsWrappedSizes)
+        destination: destination, allowsWrapping: allowsWrappedSizes, reserve: reserve)
       try Self.write(
         compression, from: input, decryptor: decryptor, crc: crc, into: sink, progress: progress)
     } catch {
@@ -367,7 +369,7 @@ struct ZipReader: ArchiveReader {
   /// length, so it never wraps.
   private static func makeSink(
     for entry: ArchiveEntry, compression: Method, compressedSize: UInt64, destination: URL,
-    allowsWrapping: Bool
+    allowsWrapping: Bool, reserve: StartupDiskReserve
   ) throws -> ExtractionSink {
     guard allowsWrapping, compression == .deflate, entry.aesStrength == nil else {
       return try ExtractionSink(destination: destination, declaredSize: entry.size)
@@ -376,7 +378,7 @@ struct ZipReader: ArchiveReader {
       by: maxDeflateRatio)
     return try ExtractionSink(
       destination: destination, declaredSize: entry.size,
-      wrappingEvery: Int64(wrapModulus), upTo: overflow ? .max : bound)
+      wrappingEvery: Int64(wrapModulus), upTo: overflow ? .max : bound, reserve: reserve)
   }
 
   private static func write(

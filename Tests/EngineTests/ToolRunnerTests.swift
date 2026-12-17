@@ -33,6 +33,23 @@ final class ToolRunnerTests: XCTestCase {
     XCTAssertLessThan(Date().timeIntervalSince(started), 10, "stopped, not run to the deadline")
   }
 
+  /// A tool that writes files says nothing on stdout: the watch is asked
+  /// on time all the same, and its stop ends the child long before the deadline.
+  func testAWatchThatSaysStopEndsASilentChild() throws {
+    var asked = 0
+    let started = Date()
+    let result = try ToolRunner.run(
+      "/bin/sleep", arguments: ["30"], timeout: 20,
+      shouldStop: {
+        asked += 1
+        return asked >= 2
+      })
+    XCTAssertEqual(asked, 2)
+    XCTAssertFalse(result.timedOut)
+    XCTAssertNotEqual(result.status, 0)
+    XCTAssertLessThan(Date().timeIntervalSince(started), 10, "stopped, not run to the deadline")
+  }
+
   func testAToolPastItsDeadlineIsStopped() throws {
     let started = Date()
     let result = try ToolRunner.run("/bin/sleep", arguments: ["10"], timeout: 0.3) { _ in true }

@@ -242,7 +242,7 @@ extension PaneModel {
       return .serverNotResponding
     }
     if let archiveError = error as? ArchiveReadError {
-      return .other(Self.message(for: archiveError))
+      return .other(ErrorText.message(for: archiveError))
     }
     if let serverError = error as? NetworkServerError {
       if case .signInRequired(let guest, let rejected, let canUseAppleAccount) = serverError {
@@ -267,28 +267,6 @@ extension PaneModel {
       }
     }
     return .other(nsError.localizedDescription)
-  }
-
-  private static func message(for error: ArchiveReadError) -> String {
-    switch error {
-    case .encryptedUnsupported:
-      return String(
-        localized: "This archive is encrypted. Ocelot cannot open encrypted 7z or RAR archives.")
-    case .passwordRequired, .wrongPassword:
-      return String(localized: "This archive needs a password.")
-    case .truncated:
-      return String(localized: "The archive is incomplete or damaged.")
-    case .corrupt(let reason):
-      return String(localized: "The archive could not be read (\(reason)).")
-    case .unsupportedEntry(let what):
-      return String(localized: "Unsupported archive content: \(what).")
-    case .integrity(let reason):
-      return String(localized: "The archive failed verification: \(reason).")
-    case .toolFailed(_, let message):
-      return message.isEmpty ? String(localized: "The archive could not be read.") : message
-    case .timedOut:
-      return String(localized: "Reading the archive took too long.")
-    }
   }
 
   /// A server may hold two names that differ only in their Unicode form

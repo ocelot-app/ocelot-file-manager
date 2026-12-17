@@ -6,6 +6,8 @@ import Foundation
 /// the mtree format (stable, machine-readable); one entry streams to stdout,
 /// several extract in one pass (solid archives decompress from the start on
 /// every run); names go byte-exactly as listed, glob characters escaped.
+/// Every run is confined (`ArchiveToolSandbox`): it writes files only in the
+/// staging folder of a batch, and nowhere when listing or streaming.
 struct ProcessArchiveReader: ArchiveReader {
   static let tool = "/usr/bin/tar"
   static let listingTimeout: TimeInterval = 60
@@ -17,6 +19,8 @@ struct ProcessArchiveReader: ArchiveReader {
   static let passphrasePrompt = "Enter passphrase"
 
   private let fileURL: URL
+  /// A batch the tool writes itself is watched through the disk's free space.
+  var reserve = StartupDiskReserve.system
 
   init(fileURL: URL) throws {
     self.fileURL = fileURL
@@ -30,12 +34,14 @@ struct ProcessArchiveReader: ArchiveReader {
   func readEntries() throws -> [ArchiveEntry] {
     // Converting to mtree reads every entry's data, so an encrypted archive
     // fails right here and is reported as such.
-    let result = try ToolRunner.run(
+    let command = try ArchiveToolSandbox.command(
       Self.tool,
       arguments: [
         "-cf", "-", "--format=mtree", "--options=!all,type,size,time",
         "@" + fileURL.path,
-      ],
+      ])
+    let result = try ToolRunner.run(
+      command.executable, arguments: command.arguments,
       timeout: Self.listingTimeout, stopWhenStderrContains: Self.passphrasePrompt)
     if result.timedOut { throw ArchiveReadError.timedOut }
     if result.status != 0 { throw Self.classify(result) }
@@ -121,8 +127,10 @@ struct ProcessArchiveReader: ArchiveReader {
     var sink = try ExtractionSink(destination: destination, declaredSize: entry.size)
     do {
       var writeError: Error?
+      let command = try ArchiveToolSandbox.command(
+        Self.tool, arguments: ["-xOf", fileURL.path, Self.escapingGlob(rawName)])
       let result = try ToolRunner.run(
-        Self.tool, arguments: ["-xOf", fileURL.path, Self.escapingGlob(rawName)],
+        command.executable, arguments: command.arguments,
         timeout: Self.extractionTimeout, stopWhenStderrContains: Self.passphrasePrompt
       ) { chunk in
         do {
@@ -154,7 +162,8 @@ struct ProcessArchiveReader: ArchiveReader {
   /// Solid archives (most 7z and rar) decompress from their start for every
   /// `tar -xOf name`, so one run per entry made 400 small files take minutes
   /// instead of half a second. A batch is extracted in one pass into a
-  /// staging folder on the destination's volume, then each file moves into place.
+  /// staging folder beside the first file (so on its disk, inside the
+  /// folder being extracted to), then each file is checked and moved into place.
   func extract(
     _ entries: [ArchiveEntry], password: String?, destination: (ArchiveEntry) -> URL,
     progress: (Int64) -> Void
@@ -164,14 +173,8 @@ struct ProcessArchiveReader: ArchiveReader {
     if files.contains(where: { !$0.isExtractable }) {
       throw ArchiveReadError.unsupportedEntry("not a regular file")
     }
-    let fm = FileManager.default
-    let firstTarget = destination(first)
-    try fm.createDirectory(
-      at: firstTarget.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let staging = try fm.url(
-      for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: firstTarget,
-      create: true)
-    defer { try? fm.removeItem(at: staging) }
+    let staging = try Self.makeStaging(beside: destination(first))
+    defer { try? FileManager.default.removeItem(at: staging) }
     for start in stride(from: 0, to: files.count, by: Self.namesPerBatch) {
       try Task.checkCancellation()
       let batch = Array(files[start..<min(start + Self.namesPerBatch, files.count)])
@@ -183,11 +186,33 @@ struct ProcessArchiveReader: ArchiveReader {
     }
   }
 
+  /// A hidden folder of its own: the tool may overwrite only what it wrote,
+  /// and a run cut short leaves nothing outside the folder being extracted to.
+  private static func makeStaging(beside target: URL) throws -> URL {
+    let staging = target.deletingLastPathComponent().appendingPathComponent(
+      ".\(AppIdentity.systemName)-extracting-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+    return staging
+  }
+
+  /// The tool writes on its own, so the free space tells how much it
+  /// wrote: past the batch's listed size it stops at the startup disk's reserve.
   private func extractBatch(_ batch: [ArchiveEntry], into staging: URL) throws {
     let names = try batch.map { try Self.escapingGlob(Self.rawName(of: $0)) }
-    let result = try ToolRunner.run(
+    let command = try ArchiveToolSandbox.command(
       Self.tool, arguments: ["-x", "-f", fileURL.path, "-C", staging.path] + names,
-      timeout: Self.extractionTimeout, stopWhenStderrContains: Self.passphrasePrompt)
+      writable: staging)
+    let declared = ArchiveEntry.totalFileSize(of: batch)
+    let freeBefore = reserve.free(staging)
+    var outgrew = false
+    let result = try ToolRunner.run(
+      command.executable, arguments: command.arguments,
+      timeout: Self.extractionTimeout, stopWhenStderrContains: Self.passphrasePrompt,
+      shouldStop: {
+        outgrew = reserve.stopsTool(declared: declared, freeBefore: freeBefore, at: staging)
+        return outgrew
+      })
+    if outgrew { throw ArchiveReadError.wouldFillStartupDisk }
     if result.timedOut { throw ArchiveReadError.timedOut }
     if result.status != 0 { throw Self.classify(result) }
   }

@@ -14,8 +14,13 @@ public struct ArchiveMaterializer: Sendable {
     .appendingPathComponent("Archives", isDirectory: true)
 
   public let root: URL
+  /// Asked before a run writes: what does not fit is refused at once.
+  let space: VolumeSpace
 
-  public init(root: URL = ArchiveMaterializer.defaultRoot) { self.root = root }
+  public init(root: URL = ArchiveMaterializer.defaultRoot, space: VolumeSpace = .system) {
+    self.root = root
+    self.space = space
+  }
 
   /// Part of every folder name: folders an older layout left are never read
   /// as this one's, and the launch purge drops them. Version 2 stamps dates;
@@ -87,6 +92,7 @@ public struct ArchiveMaterializer: Sendable {
       missing.append(file)
     }
     let total = ArchiveEntry.totalFileSize(of: missing)
+    try checkSpace(for: SpaceNeed(bytes: total, items: missing.count))
     var done: Int64 = 0
     progress(0, total)
     try noteRun(of: missing, in: opened)
@@ -98,7 +104,8 @@ public struct ArchiveMaterializer: Sendable {
           progress(done, total)
         })
       try applyOrigin(
-        files: missing, folders: entries.filter(\.isDirectory), in: opened)
+        files: missing, folders: entries.filter(\.isDirectory), under: folder(for: opened),
+        archive: opened.archiveFile)
     } catch {
       discard(missing, in: opened)
       throw error
@@ -106,6 +113,16 @@ public struct ArchiveMaterializer: Sendable {
     for file in missing { Self.stamp(localURL(for: file, in: opened), for: file) }
     try? FileManager.default.removeItem(at: runNote(for: opened))
     return entries.map { localURL(for: $0, in: opened) }
+  }
+
+  /// Quick Look, Open, a copy or a drag would otherwise fill the startup
+  /// disk with an archive too large for it before saying anything.
+  private func checkSpace(for need: SpaceNeed) throws {
+    guard need.bytes > 0 else { return }
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    if let shortfall = SpaceCheck.shortfall(of: need, onVolumeOf: root, space: space) {
+      throw shortfall
+    }
   }
 
   /// The files a run is about to write, noted beside the extraction folder
@@ -192,7 +209,7 @@ public struct ArchiveMaterializer: Sendable {
 
   /// A file whose date cannot be set stays unstamped: it is extracted again
   /// next time, which costs time, never correctness.
-  private static func stamp(_ url: URL, for entry: ArchiveEntry) {
+  static func stamp(_ url: URL, for entry: ArchiveEntry) {
     var times = [Darwin.timespec(tv_sec: 0, tv_nsec: Int(UTIME_OMIT)), stampTime(for: entry)]
     _ = utimensat(AT_FDCWD, url.path, &times, AT_SYMLINK_NOFOLLOW)
   }

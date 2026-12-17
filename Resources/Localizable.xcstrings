@@ -23790,6 +23790,208 @@
         }
       }
     },
+    "An item in the archive is larger than the archive says. Extraction stopped before the startup disk was full, and what it wrote was removed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أحد العناصر في الأرشيف أكبر مما يذكره الأرشيف. توقف الاستخراج قبل أن يمتلئ قرص بدء التشغيل، وأُزيل ما كُتب."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un ítem de l’arxiu és més gran del que diu l’arxiu. L’extracció s’ha aturat abans que el disc d’arrencada s’omplís, i s’ha eliminat el que havia escrit."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka v archivu je větší, než archiv uvádí. Rozbalování se zastavilo dřív, než se startovací disk zaplnil, a to, co zapsalo, bylo odstraněno."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Et emne i arkivet er større, end arkivet angiver. Udpakningen stoppede, før startdisken blev fuld, og det, der var skrevet, blev fjernet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Objekt im Archiv ist größer, als das Archiv angibt. Das Entpacken wurde angehalten, bevor das Startvolume voll war, und das bereits Geschriebene wurde entfernt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ένα στοιχείο στο αρχείο είναι μεγαλύτερο από όσο δηλώνει το αρχείο. Η αποσυμπίεση σταμάτησε πριν γεμίσει ο δίσκος εκκίνησης και ό,τι γράφτηκε αφαιρέθηκε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un ítem del archivo es más grande de lo que indica el archivo. La extracción se detuvo antes de que el disco de arranque se llenara, y se eliminó lo que había escrito."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un ítem del archivo es más grande de lo que indica el archivo. La extracción se detuvo antes de que el disco de arranque se llenara, y se eliminó lo que había escrito."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkiston kohde on suurempi kuin arkisto ilmoittaa. Purku pysähtyi ennen kuin käynnistyslevy täyttyi, ja kirjoitetut tiedot poistettiin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un élément de l’archive est plus grand que ce que l’archive indique. L’extraction s’est arrêtée avant que le disque de démarrage soit plein, et ce qui avait été écrit a été supprimé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "פריט בארכיון גדול ממה שהארכיון מציין. החילוץ נעצר לפני שכונן ההפעלה התמלא, ומה שנכתב הוסר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव का एक आइटम आर्काइव में बताए गए आकार से बड़ा है। स्टार्टअप डिस्क भरने से पहले एक्सट्रैक्शन रोक दिया गया, और जो लिखा गया था उसे हटा दिया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavka u arhivi veća je nego što arhiva navodi. Raspakiravanje je zaustavljeno prije nego što se pokretački disk napunio, a ono što je zapisano uklonjeno je."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívum egyik eleme nagyobb, mint amit az archívum megad. A kibontás leállt, mielőtt az indítólemez megtelt volna, és a kiírt adatok törölve lettek."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item dalam arsip lebih besar dari yang dinyatakan arsip. Ekstraksi dihentikan sebelum disk startup penuh, dan yang telah ditulis dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un elemento nell’archivio è più grande di quanto indichi l’archivio. L’estrazione si è interrotta prima che il disco di avvio si riempisse, e ciò che era stato scritto è stato rimosso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブ内の項目が、アーカイブに記載されたサイズより大きくなっています。起動ディスクがいっぱいになる前に展開を停止し、書き込まれた内容を削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브의 항목이 아카이브에 표시된 것보다 큽니다. 시동 디스크가 가득 차기 전에 압축 해제를 중단하고 기록된 내용을 제거했습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Satu item dalam arkib lebih besar daripada yang dinyatakan oleh arkib. Pengekstrakan dihentikan sebelum cakera permulaan penuh, dan apa yang telah ditulis dialih keluar."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Et objekt i arkivet er større enn arkivet oppgir. Utpakkingen stoppet før startdisken ble full, og det som var skrevet, ble fjernet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Een onderdeel in het archief is groter dan het archief aangeeft. Het uitpakken is gestopt voordat de opstartschijf vol was, en wat er was geschreven, is verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Element w archiwum jest większy, niż podaje archiwum. Rozpakowywanie zatrzymano, zanim dysk startowy się zapełnił, a to, co zostało zapisane, usunięto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um item do arquivo é maior do que o arquivo informa. A extração parou antes que o disco de inicialização ficasse cheio, e o que foi gravado foi removido."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un articol din arhivă este mai mare decât indică arhiva. Extragerea s-a oprit înainte ca discul de inițializare să se umple, iar ce a fost scris a fost eliminat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Объект в архиве больше, чем указано в архиве. Распаковка остановлена до того, как загрузочный диск заполнился, а записанное удалено."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka v archíve je väčšia, ako archív uvádza. Rozbaľovanie sa zastavilo skôr, ako sa štartovací disk zaplnil, a to, čo sa zapísalo, sa odstránilo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ett objekt i arkivet är större än vad arkivet anger. Uppackningen stoppades innan startskivan blev full, och det som hade skrivits togs bort."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "รายการในไฟล์เก็บถาวรมีขนาดใหญ่กว่าที่ไฟล์เก็บถาวรระบุ การแตกไฟล์หยุดก่อนที่ดิสก์เริ่มต้นระบบจะเต็ม และสิ่งที่เขียนไปแล้วถูกลบออก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşivdeki bir öğe, arşivin belirttiğinden daha büyük. Açma işlemi başlangıç diski dolmadan önce durduruldu ve yazılanlar silindi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Об’єкт в архіві більший, ніж зазначено в архіві. Розпакування зупинено до того, як стартовий диск заповнився, а записане видалено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Một mục trong bản lưu trữ lớn hơn kích thước bản lưu trữ ghi. Quá trình giải nén đã dừng trước khi ổ đĩa khởi động bị đầy, và những gì đã ghi đã được xóa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档中的某个项目比归档所列的更大。在启动磁盘被填满之前已停止解压，已写入的内容已移除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔中的某個項目比封存檔所列的更大。在啟動磁碟被填滿之前已停止解壓縮，已寫入的內容已移除。"
+          }
+        }
+      }
+    },
     "An item with this name already exists.": {
       "localizations": {
         "ar": {

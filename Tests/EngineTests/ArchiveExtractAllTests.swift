@@ -1,0 +1,83 @@
+import XCTest
+
+/// Extract to Here writes the archive straight into its new folder, on the
+/// folder's own disk, and a failed run leaves that folder empty. Quick Look
+/// and Open, which extract into the temporary folder, refuse what would not
+/// fit there before writing anything.
+final class ArchiveExtractAllTests: XCTestCase {
+  var sandbox: Sandbox!
+  var tree: URL!
+  override func setUpWithError() throws {
+    sandbox = try Sandbox()
+    tree = try sandbox.dir("tree")
+    try Data("top".utf8).write(to: tree.appendingPathComponent("a.txt"))
+    let nested = try sandbox.dir("inner/deeper", in: tree)
+    try Data("nested".utf8).write(to: nested.appendingPathComponent("b.txt"))
+    try sandbox.dir("empty", in: tree)
+  }
+  override func tearDown() { sandbox.tearDown() }
+
+  private var cache: URL { sandbox.root.appendingPathComponent("cache") }
+
+  private func archive(_ name: String, format: String) throws -> URL {
+    let url = sandbox.root.appendingPathComponent(name)
+    try runTool("/usr/bin/tar", ["--format", format, "-cf", url.path, "-C", tree.path, "."])
+    return url
+  }
+
+  private func names(in folder: URL) throws -> [String] {
+    let walker = FileManager.default.enumerator(atPath: folder.path)
+    return ((walker?.allObjects as? [String]) ?? []).sorted()
+  }
+
+  /// 7z goes through the system tool and its staging folder, zip through
+  /// Ocelot's own reader: either way only the archive's items are left.
+  func testEveryItemLandsInTheFolderAndNothingElse() throws {
+    for archive in [try archive("a.7z", format: "7zip"), try archive("a.zip", format: "zip")] {
+      let opened = try ArchiveIndexCache(capacity: 1).open(archive)
+      let folder = try sandbox.dir("out-\(archive.pathExtension)")
+      try ArchiveMaterializer(root: cache).extractAll(from: opened, into: folder, password: nil)
+      XCTAssertEqual(
+        try names(in: folder),
+        ["a.txt", "empty", "inner", "inner/deeper", "inner/deeper/b.txt"], archive.lastPathComponent
+      )
+      XCTAssertEqual(
+        try String(
+          contentsOf: folder.appendingPathComponent("inner/deeper/b.txt"), encoding: .utf8),
+        "nested")
+      XCTAssertFalse(sandbox.exists(cache), "nothing staged in the temporary folder")
+    }
+  }
+
+  func testAFailedExtractionLeavesTheFolderEmpty() throws {
+    let zip = sandbox.root.appendingPathComponent("stored.zip")
+    try Data("SECOND-ENTRY-BYTES".utf8).write(to: tree.appendingPathComponent("second.txt"))
+    try runTool("/usr/bin/zip", ["-q", "-0", "-r", zip.path, "."], cwd: tree)
+    let opened = try ArchiveIndexCache(capacity: 1).open(zip)
+    var bytes = try Data(contentsOf: zip)
+    let spoiled = try XCTUnwrap(bytes.range(of: Data("SECOND-ENTRY-BYTES".utf8)))
+    bytes.replaceSubrange(spoiled, with: Data("XXXXXXXXXXXXXXXXXX".utf8))
+    try bytes.write(to: zip)
+
+    let folder = try sandbox.dir("out")
+    XCTAssertThrowsError(
+      try ArchiveMaterializer(root: cache).extractAll(from: opened, into: folder, password: nil)
+    ) { error in
+      guard case .integrity? = error as? ArchiveReadError else { return XCTFail("\(error)") }
+    }
+    XCTAssertEqual(try names(in: folder), [], "the items written before the bad one are gone")
+  }
+
+  func testATemporaryExtractionThatWouldNotFitIsRefusedBeforeWriting() throws {
+    let archive = try archive("a.zip", format: "zip")
+    let opened = try ArchiveIndexCache(capacity: 1).open(archive)
+    let entry = try XCTUnwrap(opened.index.entry(at: "a.txt"))
+    let full = VolumeSpace(available: { _ in 1 }, clones: { _ in false })
+    let materializer = ArchiveMaterializer(root: cache, space: full)
+    XCTAssertThrowsError(try materializer.materialize([entry], from: opened, password: nil)) {
+      error in
+      XCTAssertNotNil(error as? SpaceShortfall, "\(error)")
+    }
+    XCTAssertFalse(sandbox.exists(materializer.localURL(for: entry, in: opened)))
+  }
+}

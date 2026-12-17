@@ -114,29 +114,41 @@ public struct ArchiveProvider: FileSystemProvider {
       let opened = try cache.open(archive)
       var kept: [URL] = []
       defer { if !kept.isEmpty { keptEdits(kept) } }
-      do {
-        return try materializer.materialize(
+      return try Self.reportingPasswords(of: archive) {
+        try materializer.materialize(
           entries, from: opened, password: password, progress: progress,
           keptEdit: { kept.append($0) })
-      } catch ArchiveReadError.passwordRequired {
-        throw FileSystemError.passwordRequired(path: archive.path)
-      } catch ArchiveReadError.wrongPassword {
-        throw FileSystemError.passwordRequired(path: archive.path)
-      } catch ArchiveReadError.encryptedUnsupported {
-        throw FileSystemError.encryptedUnsupported(path: archive.path)
       }
     }
   }
 
-  /// Whole archive into the temp folder; returns the folder holding the root entries.
-  public func materializeAll(
-    _ archiveFile: URL, progress: @escaping @Sendable (Int64, Int64) -> Void = { _, _ in },
-    keptEdits: @escaping @Sendable ([URL]) -> Void = { _ in }
-  ) async throws -> URL {
-    _ = try await materialize(
-      [ArchiveURL.root(of: archiveFile)], progress: progress, keptEdits: keptEdits)
-    let opened = try cache.open(archiveFile)
-    return materializer.folder(for: opened)
+  /// The whole archive into `folder`, a new empty folder on any disk
+  /// (ArchiveMaterializer+Extract); what a failed run wrote is removed.
+  public func extractAll(
+    _ archiveFile: URL, into folder: URL,
+    progress: @escaping @Sendable (Int64, Int64) -> Void = { _, _ in }
+  ) async throws {
+    let password = passwords.password(for: archiveFile)
+    try await Self.offMain {
+      let opened = try cache.open(archiveFile)
+      try Self.reportingPasswords(of: archiveFile) {
+        try materializer.extractAll(
+          from: opened, into: folder, password: password, progress: progress)
+      }
+    }
+  }
+
+  /// A reader's password errors, as the pane asks for a password.
+  private static func reportingPasswords<T>(of archive: URL, _ work: () throws -> T) throws -> T {
+    do {
+      return try work()
+    } catch ArchiveReadError.passwordRequired {
+      throw FileSystemError.passwordRequired(path: archive.path)
+    } catch ArchiveReadError.wrongPassword {
+      throw FileSystemError.passwordRequired(path: archive.path)
+    } catch ArchiveReadError.encryptedUnsupported {
+      throw FileSystemError.encryptedUnsupported(path: archive.path)
+    }
   }
 
   /// What extracting `urls` writes: file sizes and every file and folder,

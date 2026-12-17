@@ -255,48 +255,38 @@ extension PaneModel {
     }
   }
 
-  /// Extraction writes everything into the temporary folder on the startup
-  /// disk, then moves it to `destination`: a move within that disk is a
-  /// rename, a move to another disk copies, so both disks need the room.
+  /// Extraction writes only to the destination's disk (no staging copy on
+  /// the startup disk), so that is the one disk that needs the room.
   private static func extractionShortfall(
     _ need: SpaceNeed, into destination: URL, space: VolumeSpace
   ) async -> SpaceShortfall? {
     await Task.detached(priority: .userInitiated) {
-      let staging = FileManager.default.temporaryDirectory
-      if let shortfall = SpaceCheck.shortfall(of: need, onVolumeOf: staging, space: space) {
-        return shortfall
-      }
-      guard !FSIdentity.sameVolume(staging, destination) else { return nil }
-      return SpaceCheck.shortfall(of: need, onVolumeOf: destination, space: space)
+      SpaceCheck.shortfall(of: need, onVolumeOf: destination, space: space)
     }.value
   }
 
-  /// Extraction = materialize into the temp folder, then one MOVE through the
-  /// OperationCenter into a fresh "<name>" folder: conflicts, progress and undo
-  /// come for free, and the temp copy is consumed rather than duplicated.
+  /// Extraction goes straight into a fresh "<name>" folder, which is one
+  /// Undo step once it is complete. A run that fails leaves nothing: the
+  /// provider removes what it wrote, and the empty folder goes to the Trash.
   private func extractOne(_ archive: URL, into destination: URL, provider: ArchiveProvider)
     async throws
   {
     let local = try providers.require(destination)
     let folder = try await local.createFolder(
       in: destination, name: Self.extractionFolderName(for: archive))
-    undo.register(.create(title: String(localized: "Extract"), [.of(folder)]))
     let report = beginLocalCopyProgress(.extracting)
     defer { endLocalCopyProgress() }
-    let staged: URL
     do {
-      staged = try await provider.materializeAll(
-        archive, progress: report, keptEdits: reportKeptEdits())
-    } catch FileSystemError.passwordRequired(let path) {
+      try await provider.extractAll(archive, into: folder, progress: report)
+    } catch {
+      _ = try? await local.trash([folder])
+      guard case FileSystemError.passwordRequired(let path) = error else { throw error }
       passwordPrompt = PasswordPrompt(archive: URL(fileURLWithPath: path)) { [weak self] in
         self?.extract([archive], into: destination)
       }
-      _ = try? await local.trash([folder])
       return
     }
-    let children = try await local.list(staged, includeHidden: true).map(\.url)
-    guard !children.isEmpty else { return }
-    _ = await operations.run(kind: .move, sources: children, destination: folder)
+    undo.register(.create(title: String(localized: "Extract"), [.of(folder)]))
     if currentURL == destination.standardizedFileURL {
       await reloadAndWait()
       selection = [folder.path]

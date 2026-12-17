@@ -6,20 +6,19 @@ import Foundation
 /// opens without Gatekeeper's check, and an app that runs because its bit
 /// came back must still be checked. So the two are set together, in one run.
 extension ArchiveMaterializer {
-  /// For the files this run wrote and the folders it was asked for: each
-  /// executable entry gets `rwxr-xr-x`, and when the archive is marked,
-  /// every file and every folder above it in the extraction folder gets the
+  /// For the files this run wrote and the folders it was asked for, under
+  /// `root`: each executable entry gets `rwxr-xr-x`, and when the archive
+  /// is marked, every file and every folder above it below `root` gets the
   /// mark. A failure throws, so no file is handed out without what it lacks.
   func applyOrigin(
-    files: [ArchiveEntry], folders: [ArchiveEntry], in opened: ArchiveIndexCache.Opened
+    files: [ArchiveEntry], folders: [ArchiveEntry], under root: URL, archive: URL
   ) throws {
     for file in files where file.isExecutable {
       try FileManager.default.setAttributes(
         [.posixPermissions: ZipUnpacker.executableMode],
-        ofItemAtPath: localURL(for: file, in: opened).path)
+        ofItemAtPath: root.appendingPathComponent(file.path).path)
     }
-    guard let mark = try QuarantineMark.properties(of: opened.archiveFile) else { return }
-    let root = folder(for: opened)
+    guard let mark = try QuarantineMark.properties(of: archive) else { return }
     for path in Self.pathsToMark(files + folders) {
       try QuarantineMark.put(mark, on: root.appendingPathComponent(path))
     }

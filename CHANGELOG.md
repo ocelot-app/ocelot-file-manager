@@ -12,6 +12,15 @@ User-visible changes, newest first.
 - Extract to Here and Extract All… no longer ask before an archive over
   1 GB; one that does not fit on the disk is still refused before
   anything is written.
+- Extract to Here and Extract All… write straight into the new folder:
+  an archive extracted onto another disk no longer takes room on the
+  startup disk first, and is written once instead of twice.
+- An archive entry that turns out larger than the archive lists now stops
+  before the startup disk is full (1 GB is kept free), and what it wrote
+  is removed. Quick Look, Open, Copy and dragging from an archive check the
+  free space first, as Extract already did.
+- 7z, rar and the other formats the system's own tool reads are extracted
+  with that tool confined to its folder.
 - Installing a plugin no longer turns it on through a consent left by an
   earlier plugin whose id differs only in letter case.
 
