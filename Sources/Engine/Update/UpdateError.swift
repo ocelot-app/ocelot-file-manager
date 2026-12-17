@@ -37,6 +37,9 @@ public enum UpdateError: Error, Equatable, LocalizedError {
   /// The server could not be reached, or the connection broke.
   case network(String)
   case badStatus(Int)
+  /// The site publishes no updates for this copy: someone other than the
+  /// developer built and signed it.
+  case notOfficialBuild
   /// An address outside the site the app updates from, or a redirect to one.
   case addressNotAllowed
   case feedTooLarge
@@ -61,6 +64,11 @@ public enum UpdateError: Error, Equatable, LocalizedError {
       return String(localized: "The update server could not be reached: \(reason)")
     case .badStatus(let status):
       return String(localized: "The update server answered with an error (\(status)).")
+    case .notOfficialBuild:
+      return String(
+        localized:
+          "This copy of Ocelot was not built by its developer, so getocelot.app has no updates for it. Updates come from whoever built it."
+      )
     case .addressNotAllowed:
       return String(localized: "The update points to an address outside getocelot.app.")
     case .feedTooLarge, .feedMalformed:

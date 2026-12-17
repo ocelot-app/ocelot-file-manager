@@ -25,6 +25,29 @@ final class UpdateTransportTests: XCTestCase {
     XCTAssertEqual(request.url.query, nil, "nothing rides in the address")
   }
 
+  func testTheHeadersAskedForGoWithTheRequest() async throws {
+    world.serve([UpdateFixtures.feedAddress: Data("feed".utf8)])
+    _ = try await world.transport.data(
+      from: feedURL, limit: 100, headers: [UpdateTransport.teamHeader: "ABCDE12345"])
+    let request = try XCTUnwrap(StubURLProtocol.requests.first)
+    XCTAssertEqual(request.headers["x-ocelot-team"], "ABCDE12345")
+  }
+
+  /// The site's own refusal is told apart from any other error status.
+  func testTheSitesRefusalOfAnotherBuildIsNamedAsSuch() async {
+    StubURLProtocol.install { _ in
+      StubURLProtocol.Reply(403, headers: ["X-Ocelot-Update": "not-official"])
+    }
+    await assertUpdateError(.notOfficialBuild) {
+      try await world.transport.data(from: feedURL, limit: 100)
+    }
+    // A firewall's 403 is only an error.
+    StubURLProtocol.install { _ in StubURLProtocol.Reply(403) }
+    await assertUpdateError(.badStatus(403)) {
+      try await world.transport.data(from: feedURL, limit: 100)
+    }
+  }
+
   func testABodyOverTheLimitIsRefused() async {
     world.serve([UpdateFixtures.feedAddress: Data(repeating: 1, count: 2_000)])
     await assertUpdateError(.feedTooLarge) {

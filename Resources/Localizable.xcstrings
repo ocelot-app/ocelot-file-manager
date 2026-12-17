@@ -171043,6 +171043,208 @@
         }
       }
     },
+    "This copy of Ocelot was not built by its developer, so getocelot.app has no updates for it. Updates come from whoever built it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هذه النسخة من Ocelot لم يُنشئها مطوّرها، لذلك لا توجد لها تحديثات على getocelot.app. تأتي التحديثات ممّن أنشأها."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aquesta còpia d’Ocelot no l’ha compilada el desenvolupador, així que getocelot.app no té actualitzacions per a ella. Les actualitzacions les dona qui l’ha compilada."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tuto kopii Ocelotu nesestavil jeho vývojář, proto pro ni getocelot.app nemá aktualizace. Aktualizace poskytuje ten, kdo ji sestavil."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Denne kopi af Ocelot er ikke bygget af udvikleren, så getocelot.app har ingen opdateringer til den. Opdateringer kommer fra den, der har bygget den."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Kopie von Ocelot wurde nicht vom Entwickler erstellt, daher hat getocelot.app keine Updates für sie. Updates kommen von dem, der sie erstellt hat."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Αυτό το αντίγραφο του Ocelot δεν δημιουργήθηκε από τον προγραμματιστή του, γι’ αυτό το getocelot.app δεν έχει ενημερώσεις για αυτό. Τις ενημερώσεις τις παρέχει όποιος το δημιούργησε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta copia de Ocelot no la ha compilado su desarrollador, así que getocelot.app no tiene actualizaciones para ella. Las actualizaciones las ofrece quien la compiló."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta copia de Ocelot no la compiló su desarrollador, por lo que getocelot.app no tiene actualizaciones para ella. Las actualizaciones las ofrece quien la compiló."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tätä Ocelotin kopiota ei ole koonnut sen kehittäjä, joten getocelot.app ei tarjoa sille päivityksiä. Päivitykset tulevat sen kokoajalta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette copie d’Ocelot n’a pas été compilée par son développeur : getocelot.app ne propose donc pas de mises à jour pour elle. Les mises à jour viennent de celui qui l’a compilée."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "עותק זה של Ocelot לא נבנה על ידי המפתח שלו, ולכן אין עבורו עדכונים ב‑getocelot.app. העדכונים מגיעים ממי שבנה אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot की यह कॉपी इसके डेवलपर ने नहीं बनाई है, इसलिए getocelot.app पर इसके लिए कोई अपडेट नहीं हैं। अपडेट उसी से मिलते हैं जिसने इसे बनाया है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ovu kopiju Ocelota nije izradio njegov razvojni programer pa getocelot.app za nju nema ažuriranja. Ažuriranja dolaze od onoga tko ju je izradio."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az Ocelot ezen példányát nem a fejlesztője készítette, ezért a getocelot.app nem kínál hozzá frissítéseket. A frissítéseket az adja, aki készítette."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salinan Ocelot ini tidak dibuat oleh pengembangnya, sehingga getocelot.app tidak memiliki pembaruan untuknya. Pembaruan berasal dari siapa pun yang membuatnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questa copia di Ocelot non è stata compilata dal suo sviluppatore, quindi getocelot.app non ha aggiornamenti per essa. Gli aggiornamenti arrivano da chi l’ha compilata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このOcelotのコピーはデベロッパがビルドしたものではないため、getocelot.appにはこのコピー用のアップデートはありません。アップデートはビルドした人から提供されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 Ocelot 사본은 개발자가 빌드한 것이 아니므로 getocelot.app에는 이 사본용 업데이트가 없습니다. 업데이트는 이 사본을 빌드한 사람이 제공합니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salinan Ocelot ini tidak dibina oleh pembangunnya, jadi getocelot.app tiada kemas kini untuknya. Kemas kini datang daripada sesiapa yang membinanya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Denne kopien av Ocelot er ikke bygget av utvikleren, så getocelot.app har ingen oppdateringer for den. Oppdateringer kommer fra den som bygget den."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze kopie van Ocelot is niet door de ontwikkelaar gemaakt, dus getocelot.app heeft er geen updates voor. Updates komen van degene die haar heeft gemaakt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ta kopia Ocelota nie została zbudowana przez jego dewelopera, więc getocelot.app nie ma dla niej uaktualnień. Uaktualnienia zapewnia ten, kto ją zbudował."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta cópia do Ocelot não foi compilada pelo desenvolvedor, por isso o getocelot.app não tem atualizações para ela. As atualizações vêm de quem a compilou."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Această copie Ocelot nu a fost construită de dezvoltatorul său, așa că getocelot.app nu are actualizări pentru ea. Actualizările vin de la cel care a construit-o."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Эта копия Ocelot собрана не разработчиком, поэтому на getocelot.app нет обновлений для неё. Обновления даёт тот, кто её собрал."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Túto kópiu Ocelotu nezostavil jeho vývojár, preto pre ňu getocelot.app nemá aktualizácie. Aktualizácie poskytuje ten, kto ju zostavil."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Den här kopian av Ocelot har inte byggts av utvecklaren, så getocelot.app har inga uppdateringar för den. Uppdateringar kommer från den som byggde den."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "สำเนา Ocelot นี้ไม่ได้สร้างโดยผู้พัฒนา getocelot.app จึงไม่มีอัปเดตสำหรับสำเนานี้ อัปเดตมาจากผู้ที่สร้างสำเนานี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot’un bu kopyası geliştiricisi tarafından derlenmediği için getocelot.app’te bu kopya için güncelleme yok. Güncellemeler onu derleyen kişiden gelir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цю копію Ocelot зібрав не розробник, тому на getocelot.app немає оновлень для неї. Оновлення надає той, хто її зібрав."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bản Ocelot này không do nhà phát triển tạo ra, nên getocelot.app không có bản cập nhật cho nó. Bản cập nhật đến từ người đã tạo ra nó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此 Ocelot 副本并非由其开发者构建，因此 getocelot.app 没有适用于它的更新。更新由构建它的人提供。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此 Ocelot 拷貝並非由其開發者建置，因此 getocelot.app 沒有適用於它的更新。更新由建置它的人提供。"
+          }
+        }
+      }
+    },
     "This copy was not signed by the developer, so it does not update itself.": {
       "localizations": {
         "ar": {

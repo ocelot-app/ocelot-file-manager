@@ -4,6 +4,7 @@
 //   new-key NAME            make a key, keep it in the login Keychain, print its public half
 //   public-key NAME         print the public half of a kept key
 //   export-key NAME         print the private key, to copy into a password manager
+//                           (a plain Terminal window only: see below)
 //   import-key NAME         keep the private key read from standard input
 //   delete-key NAME         remove a key from the Keychain (after export-key)
 //   new-key-file FILE       make a key in a file instead: for trying the updater, never a release
@@ -16,8 +17,18 @@
 //
 // A key in the Keychain is stored so that every use asks for the login
 // password: signing a release is rare, and nothing may do it silently.
+// Answer that dialog with Allow, NEVER Always Allow. The program that reads
+// the key is the Swift toolchain itself (swift-frontend), not this script:
+// Always Allow trusts it for good, and from then on any Swift script run the
+// same way, from any folder, reads the key without asking. If it was ever
+// clicked, open Keychain Access, find "Ocelot update signing key (NAME)" and
+// empty its Access Control list.
+//
 // The private key is never written into the repository or printed, except by
-// export-key, which a person runs to make the offline copy.
+// export-key, which a person runs to make the offline copy. Run it in a plain
+// Terminal window, never inside a recorded session or one an assistant reads
+// (it would keep the key in its log), then clear the scrollback (Cmd-K) and
+// close the window.
 
 import CryptoKit
 import Foundation

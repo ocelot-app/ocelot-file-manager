@@ -186,6 +186,8 @@ final class UpdateModel {
         if !showingProgress { presentWindow() }
       } catch {
         guard run == generation, !(error is CancellationError) else { return }
+        // The site will not answer this copy tomorrow either.
+        if error as? UpdateError == .notOfficialBuild { scheduleAllowed = false }
         if showingProgress {
           phase = .failed(error.localizedDescription)
         } else {

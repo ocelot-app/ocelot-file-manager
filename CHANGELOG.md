@@ -4,6 +4,10 @@ User-visible changes, newest first.
 
 ## Unreleased
 
+- The update check now also says who signed the copy of Ocelot asking (a
+  Team ID, the same in every copy from getocelot.app). A copy someone
+  else built and signed is told getocelot.app has no updates for it, and
+  stops checking until it is opened again.
 - Your home folder and the folders macOS makes in it are now protected
   also when opened through System ▸ Volumes ▸ Data on the startup disk,
   where they appear a second time, and when the home folder's name is

@@ -21,6 +21,16 @@ final class UpdatePipelineTests: XCTestCase {
     XCTAssertEqual(feed.version.description, "1.0.1")
   }
 
+  /// The site tells its own builds from others by the Team ID they send.
+  func testTheCheckSendsWhoSignedTheRunningCopy() async throws {
+    try world.publish(version: "1.0", archive: Data([1]))
+    _ = try await world.pipeline().check()
+    XCTAssertEqual(StubURLProtocol.requests.first?.headers["x-ocelot-team"], "TEAM123456")
+    world.codeSignature = FakeCodeSignature(installedTeam: nil)
+    _ = try await world.pipeline().check()
+    XCTAssertEqual(StubURLProtocol.requests.last?.headers["x-ocelot-team"], "none")
+  }
+
   func testTheSameVersionIsNotAnUpdate() async throws {
     try world.publish(version: "1.0", archive: Data([1]))
     let feed = try await world.pipeline().check()

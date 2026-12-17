@@ -81,8 +81,11 @@ public struct UpdatePipeline: Sendable {
   /// The release the feed announces, or nil when the running version is the
   /// newest: an older or equal version is never offered, whoever signed it.
   public func check() async throws -> UpdateFeed? {
+    // The site answers a copy signed by someone else with `notOfficialBuild`.
+    let team = developerTeam ?? UpdateTransport.unsignedTeam
     let file = try await transport.data(
-      from: configuration.feedURL, limit: UpdateLimits.feedBytes)
+      from: configuration.feedURL, limit: UpdateLimits.feedBytes,
+      headers: [UpdateTransport.teamHeader: team])
     let expectation = UpdateFeed.Expectation(
       bundleID: configuration.bundleID, channel: configuration.channel,
       urlPolicy: configuration.urlPolicy)

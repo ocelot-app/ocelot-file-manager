@@ -8,11 +8,22 @@ public struct UpdateTransport: Sendable {
   /// A server that stops answering must not leave a check waiting forever.
   static let requestTimeout: TimeInterval = 30
 
+  /// Who signed this copy: a Team ID, or `unsignedTeam`. The same for every
+  /// copy of one build, so it tells the site which build asks, not who.
+  public static let teamHeader = "X-Ocelot-Team"
+  public static let unsignedTeam = "none"
+  /// The site's answer to a copy it does not publish for (a build signed by
+  /// someone else): this header with `notOfficialMarker`, on an error status.
+  /// The marker, not the status, decides: a firewall may answer 403 as well.
+  static let refusalHeader = "X-Ocelot-Update"
+  static let notOfficialMarker = "not-official"
+
   private let userAgent: String
   private let policy: UpdateURLPolicy
   private let configuration: @Sendable () -> URLSessionConfiguration
 
-  /// `userAgent` is all the request tells about its sender.
+  /// `userAgent` and the headers a call adds are all a request tells about
+  /// its sender.
   public init(
     userAgent: String, policy: UpdateURLPolicy,
     configuration: @escaping @Sendable () -> URLSessionConfiguration = { .ephemeral }
@@ -22,10 +33,13 @@ public struct UpdateTransport: Sendable {
     self.configuration = configuration
   }
 
-  /// The body, at most `limit` bytes of it.
-  public func data(from url: URL, limit: Int) async throws -> Data {
+  /// The body, at most `limit` bytes of it. `headers` go with the request
+  /// and with every redirect on the way.
+  public func data(from url: URL, limit: Int, headers: [String: String] = [:]) async throws
+    -> Data
+  {
     let receiver = Receiver(policy: policy, sink: .memory(limit: limit))
-    try await run(url, receiver)
+    try await run(url, receiver, headers: headers)
     return receiver.collected
   }
 
@@ -54,13 +68,17 @@ public struct UpdateTransport: Sendable {
     return receiver.digest()
   }
 
-  private func run(_ url: URL, _ receiver: Receiver) async throws {
+  private func run(_ url: URL, _ receiver: Receiver, headers: [String: String] = [:])
+    async throws
+  {
     guard policy.allows(url) else { throw UpdateError.addressNotAllowed }
     let session = URLSession(
       configuration: privateConfiguration(), delegate: receiver, delegateQueue: receiver.queue)
     // The session keeps its delegate until it is invalidated.
     defer { session.finishTasksAndInvalidate() }
-    let task = session.dataTask(with: URLRequest(url: url))
+    var request = URLRequest(url: url)
+    for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+    let task = session.dataTask(with: request)
     try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
         receiver.start(task, continuation)
@@ -169,7 +187,9 @@ private final class Receiver: NSObject, URLSessionDataDelegate {
   ) {
     // A file read (trying an update from a folder) has no status to check.
     if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-      stop(dataTask, because: .badStatus(http.statusCode))
+      let refusal = http.value(forHTTPHeaderField: UpdateTransport.refusalHeader)
+      let isNotOfficial = refusal == UpdateTransport.notOfficialMarker
+      stop(dataTask, because: isNotOfficial ? .notOfficialBuild : .badStatus(http.statusCode))
       completionHandler(.cancel)
       return
     }

@@ -154,6 +154,25 @@ final class UpdateModelTests: XCTestCase {
     XCTAssertTrue(StubURLProtocol.requests.isEmpty)
   }
 
+  /// A copy someone else signed: the site says so once, and the schedule
+  /// stops asking until the next launch.
+  func testACopyTheSiteDoesNotPublishForStopsAskingAfterItsAnswer() async throws {
+    world.codeSignature = FakeCodeSignature(installedTeam: "OTHERTEAM1")
+    StubURLProtocol.install { _ in
+      StubURLProtocol.Reply(403, headers: ["X-Ocelot-Update": "not-official"])
+    }
+    let model = try makeModel()
+    model.startSchedule()
+    let asked = await waitUntil { self.feedRequests == 1 }
+    XCTAssertTrue(asked)
+    try await Task.sleep(for: .milliseconds(300))
+    XCTAssertEqual(feedRequests, 1, "several polls later, no second request")
+    XCTAssertEqual(windowsPresented, 0)
+    model.checkNow()
+    await model.work?.value
+    XCTAssertEqual(model.phase, .failed(UpdateError.notOfficialBuild.localizedDescription))
+  }
+
   func testACopyBuiltFromSourceNeverAsksByItself() async throws {
     try publish("2.0")
     world.codeSignature = FakeCodeSignature(installedTeam: nil)

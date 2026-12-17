@@ -26,7 +26,8 @@ enum UpdateSetup {
     return model
   }
 
-  /// All a request says about its sender: the app's version and the system's.
+  /// The app's version and the system's; the feed request adds who signed
+  /// the copy (`UpdatePipeline.check`).
   static func userAgent(version: AppVersion) -> String {
     let system = AppVersion(ProcessInfo.processInfo.operatingSystemVersion)
     return "\(AppIdentity.systemName)/\(version) (macOS \(system))"
