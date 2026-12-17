@@ -76,6 +76,7 @@ you turned it on with, and cannot reach past its sandbox. The rules are in
 |---|---|
 | Passwords are kept in the Keychain; removing a server removes its password. | `RemoteServersTests / testServersRoundTripWithTheirSecretsAndRemovalForgetsBoth` |
 | A WebDAV password goes only to the host, port and scheme it was entered for; a redirect to another server, or from https to http, is not followed. | `WebDAVTests / testThePasswordGoesOnlyToTheHostPortAndSchemeAsked`, `testRedirectsStayOnTheServerAndNeverDowngrade`, `testARedirectToAnotherHostFailsTheCallAndSendsNothingThere` |
+| S3 requests follow no redirect: the signature covers the host, so nothing, an upload's body included, goes where the server points. | `S3Tests / testARedirectIsNeverFollowedAndNothingGoesToTheOtherHost` |
 | An upload never replaces a file that appeared on the server meanwhile; a move stops before any delete when its source changed. | `WebDAVCreateOnlyTests / testAPutAsksTheServerNotToReplaceAndA412IsReported`, `S3ConditionsTests / testAKeyThatAppearedSinceTheListingIsNeverReplaced`, `testASourceChangedBeforeItsCopyStopsTheMoveBeforeAnyDelete` |
 | A hostile server listing is bounded in size, depth and count, and its names cannot leave the download folder. | `WebDAVTests / testHostileMultistatusIsBounded`, `testAFolderDownloadIsBoundedInDepthCountAndCycles`, `S3Tests / testAListingWhoseTokenNeverAdvancesStops`, `testDotKeysAreNeverListedAndChildrenStayInTheFolder` |
 

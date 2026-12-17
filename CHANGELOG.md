@@ -4,6 +4,9 @@ User-visible changes, newest first.
 
 ## Unreleased
 
+- An S3 server that answers with a redirect now gets an error naming the
+  address it pointed to: Ocelot sends nothing, an upload included, to
+  another address.
 - A plugin's notice now opens with "Plugin" and the plugin's name in
   bold, so it can never be taken for a message from Ocelot itself.
 - Batch Rename no longer freezes the app on a regular expression that

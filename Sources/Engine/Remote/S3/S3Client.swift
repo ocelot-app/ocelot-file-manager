@@ -103,9 +103,11 @@ final class S3Client: Sendable {
     let response: URLResponse
     do {
       if let bodyFile {
-        (data, response) = try await session.upload(for: urlRequest, fromFile: bodyFile)
+        (data, response) = try await session.upload(
+          for: urlRequest, fromFile: bodyFile, delegate: S3RedirectRefusal.shared)
       } else {
-        let (bytes, streamed) = try await session.bytes(for: urlRequest)
+        let (bytes, streamed) = try await session.bytes(
+          for: urlRequest, delegate: S3RedirectRefusal.shared)
         response = streamed
         data = try await BoundedBody.collect(bytes, of: streamed, upTo: maxBytes, describing: key)
       }
@@ -164,8 +166,11 @@ final class S3Client: Sendable {
     case (403, _), (401, _): throw RemoteError.authenticationFailed(endpoint.host ?? "S3")
     case (404, _), (_, "NoSuchKey"), (_, "NoSuchBucket"): throw RemoteError.notFound(name)
     default:
-      throw RemoteError.server(
-        status: response.status, message: error.map { "\($0.code): \($0.message)" } ?? "")
+      var message = error.map { "\($0.code): \($0.message)" } ?? ""
+      if (300..<400).contains(response.status), let location = response.headers["location"] {
+        message += (message.isEmpty ? "" : " ") + "Redirected to \(location)"
+      }
+      throw RemoteError.server(status: response.status, message: message)
     }
   }
 
@@ -271,7 +276,8 @@ final class S3Client: Sendable {
     let urlRequest = try signedRequest("GET", bucket: bucket, key: key)
     let (temp, response): (URL, URLResponse)
     do {
-      (temp, response) = try await session.download(for: urlRequest)
+      (temp, response) = try await session.download(
+        for: urlRequest, delegate: S3RedirectRefusal.shared)
     } catch let error as URLError where error.code == .timedOut {
       throw FileSystemError.timedOut(path: key)
     }
@@ -282,7 +288,9 @@ final class S3Client: Sendable {
       // The error body (if any) is short XML; read only as much as a reason needs.
       let body = (try? FileHandle(forReadingFrom: temp))?.readData(ofLength: Self.maxErrorBodyBytes)
       try? FileManager.default.removeItem(at: temp)
-      try check(Response(status: http.statusCode, headers: [:], body: body ?? Data()), name: key)
+      try check(
+        Response(status: http.statusCode, headers: http.lowercasedHeaders, body: body ?? Data()),
+        name: key)
       return
     }
     try? FileManager.default.removeItem(at: local)

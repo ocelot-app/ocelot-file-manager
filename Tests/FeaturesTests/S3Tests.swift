@@ -349,6 +349,37 @@ final class S3Tests: XCTestCase {
     XCTAssertNil(S3XML.error(in: Data("<html>".utf8)))
   }
 
+  /// The signature covers the host, so no redirect can succeed: none is
+  /// followed, and no request, upload body or download goes to the other host.
+  func testARedirectIsNeverFollowedAndNothingGoesToTheOtherHost() async throws {
+    StubURLProtocol.install { request in
+      guard request.url.host == "objects.example.com" else {
+        return StubURLProtocol.Reply(200, body: Data("other host".utf8))
+      }
+      return StubURLProtocol.Reply(307, headers: ["Location": "https://evil.example.com/x"])
+    }
+    do {
+      _ = try await provider.list(root, includeHidden: false)
+      XCTFail("a redirect fails the listing")
+    } catch RemoteError.server(let status, let message) {
+      XCTAssertEqual(status, 307)
+      XCTAssertTrue(message.contains("evil.example.com"), message)
+    }
+    let small = try harness.file("small.bin", bytes: 10)
+    do {
+      _ = try await provider.upload(small, into: root) { _, _ in }
+      XCTFail("a redirect fails the upload")
+    } catch {}
+    do {
+      _ = try await provider.localCopy(root.appendingPathComponent("a.jpg"))
+      XCTFail("a redirect fails the download")
+    } catch {}
+    XCTAssertFalse(StubURLProtocol.requests.isEmpty)
+    XCTAssertFalse(
+      StubURLProtocol.requests.contains { $0.url.host == "evil.example.com" },
+      "\(StubURLProtocol.requests.map(\.url))")
+  }
+
   // MARK: Hardening (G3)
 
   /// Cancelling is how uploads stop; the abort must still reach the server,
