@@ -88,9 +88,11 @@ reads a file's contents, or writes, moves, renames or deletes anything.
 | The tools name items but never return their contents. | `AutomationToolsTests / testTheSelectionNamesItemsButNeverTheirContents`, `MCPServerTests / testToolsListDescribesEveryToolWithAClosedSchema` |
 | Malformed, oversized or deeply nested requests are refused before they reach the app, and the app checks each request again. | `MCPServerTests / testBadArgumentsNeverReachTheApp`, `testDeeplyNestedInputIsRefusedBeforeDecoding`, `MCPLineReaderTests / testAnEndlessLineIsDroppedAsItGrowsAndTheStreamRecovers`, `AutomationRequestTests / testHostileArgumentsAreRefused`, `AutomationToolsTests / testTheEndpointChecksTheRequestAgain` |
 
-The switch for AI assistants covers the assistants' connection. AppleScript
-is governed by macOS: a program can script Ocelot only after you allow it
-under Privacy & Security ▸ Automation, as with any scriptable app. The
+The switch for AI assistants covers the assistants' connection (MCP) only.
+AppleScript is governed by macOS: a program can script Ocelot only after
+you allow it under Privacy & Security ▸ Automation, as with any scriptable
+app, and the switch does not apply to it. A program you allowed can list
+the items of any folder Ocelot can read, never a file's contents. The
 AppleScript dictionary has no command that changes, moves or deletes files.
 
 ## Names and other apps

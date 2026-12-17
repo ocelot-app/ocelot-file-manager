@@ -2,8 +2,9 @@
 
 Three ways to drive Ocelot File Manager from outside: an AI assistant
 through MCP, AppleScript, and Shortcuts. All three read what is open and
-selected, open folders and show or select items. None of them deletes,
-moves, renames or creates files, and none reads what is inside a file.
+selected, open folders and show or select items; AppleScript can also list
+the items of any folder. None of them deletes, moves, renames or creates
+files, and none reads what is inside a file.
 
 ## AI assistants (MCP)
 
@@ -68,10 +69,16 @@ assistant's entry, Ocelot File Manager.
   look like an instruction to it. That is why the tools cannot move,
   rename or delete anything: file operations will come later, and only
   with a confirmation in Ocelot for each one.
-- To stop every assistant at once, turn off **Allow AI assistants to use
-  Ocelot** in Settings ▸ General. The switch is Ocelot's own and is off
-  until you turn it on or copy the configuration; it also covers programs
-  that macOS already lets control Ocelot for other reasons.
+- To stop every assistant's MCP tools at once, turn off **Allow AI
+  assistants to use Ocelot** in Settings ▸ General. The switch is Ocelot's
+  own and is off until you turn it on or copy the configuration; it also
+  stops the tools for programs that macOS already lets control Ocelot for
+  other reasons.
+- The switch covers the MCP tools only, not
+  [AppleScript](#applescript): a program you allowed under Automation can
+  run Ocelot's AppleScript whether the switch is on or off, as it can
+  Finder's. An assistant that runs commands in Terminal reaches it through
+  `osascript` once you let Terminal, or the assistant, control Ocelot.
 - To take the permission back from one assistant: **Open Automation
   Settings…** beside the switch (System Settings ▸ Privacy & Security ▸
   Automation), or remove the entry from the assistant's settings.
@@ -82,6 +89,16 @@ Ocelot uses the terms and codes of Finder's dictionary, so most scripts
 written for Finder run here once `"Finder"` is replaced by
 `"Ocelot File Manager"`. A script addressed to Finder always reaches
 Finder. Script Editor ▸ File ▸ Open Dictionary lists everything.
+
+**Who may run it.** macOS decides, as for Finder: a script runs only after
+you allow the program that sends it (Script Editor, Terminal, another app)
+when macOS asks, or under System Settings ▸ Privacy & Security ▸
+Automation. Ocelot's switch for AI assistants does not apply to
+AppleScript. A program you allowed learns through Ocelot what Ocelot can
+see: the names, kinds, sizes and dates of the items in any folder Ocelot
+can read, with Ocelot's own access to your files. It never gets a file's
+contents, and nothing in the dictionary changes, moves or deletes a file.
+To take the permission back, turn the program off in that list.
 
 ```applescript
 tell application "Ocelot File Manager"
