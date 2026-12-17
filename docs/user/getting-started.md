@@ -134,7 +134,7 @@ the next time Ocelot opens.
   double-click a `.ocelotplugin` file, or use Install Plugin… for a
   package, a folder or a zip; either way the app shows what the plugin asks
   for before installing it, turned off. See the [plugin guide](../plugins/README.md).
-- **Acknowledgements**: the third-party art in the app and its licence.
+- **Legal Notices**: the third-party art in the app and its licence.
 
 ## Opening folders from other apps and from Terminal
 

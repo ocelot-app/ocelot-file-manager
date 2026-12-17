@@ -22,7 +22,7 @@ struct SettingsView: View {
         .tabItem { Label("Plugins", systemImage: "puzzlepiece.extension") }
         .tag(SettingsTab.plugins.rawValue)
       AcknowledgementsView()
-        .tabItem { Label("Acknowledgements", systemImage: "heart.text.square") }
+        .tabItem { Label("Legal Notices", systemImage: "doc.text") }
         .tag(SettingsTab.acknowledgements.rawValue)
     }
     .frame(width: 560)
