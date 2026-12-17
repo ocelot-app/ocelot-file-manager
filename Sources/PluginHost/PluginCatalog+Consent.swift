@@ -91,6 +91,20 @@ extension PluginCatalog {
     if consent == nil, !consents.exists { return }
     var stored = loadConsents()
     stored[id] = consent
+    save(stored)
+  }
+
+  /// `consent` for `id`, and none for the id spelled in another case: an
+  /// install replaces every plugin with the same `idKey`, so a consent left
+  /// under another spelling belongs to nothing that is installed.
+  func storeConsent(_ consent: PluginConsent?, forEveryCaseOf id: String) {
+    if consent == nil, !consents.exists { return }
+    var stored = loadConsents().filter { Self.idKey($0.key) != Self.idKey(id) }
+    stored[id] = consent
+    save(stored)
+  }
+
+  private func save(_ stored: [String: PluginConsent]) {
     do {
       try consents.save(stored, key: keyForWriting())
     } catch {

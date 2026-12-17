@@ -193,6 +193,31 @@ final class PluginInstallerTests: XCTestCase {
       "the plugin's data is not part of its folder")
   }
 
+  /// A consent filed under the id in another case, beside an installed
+  /// plugin that is off, belongs to neither: the install stays off, and the
+  /// stray consent goes.
+  func testAConsentUnderTheIDInAnotherCaseDoesNotTurnOnAnInstall() async throws {
+    try sandbox.install(
+      "words-by-hand",
+      manifest: manifestJSON(id: "dev.test.words", permissions: ["selection.read"]),
+      script: "")
+    catalog.scan()
+    XCTAssertEqual(catalog.plugins.first?.isEnabled, false)
+    let source = try pluginFolder(id: "DEV.test.words", permissions: ["selection.read"])
+    let manifest = try PluginCatalog.readManifest(in: source)
+    let content = try PluginContentFingerprint.compute(folder: source, entry: manifest.entry)
+    catalog.storeConsent(
+      PluginConsent(permissions: manifest.permissionFingerprint, content: content),
+      for: "DEV.test.words")
+
+    let pending = try await catalog.prepareInstall(from: source)
+    XCTAssertEqual(pending.replacedVersions, ["0.1"], "the same id in any case is replaced")
+    XCTAssertFalse(pending.staysEnabled, "the plugin it replaces is off")
+    try await catalog.confirmInstall()
+    XCTAssertEqual(catalog.plugins.first?.isEnabled, false)
+    XCTAssertNil(catalog.loadConsents()["DEV.test.words"], "the stray consent is gone")
+  }
+
   func testAnUpdateAskingForMorePermissionsStartsTurnedOff() async throws {
     try await installedOldVersion(permissions: ["selection.read"])
     let pending = try await catalog.prepareInstall(

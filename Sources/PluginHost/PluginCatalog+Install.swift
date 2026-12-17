@@ -9,8 +9,8 @@ extension PluginCatalog {
     public let manifest: PluginManifest
     /// Versions of the installed plugins with this id (any case), replaced on confirm.
     public let replacedVersions: [String]
-    /// The user consented to exactly these permissions for this id before:
-    /// the new version starts enabled, as an update does.
+    /// A replaced plugin is on, with exactly these permissions: the new
+    /// version starts enabled, as an update does.
     public let staysEnabled: Bool
     let staged: PluginInstaller.Staged
     let replacedFolders: [URL]
@@ -79,10 +79,16 @@ extension PluginCatalog {
     }
     let key = Self.idKey(manifest.id)
     let replaced = plugins.filter { Self.idKey($0.id) == key }
-    let consented = loadConsents()[manifest.id]?.permissions == manifest.permissionFingerprint
+    // Only a consent the user gave to a plugin that is on now carries over,
+    // under that plugin's own id: one left by a plugin removed by hand, or
+    // filed under the id in another case, never turns an install on.
+    let consents = loadConsents()
+    let consented = replaced.contains { plugin in
+      plugin.isEnabled && consents[plugin.id]?.permissions == manifest.permissionFingerprint
+    }
     return PendingInstall(
       manifest: manifest, replacedVersions: replaced.map(\.manifest.version),
-      staysEnabled: !replaced.isEmpty && consented, staged: staged,
+      staysEnabled: consented, staged: staged,
       replacedFolders: replaced.map(\.folderURL))
   }
 
@@ -103,7 +109,7 @@ extension PluginCatalog {
     // removed by hand must not enable a new one.
     let consent = PluginConsent(
       permissions: pending.manifest.permissionFingerprint, content: pending.content)
-    storeConsent(pending.staysEnabled ? consent : nil, for: pending.manifest.id)
+    storeConsent(pending.staysEnabled ? consent : nil, forEveryCaseOf: pending.manifest.id)
     return target
   }
 
