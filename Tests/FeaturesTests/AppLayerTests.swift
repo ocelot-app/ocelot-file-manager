@@ -125,10 +125,10 @@ final class AppLayerTests: XCTestCase {
 
   func testTheAboutVersionIsTheVersionAndTheUTCBuildDate() {
     XCTAssertEqual(
-      AboutPanelService.versionText(version: "0.9.1", buildDate: "2026-12-16"),
-      "0.9.1 (2026-12-16)")
-    XCTAssertEqual(AboutPanelService.versionText(version: "0.9.1", buildDate: nil), "0.9.1")
-    XCTAssertEqual(AboutPanelService.versionText(version: "0.9.1", buildDate: ""), "0.9.1")
+      AboutPanelService.versionText(version: "0.2.0", buildDate: "2026-12-16"),
+      "0.2.0 (2026-12-16)")
+    XCTAssertEqual(AboutPanelService.versionText(version: "0.2.0", buildDate: nil), "0.2.0")
+    XCTAssertEqual(AboutPanelService.versionText(version: "0.2.0", buildDate: ""), "0.2.0")
     XCTAssertEqual(AboutPanelService.versionText(version: nil, buildDate: nil), "?")
   }
 

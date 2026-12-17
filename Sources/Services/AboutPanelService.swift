@@ -23,7 +23,7 @@ enum AboutPanelService {
     ])
   }
 
-  /// "0.9.1 (2026-12-16)": the version and, when the build stamped one, the
+  /// "0.2.0 (2026-12-18)": the version and, when the build stamped one, the
   /// day it was made in UTC. A missing version reads as an unknown one.
   static func versionText(version: String?, buildDate: String?) -> String {
     let version = version ?? "?"

@@ -334,9 +334,9 @@ final class UpdateModelTests: XCTestCase {
   }
 
   func testTheRequestNamesOnlyTheAppAndSystemVersions() throws {
-    let agent = UpdateSetup.userAgent(version: try XCTUnwrap(AppVersion("0.9.1")))
+    let agent = UpdateSetup.userAgent(version: try XCTUnwrap(AppVersion("0.2.0")))
     let system = AppVersion(ProcessInfo.processInfo.operatingSystemVersion)
-    XCTAssertEqual(agent, "OcelotFM/0.9.1 (macOS \(system))")
+    XCTAssertEqual(agent, "OcelotFM/0.2.0 (macOS \(system))")
   }
 }
 

@@ -26,7 +26,7 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: "YES"
     LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
     # The one place the version is set; Info.plist reads both (release phases bump them).
-    MARKETING_VERSION: "0.9.1"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "2"
 targets:
   Ocelot:

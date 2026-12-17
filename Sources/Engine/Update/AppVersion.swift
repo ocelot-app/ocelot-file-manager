@@ -1,6 +1,6 @@
 import Foundation
 
-/// A release's version, "0.9.1": one to four numbers separated by dots,
+/// A release's version, "0.2.0": one to four numbers separated by dots,
 /// compared number by number, so "0.10" is newer than "0.9" and "1.0" equals
 /// "1.0.0". Anything else is not a version: the text may come from a feed.
 public struct AppVersion: Comparable, Hashable, Sendable, CustomStringConvertible {

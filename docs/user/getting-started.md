@@ -66,8 +66,8 @@ waits for them.
 A copy that cannot replace itself says so and offers the download page
 instead: one opened straight from the downloaded disk image (move it to
 Applications first), one in a folder your account may not change, and one
-you built from the source code. Version 0.9.0 of the beta has no updater
-yet: install the next version over it by hand once.
+you built from the source code. Version 0.1.0 of the beta (published as
+0.9.0) has no updater yet: install the next version over it by hand once.
 
 ## The window
 

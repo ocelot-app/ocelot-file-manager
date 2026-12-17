@@ -2,13 +2,13 @@
 
 User-visible changes, newest first.
 
-## 0.9.1 — 2026-12-18
+## 0.2.0 — 2026-12-18
 
 - Ocelot updates itself. Once a day, and from Ocelot ▸ Check for
   Updates…, it asks getocelot.app for the newest version, shows what
   changed and installs it with Install and Relaunch, only if it is signed
   by the developer and notarized by Apple. Settings ▸ General turns the
-  daily check off. Version 0.9.0 has no updater: install this version
+  daily check off. Version 0.1.0 has no updater: install this version
   over it by hand once.
 - 34 languages, twenty-three of them new. In Arabic and Hebrew the
   window reads from right to left, as the system's own apps do.
@@ -29,7 +29,9 @@ User-visible changes, newest first.
   Return answers Cancel before anything that cannot be undone, shorter
   labels in several languages, Legal Notices in Settings.
 
-## 0.9.0 — 2026-12-14
+## 0.1.0 — 2026-12-14
+
+Published as 0.9.0; the versions were renumbered to start from 0.1.
 
 - The first public release of Ocelot File Manager, a beta. Changes are
   listed here from this release on.
