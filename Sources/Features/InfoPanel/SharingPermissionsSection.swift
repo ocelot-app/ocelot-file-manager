@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Sharing & Permissions: what you may do, a Name / Privilege
-/// table, then (Pro) + − ⋯ and the lock. Edits wait in the draft; the bar
+/// table, then a module's tools and the lock. Edits wait in the draft; the bar
 /// under the sections (PendingChangesBar) applies or resets them.
 struct SharingPermissionsSection: View {
   @Bindable var pane: PaneModel
@@ -34,7 +34,7 @@ struct SharingPermissionsSection: View {
     }
   }
 
-  /// Pro's tools work on one item at a time (ACL entries do not line up across items).
+  /// A module's tools work on one item at a time (ACL entries do not line up across items).
   private func toolsContext(_ rows: [SharingRow]) -> SharingToolsContext? {
     guard proExtensions.sharingTools != nil, permissions.count == 1, let only = permissions.first
     else {
@@ -56,7 +56,7 @@ struct SharingPermissionsSection: View {
     }
   }
 
-  /// Pro's + − ⋯ under the table; Lite has nothing to put there.
+  /// A module's tools under the table; without a module, nothing.
   @ViewBuilder
   private func bottomBar(_ rows: [SharingRow]) -> some View {
     if let tools = proExtensions.sharingTools, let context = toolsContext(rows) {
@@ -77,7 +77,7 @@ private struct SharingTable: View {
   let pending: Set<String>
   @Binding var selection: String?
   let isEditable: Bool
-  /// Pro: ACL rows get a level menu; otherwise they are shown read-only.
+  /// With a module's tools ACL rows get a level menu; otherwise they are read-only.
   let editsACL: Bool
   let set: (AccessLevel, SharingRow) -> Void
 

@@ -37,13 +37,9 @@ to stop it, `pkill -x OcelotFM`.
    symlinks where a folder is expected, vanished items, unreadable
    children, cancellation mid-flight, inputs at the size limits, hostile
    plugin output.
-4. Install the commit-message hook once per clone:
-   `git config core.hooksPath scripts/hooks`. It refuses a message that
-   names a third-party product (see below); CI runs the same check on pull
-   requests.
-5. In your first pull request, add the agreement line from [CLA.md](CLA.md)
+4. In your first pull request, add the agreement line from [CLA.md](CLA.md)
    to the description. The CLA lets your contribution ship in every
-   edition of the app; you keep your copyright.
+   build of the app; you keep your copyright.
 
 One change per pull request. Commit messages: an imperative first line of
 at most 72 characters, then a body with the decisions worth knowing.
@@ -84,7 +80,6 @@ at most 72 characters, then a body with the decisions worth knowing.
   the rule itself, never "as in <product>". Parts of macOS the app works
   with keep their names where they name the function ("Show in Finder",
   Finder tags, Keychain Access, Screen Sharing, AirDrop, iCloud Drive).
-  `scripts/names-check.py` says where a name slipped in.
 - **Names of the app.** "Ocelot File Manager" in full wherever a person
   meets the name outside the app; nothing is called "Ocelot SDK", "Ocelot
   API", "Ocelot Cloud" or "Ocelot Platform" — plugins are "plugins for

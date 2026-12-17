@@ -6,8 +6,8 @@ import SwiftUI
 @MainActor
 @Observable
 final class ProExtensions {
-  /// Properties ▸ Sharing & Permissions: editing ACL entries, + − and
-  /// ⋯ ▸ Apply to Enclosed Items (Pro). Without it the ACL rows are read-only.
+  /// Properties ▸ Sharing & Permissions: tools under the table. Without them
+  /// the ACL rows are read-only.
   var sharingTools: (any SharingPermissionsTools)?
   /// Shows a tab that has more than one pane. Without it a tab shows one pane
   /// and a session saved with more opens each extra pane as a tab of its own.
@@ -57,7 +57,7 @@ protocol ModuleListStorage: AnyObject {
   func setModuleList(_ list: [BookmarkedPath], for key: String)
 }
 
-/// What the Pro module adds to the Sharing & Permissions table. Edits go into
+/// What a module adds to the Sharing & Permissions table. Edits go into
 /// the draft like every other edit: nothing is written before Apply.
 @MainActor
 protocol SharingPermissionsTools {
@@ -67,7 +67,7 @@ protocol SharingPermissionsTools {
   func controls(_ context: SharingToolsContext) -> AnyView
 }
 
-/// Everything the Pro tools may read or edit for one item.
+/// Everything the module's tools may read or edit for one item.
 @MainActor
 struct SharingToolsContext {
   let pane: PaneModel

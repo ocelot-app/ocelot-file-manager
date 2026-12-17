@@ -32,7 +32,7 @@ public enum AppIdentity {
   public static var releasesURL: URL? { URL(string: "\(repositoryAddress)/releases") }
   /// `HEAD`: the repository's default branch, whatever it is called.
   public static var licenseURL: URL? { URL(string: "\(repositoryAddress)/blob/HEAD/LICENSE") }
-  /// The terms of every edition: the free build's licence in short, the Pro
-  /// licence, what is promised and the consumer's rights.
+  /// The terms: the licence in short, what is promised and the consumer's
+  /// rights.
   public static var termsURL: URL? { URL(string: "\(websiteAddress)/terms") }
 }

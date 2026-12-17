@@ -52,9 +52,6 @@ do that); `perl` cannot start under the profile; `sips` saves through the
 user's temporary folder and fails. Convert images in a process plugin of
 your own instead.
 
-The Mac App Store edition, when it ships, is sandboxed itself and runs no
-process plugins and no tools.
-
 ## Choosing permissions
 
 Ask for what the plugin uses and nothing more; the consent screen is where

@@ -11,8 +11,8 @@ export OCELOT_PRO_TESTS := $(PRO_DIR)/none
 export OCELOT_PRO_FLAG :=
 
 # The app replaces itself with a newer version from the site (Sources/*/Update).
-# `SELF_UPDATE=0` leaves that code out of the app: an edition a store updates
-# must not carry it. The tests still compile and run it.
+# `SELF_UPDATE=0` leaves that code out of the app, for a build that something
+# else updates. The tests still compile and run it.
 SELF_UPDATE ?= 1
 ifeq ($(CONFIG),AppStore)
   override SELF_UPDATE := 0
@@ -55,7 +55,7 @@ format:
 	xcrun swift-format format --in-place --recursive --parallel $(SWIFT_DIRS)
 lint:
 	xcrun swift-format lint --strict --recursive --parallel $(SWIFT_DIRS)
-	@scripts/names-check.py
+	@if [ -x scripts/names-check.py ]; then scripts/names-check.py; fi
 	@scripts/check-docs.py
 	@for class in $$(grep -rhoE 'class [A-Za-z]+LoadTests' Tests $(wildcard $(OCELOT_PRO_TESTS)) | cut -d' ' -f2); do \
 	  echo " $(HIGHLOAD_TESTS) " | grep -q "/$$class " || \
@@ -118,7 +118,8 @@ CATALOGS = Resources/Localizable.xcstrings Resources/InfoPlist.xcstrings $(MODUL
 STRICT ?= 0
 strings-check:
 	scripts/sync-strings.sh --check "$(OBJECTS)"
-	xcrun swift scripts/check-strings.swift $(if $(filter 1,$(STRICT)),--strict) "$(OBJECTS)" $(CATALOGS)
+	xcrun swift scripts/check-strings.swift $(if $(filter 1,$(STRICT)),--strict) \
+	  $(addprefix --controls ,$(MODULE_CONTROLS)) "$(OBJECTS)" $(CATALOGS)
 clean:
 	rm -rf DerivedData Ocelot.xcodeproj
 

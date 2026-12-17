@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Properties ▸ Flags and Sharing & Permissions for `targets`:
 /// one item, several, or the folder the pane shows. Laid out as a Name /
-/// Privilege table in both editions; Pro adds ACL editing (SharingPermissionsTools).
+/// Privilege table; a module may add tools (SharingPermissionsTools).
 /// Every edit is a draft; one bar under both sections applies or resets it.
 /// The panel owns `editor` so its top grid can show the mode too.
 struct PermissionsSections: View {

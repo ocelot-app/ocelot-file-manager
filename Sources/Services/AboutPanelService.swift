@@ -2,7 +2,7 @@ import AppKit
 
 /// The system's About panel with the full name and the notices the GPL asks
 /// an interactive program to show: the licence, the absence of a warranty and
-/// where to read the licence, and a link to the terms of the paid edition.
+/// where to read the licence, and a link to the terms.
 /// The copyright lines come from Info.plist.
 @MainActor
 enum AboutPanelService {
@@ -31,7 +31,7 @@ enum AboutPanelService {
     return "\(version) (\(buildDate))"
   }
 
-  /// Worded for both editions: the core is free software in every build.
+  /// Worded for every build: the core is free software in each.
   static var credits: NSAttributedString {
     let paragraph = NSMutableParagraphStyle()
     paragraph.alignment = .center

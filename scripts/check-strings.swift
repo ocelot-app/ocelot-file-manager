@@ -1,5 +1,6 @@
 // Checks the String Catalogs (`make strings-check`, part of `make check`):
-//   xcrun swift scripts/check-strings.swift [--strict] OBJECTS_DIR CATALOG...
+//   xcrun swift scripts/check-strings.swift [--strict] [--controls FILE]
+//     OBJECTS_DIR CATALOG...
 // 1. Structure: plural keys carry the categories the language needs, and the
 //    placeholders (%@, %lld, %1$@) match the English in number and type — a
 //    mismatch garbles the text or crashes at run time. Keys not yet
@@ -8,14 +9,15 @@
 //    block a contribution.
 // 2. Width: translations are measured in the system font, no window and no
 //    screenshot, against the room of the controls that do not grow with
-//    their text (`fixedControls`, `fixedFiles`). Every other short label
+//    their text (`fixedControls`, `fixedFiles`, and a module's own controls
+//    from `--controls`, a JSON list of `Control`). Every other short label
 //    (a menu item, a button, a title) may take `labelGrowth` × the English
 //    or `labelRoom` points, whichever is more (CLAUDE.md rule 7).
 // Prints only the problems, one line each; exit 1 if there is any.
 import AppKit
 
 /// How a control shares its room among its labels.
-enum Layout {
+enum Layout: String, Decodable {
   /// A segmented control: every segment is as wide as the widest.
   case segments
   /// Buttons or segments that size to their text, side by side.
@@ -24,7 +26,7 @@ enum Layout {
   case each
 }
 
-struct Control {
+struct Control: Decodable {
   let name: String
   let keys: [String]
   let fontSize: CGFloat
@@ -36,7 +38,7 @@ struct Control {
 }
 
 /// Controls with a fixed width, their room read from the code.
-let fixedControls = [
+var fixedControls = [
   // BatchRenameSheet: a 640 pt sheet with 20 pt margins.
   Control(
     name: "Batch Rename modes", keys: ["Replace Text", "Add Text", "Format", "Change Case"],
@@ -80,12 +82,6 @@ let fixedControls = [
   Control(
     name: "Conflict buttons", keys: ["Stop", "Skip", "Replace", "Keep Both", "Merge"],
     fontSize: 13, room: 520, layout: .row, padding: 28),
-  // ComparisonBar (Pro): the fixed-size segmented filter, which must fit a
-  // pane of a two-panel window at its smallest; the count beside it truncates.
-  Control(
-    name: "Comparison filter",
-    keys: ["All", "Only here (%lld)", "Different (%lld)", "Same (%lld)"],
-    fontSize: 13, room: 400, layout: .row, padding: 18),
 ]
 
 /// Files whose every short label sits in a control that does not grow.
@@ -121,11 +117,22 @@ var untranslated: [String: Int] = [:]
 var args = CommandLine.arguments.dropFirst()
 var strict = false
 while let flag = args.first, flag.hasPrefix("--") {
-  strict = strict || flag == "--strict"
   args = args.dropFirst()
+  if flag == "--strict" {
+    strict = true
+  } else if flag == "--controls", let file = args.first {
+    args = args.dropFirst()
+    do {
+      let data = try Data(contentsOf: URL(fileURLWithPath: file))
+      fixedControls += try JSONDecoder().decode([Control].self, from: data)
+    } catch {
+      print("check-strings: cannot read \(file): \(error)")
+      exit(2)
+    }
+  }
 }
 guard let objects = args.first, args.count >= 2 else {
-  print("usage: check-strings.swift [--strict] OBJECTS_DIR CATALOG...")
+  print("usage: check-strings.swift [--strict] [--controls FILE] OBJECTS_DIR CATALOG...")
   exit(2)
 }
 

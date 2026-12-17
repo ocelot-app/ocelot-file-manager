@@ -1,7 +1,7 @@
 import Foundation
 
-/// Everything that survives a relaunch. Paths are plain strings on purpose
-/// (no bookmarks until the sandboxed App Store track).
+/// Everything that survives a relaunch. Paths are plain strings: the app is
+/// not sandboxed, so it needs no bookmarks to open them again.
 public struct PaneSnapshot: Codable, Equatable, Sendable {
   public var path: String
   public var viewMode: String

@@ -1,0 +1,10 @@
+# Pull requests: every relative link in the documents resolves.
+name: docs-check
+on: [pull_request]
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Links in the documents
+        run: scripts/check-docs.py

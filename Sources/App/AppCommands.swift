@@ -155,7 +155,7 @@ struct AppCommands: Commands {
   }
 
   @CommandsBuilder private var toolsMenu: some Commands {
-    // Module tools (Pro); Lite registers none and shows no Tools menu.
+    // A module's tools; the core registers none and shows no Tools menu.
     if !registry.moduleSections(.tools).isEmpty {
       CommandMenu("Tools") {
         ModuleMenuItems(menu: .tools, registry: registry, pane: pane)

@@ -137,20 +137,14 @@ bundle lookups (`pkill -x OcelotFM`, never `Ocelot`).
       `Tests/EngineTests`, `Tests/PluginHostTests` and
       `Tests/FeaturesTests` (view-models, headless).
 14. **No third-party product names** in code, comments, UI strings, tests,
-    fixtures, PluginSDK and documents: competing file managers and apps
-    used as design references, cloud and storage vendors, other vendors'
-    apps and operating systems. A design reason is written as the rule
+    fixtures, PluginSDK and documents: other companies' apps, services
+    and operating systems. A design reason is written as the rule
     itself ("a group of links is set apart from places with files"),
     never "as in <product>". Parts of macOS the app works WITH stay named
     where they name the function: "Show in Finder", Finder tags, Finder
     aliases, "Import Favorites from Finder", Keychain Access, Screen
-    Sharing, AirDrop, iCloud Drive. `scripts/names-check.py` runs in
-    `make lint` with the patterns in `scripts/names-deny.txt`; the few
-    lines where a name IS the function (a path on disk) are listed in
-    `scripts/names-allow.txt`.
-15. **Commit messages** pass the same check: install the hook once per
-    clone (`git config core.hooksPath scripts/hooks`); CI runs it on pull
-    requests. A message is an imperative first line of at most 72
+    Sharing, AirDrop, iCloud Drive.
+15. **Commit messages** follow the same rule. A message is an imperative first line of at most 72
     characters and a body with the decisions worth knowing. No research
     notes, no quotes from private conversations, no paths from a home
     folder.

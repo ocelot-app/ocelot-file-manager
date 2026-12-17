@@ -127,7 +127,7 @@ use any license. The full text is in [LICENSE](LICENSE), with the
 copyright notice and the additional terms at its end. `PluginSDK/` is under
 the [MIT License](PluginSDK/LICENSE), so plugin authors copy the demos
 freely. Contributions are accepted under the [Contributor License
-Agreement](CLA.md), which lets the same code ship in every edition. The Pro
+Agreement](CLA.md), which lets the same code ship in every build. The Pro
 module is proprietary and lives in its own repository. The names "Ocelot"
 and "Ocelot File Manager" and the app icon are not covered by these
 licenses; [TRADEMARKS.md](TRADEMARKS.md) explains what that means for

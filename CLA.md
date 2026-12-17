@@ -4,11 +4,10 @@ Version 1.0, 27 October 2026
 
 Thank you for contributing to Ocelot File Manager ("Ocelot"). Ocelot's
 core is published under the GNU GPLv3 with the Ocelot Plugin Exception,
-and the same code is also shipped in builds under other terms (the Pro
-edition, the Mac App Store edition). So that every edition can carry
-your contribution, the copyright holder of Ocelot (the "Maintainer")
-asks every contributor to agree to the terms below before a
-contribution is merged.
+and the same code is also shipped in builds under other terms. So that
+every build can carry your contribution, the copyright holder of Ocelot
+(the "Maintainer") asks every contributor to agree to the terms below
+before a contribution is merged.
 
 This agreement protects you as well as the Maintainer: it does not
 change your rights to use your own contribution for any other purpose,

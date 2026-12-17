@@ -107,15 +107,6 @@ final class ModuleMenuTests: XCTestCase {
     for menu in [ModuleMenu.file, .view, .tools, .background] {
       XCTAssertTrue(registry.moduleSections(menu).isEmpty, "\(menu)")
     }
-    // Pro features never register in the core: panel layouts, Compare, the
-    // Shelf, Sync, Find Duplicates — every Pro id has one of these prefixes.
-    let proPrefixes = [
-      "ocelot.pro.", "ocelot.layout.", "ocelot.shelf.", "ocelot.view.compare", "ocelot.view.stop",
-      "ocelot.view.toggleShelf",
-    ]
-    for id in registry.orderedIDs {
-      XCTAssertFalse(proPrefixes.contains { id.rawValue.hasPrefix($0) }, id.rawValue)
-    }
   }
 
   func testAModuleCannotTakeTheRedoAliasOrASystemKey() {

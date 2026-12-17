@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Changes made in Properties that are not on disk yet: privilege levels,
-/// flags, the extension bit and (Pro) the ACL. Nothing is written until the
+/// flags, the extension bit and the ACL. Nothing is written until the
 /// user presses Apply and confirms; Reset forgets the draft. Levels are kept
 /// per class, not as bits, because a level means different bits for a file
 /// and a folder (a folder needs search to be read).

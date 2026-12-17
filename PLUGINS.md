@@ -272,8 +272,6 @@ self-test and the profile cannot drift apart.
   small bundled launcher with the App Sandbox entitlement (a sandbox survives
   `exec`, so the plugin inherits it), or the XPC/ExtensionKit migration above;
   both touch entitlements and are the maintainer's decision.
-- The App Store edition is sandboxed itself and has no tier B, so none of this
-  applies there.
 
 ## 5. Extension points (v1)
 

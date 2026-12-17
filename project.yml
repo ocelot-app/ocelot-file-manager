@@ -8,8 +8,7 @@ options:
   # String Catalogs (docs/LOCALIZATION.md).
   developmentLanguage: en
 # Debug is the daily build; Release is the one that is distributed, with the
-# hardened runtime. An `AppStore` configuration comes with the sandboxed App
-# Store edition.
+# hardened runtime.
 configs:
   Debug: debug
   Release: release
