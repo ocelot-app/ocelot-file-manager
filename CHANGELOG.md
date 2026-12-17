@@ -4,6 +4,10 @@ User-visible changes, newest first.
 
 ## Unreleased
 
+- Your home folder and the folders macOS makes in it are now protected
+  also when opened through System ▸ Volumes ▸ Data on the startup disk,
+  where they appear a second time, and when the home folder's name is
+  typed in another case.
 - An S3 server that answers with a redirect now gets an error naming the
   address it pointed to: Ocelot sends nothing, an upload included, to
   another address.

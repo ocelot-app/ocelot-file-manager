@@ -9,9 +9,14 @@ import Foundation
 ///
 /// Home's folders are recognised by their path: reading anything of
 /// ~/Documents and its neighbours, even their attributes, makes macOS ask for
-/// access (`ProtectedFolders`). The system's folders and volume roots are
-/// compared by `lstat` identity, like `TrashFolders`: a link pointing at one
-/// is only a link and may go.
+/// access (`ProtectedFolders`). The home folder itself, the system's folders
+/// and volume roots are compared by `lstat` identity, like `TrashFolders`: a
+/// link pointing at one is only a link and may go.
+///
+/// The startup disk's data volume shows every firmlinked folder twice:
+/// `/Users/…` is also `/System/Volumes/Data/Users/…`, and `realpath` keeps
+/// either spelling. Paths are compared in the short one, or home's folders
+/// would be ordinary under the long one.
 public enum EssentialFolders {
   /// What makes a folder essential; each gives the user a different reason.
   public enum Kind: Sendable, Equatable {
@@ -32,10 +37,17 @@ public enum EssentialFolders {
     let local = urls.filter(\.isFileURL)
     guard !local.isEmpty else { return [] }
     let home = realPath(testHome ?? StandardLocations.home)
-    let system = Set(systemFolders().compactMap(Identity.init))
+    var system = Set(systemFolders().compactMap(Identity.init))
+    // Home itself is read only by `lstat`, which asks macOS for no access.
+    if let homeIdentity = Identity(FSIdentity.Fingerprint.of(URL(fileURLWithPath: home))) {
+      system.insert(homeIdentity)
+    }
     return local.compactMap { url in
       let holder = URL(fileURLWithPath: realPath(url.deletingLastPathComponent()))
-      if isHomeFolder(url.lastPathComponent, in: holder.path, home: home) { return (url, .system) }
+      let shortHolder = firmlinked(holder.path)
+      if isHomeFolder(url.lastPathComponent, in: shortHolder, home: home) {
+        return (url, .system)
+      }
       guard let item = FSIdentity.Fingerprint.of(url), item.isDirectory else { return nil }
       // The system's folders first: on the startup disk several of them are
       // where the data volume begins, and they are the system's, not a disk.
@@ -53,9 +65,13 @@ public enum EssentialFolders {
   public static func listedRefusal(of items: [(url: URL, isLink: Bool)]) -> FileOperationError? {
     let home = folded((testHome ?? StandardLocations.home).path)
     for item in items where item.url.isFileURL && !item.isLink {
-      let path = folded(item.url.path)
+      let spelled = folded(item.url.path)
+      let spelledParent = (spelled as NSString).deletingLastPathComponent
+      if spelled == "/" || spelledParent == "/volumes" {
+        return .essentialFolder(item.url, .volume)
+      }
+      let path = firmlinked(spelled)
       let parent = (path as NSString).deletingLastPathComponent
-      if path == "/" || parent == "/volumes" { return .essentialFolder(item.url, .volume) }
       let name = (path as NSString).lastPathComponent
       if isListedTrash(path, home: home) { return .trashFolder(item.url) }
       if listedSystemPaths.contains(path) || path == home
@@ -89,6 +105,21 @@ public enum EssentialFolders {
   /// Unicode form.
   private static func folded(_ text: String) -> String {
     text.precomposedStringWithCanonicalMapping.lowercased()
+  }
+
+  /// Where the startup disk's data volume is mounted; its folders are also
+  /// reachable without this prefix.
+  private static let dataVolume = "/System/Volumes/Data"
+
+  /// `path` without the data volume's prefix, in the spelling the rest of
+  /// the system uses: `/System/Volumes/Data/Users/x` is `/Users/x`. Takes a
+  /// path as `realpath` or `folded` spells it.
+  private static func firmlinked(_ path: String) -> String {
+    for prefix in [dataVolume, folded(dataVolume)] {
+      if path == prefix { return "/" }
+      if path.hasPrefix(prefix + "/") { return String(path.dropFirst(prefix.count)) }
+    }
+    return path
   }
 
   /// A test's stand-in for the home folder; production never sets it.
@@ -158,9 +189,10 @@ public enum EssentialFolders {
   /// Library. Names compare without
   /// case and in one Unicode form: APFS finds ~/documents as ~/Documents.
   private static func isHomeFolder(_ name: String, in holder: String, home: String) -> Bool {
-    if holder + "/" + name == home || (holder == "/" && "/" + name == home) { return true }
+    let path = holder == "/" ? "/" + name : holder + "/" + name
+    if folded(path) == folded(home) { return true }
     if folded(holder) == folded(home + "/Library") { return libraryFolders.contains(folded(name)) }
-    guard holder == home else { return false }
+    guard folded(holder) == folded(home) else { return false }
     return homeFolders.contains(folded(name))
   }
 

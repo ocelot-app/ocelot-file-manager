@@ -93,6 +93,54 @@ final class EssentialFoldersTests: XCTestCase {
     XCTAssertNil(EssentialFolders.kind(of: home.appendingPathComponent("Documents 2")))
   }
 
+  /// The startup disk shows home's folders twice: `/Users/x` is also
+  /// `/System/Volumes/Data/Users/x`. Both spellings are refused, and an
+  /// ordinary folder under the long one stays ordinary (not a volume).
+  func testHomeAndItsFoldersAreEssentialThroughTheDataVolume() throws {
+    let documents = try sandbox.dir("Documents", in: home)
+    let keychains = try sandbox.dir("Keychains", in: try sandbox.dir("Library", in: home))
+    let project = try sandbox.dir("Project", in: home)
+    let viaData = { (url: URL) in URL(fileURLWithPath: "/System/Volumes/Data" + Self.real(url)) }
+    guard FSIdentity.isSameFile(viaData(home), home) else {
+      throw XCTSkip("the sandbox is not on the startup disk's data volume")
+    }
+    XCTAssertEqual(EssentialFolders.kind(of: viaData(home)), .system)
+    XCTAssertEqual(EssentialFolders.kind(of: viaData(documents)), .system)
+    XCTAssertEqual(EssentialFolders.kind(of: viaData(keychains)), .system)
+    XCTAssertNil(EssentialFolders.kind(of: viaData(project)))
+    assertRefused { _ = try ops.trash([viaData(documents)]) }
+    assertRefused { try ops.deletePermanently([viaData(keychains)]) }
+    assertRefused { _ = try ops.trash([viaData(home)]) }
+    XCTAssertTrue(sandbox.exists(documents))
+    XCTAssertTrue(sandbox.exists(keychains))
+  }
+
+  /// Only asked about: the real home is never acted on.
+  func testTheRealHomesFoldersAreEssentialThroughTheDataVolume() {
+    EssentialFolders.testHome = nil
+    let data = URL(fileURLWithPath: "/System/Volumes/Data" + Self.real(StandardLocations.home))
+    XCTAssertEqual(EssentialFolders.kind(of: data), .system)
+    for name in ["Desktop", "Documents", "Library"] {
+      XCTAssertEqual(EssentialFolders.kind(of: data.appendingPathComponent(name)), .system, name)
+    }
+  }
+
+  /// The home folder typed in another case is still the home folder.
+  func testTheHomeFolderItselfMatchesWithoutCase() throws {
+    guard try sandbox.isCaseInsensitive() else { throw XCTSkip("case-sensitive volume") }
+    let shouted = home.deletingLastPathComponent().appendingPathComponent("HOME")
+    XCTAssertEqual(EssentialFolders.kind(of: shouted), .system)
+    XCTAssertEqual(EssentialFolders.kind(of: shouted.appendingPathComponent("Documents")), .system)
+  }
+
+  private static func real(_ url: URL) -> String {
+    url.withUnsafeFileSystemRepresentation { path in
+      guard let path, let resolved = realpath(path, nil) else { return url.path }
+      defer { free(resolved) }
+      return String(cString: resolved)
+    }
+  }
+
   /// A link to Documents is only a link: removing it removes the link alone.
   func testALinkPointingAtAnEssentialFolderMayGo() throws {
     let documents = try sandbox.dir("Documents", in: home)

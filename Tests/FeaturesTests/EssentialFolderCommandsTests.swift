@@ -142,4 +142,19 @@ final class EssentialFolderCommandsTests: XCTestCase {
     XCTAssertFalse(refuses(real.appendingPathComponent("Projects/.Trash").path, false))
     XCTAssertFalse(refuses("/Volumes/Backup/.Trashes/501/old.txt", false))
   }
+
+  /// The data volume's spelling of a folder is the same folder.
+  func testTheListingCheckSeesThroughTheDataVolumesPath() {
+    EssentialFolders.testHome = nil
+    let data = "/System/Volumes/Data" + StandardLocations.home.path
+    let refuses = { (path: String) in
+      EssentialFolders.listedRefusal(of: [(URL(fileURLWithPath: path), false)]) != nil
+    }
+    XCTAssertTrue(refuses(data))
+    XCTAssertTrue(refuses(data + "/Documents"))
+    XCTAssertTrue(refuses(data + "/Library/Keychains"))
+    XCTAssertTrue(refuses("/System/Volumes/Data/Applications"))
+    XCTAssertFalse(refuses(data + "/Projects"))
+    XCTAssertFalse(refuses("/System/Volumes/Data/Users/Shared/Projects"))
+  }
 }
