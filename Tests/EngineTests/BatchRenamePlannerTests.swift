@@ -72,6 +72,46 @@ final class BatchRenamePlannerTests: XCTestCase {
     XCTAssertEqual(names(result), ["Photo-0042.jpg", "Photo-7.jpg", "Other.jpg"])
   }
 
+  /// The replace that can be stopped writes what the system's own does:
+  /// empty matches, anchors, groups and text outside the Basic Latin block.
+  func testACancellableReplaceMatchesTheSystemsReplace() throws {
+    let cases: [(pattern: String, template: String, text: String)] = [
+      (#"IMG_(\d+)"#, "Photo-$1", "IMG_0042 and IMG_7"),
+      ("x*", "-", "axbxx"),
+      ("^", "> ", "name"),
+      ("$", " <", "name"),
+      ("(é+)", "[$1]", "café éé 🐆é"),
+      ("q", "z", "no match here"),
+      (#"(\w)(\w)"#, "$2$1", "abcd"),
+    ]
+    for (pattern, template, text) in cases {
+      let expression = try NSRegularExpression(pattern: pattern)
+      let expected = expression.stringByReplacingMatches(
+        in: text, range: NSRange(text.startIndex..., in: text), withTemplate: template)
+      XCTAssertEqual(
+        CompiledRenameRule.replacingMatches(of: expression, in: text, template: template),
+        expected, pattern)
+    }
+  }
+
+  /// A pattern that backtracks on every name would search one name for
+  /// years; cancelling the task stops it within the deadline.
+  func testCancellingStopsAPatternThatBacktracks() async throws {
+    let expression = try NSRegularExpression(pattern: "(a+)+$")
+    let name = String(repeating: "a", count: 64) + "!"
+    let search = Task.detached {
+      CompiledRenameRule.replacingMatches(of: expression, in: name, template: "b")
+    }
+    try await Task.sleep(for: .milliseconds(50))
+    search.cancel()
+    let stopped = expectation(description: "the search stops once cancelled")
+    Task {
+      _ = await search.value
+      stopped.fulfill()
+    }
+    await fulfillment(of: [stopped], timeout: 5)
+  }
+
   func testWithoutTheCheckboxAPatternIsPlainText() {
     let result = plan([file("a.b.c.txt"), file("abc.txt")], [replace(".", "-")])
     XCTAssertEqual(names(result), ["a-b-c.txt", "abc.txt"])

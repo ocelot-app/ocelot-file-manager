@@ -70,9 +70,7 @@ struct CompiledRenameRule {
       guard let expression else {
         return stem.replacingOccurrences(of: find, with: replacement)
       }
-      let whole = NSRange(stem.startIndex..., in: stem)
-      return expression.stringByReplacingMatches(
-        in: stem, range: whole, withTemplate: replacement)
+      return Self.replacingMatches(of: expression, in: stem, template: replacement)
     case .addText(let text, .beforeName): return text + stem
     case .addText(let text, .afterName): return stem + text
     case .format(let style, let text, let position, _):
@@ -84,6 +82,32 @@ struct CompiledRenameRule {
     case .changeCase(.lowercase): return stem.lowercased()
     case .changeCase(.titleCase): return stem.capitalized
     }
+  }
+
+  /// What `stringByReplacingMatches` gives, except that it stops once the
+  /// task is cancelled: a pattern that backtracks badly can search one name
+  /// for minutes, and the engine reports progress while it searches.
+  /// A cancelled result is incomplete; the caller drops it.
+  static func replacingMatches(
+    of expression: NSRegularExpression, in text: String, template: String
+  ) -> String {
+    let source = text as NSString
+    var result = ""
+    var copied = 0
+    expression.enumerateMatches(
+      in: text, options: .reportProgress, range: NSRange(location: 0, length: source.length)
+    ) { match, _, stop in
+      guard !Task.isCancelled else {
+        stop.pointee = true
+        return
+      }
+      guard let match else { return }
+      let between = NSRange(location: copied, length: match.range.location - copied)
+      result += source.substring(with: between)
+      result += expression.replacementString(for: match, in: text, offset: 0, template: template)
+      copied = NSMaxRange(match.range)
+    }
+    return result + source.substring(from: copied)
   }
 
   private static func formatValue(_ style: BatchRenameFormatStyle, number: Int, date: String)

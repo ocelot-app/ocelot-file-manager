@@ -168,8 +168,11 @@ final class PaneModel {
   var brokenLink: BrokenLinkPrompt?
   /// "Edit Link Target…" sheet.
   var linkTargetEdit: LinkTargetEdit?
-  /// The Batch Rename sheet (PaneModel+BatchRename).
-  var batchRename: BatchRenameModel?
+  /// The Batch Rename sheet (PaneModel+BatchRename). A sheet that closes
+  /// stops the preview it may still be planning.
+  var batchRename: BatchRenameModel? {
+    didSet { if oldValue !== batchRename { oldValue?.retire() } }
+  }
   /// A sheet a module (Pro) shows over this pane; the core names none of them.
   var moduleSheet: ModuleSheet?
   /// Locked items in the way of a rename, move or deletion (PaneModel+Permissions).

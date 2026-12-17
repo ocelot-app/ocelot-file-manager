@@ -151,6 +151,9 @@ struct BatchRenameSheet: View {
           model.plan.issueCount > 0 || model.plan.ruleError != nil ? .red : .secondary
         )
         .lineLimit(2)
+      if model.showsProgress {
+        ProgressView().controlSize(.small)
+      }
       Spacer()
       Button("Cancel", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
       Button("Rename", action: rename)

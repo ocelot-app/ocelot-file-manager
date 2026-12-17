@@ -46,7 +46,7 @@ extension PaneModel {
     guard let (kept, unlock) = await unlockingIfNeeded(changed, title: title) else { return nil }
     guard kept.count < changed.count else { return (plan, unlock) }
     // The skipped items keep their names; the others' must still be free with them staying.
-    let narrowed = model.plan(keeping: Set(changed).subtracting(kept))
+    let narrowed = await model.plan(keeping: Set(changed).subtracting(kept))
     guard narrowed.canRun else {
       batchRename = nil  // the alert shows on the pane, not over the sheet
       alertMessage = String(
