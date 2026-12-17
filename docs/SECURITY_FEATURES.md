@@ -84,6 +84,8 @@ you turned it on with, and cannot reach past its sandbox. The rules are in
 AI assistants connect through the Model Context Protocol helper and can only
 look and navigate: see what is selected, open folders, arrange tabs. No tool
 reads a file's contents, or writes, moves, renames or deletes anything.
+No tool lists a folder either, but an assistant can learn whether an item
+it names exists: showing or selecting it fails when it does not.
 
 | Protection | Test |
 |---|---|

@@ -64,7 +64,11 @@ assistant's entry, Ocelot File Manager.
   with its own access to your files: an assistant that could not list a
   folder itself can learn the names of the items there through Ocelot.
   The tools only read names, navigate and arrange tabs; they never read a
-  file's contents or change a file.
+  file's contents or change a file. No tool lists a folder, but showing or
+  selecting an item fails when it does not exist, so an assistant can
+  check whether a name it guesses is there, in any folder Ocelot can read.
+  Each check shows in the window: the folder opens, the selection changes
+  or a tab appears.
 - File names are text the assistant reads, and a name can be written to
   look like an instruction to it. That is why the tools cannot move,
   rename or delete anything: file operations will come later, and only
