@@ -112,11 +112,9 @@ struct SidebarFavoritesGroup: View {
     .font(.system(size: size.fontSize))
     .padding(.vertical, size.sidebarRowPadding)
     .tag(SidebarView.bookmarkSelectionPrefix + favorite.id)
-    .contextMenu {
-      SidebarFolderMenu(pane: pane, sidebar: sidebar, url: favorite.url)
-      Divider()
-      options
-    }
+    // The group's own options stay on the group row: on a bookmark they
+    // read as if they acted on that folder.
+    .contextMenu { SidebarFolderMenu(pane: pane, sidebar: sidebar, url: favorite.url) }
     .modifier(SidebarDropTarget(pane: pane, destination: favorite.url))
   }
 }
