@@ -9,6 +9,9 @@ User-visible changes, newest first.
 - Batch Rename no longer freezes the app on a regular expression that
   takes long on the selected names: the preview is made in the background,
   a spinner shows while it takes, and the next change or Cancel stops it.
+- Extract to Here and Extract All… no longer ask before an archive over
+  1 GB; one that does not fit on the disk is still refused before
+  anything is written.
 - Installing a plugin no longer turns it on through a consent left by an
   earlier plugin whose id differs only in letter case.
 

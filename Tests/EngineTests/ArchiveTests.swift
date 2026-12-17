@@ -436,7 +436,7 @@ final class ArchiveTests: XCTestCase {
     XCTAssertEqual(
       try sha256(whole[0].appendingPathComponent("ünïcode/b#=.txt")),
       try sha256(source.appendingPathComponent("dir with space/ünïcode/b#=.txt")))
-    let size = try await provider.extractionSize(of: [root])
+    let size = try await provider.extractionNeed(of: [root]).bytes
     let opened = try await provider.open(zip)
     XCTAssertEqual(
       size, opened.index.totalSize, "everything that would be extracted, resource forks included")

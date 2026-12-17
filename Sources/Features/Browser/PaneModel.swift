@@ -163,7 +163,6 @@ final class PaneModel {
   /// Items being made local for an action, shown in the status bar.
   var localCopyProgress: LocalCopyProgress?
   var passwordPrompt: PasswordPrompt?
-  var pendingExtraction: PendingExtraction?
   /// A broken link was opened (PaneModel+Links).
   var brokenLink: BrokenLinkPrompt?
   /// "Edit Link Target…" sheet.

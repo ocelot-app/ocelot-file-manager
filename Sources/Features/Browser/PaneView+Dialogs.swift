@@ -49,18 +49,6 @@ struct PaneDialogs: ViewModifier {
       } message: { prompt in
         Text(Self.brokenLinkMessage(prompt))
       }
-      .confirmationDialog(
-        extractionTitle,
-        isPresented: Binding(
-          get: { model.pendingExtraction != nil },
-          set: { if !$0 { model.pendingExtraction = nil } }),
-        titleVisibility: .visible
-      ) {
-        Button("Extract") { model.confirmPendingExtraction() }
-        Button("Cancel", role: .cancel) { model.pendingExtraction = nil }
-      } message: {
-        Text("The extracted files will take this much space on disk.")
-      }
       .background { TrashConfirmation(model: model) }
       .confirmationDialog(
         deleteTitle,
@@ -98,11 +86,6 @@ struct PaneDialogs: ViewModifier {
       } message: {
         Text(model.alertMessage ?? "")
       }
-  }
-
-  private var extractionTitle: String {
-    guard let pending = model.pendingExtraction else { return "" }
-    return String(localized: "Extract \(Formatters.fileSize.string(fromByteCount: pending.bytes))?")
   }
 
   private var brokenLinkTitle: String {

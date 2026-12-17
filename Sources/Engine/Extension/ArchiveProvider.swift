@@ -6,8 +6,6 @@ import UniformTypeIdentifiers
 /// will need (`localCopy`, unsupported mutations) is exercised here.
 public struct ArchiveProvider: FileSystemProvider {
   public let scheme = ArchiveURL.scheme
-  /// Extracting more than this at once asks the user first (UI decision).
-  public static let confirmAboveBytes: Int64 = 1_024 * 1_024 * 1_024
 
   private let cache: ArchiveIndexCache
   private let passwords: ArchivePasswords
@@ -139,11 +137,6 @@ public struct ArchiveProvider: FileSystemProvider {
       [ArchiveURL.root(of: archiveFile)], progress: progress, keptEdits: keptEdits)
     let opened = try cache.open(archiveFile)
     return materializer.folder(for: opened)
-  }
-
-  /// Total uncompressed bytes the given URLs would extract (for the "> 1 GB" confirmation).
-  public func extractionSize(of urls: [URL]) async throws -> Int64 {
-    try await extractionNeed(of: urls).bytes
   }
 
   /// What extracting `urls` writes: file sizes and every file and folder,

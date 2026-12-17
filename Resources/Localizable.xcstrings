@@ -65090,6 +65090,7 @@
       }
     },
     "Extract %@?": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -152829,6 +152830,7 @@
       }
     },
     "The extracted files will take this much space on disk.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {

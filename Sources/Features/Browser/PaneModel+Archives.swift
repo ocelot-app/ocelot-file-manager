@@ -7,14 +7,6 @@ struct PasswordPrompt: Identifiable {
   let retry: () -> Void
 }
 
-/// Extraction big enough to ask about first (ArchiveProvider.confirmAboveBytes).
-struct PendingExtraction: Identifiable {
-  let id = UUID()
-  let archives: [URL]
-  let destination: URL
-  let bytes: Int64
-}
-
 /// The status bar while items are made local for an action: extracted from
 /// an archive or downloaded from a server. Which one is said by the step
 /// itself, never guessed from the folder the pane shows.
@@ -241,7 +233,9 @@ extension PaneModel {
     }
   }
 
-  func extract(_ archives: [URL], into destination: URL, confirmed: Bool = false) {
+  /// No question first, however large: the space check refuses what does
+  /// not fit, and an archive that fits is extracted as asked.
+  func extract(_ archives: [URL], into destination: URL) {
     guard let provider = archiveProvider else { return }
     Task {
       let need =
@@ -252,14 +246,6 @@ extension PaneModel {
       {
         alertMessage = shortfall.message
         return
-      }
-      if !confirmed {
-        let bytes = need.bytes
-        if bytes > ArchiveProvider.confirmAboveBytes {
-          pendingExtraction = PendingExtraction(
-            archives: archives, destination: destination, bytes: bytes)
-          return
-        }
       }
       await performMutation(title: String(localized: "Extract")) {
         for archive in archives {
@@ -285,12 +271,6 @@ extension PaneModel {
     }.value
   }
 
-  func confirmPendingExtraction() {
-    guard let pending = pendingExtraction else { return }
-    pendingExtraction = nil
-    extract(pending.archives, into: pending.destination, confirmed: true)
-  }
-
   /// Extraction = materialize into the temp folder, then one MOVE through the
   /// OperationCenter into a fresh "<name>" folder: conflicts, progress and undo
   /// come for free, and the temp copy is consumed rather than duplicated.
@@ -309,7 +289,7 @@ extension PaneModel {
         archive, progress: report, keptEdits: reportKeptEdits())
     } catch FileSystemError.passwordRequired(let path) {
       passwordPrompt = PasswordPrompt(archive: URL(fileURLWithPath: path)) { [weak self] in
-        self?.extract([archive], into: destination, confirmed: true)
+        self?.extract([archive], into: destination)
       }
       _ = try? await local.trash([folder])
       return
