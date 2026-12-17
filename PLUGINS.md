@@ -397,7 +397,11 @@ a hung one is dropped without a second strike. Tier B gets its requests
 as they come.
 
 **Output limits.** `notify`: title and body cut at 4 096
-characters, at most 10 a minute per plugin. A notice has a level:
+characters, at most 10 a minute per plugin. The window shows a notice
+after a label of its own, "Plugin “<manifest name>”" in bold, with the
+plugins symbol: the runtime fills the name from the manifest it loaded,
+never from the call, so a title that names the app still reads as the
+plugin's (`PluginNotice`). A notice has a level:
 `"warning"`, or information for anything else, a missing level
 included. The window keeps one queue per level, shows warnings above
 information and the count when more than one waits; Dismiss brings up the

@@ -31,7 +31,7 @@ struct NoticeBannerView: View {
   var body: some View {
     HStack {
       Image(systemName: symbol).foregroundStyle(tint)
-      Text(stack.shown.text).font(.callout).lineLimit(Self.maxTextLines)
+      message.font(.callout).lineLimit(Self.maxTextLines)
       Spacer()
       if stack.count > 1 {
         Text(stack.count, format: .number)
@@ -46,7 +46,16 @@ struct NoticeBannerView: View {
     .background(tint.opacity(Self.backgroundOpacity))
   }
 
+  /// A plugin's notice opens with the app's label naming the plugin, in bold.
+  private var message: Text {
+    guard case .plugin(let notice) = stack.shown.content else { return Text(stack.shown.text) }
+    return Text(WindowNotice.pluginLabel(notice.plugin)).bold() + Text(verbatim: " ")
+      + Text(WindowNotice.pluginText(notice))
+  }
+
+  /// Plugins have the symbol Settings ▸ Plugins shows; the colour still says the level.
   private var symbol: String {
+    if case .plugin = stack.shown.content { return "puzzlepiece.extension" }
     switch stack.level {
     case .warning: return "exclamationmark.triangle"
     case .info: return "info.circle"

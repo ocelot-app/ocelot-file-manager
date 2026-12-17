@@ -30,6 +30,8 @@ struct ToolSandbox {
 
 final class HostBridge: NSObject, OcelotJSExports {
   let pluginID: String
+  /// The manifest's name: every notice carries it, whatever the plugin writes.
+  let pluginName: String
   let grants: Set<Permission>
   let services: HostServices
   let toolSandbox: ToolSandbox
@@ -65,10 +67,11 @@ final class HostBridge: NSObject, OcelotJSExports {
   static let maxURLLength = 2_048
 
   init(
-    pluginID: String, grants: Set<Permission>, services: HostServices, toolSandbox: ToolSandbox,
-    columnIDs: Set<String> = []
+    pluginID: String, pluginName: String, grants: Set<Permission>, services: HostServices,
+    toolSandbox: ToolSandbox, columnIDs: Set<String> = []
   ) {
     self.pluginID = pluginID
+    self.pluginName = pluginName
     self.grants = grants
     self.services = services
     self.toolSandbox = toolSandbox
@@ -116,7 +119,8 @@ final class HostBridge: NSObject, OcelotJSExports {
   /// `level` is optional in JS: "warning", or information.
   func notify(_ title: String, _ body: String, _ level: JSValue) {
     guard sideEffectAllowed("notify") else { return }
-    services.notify(title, body, NoticeLevel(pluginText: level.isString ? level.toString() : nil))
+    let level = NoticeLevel(pluginText: level.isString ? level.toString() : nil)
+    services.notify(PluginNotice(plugin: pluginName, title: title, body: body, level: level))
   }
 
   func openURL(_ string: String) {

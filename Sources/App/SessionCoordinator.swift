@@ -152,10 +152,16 @@ final class SessionCoordinator: ModuleListStorage {
     return groups
   }
 
-  /// In-app notice in the first live window (plugins use this for `notify`).
+  /// In-app notice in the first live window.
   func notify(_ text: String, level: NoticeLevel) {
     guard let window = windows.compactMap(\.window).first else { return }
     window.post(text, level: level)
+  }
+
+  /// A plugin's `notify`, in the first live window, under the plugin's name.
+  func notify(_ notice: PluginNotice) {
+    guard let window = windows.compactMap(\.window).first else { return }
+    window.post(notice)
   }
 
   func register(_ window: WindowState) {

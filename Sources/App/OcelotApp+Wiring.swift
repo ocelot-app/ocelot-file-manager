@@ -91,8 +91,8 @@ extension OcelotApp {
   ) -> PluginCatalog {
     let catalogBox = PluginCatalogBox()
     let hostServices = HostServices(
-      notify: { title, body, level in
-        Task { @MainActor in session.notify("\(title): \(body)", level: level) }
+      notify: { notice in
+        Task { @MainActor in session.notify(notice) }
       },
       openURL: { url in Task { @MainActor in WorkspaceService.open(url) } },
       log: { id, level, message in

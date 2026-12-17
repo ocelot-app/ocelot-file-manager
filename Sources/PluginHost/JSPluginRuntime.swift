@@ -150,7 +150,8 @@ public final class JSPluginRuntime: PluginRuntime, @unchecked Sendable {
     let tools = ToolSandbox(
       dataRoot: dataRoot, temporaryRoot: temporaryRoot, launcherPath: sandboxLauncherPath)
     let bridge = HostBridge(
-      pluginID: manifest.id, grants: grants, services: services, toolSandbox: tools,
+      pluginID: manifest.id, pluginName: manifest.name, grants: grants, services: services,
+      toolSandbox: tools,
       columnIDs: Set(manifest.columns.map(\.id.rawValue)))
     guard let jsContext = JSContext() else {
       throw PluginError.scriptError("JSContext unavailable")

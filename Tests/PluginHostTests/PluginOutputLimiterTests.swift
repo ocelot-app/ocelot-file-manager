@@ -36,12 +36,15 @@ final class PluginOutputLimiterTests: XCTestCase {
     let limiter = PluginOutputLimiter(clock: { now })
     let recorder = Recorder()
     let services = recorder.services.limited(by: limiter)
-    services.notify("t", String(repeating: "x", count: 10_000), .warning)
+    services.notify(
+      PluginNotice(
+        plugin: "P", title: "t", body: String(repeating: "x", count: 10_000), level: .warning))
     XCTAssertEqual(
       recorder.notices.first?.count, "t: ".count + PluginOutputLimiter.maxNotificationLength + 1,
       "cut, with an ellipsis")
     XCTAssertTrue(recorder.notices.first?.hasSuffix("…") == true)
     XCTAssertEqual(recorder.noticeLevels, [.warning], "the level passes the limiter untouched")
+    XCTAssertEqual(recorder.noticePlugins, ["P"], "and so does the plugin's name")
     for _ in 0..<200 { services.log("p", "info", "line") }
     XCTAssertEqual(
       recorder.logs.count, PluginOutputLimiter.logLinesPerSecond, "the rest is dropped on the spot")
@@ -51,7 +54,9 @@ final class PluginOutputLimiterTests: XCTestCase {
       recorder.logs[recorder.logs.count - 2].contains("100 log lines dropped"),
       "\(recorder.logs.suffix(2))")
     XCTAssertTrue(recorder.logs.last?.hasSuffix("after") == true)
-    for _ in 0..<20 { services.notify("t", "b", .info) }
+    for _ in 0..<20 {
+      services.notify(PluginNotice(plugin: "P", title: "t", body: "b", level: .info))
+    }
     XCTAssertEqual(recorder.notices.count, PluginOutputLimiter.notificationsPerMinute)
   }
 

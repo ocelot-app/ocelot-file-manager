@@ -18,8 +18,8 @@ User-visible changes, newest first.
   Upload as Copy. A changed copy is kept until it is uploaded or you move
   it to the Trash, and quitting with changes not uploaded asks first.
 - The root of a disk, the system's folders, your home folder and the
-  folders macOS makes in it can no longer be moved to the Trash, deleted,
-  moved or renamed. What is inside them can.
+  folders macOS makes in it and in its Library can no longer be moved to
+  the Trash, deleted, moved or renamed. What is inside them can.
 - Shorter menu and button labels in several languages, as long as the
   system's own: Delete Permanently in Russian, for one.
 - Ocelot now speaks 34 languages, twenty-three of them new. The 11 it

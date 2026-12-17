@@ -58,6 +58,8 @@ final class WindowState {
 
   func post(_ text: String, level: NoticeLevel) { notices.post(text, level: level) }
 
+  func post(_ notice: PluginNotice) { notices.post(notice) }
+
   func postRenamedDownloads(_ items: [RenamedItem]) { notices.postRenamedDownloads(items) }
 
   func dismissNotice(_ level: NoticeLevel) { notices.dismiss(level) }

@@ -375,7 +375,10 @@ public final class ProcessPluginRuntime: PluginRuntime, @unchecked Sendable {
         return
       }
       if let p = try? params.decode(RPCMethod.NotifyParams.self) {
-        services.notify(p.title, p.body, NoticeLevel(pluginText: p.level))
+        services.notify(
+          PluginNotice(
+            plugin: manifest.name, title: p.title, body: p.body,
+            level: NoticeLevel(pluginText: p.level)))
       }
     case RPCMethod.log:
       if let p = try? params.decode(RPCMethod.LogParams.self) {

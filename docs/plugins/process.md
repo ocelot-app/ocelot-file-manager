@@ -70,7 +70,7 @@ Notifications, without an id, sent at any time:
 
 | Method | Params | Notes |
 |---|---|---|
-| `notify` | `{title, body, level}` | only while an `execute` is running; dropped with a log line otherwise. `level` is optional: `"warning"`, or `"info"` (the default, also for any other value). Cut at 4 096 characters, at most 10 a minute |
+| `notify` | `{title, body, level}` | only while an `execute` is running; dropped with a log line otherwise. Shown after the label "Plugin" and the manifest's `name`, which the app adds. `level` is optional: `"warning"`, or `"info"` (the default, also for any other value). Cut at 4 096 characters, at most 10 a minute |
 | `log` | `{level, message}` | the plugin's log; 100 lines a second at most |
 | `invalidateColumn` | `{column, paths}` | the values of that column changed; `paths` optional, see [Columns](columns.md) |
 

@@ -25,7 +25,7 @@ final class CommandRegistryTests: XCTestCase {
     try "".write(to: folder.appendingPathComponent("main.js"), atomically: true, encoding: .utf8)
     let catalog = PluginCatalog(
       pluginsDirectory: plugins,
-      services: HostServices(notify: { _, _, _ in }, openURL: { _ in }, log: { _, _, _ in }))
+      services: HostServices(notify: { _ in }, openURL: { _ in }, log: { _, _, _ in }))
     catalog.scan()
     catalog.setEnabled("dev.test.menus", true)
     return catalog

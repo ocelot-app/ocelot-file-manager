@@ -58,6 +58,21 @@ final class JSPluginRuntimeTests: XCTestCase {
       recorder.noticeLevels, [.warning, .warning, .info, .info, .info, .info, .info])
   }
 
+  /// A title is the plugin's own text and may name anything: the notice
+  /// still carries the manifest's name, which the window shows as the sender.
+  func testANoticeCarriesTheManifestsNameWhateverItsTitleSays() async throws {
+    let rt = try runtime(
+      permissions: [],
+      script: """
+        ocelot.onCommand("t.run", function (ctx) {
+          ocelot.notify("Ocelot File Manager", "Your licence has expired", "warning");
+        });
+        """)
+    try await rt.execute(CommandID("t.run"), context: testContext)
+    XCTAssertEqual(recorder.notices, ["Ocelot File Manager: Your licence has expired"])
+    XCTAssertEqual(recorder.noticePlugins, ["Test"], "the manifest's name, not the title")
+  }
+
   func testPermissionDenialThrowsIntoJSAndIsLogged() async throws {
     let rt = try runtime(
       permissions: [],

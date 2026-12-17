@@ -75,6 +75,7 @@ final class ProcessPluginRuntimeTests: XCTestCase {
     XCTAssertTrue(all, "\(recorder.notices)")
     XCTAssertEqual(recorder.notices, ["Fixture: warned", "Fixture: odd", "Fixture: hello"])
     XCTAssertEqual(recorder.noticeLevels, [.warning, .info, .info])
+    XCTAssertEqual(recorder.noticePlugins, ["Test", "Test", "Test"], "the manifest's name")
     catalog.shutdownAll()
   }
 

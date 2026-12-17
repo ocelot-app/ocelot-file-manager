@@ -45,6 +45,7 @@ final class Recorder: @unchecked Sendable {
   private struct Calls {
     var notices: [String] = []
     var noticeLevels: [NoticeLevel] = []
+    var noticePlugins: [String] = []
     var urls: [URL] = []
     var logs: [String] = []
     var opens: [(String, String)] = []
@@ -64,6 +65,8 @@ final class Recorder: @unchecked Sendable {
   var notices: [String] { locked { $0.notices } }
   /// The level of each notice, in the same order.
   var noticeLevels: [NoticeLevel] { locked { $0.noticeLevels } }
+  /// The plugin name each notice carried, in the same order.
+  var noticePlugins: [String] { locked { $0.noticePlugins } }
   var urls: [URL] { locked { $0.urls } }
   var logs: [String] { locked { $0.logs } }
   /// `(bundle id, folder path)` of every `openInApp`; the fake "installs" every app.
@@ -73,10 +76,11 @@ final class Recorder: @unchecked Sendable {
 
   var services: HostServices {
     HostServices(
-      notify: { [self] title, body, level in
+      notify: { [self] notice in
         locked {
-          $0.notices.append("\(title): \(body)")
-          $0.noticeLevels.append(level)
+          $0.notices.append("\(notice.title): \(notice.body)")
+          $0.noticeLevels.append(notice.level)
+          $0.noticePlugins.append(notice.plugin)
         }
       },
       openURL: { [self] url in locked { $0.urls.append(url) } },

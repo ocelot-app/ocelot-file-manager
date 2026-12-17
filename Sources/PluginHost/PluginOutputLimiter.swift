@@ -115,11 +115,13 @@ extension HostServices {
     let notify = self.notify
     let log = self.log
     return HostServices(
-      notify: { title, body, level in
+      notify: { notice in
         guard limiter.admitNotification() else { return }
+        let maxLength = PluginOutputLimiter.maxNotificationLength
         notify(
-          PluginOutputLimiter.cut(title, to: PluginOutputLimiter.maxNotificationLength),
-          PluginOutputLimiter.cut(body, to: PluginOutputLimiter.maxNotificationLength), level)
+          PluginNotice(
+            plugin: notice.plugin, title: PluginOutputLimiter.cut(notice.title, to: maxLength),
+            body: PluginOutputLimiter.cut(notice.body, to: maxLength), level: notice.level))
       },
       openURL: openURL,
       log: { id, level, message in

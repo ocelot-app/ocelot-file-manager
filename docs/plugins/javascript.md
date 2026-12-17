@@ -60,7 +60,9 @@ selected folder in that app and returns whether it could. Needs
 spawn cannot open apps themselves; this is the way.
 
 **`ocelot.notify(title, body, level)`** shows a notice above the tabs of
-the app's window. `level` is optional: `"warning"` when something did not
+the app's window, after the label "Plugin" and your plugin's `name` from
+`manifest.json`, which the app adds: the title cannot speak for the app.
+`level` is optional: `"warning"` when something did not
 go as asked, `"info"` otherwise (the default, also for any other value).
 Warnings are shown above information; notices of one level wait behind the
 oldest with a count, and Dismiss brings up the next. Title and body are

@@ -118,4 +118,29 @@ final class WindowNoticesTests: XCTestCase {
     XCTAssertEqual(NoticeLevel(pluginText: nil), .info)
     XCTAssertGreaterThan(NoticeLevel.warning, NoticeLevel.info)
   }
+
+  /// A plugin writes its title and text, never the label: whatever the
+  /// title claims, the notice opens with the app's words naming the plugin.
+  func testAPluginsNoticeOpensWithTheAppsLabelNamingThePlugin() {
+    var notices = WindowNotices()
+    let notice = PluginNotice(
+      plugin: "Weather", title: "Ocelot File Manager", body: "Your licence has expired",
+      level: .warning)
+    notices.post(notice)
+    notices.post(notice)
+    XCTAssertEqual(notices.stacks.first?.count, 1, "the same notice twice is one")
+    XCTAssertEqual(
+      notices.shownText(.warning),
+      "Plugin “Weather” \u{2068}Ocelot File Manager: Your licence has expired\u{2069}")
+  }
+
+  /// Direction overrides in the name or the text stay inside their isolates.
+  func testAPluginsNameAndTextCannotReorderTheLabel() {
+    let label = WindowNotice.pluginLabel("x\u{202E}ppa.exe")
+    XCTAssertTrue(label.hasPrefix("Plugin “\u{2068}"), label)
+    XCTAssertTrue(label.hasSuffix("\u{2069}”"), label)
+    let text = WindowNotice.pluginText(
+      PluginNotice(plugin: "P", title: "\u{202E}t", body: "b", level: .info))
+    XCTAssertEqual(text, "\u{2068}\u{202E}t: b\u{2069}")
+  }
 }

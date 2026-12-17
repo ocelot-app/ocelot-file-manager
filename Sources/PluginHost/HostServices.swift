@@ -3,7 +3,8 @@ import Foundation
 /// Side effects the host performs on a plugin's behalf. The app injects the real
 /// ones (toast on the main actor, NSWorkspace open); tests inject recorders.
 public struct HostServices: Sendable {
-  public var notify: @Sendable (_ title: String, _ body: String, _ level: NoticeLevel) -> Void
+  /// A plugin's notice, with the plugin's name filled in by the runtime.
+  public var notify: @Sendable (PluginNotice) -> Void
   public var openURL: @Sendable (URL) -> Void
   public var log: @Sendable (_ pluginID: String, _ level: String, _ message: String) -> Void
   /// Opens `folder` in the app with `bundleID` (`app.open`);
@@ -19,7 +20,7 @@ public struct HostServices: Sendable {
   public var confirmFiles: @Sendable () async -> Bool
 
   public init(
-    notify: @escaping @Sendable (String, String, NoticeLevel) -> Void,
+    notify: @escaping @Sendable (PluginNotice) -> Void,
     openURL: @escaping @Sendable (URL) -> Void,
     log: @escaping @Sendable (String, String, String) -> Void,
     openInApp: @escaping @Sendable (String, URL) -> Bool = { _, _ in false },
