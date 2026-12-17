@@ -7,7 +7,8 @@ import Foundation
 /// several extract in one pass (solid archives decompress from the start on
 /// every run); names go byte-exactly as listed, glob characters escaped.
 /// Every run is confined (`ArchiveToolSandbox`): it writes files only in the
-/// staging folder of a batch, and nowhere when listing or streaming.
+/// folder of a batch (a staging folder, or Extract All's new folder), and
+/// nowhere when listing or streaming.
 struct ProcessArchiveReader: ArchiveReader {
   static let tool = "/usr/bin/tar"
   static let listingTimeout: TimeInterval = 60
@@ -168,21 +169,46 @@ struct ProcessArchiveReader: ArchiveReader {
     _ entries: [ArchiveEntry], password: String?, destination: (ArchiveEntry) -> URL,
     progress: (Int64) -> Void
   ) throws {
-    let files = entries.filter { !$0.isDirectory }
-    guard let first = files.first else { return }
-    if files.contains(where: { !$0.isExtractable }) {
-      throw ArchiveReadError.unsupportedEntry("not a regular file")
-    }
+    let batches = try Self.batches(of: entries)
+    guard let first = batches.first?.first else { return }
     let staging = try Self.makeStaging(beside: destination(first))
     defer { try? FileManager.default.removeItem(at: staging) }
-    for start in stride(from: 0, to: files.count, by: Self.namesPerBatch) {
+    for batch in batches {
       try Task.checkCancellation()
-      let batch = Array(files[start..<min(start + Self.namesPerBatch, files.count)])
       try extractBatch(batch, into: staging)
       for entry in batch {
         try Self.place(entry, from: staging, to: destination(entry))
         progress(entry.size)
       }
+    }
+  }
+
+  /// Extract All writes straight into its new, empty folder: the tool can
+  /// overwrite nothing of the user's there, and a run cut short (even by a
+  /// crash) leaves no hidden folder beside the half-extracted items.
+  func extractAll(
+    _ entries: [ArchiveEntry], into folder: URL, password: String?,
+    progress: (Int64) -> Void
+  ) throws {
+    for batch in try Self.batches(of: entries) {
+      try Task.checkCancellation()
+      try extractBatch(batch, into: folder)
+      for entry in batch {
+        _ = try Self.checkedFile(entry, in: folder)
+        progress(entry.size)
+      }
+    }
+  }
+
+  /// The files of `entries` in runs of `namesPerBatch`; anything but a
+  /// regular file refuses the whole extraction before the tool starts.
+  private static func batches(of entries: [ArchiveEntry]) throws -> [[ArchiveEntry]] {
+    let files = entries.filter { !$0.isDirectory }
+    if files.contains(where: { !$0.isExtractable }) {
+      throw ArchiveReadError.unsupportedEntry("not a regular file")
+    }
+    return stride(from: 0, to: files.count, by: namesPerBatch).map { start in
+      Array(files[start..<min(start + namesPerBatch, files.count)])
     }
   }
 
@@ -197,19 +223,19 @@ struct ProcessArchiveReader: ArchiveReader {
 
   /// The tool writes on its own, so the free space tells how much it
   /// wrote: past the batch's listed size it stops at the startup disk's reserve.
-  private func extractBatch(_ batch: [ArchiveEntry], into staging: URL) throws {
+  private func extractBatch(_ batch: [ArchiveEntry], into folder: URL) throws {
     let names = try batch.map { try Self.escapingGlob(Self.rawName(of: $0)) }
     let command = try ArchiveToolSandbox.command(
-      Self.tool, arguments: ["-x", "-f", fileURL.path, "-C", staging.path] + names,
-      writable: staging)
+      Self.tool, arguments: ["-x", "-f", fileURL.path, "-C", folder.path] + names,
+      writable: folder)
     let declared = ArchiveEntry.totalFileSize(of: batch)
-    let freeBefore = reserve.free(staging)
+    let freeBefore = reserve.free(folder)
     var outgrew = false
     let result = try ToolRunner.run(
       command.executable, arguments: command.arguments,
       timeout: Self.extractionTimeout, stopWhenStderrContains: Self.passphrasePrompt,
       shouldStop: {
-        outgrew = reserve.stopsTool(declared: declared, freeBefore: freeBefore, at: staging)
+        outgrew = reserve.stopsTool(declared: declared, freeBefore: freeBefore, at: folder)
         return outgrew
       })
     if outgrew { throw ArchiveReadError.wouldFillStartupDisk }
@@ -226,10 +252,10 @@ struct ProcessArchiveReader: ArchiveReader {
 
   /// What `tar` left is checked like a streamed entry: a regular file (never
   /// a link; bsdtar also refuses `..`, absolute paths and writing through
-  /// links on its own), inside the staging folder, of the declared size.
-  private static func place(_ entry: ArchiveEntry, from staging: URL, to target: URL) throws {
-    let extracted = staging.appendingPathComponent(try rawName(of: entry)).standardizedFileURL
-    guard FSIdentity.path(extracted.path, isInside: staging.standardizedFileURL.path) else {
+  /// links on its own), inside the folder it wrote to, of the declared size.
+  private static func checkedFile(_ entry: ArchiveEntry, in folder: URL) throws -> URL {
+    let extracted = folder.appendingPathComponent(try rawName(of: entry)).standardizedFileURL
+    guard FSIdentity.path(extracted.path, isInside: folder.standardizedFileURL.path) else {
       throw ArchiveReadError.corrupt("entry \(entry.path) leaves its folder")
     }
     let values = try? extracted.resourceValues(forKeys: [
@@ -242,6 +268,11 @@ struct ProcessArchiveReader: ArchiveReader {
     guard written == entry.size else {
       throw ArchiveReadError.integrity("expected \(entry.size) bytes, got \(written)")
     }
+    return extracted
+  }
+
+  private static func place(_ entry: ArchiveEntry, from staging: URL, to target: URL) throws {
+    let extracted = try checkedFile(entry, in: staging)
     let fm = FileManager.default
     try fm.createDirectory(
       at: target.deletingLastPathComponent(), withIntermediateDirectories: true)

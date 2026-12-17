@@ -30,8 +30,8 @@ final class ArchiveExtractAllTests: XCTestCase {
     return ((walker?.allObjects as? [String]) ?? []).sorted()
   }
 
-  /// 7z goes through the system tool and its staging folder, zip through
-  /// Ocelot's own reader: either way only the archive's items are left.
+  /// 7z goes through the system tool, zip through Ocelot's own reader:
+  /// either way only the archive's items are left.
   func testEveryItemLandsInTheFolderAndNothingElse() throws {
     for archive in [try archive("a.7z", format: "7zip"), try archive("a.zip", format: "zip")] {
       let opened = try ArchiveIndexCache(capacity: 1).open(archive)
@@ -46,6 +46,23 @@ final class ArchiveExtractAllTests: XCTestCase {
           contentsOf: folder.appendingPathComponent("inner/deeper/b.txt"), encoding: .utf8),
         "nested")
       XCTAssertFalse(sandbox.exists(cache), "nothing staged in the temporary folder")
+    }
+  }
+
+  /// The tool writes straight into the new folder, so a run cut short at any
+  /// point, a crash included, leaves no hidden folder among the items.
+  func testTheToolWritesIntoTheFolderWithNoHiddenStaging() throws {
+    let opened = try ArchiveIndexCache(capacity: 1).open(try archive("a.7z", format: "7zip"))
+    let folder = try sandbox.dir("out")
+    var seenMidway: [[String]] = []
+    try ArchiveMaterializer(root: cache).extractAll(
+      from: opened, into: folder, password: nil,
+      progress: { done, _ in
+        if done > 0 { seenMidway.append((try? self.names(in: folder)) ?? []) }
+      })
+    XCTAssertFalse(seenMidway.isEmpty)
+    for names in seenMidway {
+      XCTAssertFalse(names.contains { $0.hasPrefix(".") }, "\(names)")
     }
   }
 

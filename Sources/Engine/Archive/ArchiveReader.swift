@@ -15,9 +15,24 @@ protocol ArchiveReader: Sendable {
   func extract(
     _ entries: [ArchiveEntry], password: String?, destination: (ArchiveEntry) -> URL,
     progress: (Int64) -> Void) throws
+  /// Every file of `entries` at its path under `folder`, which is new and
+  /// empty, so a backend whose tool writes on its own may write straight
+  /// into it: there is nothing there to overwrite.
+  func extractAll(
+    _ entries: [ArchiveEntry], into folder: URL, password: String?,
+    progress: (Int64) -> Void) throws
 }
 
 extension ArchiveReader {
+  func extractAll(
+    _ entries: [ArchiveEntry], into folder: URL, password: String?,
+    progress: (Int64) -> Void
+  ) throws {
+    try extract(
+      entries, password: password, destination: { folder.appendingPathComponent($0.path) },
+      progress: progress)
+  }
+
   func extract(
     _ entries: [ArchiveEntry], password: String?, destination: (ArchiveEntry) -> URL,
     progress: (Int64) -> Void

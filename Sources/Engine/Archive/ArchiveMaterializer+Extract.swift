@@ -25,8 +25,8 @@ extension ArchiveMaterializer {
           at: folder.appendingPathComponent(entry.path, isDirectory: true),
           withIntermediateDirectories: true)
       }
-      try opened.reader.extract(
-        files, password: password, destination: { folder.appendingPathComponent($0.path) },
+      try opened.reader.extractAll(
+        files, into: folder, password: password,
         progress: { bytes in
           done += bytes
           progress(done, total)
