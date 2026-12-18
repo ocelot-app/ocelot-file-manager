@@ -12,7 +12,7 @@ Makefile:
 
 ```bash
 make gen        # regenerate the Xcode project (after any change to project.yml or a new file)
-make build      # Debug build into ./DerivedData
+make build      # Debug build into ./DerivedData.noindex
 make build CONFIG=Release   # as distributed: Release settings, hardened runtime
 make run        # quit a running instance, rebuild, open the app
 make test       # unit tests, no GUI (parallel processes; the timing-sensitive classes after them)

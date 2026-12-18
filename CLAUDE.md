@@ -158,7 +158,7 @@ invocations.
 
 ```bash
 make gen     # xcodegen generate  (run after ANY change to project.yml or adding files)
-make build   # xcodebuild build (Debug) into ./DerivedData
+make build   # xcodebuild build (Debug) into ./DerivedData.noindex
 make build CONFIG=Release   # hardened runtime, as distributed
 make test    # xcodebuild test — EngineTests (target OcelotTests), PluginHostTests,
              # FeaturesTests; parallel processes, then TIMING_TESTS one at a time;
@@ -491,7 +491,7 @@ limit.
 
 | Zone | Examples | Notes |
 |---|---|---|
-| The repository checkout | the clone's folder, incl. `DerivedData/` and the generated `.xcodeproj` | |
+| The repository checkout | the clone's folder, incl. `DerivedData.noindex/` and the generated `.xcodeproj` | |
 | Per-user temp | `$TMPDIR/**` (`/var/folders/.../T/`) | tests create `UUID` dirs here and delete them |
 | Perf fixtures | `/tmp/ocelot*` | nothing else under `/tmp` |
 | Build caches | `~/Library/Developer/Xcode/**`, `~/Library/Caches/com.apple.dt.Xcode/**` | written implicitly by `xcodebuild`; may be cleared when asked |
@@ -532,7 +532,7 @@ not from tests, not from the app run under the agent's control.
   `Ocelot`: that is another, unrelated app) or by its DerivedData path.
   Never `killall`/`pkill` Finder, Dock, WindowServer, loginwindow, Xcode,
   Terminal, or any pattern (`pkill -f .`).
-- Run the app only via `make run` (ad-hoc build in `DerivedData`) or the
+- Run the app only via `make run` (ad-hoc build in `DerivedData.noindex`) or the
   documented DEBUG launch flags. Do not script the GUI, do not point the
   app or the Engine at real user folders for experiments — use `$TMPDIR`
   or `/tmp/ocelot*` fixtures.

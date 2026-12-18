@@ -106,7 +106,7 @@ generated from `project.yml` and not checked in.
 
 ```bash
 make gen      # generate Ocelot.xcodeproj
-make build    # Debug build into ./DerivedData
+make build    # Debug build into ./DerivedData.noindex
 make test     # unit tests, no GUI
 make run      # rebuild and relaunch the app
 make check    # lint + gen + build + test

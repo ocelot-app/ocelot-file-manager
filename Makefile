@@ -32,7 +32,7 @@ export OCELOT_APP_ICON := Resources/AppIcon.icon
 # release's notes for the update window from its section.
 export OCELOT_CHANGELOG ?= CHANGELOG.md
 
-DD := DerivedData
+DD := DerivedData.noindex
 # The bundle shows as "Ocelot File Manager"; the process is "OcelotFM" (another
 # app from the Mac App Store is called "Ocelot").
 APP = $(DD)/Build/Products/$(CONFIG)/Ocelot File Manager.app
@@ -121,7 +121,7 @@ strings-check:
 	xcrun swift scripts/check-strings.swift $(if $(filter 1,$(STRICT)),--strict) \
 	  $(addprefix --controls ,$(MODULE_CONTROLS)) "$(OBJECTS)" $(CATALOGS)
 clean:
-	rm -rf DerivedData Ocelot.xcodeproj
+	rm -rf DerivedData.noindex Ocelot.xcodeproj
 
 # The module's sources, its string table and rules of its own.
 -include $(PRO_DIR)/module.mk
