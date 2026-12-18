@@ -135,16 +135,23 @@ private struct FlagsSection: View {
   var body: some View {
     Text("Flags").font(.subheadline.bold())
     PermissionsReadOnlyReason(pane: pane, canChange: summary.canChange)
-    HStack(spacing: 12) {
-      flag(.hidden, "Hidden")
-      flag(.locked, "Locked")
-      MixedStateCheckbox(
-        title: String(localized: "Hide extension"), state: summary.hidesExtension,
-        isEnabled: isEditable,
-        isPending: editor.draft.isHideExtensionPending(in: editor.permissions)
-      ) { on in
-        editor.draft.setHidesExtension(on)
-      }
+    // One row while it fits, else one per line: checkboxes never shrink, and
+    // a row wider than the panel spills over the file area beside it.
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) { checkboxes }
+      VStack(alignment: .leading, spacing: 6) { checkboxes }
+    }
+  }
+
+  @ViewBuilder private var checkboxes: some View {
+    flag(.hidden, "Hidden")
+    flag(.locked, "Locked")
+    MixedStateCheckbox(
+      title: String(localized: "Hide extension"), state: summary.hidesExtension,
+      isEnabled: isEditable,
+      isPending: editor.draft.isHideExtensionPending(in: editor.permissions)
+    ) { on in
+      editor.draft.setHidesExtension(on)
     }
   }
 

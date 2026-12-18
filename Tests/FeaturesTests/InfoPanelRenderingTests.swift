@@ -21,15 +21,20 @@ final class InfoPanelRenderingTests: XCTestCase {
     harness.tearDown()
   }
 
-  /// Hosts the panel far outside every screen; returns the hosting view.
-  private func host(_ pane: PaneModel) -> NSView {
+  /// Hosts the panel far outside every screen, held to `width` as the window
+  /// holds it; returns the hosting view.
+  private func host(_ pane: PaneModel, width: CGFloat = 320) -> NSView {
     let registry = CommandRegistry()
     registry.registerBuiltins(undo: harness.undo, windowOpener: WindowOpener())
     let extensions = ProExtensions()  // no module
     let root = InfoPanelView(pane: pane).environment(registry).environment(extensions)
       .defaultAppStorage(harness.settings)
+      .frame(width: width)
     let hosting = NSHostingView(rootView: root)
-    window = hostOffScreen(hosting, size: NSSize(width: 320, height: 1_400))
+    // Otherwise the window widens to the content, and a row too wide for the
+    // panel never shows as one.
+    hosting.sizingOptions = []
+    window = hostOffScreen(hosting, size: NSSize(width: width, height: 1_400))
     return hosting
   }
 
@@ -53,6 +58,30 @@ final class InfoPanelRenderingTests: XCTestCase {
     }
     for child in view.subviews { found += privilegeMenus(in: child) }
     return found
+  }
+
+  /// Every AppKit control in the panel (checkboxes, menus, buttons), with its frame in `root`.
+  private func controls(in view: NSView, root: NSView) -> [(control: NSControl, frame: NSRect)] {
+    var found: [(control: NSControl, frame: NSRect)] = []
+    if let control = view as? NSControl, !view.isHidden, view.frame.width > 0 {
+      found.append((control, view.convert(view.bounds, to: root)))
+    }
+    for child in view.subviews { found += controls(in: child, root: root) }
+    return found
+  }
+
+  /// Fails for each control that sticks out of the panel's sides.
+  private func assertControlsFitTheWidth(
+    _ hosting: NSView, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let found = controls(in: hosting, root: hosting)
+    XCTAssertFalse(found.isEmpty, file: file, line: line)
+    for (control, frame) in found {
+      XCTAssertTrue(
+        frame.minX >= 0 && frame.maxX <= hosting.bounds.width,
+        "\(type(of: control)) “\((control as? NSButton)?.title ?? "")” at \(frame) leaves the panel",
+        file: file, line: line)
+    }
   }
 
   /// Waits for the flags (they come with the loaded permissions), then a moment more for the table.
@@ -87,6 +116,24 @@ final class InfoPanelRenderingTests: XCTestCase {
     pane.selection = [a.path, b.path]
     await settle(hosting)
     XCTAssertEqual(privilegeMenus(in: hosting).count, 3, "several items: one set of rows for all")
+  }
+
+  func testAFileFitsTheNarrowestPanel() async throws {
+    let file = try harness.file("a.txt")
+    let pane = await harness.pane()
+    pane.selection = [file.path]
+    let hosting = host(pane, width: InfoPanelView.widthRange.lowerBound)
+    await settle(hosting)
+    assertControlsFitTheWidth(hosting)
+  }
+
+  func testAFolderFitsTheNarrowestPanel() async throws {
+    let folder = try harness.dir("docs")
+    let pane = await harness.pane()
+    pane.selection = [folder.path]
+    let hosting = host(pane, width: InfoPanelView.widthRange.lowerBound)
+    await settle(hosting)
+    assertControlsFitTheWidth(hosting)
   }
 
   func testTheTableIsCollapsedUntilOpened() async throws {

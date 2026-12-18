@@ -6,6 +6,10 @@ struct InfoPanelView: View {
   @Bindable var pane: PaneModel
   var close: () -> Void = {}
 
+  /// How far the user can drag the panel. Every row must fit the narrowest,
+  /// in every language, or the content spills over the file area beside it.
+  static let widthRange = 240.0...480.0
+
   var body: some View {
     VStack(spacing: 0) {
       InfoPanelHeader(close: close)
@@ -206,15 +210,21 @@ private struct SingleItemInfo: View {
   /// Change Icon… / Remove Custom Icon (folders), rendered from the registry.
   @ViewBuilder private var iconButtons: some View {
     if pane.canChangeIcon(of: item) {
-      HStack(spacing: 6) {
-        iconButton(.changeIcon)
-        if hasCustomIcon { iconButton(.removeCustomIcon) }
+      // Side by side while they fit the panel, else one above the other.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 6) { iconButtonList }
+        VStack(spacing: 6) { iconButtonList }
       }
       .controlSize(.small)
       .task(id: "\(item.id)#\(pane.iconRevision)") {
         hasCustomIcon = await PaneModel.hasCustomIcon(item)
       }
     }
+  }
+
+  @ViewBuilder private var iconButtonList: some View {
+    iconButton(.changeIcon)
+    if hasCustomIcon { iconButton(.removeCustomIcon) }
   }
 
   private func iconButton(_ id: CommandID) -> some View {

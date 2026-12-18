@@ -15,7 +15,6 @@ struct ContentView: View {
     static let sidebarMaxWidth: CGFloat = 400
     static let fileAreaMinWidth: CGFloat = 320
     static let inspectorDefaultWidth = 290.0
-    static let inspectorWidthRange = 240.0...480.0
     static let windowMinWidth: CGFloat = 900
     static let windowMinHeight: CGFloat = 560
   }
@@ -40,7 +39,7 @@ struct ContentView: View {
             .frame(minWidth: Layout.fileAreaMinWidth, maxWidth: .infinity, maxHeight: .infinity)
           if window.inspectorPresented {
             // Hairline + invisible drag handle (HSplitView drew a thick dark divider).
-            ResizeHandle(width: $inspectorWidth, range: Layout.inspectorWidthRange)
+            ResizeHandle(width: $inspectorWidth, range: InfoPanelView.widthRange)
             InfoPanelView(pane: model, close: { window.inspectorPresented = false })
               .id(model.id)
               .frame(width: inspectorWidth)
