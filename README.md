@@ -18,6 +18,11 @@ Status: public beta. Download the signed and notarized disk image from
 [getocelot.app](https://getocelot.app/#downloads), or build it yourself
 (below).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/navigate-move-dark.gif">
+  <img src="docs/assets/navigate-move-light.gif" width="880" alt="Folders expand in the sidebar tree and ⌘T opens a tab; files are cut with ⌘X, pasted into another folder with ⌘V and moved back with ⌘Z; a pasted file whose name is taken is shown next to the existing one, and Keep Both names the copy 'Opening poster 2.pdf'">
+</picture>
+
 ## What it does
 
 **Browsing.** One sidebar tree: Favorites (your bookmarks), Home, the
@@ -47,16 +52,31 @@ and by contents through Spotlight, with kind, date, size and tag filters;
 results stream in, grouped by folder or by match, and open in their
 folders.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/search-dark.gif">
+  <img src="docs/assets/search-light.gif" width="880" alt="⌘F searches by name, a filter narrows the results to documents, and a search that includes archives lists the matches grouped by folder">
+</picture>
+
 **Archives.** zip, jar, tar (gz, bz2, xz), 7z, rar, cpio, xar and iso open
 as read-only folders: browse, Quick Look, copy out, drag out, search
 inside; Extract to Here and Extract All… with progress and Undo;
 password-protected zips. Compress makes zip archives.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/views-archives-dark.gif">
+  <img src="docs/assets/views-archives-light.gif" width="880" alt="A folder is shown as a list with folder sizes, as icons with Properties open, and as a photo gallery; then a zip archive opens like a folder and files copied out of it are pasted into Downloads">
+</picture>
 
 **Network.** Nearby computers and their shares in the sidebar; Connect to
 Server (⌘K) mounts SMB, AFP, NFS and WebDAV shares. Slow or vanished
 servers never freeze the window. Built-in WebDAV and S3 clients keep saved
 servers in the sidebar and passwords in the Keychain.
 Share Screen opens the system's Screen Sharing for a Mac in the list.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/network-dark.gif">
+  <img src="docs/assets/network-light.gif" width="880" alt="Nearby computers and saved servers appear in the sidebar; signing in to another Mac shows its shared folders, Share Screen asks it to show its screen, and AirDrop takes the files dropped on it">
+</picture>
 
 **Other apps.** "Open in Ocelot" and "Reveal in Ocelot" in the Services
 menu, an `ocelot` command for Terminal, and an optional role as the
