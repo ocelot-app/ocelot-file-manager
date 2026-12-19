@@ -28,18 +28,18 @@ final class DerivedValueTests: XCTestCase {
     let source = Source()
     source.count = 1
     let positive = DerivedValue(source) { $0.count > 0 }
-    var told = false
+    let told = Flag(false)
     withObservationTracking {
       _ = positive.value
     } onChange: {
-      told = true
+      told.value = true
     }
     source.count = 2
     // Proves that nothing happens: the value is re-read on the next turns.
     try await Task.sleep(for: .milliseconds(100))
-    XCTAssertFalse(told, "still positive")
+    XCTAssertFalse(told.value, "still positive")
     source.count = 0
-    let changed = await waitUntil { told }
+    let changed = await waitUntil { told.value }
     XCTAssertTrue(changed)
     XCTAssertFalse(positive.value)
   }
