@@ -2,6 +2,17 @@
 
 User-visible changes, newest first.
 
+## 0.2.1 — 2026-12-19
+
+- The context menu starts with what you use most: Open in New Tab, Open
+  and Quick Look. Compress, Extract and Make Alias have a group of their
+  own. Hold ⌥ for Open in New Window.
+- Switching tabs is quicker.
+- The Properties panel no longer spills over the file list when it is
+  narrow or in languages with longer words.
+- Smaller changes: Go ▸ Enclosing Folder is now called Up, and Russian
+  and Swedish name the Applications and Downloads folders as macOS does.
+
 ## 0.2.0 — 2026-12-18
 
 - Ocelot updates itself. Once a day, and from Ocelot ▸ Check for
