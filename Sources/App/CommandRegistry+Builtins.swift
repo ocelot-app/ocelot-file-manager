@@ -229,7 +229,7 @@ extension CommandRegistry {
         pane.goForward()
       })
     register(
-      Self.menuBar(.goUp, "Enclosing Folder"), enabled: { $0.canGoUp },
+      Self.menuBar(.goUp, "Up"), enabled: { $0.canGoUp },
       execute: { _, pane in
         pane.goUp()
       })

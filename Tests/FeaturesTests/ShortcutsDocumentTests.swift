@@ -20,7 +20,7 @@ final class ShortcutsDocumentTests: XCTestCase {
   func testTitlesAndKeysAreTheMenusOwn() {
     let page = ShortcutsDocument.markdown(registry: registry())
     XCTAssertTrue(page.hasPrefix("# Keyboard shortcuts\n"))
-    XCTAssertTrue(page.contains("| Enclosing Folder | ⌘↑ |"))
+    XCTAssertTrue(page.contains("| Up | ⌘↑ |"))
     XCTAssertTrue(page.contains("| Delete Permanently… | ⇧⌘⌫ |"))
     XCTAssertTrue(page.contains("| Show Hidden Files | ⌃⌘H |"))
   }

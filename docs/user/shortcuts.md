@@ -10,7 +10,7 @@ change the table (`Sources/App/BuiltinShortcuts.swift`) or the generator
 |---|---|
 | Back | ⌘[ |
 | Forward | ⌘] |
-| Enclosing Folder | ⌘↑ |
+| Up | ⌘↑ |
 | Go to Folder… | ⌘L |
 | Connect to Server… | ⌘K |
 | Eject | ⌘E |
