@@ -1,9 +1,26 @@
+<div align="center">
+
 # Ocelot File Manager
 
+**A file manager for the Mac with a folder tree, real Cut and Paste, and tabs.**
+
+[![Version](https://img.shields.io/github/v/tag/ocelot-app/ocelot-file-manager?label=beta)](https://getocelot.app/#downloads)
+![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-000000)
+[![Notarized](https://img.shields.io/badge/notarized-yes-34c759)](https://getocelot.app/#downloads)
+[![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+
+[**Download**](https://getocelot.app/#downloads) ·
+[User guide](docs/user/README.md) ·
+[Shortcuts](#keyboard-shortcuts) ·
+[Build from source](#building)
+
+</div>
+
 A file manager for macOS with a folder tree in the sidebar, tabs, Cut and
-Paste for files, advanced search, archives that open as folders, built-in
-WebDAV and S3 clients, and plugins that add features of their own. Written
-in Swift (SwiftUI and AppKit), Apple frameworks only. macOS 14.4 or later.
+Paste for files, folder sizes right in the list, advanced search, archives
+that open as folders, built-in WebDAV and S3 clients, and plugins that add
+features of their own. Written in Swift (SwiftUI and AppKit), Apple
+frameworks only. macOS 14.4 or later.
 
 The name is a backronym: **O**celot **C**an **E**xplore **L**ocal &
 **O**nline **T**rees.
@@ -22,13 +39,16 @@ Status: public beta. Download the signed and notarized disk image from
 ### Browsing
 
 - **One tree** in the sidebar: Favorites, Home, disks, cloud folders,
-  AirDrop, Network, Tags and the Trash.
+  AirDrop, Network, Tags and the Bin.
 - **Favorites** are your bookmarks: drop any folder on them, remove any
   you don't need, or import the ones you have in Finder.
 - **Tabs** you can drag, and a path bar you can click or type into.
 - **Each folder keeps its own view**: a list, icons or a gallery, with its
   own sorting and columns.
-- **Folder sizes** right in the list, measured in the background.
+- **Folder sizes** right in the list: every folder on screen is measured
+  automatically in the background, so you see what takes up the space and
+  can sort by it. Sizes are kept between launches and measured again when
+  something inside changes.
 - **Your tabs come back** at launch, and a missing disk or server never
   holds the window up.
 
@@ -38,7 +58,7 @@ Status: public beta. Download the signed and notarized disk image from
   apps.
 - **Rename** with F2, or several files at once with Batch Rename.
 - **Progress and Cancel** for every operation, and **Undo** for all but
-  Delete Permanently and changes on a server.
+  Delete Permanently and deletes, uploads and copies on a server.
 - **New Document**: text, Markdown, rich text, .docx, .xlsx, .pptx or your
   own templates.
 - **Properties**: sizes, dates, flags and permissions.
@@ -70,7 +90,7 @@ Status: public beta. Download the signed and notarized disk image from
 ### Network
 
 - **Computers on your local network** and their shares in the sidebar.
-- **Connect to Server** (⌘K) for SMB, AFP, NFS and WebDAV shares.
+- **Connect to Server** (⌘K) for SMB, AFP, NFS, FTP and WebDAV shares.
 - **Built-in WebDAV and S3 clients**, with passwords in the Keychain.
 - **Share Screen** and **AirDrop** right in the sidebar.
 - **A slow server** never freezes the window.
@@ -97,7 +117,47 @@ Status: public beta. Download the signed and notarized disk image from
 - **Permissions are off by default** and shown before you enable a plugin.
 - **Sandboxed**: a plugin writes only to its own folders and goes online
   only with your permission. It can read your files, but not passwords,
-  mail, messages or browser data.
+  mail, messages or the profiles of the common browsers.
+
+### Languages
+
+- **34 languages**, following the language of macOS: Arabic, Catalan,
+  Chinese (Simplified and Traditional), Croatian, Czech, Danish, Dutch,
+  English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian,
+  Indonesian, Italian, Japanese, Korean, Malay, Norwegian, Polish,
+  Portuguese, Romanian, Russian, Slovak, Spanish (Spain and Latin America),
+  Swedish, Thai, Turkish, Ukrainian and Vietnamese.
+
+## Known limitations
+
+- **It is a beta.** Keep a current backup of anything you cannot afford to
+  lose.
+- **Some steps cannot be undone**: Delete Permanently, a deletion on a disk
+  without a Trash, and deletes, uploads and copies on a server.
+- **Archives are read-only**, and Compress makes only zip.
+- **A copy cannot be paused** yet, only cancelled.
+- **Search by contents** works only on volumes Spotlight indexes.
+- **Folder sizes** are measured on local disks only, and need Full Disk
+  Access or the switch in Settings ▸ General.
+- **macOS asks once** for access to Desktop, Documents and Downloads the
+  first time Ocelot opens them.
+
+## Keyboard shortcuts
+
+| You want to… | Press |
+|---|---|
+| Open the selected item | <kbd>Return</kbd> |
+| Rename | <kbd>F2</kbd> |
+| Move files | <kbd>⌘</kbd> <kbd>X</kbd>, then <kbd>⌘</kbd> <kbd>V</kbd> |
+| Take the last step back | <kbd>⌘</kbd> <kbd>Z</kbd> |
+| Go back | <kbd>⌫</kbd> with nothing selected, or <kbd>⌘</kbd> <kbd>[</kbd> |
+| Go up a level | <kbd>⌘</kbd> <kbd>↑</kbd> |
+| Type a path | <kbd>⌘</kbd> <kbd>L</kbd> |
+| Open a new tab | <kbd>⌘</kbd> <kbd>T</kbd> |
+| Show hidden files | <kbd>⌃</kbd> <kbd>⌘</kbd> <kbd>H</kbd> |
+| Connect to a server | <kbd>⌘</kbd> <kbd>K</kbd> |
+
+Every shortcut: [docs/user/shortcuts.md](docs/user/shortcuts.md).
 
 ## Documentation
 
@@ -118,10 +178,8 @@ Each major version receives security fixes for at least two years after
 its release, free of charge, whether you bought it or built it from
 source ([SECURITY.md](SECURITY.md)).
 
-Keep a current backup of anything you cannot afford to lose. Most
-operations can be undone, but Delete Permanently, emptying the Trash and
-changes on a server cannot, and the app comes without warranty (see
-[License](#license)).
+The app comes without warranty (see [License](#license)); what cannot be
+undone is listed under [Known limitations](#known-limitations).
 
 ## Building
 
