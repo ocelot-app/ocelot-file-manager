@@ -3,11 +3,12 @@ import SwiftUI
 // The toolbar's controls. A customizable toolbar builds each item once and
 // keeps the values it was built with: a control given a pane would watch that
 // pane for good, while a tab switch or a restored session makes another pane
-// active. So every item's root view holds the window, looks up the active
-// pane in its own body, and Observation re-renders it when that pane, its
-// selection or its view changes. Views built inside those bodies (menu items,
-// Sort By) may take the pane: they are rebuilt with their parent. Every
-// control routes through CommandRegistry (dogfooding rule).
+// active. So every item holds the window and reads what it shows through
+// `window.derived`, computed from the active pane: Observation re-renders the
+// item only when that look changes, since each re-render costs AppKit a
+// rebuild of the item and a tab switch would otherwise rebuild them all.
+// Actions look up the active pane when they run. Every control routes
+// through CommandRegistry (dogfooding rule).
 
 /// Hover tooltip = command title plus its menu shortcut ("Back (⌘[)"), both
 /// from the same tables the menu bar uses.
@@ -18,24 +19,46 @@ func toolbarTooltip(_ id: CommandID, registry: CommandRegistry, pane: PaneModel)
   return String(localized: "\(title) (\(shortcut.display))")
 }
 
+/// What a command shows in the toolbar and its menus.
+struct ToolbarCommandLook: Equatable {
+  var title: String
+  var symbol: String
+  var enabled: Bool
+  var tooltip: String
+
+  /// The short title by default: the label sits in the toolbar ("Undo"); the
+  /// tooltip names what it does now ("Undo Move"). `followsPane`: the label
+  /// is the pane's title ("Unlock").
+  @MainActor
+  init(
+    _ id: CommandID, registry: CommandRegistry, pane: PaneModel, symbol: String = "",
+    followsPane: Bool = false
+  ) {
+    title = registry.title(for: id, pane: followsPane ? pane : nil)
+    self.symbol = symbol
+    enabled = registry.isEnabled(id, pane: pane)
+    tooltip = toolbarTooltip(id, registry: registry, pane: pane)
+  }
+}
+
 /// One registry command; greys out exactly as its menu item does. The symbol
 /// may follow the window's state (Properties fills while its panel is open).
 struct ToolbarCommandButton: View {
   let window: WindowState
   let registry: CommandRegistry
   let id: CommandID
-  /// The label is the pane's title ("Unlock"), not the short one.
   let followsPane: Bool
-  let symbol: (WindowState) -> String
+  let symbol: @MainActor (WindowState) -> String
   @Environment(\.layoutDirection) private var layoutDirection
 
   init(window: WindowState, registry: CommandRegistry, id: CommandID, symbol: String) {
     self.init(window: window, registry: registry, id: id) { _ in symbol }
   }
 
+  /// `followsPane`: the label is the pane's title ("Unlock"), not the short one.
   init(
     window: WindowState, registry: CommandRegistry, id: CommandID, followsPane: Bool = false,
-    symbol: @escaping (WindowState) -> String
+    symbol: @escaping @MainActor (WindowState) -> String
   ) {
     self.window = window
     self.registry = registry
@@ -50,22 +73,22 @@ struct ToolbarCommandButton: View {
   #endif
 
   var body: some View {
-    let model = window.activePane
-    let enabled = registry.isEnabled(id, pane: model)
+    let look = window.derived("toolbar.command.\(id.rawValue)") {
+      [registry, id, followsPane, symbol] window in
+      ToolbarCommandLook(
+        id, registry: registry, pane: window.activePane, symbol: symbol(window),
+        followsPane: followsPane)
+    }
     #if DEBUG
-      let _ = Self.onRender?(id, enabled)
+      let _ = Self.onRender?(id, look.enabled)
     #endif
     Button {
-      registry.perform(id, pane: model)
+      registry.perform(id, pane: window.activePane)
     } label: {
-      // The short title by default: the label sits in the toolbar ("Undo");
-      // the tooltip names what it does now ("Undo Move").
-      Label(
-        registry.title(for: id, pane: followsPane ? model : nil),
-        systemImage: DirectionalSymbol.name(symbol(window), in: layoutDirection))
+      Label(look.title, systemImage: DirectionalSymbol.name(look.symbol, in: layoutDirection))
     }
-    .disabled(!enabled)
-    .help(toolbarTooltip(id, registry: registry, pane: model))
+    .disabled(!look.enabled)
+    .help(look.tooltip)
   }
 }
 
@@ -73,23 +96,20 @@ struct ToolbarCommandButton: View {
 enum ToolbarViewChoice: Hashable {
   case icons, list, gallery
 
-  @MainActor
-  static func binding(_ model: PaneModel, _ registry: CommandRegistry) -> Binding<Self> {
-    Binding(
-      get: {
-        switch model.viewMode {
-        case .gridSmall, .gridMedium, .gridLarge: return .icons
-        case .list: return .list
-        case .gallery: return .gallery
-        }
-      },
-      set: { choice in
-        switch choice {
-        case .icons: registry.perform(.viewGridMedium, pane: model)
-        case .list: registry.perform(.viewList, pane: model)
-        case .gallery: registry.perform(.viewGallery, pane: model)
-        }
-      })
+  init(_ mode: ViewMode) {
+    switch mode {
+    case .gridSmall, .gridMedium, .gridLarge: self = .icons
+    case .list: self = .list
+    case .gallery: self = .gallery
+    }
+  }
+
+  var command: CommandID {
+    switch self {
+    case .icons: return .viewGridMedium
+    case .list: return .viewList
+    case .gallery: return .viewGallery
+    }
   }
 
   var symbol: String {
@@ -99,6 +119,30 @@ enum ToolbarViewChoice: Hashable {
     case .gallery: return "photo.on.rectangle"
     }
   }
+
+  /// Shows `current`; picking a choice runs its command on the active pane.
+  @MainActor
+  static func binding(_ current: Self, window: WindowState, registry: CommandRegistry)
+    -> Binding<Self>
+  {
+    Binding(
+      get: { current },
+      set: { choice in registry.perform(choice.command, pane: window.activePane) })
+  }
+}
+
+/// What View ▾ and Sort ▾ show of the active pane.
+struct ToolbarViewLook: Equatable {
+  var choice: ToolbarViewChoice
+  var sort: SortSpec
+  var includeHidden: Bool
+
+  @MainActor
+  init(_ pane: PaneModel) {
+    choice = ToolbarViewChoice(pane.viewMode)
+    sort = pane.sortSpec
+    includeHidden = pane.includeHidden
+  }
 }
 
 /// View ▾: view modes, Sort By ▸ and hidden files in one menu.
@@ -107,27 +151,30 @@ struct ToolbarViewMenu: View {
   let registry: CommandRegistry
 
   var body: some View {
-    let model = window.activePane
-    let choice = ToolbarViewChoice.binding(model, registry)
+    let look = window.derived("toolbar.viewMenu") { ToolbarViewLook($0.activePane) }
+    let perform = { [window, registry] (id: CommandID) in
+      registry.perform(id, pane: window.activePane)
+    }
     Menu {
-      Picker("View", selection: choice) {
+      Picker(
+        "View",
+        selection: ToolbarViewChoice.binding(look.choice, window: window, registry: registry)
+      ) {
         Text(registry.title(for: .viewGridMedium)).tag(ToolbarViewChoice.icons)
         Text(registry.title(for: .viewList)).tag(ToolbarViewChoice.list)
         Text(registry.title(for: .viewGallery)).tag(ToolbarViewChoice.gallery)
       }
       .pickerStyle(.inline)
       Divider()
-      Menu("Sort By") { ToolbarSortItems(model: model, registry: registry) }
+      Menu("Sort By") { ToolbarSortItems(spec: look.sort, registry: registry, perform: perform) }
       Divider()
       Toggle(
-        isOn: Binding(
-          get: { model.includeHidden },
-          set: { _ in registry.perform(.toggleHidden, pane: model) })
+        isOn: Binding(get: { look.includeHidden }, set: { _ in perform(.toggleHidden) })
       ) {
         Text(registry.title(for: .toggleHidden))
       }
     } label: {
-      Label("View", systemImage: choice.wrappedValue.symbol)
+      Label("View", systemImage: look.choice.symbol)
     }
     .help("View and sorting")
   }
@@ -140,15 +187,30 @@ struct ToolbarViewSwitcher: View {
   let window: WindowState
   let registry: CommandRegistry
 
+  private struct Look: Equatable {
+    var choice: ToolbarViewChoice
+    var tooltips: [ToolbarViewChoice: String]
+  }
+
+  private static let choices: [ToolbarViewChoice] = [.icons, .list, .gallery]
+
   var body: some View {
-    let model = window.activePane
-    Picker("View", selection: ToolbarViewChoice.binding(model, registry)) {
-      Image(systemName: ToolbarViewChoice.icons.symbol).tag(ToolbarViewChoice.icons)
-        .help(toolbarTooltip(.viewGridMedium, registry: registry, pane: model))
-      Image(systemName: ToolbarViewChoice.list.symbol).tag(ToolbarViewChoice.list)
-        .help(toolbarTooltip(.viewList, registry: registry, pane: model))
-      Image(systemName: ToolbarViewChoice.gallery.symbol).tag(ToolbarViewChoice.gallery)
-        .help(toolbarTooltip(.viewGallery, registry: registry, pane: model))
+    let look = window.derived("toolbar.viewSwitcher") { [registry] window in
+      let pane = window.activePane
+      return Look(
+        choice: ToolbarViewChoice(pane.viewMode),
+        tooltips: Dictionary(
+          uniqueKeysWithValues: Self.choices.map { choice in
+            (choice, toolbarTooltip(choice.command, registry: registry, pane: pane))
+          }))
+    }
+    Picker(
+      "View", selection: ToolbarViewChoice.binding(look.choice, window: window, registry: registry)
+    ) {
+      ForEach(Self.choices, id: \.self) { choice in
+        Image(systemName: choice.symbol).tag(choice)
+          .help(look.tooltips[choice] ?? "")
+      }
     }
     .pickerStyle(.segmented)
     .help("View")
@@ -162,24 +224,38 @@ struct ToolbarChoiceSwitcher: View {
   let registry: CommandRegistry
   let offer: ToolbarChoiceOffer
 
+  private struct Look: Equatable {
+    var checked: CommandID?
+    var enabled: Bool
+    var tooltips: [CommandID: String]
+  }
+
   var body: some View {
-    let model = window.activePane
+    let look = window.derived("toolbar.choice.\(offer.id)") { [registry, offer] window in
+      let pane = window.activePane
+      return Look(
+        checked: offer.choices.first { registry.isChecked($0.id, pane: pane) == true }?.id,
+        enabled: offer.choices.contains { registry.isEnabled($0.id, pane: pane) },
+        tooltips: Dictionary(
+          offer.choices.map { ($0.id, toolbarTooltip($0.id, registry: registry, pane: pane)) },
+          uniquingKeysWith: { first, _ in first }))
+    }
     let selection = Binding<CommandID?>(
-      get: { offer.choices.first { registry.isChecked($0.id, pane: model) == true }?.id },
-      set: { picked in
-        guard let picked, registry.isChecked(picked, pane: model) != true else { return }
-        registry.perform(picked, pane: model)
+      get: { look.checked },
+      set: { [window, registry] picked in
+        guard let picked, picked != look.checked else { return }
+        registry.perform(picked, pane: window.activePane)
       })
     Picker(selection: selection) {
       ForEach(offer.choices) { choice in
         Image(systemName: choice.symbol).tag(Optional(choice.id))
-          .help(toolbarTooltip(choice.id, registry: registry, pane: model))
+          .help(look.tooltips[choice.id] ?? "")
       }
     } label: {
       Text(offer.title)
     }
     .pickerStyle(.segmented)
-    .disabled(!offer.choices.contains { registry.isEnabled($0.id, pane: model) })
+    .disabled(!look.enabled)
   }
 }
 
@@ -189,9 +265,11 @@ struct ToolbarSortMenu: View {
   let registry: CommandRegistry
 
   var body: some View {
-    let model = window.activePane
+    let spec = window.derived("toolbar.sort") { $0.activePane.sortSpec }
     Menu {
-      ToolbarSortItems(model: model, registry: registry)
+      ToolbarSortItems(spec: spec, registry: registry) { [window, registry] id in
+        registry.perform(id, pane: window.activePane)
+      }
     } label: {
       Label("Sort", systemImage: "arrow.up.arrow.down")
     }
@@ -201,19 +279,20 @@ struct ToolbarSortMenu: View {
 
 /// Sort By choices, shared by View ▾ and Sort ▾.
 struct ToolbarSortItems: View {
-  let model: PaneModel
+  let spec: SortSpec
   let registry: CommandRegistry
+  let perform: (CommandID) -> Void
 
   private var field: Binding<SortField> {
     Binding(
-      get: { model.sortSpec.field },
+      get: { spec.field },
       set: { field in
-        guard field != model.sortSpec.field else { return }
+        guard field != spec.field else { return }
         switch field {
-        case .name: registry.perform(.sortByName, pane: model)
-        case .size: registry.perform(.sortBySize, pane: model)
-        case .dateModified: registry.perform(.sortByDate, pane: model)
-        case .kind: registry.perform(.sortByKind, pane: model)
+        case .name: perform(.sortByName)
+        case .size: perform(.sortBySize)
+        case .dateModified: perform(.sortByDate)
+        case .kind: perform(.sortByKind)
         case .tags, .dateCreated, .dateAdded, .dateAccessed, .owner:
           break  // not offered here: only these columns' headers sort by them
         }
@@ -230,16 +309,12 @@ struct ToolbarSortItems: View {
     .pickerStyle(.inline)
     Divider()
     Toggle(
-      isOn: Binding(
-        get: { !model.sortSpec.ascending },
-        set: { _ in registry.perform(.sortReverse, pane: model) })
+      isOn: Binding(get: { !spec.ascending }, set: { _ in perform(.sortReverse) })
     ) {
       Text(registry.title(for: .sortReverse))
     }
     Toggle(
-      isOn: Binding(
-        get: { model.sortSpec.dirsFirst },
-        set: { _ in registry.perform(.sortFoldersFirst, pane: model) })
+      isOn: Binding(get: { spec.dirsFirst }, set: { _ in perform(.sortFoldersFirst) })
     ) {
       Text(registry.title(for: .sortFoldersFirst))
     }
@@ -252,19 +327,33 @@ struct ToolbarNewMenu: View {
   let registry: CommandRegistry
 
   var body: some View {
-    let model = window.activePane
+    let look = window.derived("toolbar.newMenu") { [registry] window in
+      ToolbarCommandLook(.newFolder, registry: registry, pane: window.activePane)
+    }
     Menu {
-      ToolbarMenuItem(model: model, registry: registry, id: .newFolder)
-      Divider()
-      NewDocumentItems(menu: NewDocumentMenu(registry: registry, pane: model))
+      ToolbarNewMenuItems(window: window, registry: registry)
     } label: {
       // Not New Folder's symbol: the palette offers both.
       Label("New", systemImage: "doc.badge.plus")
     } primaryAction: {
-      registry.perform(.newFolder, pane: model)
+      registry.perform(.newFolder, pane: window.activePane)
     }
-    .disabled(!registry.isEnabled(.newFolder, pane: model))
-    .help(toolbarTooltip(.newFolder, registry: registry, pane: model))
+    .disabled(!look.enabled)
+    .help(look.tooltip)
+  }
+}
+
+/// New ▾'s menu: built from the pane it is opened on, in a view of its own
+/// so the toolbar item itself does not follow the pane.
+private struct ToolbarNewMenuItems: View {
+  let window: WindowState
+  let registry: CommandRegistry
+
+  var body: some View {
+    let model = window.activePane
+    ToolbarMenuItem(model: model, registry: registry, id: .newFolder)
+    Divider()
+    NewDocumentItems(menu: NewDocumentMenu(registry: registry, pane: model))
   }
 }
 
@@ -273,20 +362,37 @@ struct ToolbarPasteMenu: View {
   let window: WindowState
   let registry: CommandRegistry
 
+  private struct Look: Equatable {
+    var paste: ToolbarCommandLook
+    var alias: ToolbarCommandLook
+    var symbolicLink: ToolbarCommandLook
+  }
+
   var body: some View {
-    let model = window.activePane
+    let look = window.derived("toolbar.pasteMenu") { [registry] window in
+      let pane = window.activePane
+      return Look(
+        paste: ToolbarCommandLook(.paste, registry: registry, pane: pane),
+        alias: ToolbarCommandLook(.pasteAlias, registry: registry, pane: pane),
+        symbolicLink: ToolbarCommandLook(.pasteSymbolicLink, registry: registry, pane: pane))
+    }
     Menu {
-      ToolbarMenuItem(model: model, registry: registry, id: .paste)
-      ToolbarMenuItem(model: model, registry: registry, id: .pasteAlias)
-      ToolbarMenuItem(model: model, registry: registry, id: .pasteSymbolicLink)
+      item(.paste, look.paste)
+      item(.pasteAlias, look.alias)
+      item(.pasteSymbolicLink, look.symbolicLink)
     } label: {
       // Not Paste's symbol: the menu is what sets it apart.
       Label(registry.title(for: .paste), systemImage: "list.bullet.clipboard")
     } primaryAction: {
-      registry.perform(.paste, pane: model)
+      registry.perform(.paste, pane: window.activePane)
     }
-    .disabled(!registry.isEnabled(.paste, pane: model))
-    .help(toolbarTooltip(.paste, registry: registry, pane: model))
+    .disabled(!look.paste.enabled)
+    .help(look.paste.tooltip)
+  }
+
+  private func item(_ id: CommandID, _ look: ToolbarCommandLook) -> some View {
+    Button(look.title) { registry.perform(id, pane: window.activePane) }
+      .disabled(!look.enabled)
   }
 }
 

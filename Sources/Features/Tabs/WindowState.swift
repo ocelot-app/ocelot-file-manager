@@ -35,6 +35,24 @@ final class WindowState {
   /// Keeps the host window's occlusion observer alive with the window.
   @ObservationIgnored var occlusionObserver: NSObjectProtocol?
 
+  /// What the toolbar shows, read from the active pane. A toolbar item that
+  /// re-renders costs AppKit a rebuild of the item, and a tab switch touches
+  /// what every item reads while changing the look of few: so items read
+  /// these values, which change only when the look does.
+  @ObservationIgnored private let derivedValues = DerivedValues<WindowState>()
+
+  func derived<Value: Equatable>(
+    _ key: String, _ compute: @escaping @MainActor (WindowState) -> Value
+  ) -> Value {
+    derivedValue(key, compute).value
+  }
+
+  func derivedValue<Value: Equatable>(
+    _ key: String, _ compute: @escaping @MainActor (WindowState) -> Value
+  ) -> DerivedValue<WindowState, Value> {
+    derivedValues.value(key, of: self, compute)
+  }
+
   /// The key window: its active pane's network folder is checked often.
   @ObservationIgnored private(set) var isKey = false
 

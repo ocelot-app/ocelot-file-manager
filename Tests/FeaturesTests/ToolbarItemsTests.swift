@@ -221,6 +221,34 @@ final class ToolbarItemsTests: XCTestCase {
     XCTAssertTrue(followed, "a file selected in the new tab's pane turns Cut on")
   }
 
+  /// Each toolbar item that re-renders costs AppKit a rebuild of the item:
+  /// switching between tabs that look the same must re-render no button.
+  func testATabSwitchRendersOnlyButtonsWhoseLookChanged() async throws {
+    try harness.file("a.txt")
+    let state = try await hostToolbar().state
+    let first = state.activeTab
+    let second = state.newTab(startingAt: harness.root)
+    await second.activePane.reloadAndWait()
+    // One round trip first: the second tab's own load settles its looks.
+    state.activate(first.id)
+    state.activate(second.id)
+    try await Task.sleep(for: .milliseconds(300))
+    var rendered: [CommandID] = []
+    ToolbarCommandButton.onRender = { id, _ in rendered.append(id) }
+    state.activate(first.id)
+    // Proves that nothing happens: the looks follow on the next turns.
+    try await Task.sleep(for: .milliseconds(300))
+    window?.contentView?.layoutSubtreeIfNeeded()
+    XCTAssertEqual(rendered, [], "both tabs show the same folder, nothing selected")
+    first.activePane.selection = Set(first.activePane.items.map(\.id))
+    let cutOn = await waitUntil {
+      window?.contentView?.layoutSubtreeIfNeeded()
+      return rendered.contains(.cut)
+    }
+    XCTAssertTrue(cutOn, "a selection changes Cut's look")
+    XCTAssertFalse(rendered.contains(.goBack), "Back looks the same")
+  }
+
   func testUndoIsShortOnTheToolbarAndNamesTheOperationInItsTooltip() throws {
     let registry = CommandRegistry()
     registry.registerBuiltins(undo: harness.undo, windowOpener: WindowOpener())

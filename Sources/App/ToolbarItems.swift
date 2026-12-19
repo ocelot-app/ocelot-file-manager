@@ -200,11 +200,23 @@ struct BrowserToolbar: ViewModifier {
       }
       // Native search field (the system's own look and shortcuts); bound to the active pane.
       .searchable(
-        text: Binding(
-          get: { window.activePane.searchText }, set: { window.activePane.searchText = $0 }),
-        isPresented: Binding(
-          get: { window.activePane.isSearchFieldPresented },
-          set: { window.activePane.isSearchFieldPresented = $0 }),
+        text: searchBinding("toolbar.searchText", \.searchText),
+        isPresented: searchBinding("toolbar.searchPresented", \.isSearchFieldPresented),
         placement: .toolbar, prompt: "Search")
+  }
+
+  /// The field follows the active pane through a derived value, like the
+  /// toolbar's items; a write reads it back at once, or the field would show
+  /// the old text until the next turn and drop what was typed.
+  private func searchBinding<Value: Equatable>(
+    _ key: String, _ property: ReferenceWritableKeyPath<PaneModel, Value>
+  ) -> Binding<Value> {
+    let derived = window.derivedValue(key) { $0.activePane[keyPath: property] }
+    return Binding(
+      get: { derived.value },
+      set: { [window] value in
+        window.activePane[keyPath: property] = value
+        derived.refresh()
+      })
   }
 }
