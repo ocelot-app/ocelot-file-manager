@@ -7,6 +7,8 @@ struct SidebarView: View {
   @Bindable var pane: PaneModel
   let model: SidebarModel
   @State private var selection: String?
+  /// Insurance against a hypothetical race (see SidebarMirror).
+  @State private var mirror = SidebarMirror()
   @State private var revealTask: Task<Void, Never>?
   @Environment(CommandRegistry.self) private var registry
   @Environment(RemoteServers.self) private var servers
@@ -51,14 +53,15 @@ struct SidebarView: View {
       model.setBrowsingNearby(open)  // Bonjour runs only while Network is open
     }
     .onChange(of: selection) { _, id in
-      guard let id else { return }
+      guard mirror.shouldChoose(id, activePane: ObjectIdentifier(pane)), let id else { return }
       choose(id)
     }
     .onChange(of: pane.currentURL, initial: true) { _, url in
       // A row the user chose that already shows this folder stays selected:
       // Downloads clicked in the Home tree must not jump to the Favorites row.
       if !Self.rowShows(url, selection: selection, servers: servers) {
-        selection = Self.selectionID(for: url, servers: servers, bookmarked: isBookmarked(url))
+        mirrorSelection(
+          Self.selectionID(for: url, servers: servers, bookmarked: isBookmarked(url)))
       }
       // One reveal at a time: rapid navigation must not expand several branches at once.
       revealTask?.cancel()
@@ -148,13 +151,13 @@ struct SidebarView: View {
       for: pane.currentURL, servers: servers, bookmarked: isBookmarked(pane.currentURL))
     switch Self.choice(for: id, servers: servers) {
     case .connect:
-      selection = mirrored
+      mirrorSelection(mirrored)
       pane.window?.connectSheetPresented = true
     case .nearby(let server):
-      selection = mirrored
+      mirrorSelection(mirrored)
       model.connect(nearbyID: server, pane: pane)
     case .group(let group):
-      selection = mirrored
+      mirrorSelection(mirrored)
       expanded(group).wrappedValue.toggle()
     case .server(let url), .place(let url):
       if url != pane.currentURL { pane.navigate(to: url) }
@@ -164,8 +167,17 @@ struct SidebarView: View {
       pane.navigate(
         to: model.url(forSelectionID: path) ?? URL(fileURLWithPath: path, isDirectory: true))
     case .none:
-      selection = mirrored
+      mirrorSelection(mirrored)
     }
+  }
+
+  /// Shows the pane's folder as the selection; noted, so the change it causes
+  /// is known as the sidebar's own (SidebarMirror). Only a real change is
+  /// noted: an unchanged selection reports nothing that would clear the note.
+  private func mirrorSelection(_ id: String) {
+    guard selection != id else { return }
+    mirror.willMirror(id, for: ObjectIdentifier(pane))
+    selection = id
   }
 
   /// Settings ▸ Sidebar.

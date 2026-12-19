@@ -2,7 +2,7 @@
   import AppKit
   import SwiftUI
 
-  /// `-OcelotQAProbe rename|search-open|new-folder` (with `-OcelotStartPath` and
+  /// `-OcelotQAProbe rename|search-open|new-folder|tab-race` (with `-OcelotStartPath` and
   /// `-OcelotDebugClicks YES`): drives the start pane through the registry like
   /// the menus do and prints one `OcelotQA` line per step to stderr. Only for
   /// fixture folders: it renames nothing and never opens files in other apps;
@@ -29,6 +29,7 @@
         case "rename": await rename(pane, registry: registry)
         case "search-open": await searchOpen(pane, registry: registry, panes: panes)
         case "new-folder": await newFolder(pane, registry: registry)
+        case "tab-race": await tabRace(pane)
         default: log("unknown scenario \(scenario)")
         }
         log("done")
@@ -100,6 +101,41 @@
           menu.performActionForItem(at: index)
         }
       }
+    }
+
+    // MARK: A quick switch back after opening a tab keeps the old tab's folder
+
+    private static func tabRace(_ pane: PaneModel) async {
+      guard let window = pane.window,
+        let folder = pane.items.first(where: \.isDirectory)
+      else {
+        log("fixture needs a folder")
+        return
+      }
+      let home = window.activeTab
+      let start = pane.currentURL
+      for delay in [-1, 0, 1, 5, 16, 50, 150] {
+        let tab = window.newTab(startingAt: folder.url)
+        if delay > 0 { try? await Task.sleep(for: .milliseconds(delay)) }
+        if delay == 0 { await Task.yield() }
+        window.activate(home.id)
+        try? await Task.sleep(for: settle)
+        log(
+          "delay \(delay) ms: first tab at \(pane.currentURL.lastPathComponent) "
+            + "(\(pane.currentURL == start ? "kept" : "MOVED"))")
+        if pane.currentURL != start { pane.navigate(to: start) }
+        window.close(tab)
+        try? await Task.sleep(for: settle)
+      }
+      // A search typed in one tab must not follow into the other.
+      let tab = window.newTab(startingAt: folder.url)
+      try? await Task.sleep(for: settle)
+      tab.activePane.searchText = "zz"
+      try? await Task.sleep(for: settle)
+      window.activate(home.id)
+      try? await Task.sleep(for: settle)
+      log("search: first tab \"\(pane.searchText)\", second \"\(tab.activePane.searchText)\"")
+      window.close(tab)
     }
 
     // MARK: Open in New Tab / Window from search results
