@@ -137,7 +137,7 @@ final class RemoteEdits {
         if !current.tellsNothing, !current.differs(from: record.server) {
           var reopened = record
           reopened.opened = Date()
-          await Self.offMain { try? store.save(reopened) }
+          await Self.offMain { [reopened] in try? store.save(reopened) }
           return local
         }
         return try await download(remote, version: current, from: provider)
@@ -304,7 +304,7 @@ final class RemoteEdits {
     var updated = record
     updated.baseline = sent
     if let after { updated.server = after }
-    try await Self.offMain { try store.save(updated) }
+    try await Self.offMain { [updated] in try store.save(updated) }
     return nil
   }
 
@@ -349,7 +349,7 @@ final class RemoteEdits {
       // file it was opened from, so a later save asks again.
       var updated = record
       updated.baseline = sent
-      try await Self.offMain { try store.save(updated) }
+      try await Self.offMain { [updated] in try store.save(updated) }
       finish(id)
       notify?(Self.uploadedText(item, as: landed.lastPathComponent))
       await check()
