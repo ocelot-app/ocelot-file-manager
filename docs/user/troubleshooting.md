@@ -49,8 +49,8 @@ removes one. The app shows these entries but does not change them. See
 "—" means folder sizes are not measured in the background (Settings ▸
 General) or the folder is on a network volume, where they never are. "> 12
 GB" is a folder too big to count within two seconds; the app finishes the
-count later, when nothing else is going on. Properties always count a
-folder's size, live.
+count later, when nothing else is going on. On local disks Properties
+always count a folder's size, live.
 
 ## A plugin stopped working
 

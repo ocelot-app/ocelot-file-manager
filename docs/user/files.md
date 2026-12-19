@@ -4,16 +4,17 @@
 
 ⌘C copies the selection, ⌘X cuts it, ⌘V pastes it into the folder on
 screen. Cut items are moved on paste, copied items copied. Drag and drop
-works between panes, tabs, the sidebar and other apps: a drag within one
-disk moves the items, a drag to another disk copies them, and ⌥⌘-drag makes
-an alias. A move to another disk is a full copy followed by the removal of
+works between tabs, the sidebar and other apps: a drag within one disk
+moves the items, a drag to another disk copies them, and ⌥⌘-drag makes an
+alias. Items dragged in from another app are always copied. A move to another disk is a full copy followed by the removal of
 the original; if the copy fails or you cancel, the original stays untouched.
 Before an original goes, its copy is checked to be there with the same
 size; a file whose copy does not match stays where it was, and you are
 told how many stayed. So does a file another app changed during the move.
 
 Every operation shows its progress in the status bar with a Cancel button.
-A copy counts items, not bytes, so a few large files move the bar in steps.
+The bar counts items, and a large file moves it while it copies, with its
+bytes shown.
 
 **Name clashes** are asked about one at a time. The sheet shows the item
 already there beside the one arriving, marks which is newer and which is
@@ -29,7 +30,7 @@ changed while the question was on screen (swapped, rewritten, removed), it
 is left alone and reported.
 
 **Keep Both** names the arriving item "name 2", then "name 3", as the system
-file manager does. Pasting the same file twice copies it once.
+file manager does. A file listed twice on the clipboard is copied once.
 
 ## Undo
 
@@ -50,8 +51,10 @@ touched since (an empty folder, a document not edited) is deleted outright
 instead, with no note, and with nothing to redo. On a disk without a Trash
 only those untouched ones can be undone; anything else stays where it is.
 
-Undo is unavailable while an operation runs, and a second operation started
-while one runs is refused with a message. Undo of a move leaves alone a file
+Undo is unavailable while an operation runs. A copy or move started while
+one runs waits its turn (up to eight; the status bar shows how many wait);
+Batch Rename and a transfer to a server are refused until it finishes. Undo
+of a move leaves alone a file
 that has taken the original place since; Undo of a Replace brings the old
 item back under its own spelling.
 
@@ -67,8 +70,8 @@ Items" or "Cancel"; Undo locks the item again.
 
 ## Batch Rename
 
-With two or more items selected, F2, ⇧⌘R, File ▸ Rename… or Rename in the
-context menu opens Batch Rename; one item keeps the inline rename. Search
+With two or more items selected, F2, ⇧⌘R, or "Rename N Items…" in the File
+menu and the context menu opens Batch Rename; one item keeps the inline rename. Search
 results work too, even when they come from several folders. Choose one of
 four modes:
 
@@ -121,7 +124,7 @@ Text, Markdown, Rich Text, Document (.docx), Spreadsheet (.xlsx) or
 Presentation (.pptx). The three office files are minimal valid packages that
 open in the usual apps and in Quick Look. The new file is named "Untitled"
 with the right extension, then "Untitled 2", and starts in rename. One Undo
-moves it to the Trash.
+removes it (to the Trash once you have edited it).
 
 New ▸ Templates lists your own templates: any file or folder you put into
 `~/Library/Application Support/OcelotFM/Templates` (up to 50 are shown),
@@ -153,7 +156,7 @@ asks first.
 
 ## Locked items, flags, tags, icons
 
-**Lock / Unlock** is in the File menu and the context menu; Properties ▸
+**Lock / Unlock** is in the File menu; Properties ▸
 Flags has the Locked checkbox beside Hidden and Hide extension. A move or
 deletion that meets a locked item asks what to do, as a rename does.
 

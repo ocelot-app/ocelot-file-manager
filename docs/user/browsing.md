@@ -77,7 +77,7 @@ nothing selected goes Back.
 
 The file list has three views: as a list (⌘4), as icons in three sizes (⌘1,
 ⌘2, ⌘3) and as a gallery (⌘5), which shows one item large with a strip of
-thumbnails below. ⌘= and ⌘− zoom the icon and gallery views; ⌘0 returns to
+thumbnails below. ⌘= and ⌘− zoom the icon views; ⌘0 returns to
 the normal size. In every view the arrow keys move the selection, ⇧ with an
 arrow key extends it (moving back shrinks it again), Home and End jump to
 the first and last item, and Space opens Quick Look. In icon

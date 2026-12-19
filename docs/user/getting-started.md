@@ -53,8 +53,9 @@ one is, a window shows what changed in it; **Install and Relaunch**
 downloads it, checks it and reopens the app in the new version, **Later**
 leaves everything as it is. Ocelot ▸ Check for Updates… asks at once.
 Settings ▸ General ▸ **Check for updates automatically** turns the daily
-check off. The request carries the versions of Ocelot and of macOS and
-nothing else.
+check off. The request carries the versions of Ocelot and of macOS and the
+Team ID of the developer who signed this copy (the same in every copy from
+getocelot.app), and nothing about you.
 
 Before anything is replaced, Ocelot checks that the update information was
 signed by the developer, that the download is exactly the file that
@@ -102,12 +103,13 @@ range, ⌘A selects everything. In icon view and the gallery, a drag that
 starts between items selects what the rectangle touches. Esc clears the
 selection.
 
-The context menu of an item has what the File and Edit menus have for it.
+The context menu of an item has most of what the File and Edit menus have
+for it.
 It starts with the ways to open the item (Open in New Tab for a folder,
 Open, Quick Look), then Compress and Make Alias. Hold ⌥ as you open the menu
 and Open in New Tab becomes Open in New Window; hold ⇧ and Move to Trash
 becomes Delete Permanently. The context menu of the empty area has New
-Folder, New Document, Paste, sorting and the view options. Plugins add
+Folder, New (documents), Paste, sorting and the view options. Plugins add
 their commands to both, in the last group of the menu.
 
 ## Language
@@ -176,6 +178,6 @@ AppleScript, Shortcuts and AI assistants: see [Automation](automation.md).
 
 Nothing of yours leaves your Mac. The app has no analytics; the one request
 it sends to the internet by itself is the daily check for a new version,
-which carries only the versions of the app and of macOS (Settings ▸ General
-turns it off). Otherwise it connects to the servers and shares you open, and
+which carries the versions of the app and of macOS and the Team ID of its
+signature, the same in every copy (Settings ▸ General turns it off). Otherwise it connects to the servers and shares you open, and
 looks for them on the local network while Network is open in the sidebar.

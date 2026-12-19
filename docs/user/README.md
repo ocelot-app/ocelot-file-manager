@@ -16,7 +16,7 @@ table, so it is always current.
 | [Network and servers](network.md) | Nearby computers and their shares, Connect to Server, WebDAV and S3 servers. |
 | [Share Screen](share-screen.md) | Opening the system's Screen Sharing from the Network list. |
 | [Automation](automation.md) | AI assistants through MCP, AppleScript with Finder's terms, Shortcuts actions. |
-| [Keyboard shortcuts](shortcuts.md) | Every shortcut, generated from the menus. |
+| [Keyboard shortcuts](shortcuts.md) | Every shortcut, generated from the app's own table. |
 | [Troubleshooting](troubleshooting.md) | Access prompts, Full Disk Access, slow servers, a folder you may write to but cannot, where the app keeps its data. |
 
 Plugins have a guide of their own: [the plugin guide](../plugins/README.md).

@@ -50,7 +50,7 @@ searches). The list has a Where column with each item's folder.
 
 A double-click opens a result as it would in its folder; Open in New Tab,
 Quick Look and the rest of the context menu work on results too. New
-Folder and New Document stay available and select the new item.
+Folder and New (documents) stay available and select the new item.
 
 A search that finds more than the app can show stops at the cap and says
 "refine your search". Closing the tab or the window stops a running search.

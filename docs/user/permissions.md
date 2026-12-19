@@ -55,8 +55,8 @@ A few rules the app enforces:
   own, which would lock you out.
 - Only the owner can change an item's permissions. Items you do not own show
   disabled controls and the reason.
-- Network volumes are shown as the server reports them; what can be changed
-  depends on the server.
+- Network volumes are shown as the server reports them and cannot be
+  changed here; change them on the server.
 - Volumes without ACL support (FAT, exFAT, many network shares) show the
   Unix permissions only.
 

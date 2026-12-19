@@ -39,9 +39,10 @@ that row, with one disconnect button for all of them.
 
 ## Connect to Server (⌘K)
 
-Go ▸ Connect to Server… opens a sheet. Above the form, "Nearby" lists the
-computers found on the local network and "Recent Servers" the addresses
-used before, each with "Forget". The form has a kind picker:
+Go ▸ Connect to Server… opens a sheet with a kind picker at the top. In
+Mount, under the address field, "Nearby" lists the computers found on the
+local network and "Recent Servers" the addresses used before, each of which
+can be forgotten. The kinds:
 
 - **Mount**: an address for macOS to mount, such as `smb://server/share`,
   `afp://server`, `nfs://server/export`, `ftp://server` or
