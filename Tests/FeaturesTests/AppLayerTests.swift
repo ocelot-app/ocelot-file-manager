@@ -58,6 +58,7 @@ final class AppLayerTests: XCTestCase {
         .newFolder,
         .newTab,
         .nextTab,
+        .openInNewWindow,
         .openTemplatesFolder,
         .openWithOther,
         .previousTab,

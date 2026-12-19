@@ -22,8 +22,10 @@ public enum CommandSurface: String, Codable, Sendable {
 }
 
 /// Context-menu section, in render order. Plugins always land in `.extensions`.
+/// `.create` holds the commands that make a new item from the selection
+/// (archives, aliases), apart from the ways to open it.
 public enum CommandSection: String, Codable, Sendable, CaseIterable {
-  case primary, favorites, clipboard, destructive, info, extensions
+  case primary, create, favorites, clipboard, destructive, info, extensions
 }
 
 /// Declarative availability. The HOST evaluates this — a plugin is never

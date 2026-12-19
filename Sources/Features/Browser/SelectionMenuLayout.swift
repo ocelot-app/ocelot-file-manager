@@ -17,30 +17,44 @@ enum SelectionMenuEntry: Hashable {
 @MainActor
 enum SelectionMenuLayout {
   /// The open commands, in menu order; Open With ▸ follows the last one shown.
-  static let openCommands: [CommandID] = [.open, .openInNewWindow, .openInNewTab]
+  static let openCommands: [CommandID] = [.openInNewTab, .open]
+
+  /// The modifier keys held as the menu opens: each swaps one command for
+  /// its variant in place, as the system's menus do with ⌥.
+  struct Alternates {
+    /// ⇧: Move to Trash becomes Delete Permanently.
+    var deletesPermanently = false
+    /// ⌥: Open in New Tab becomes Open in New Window.
+    var opensInNewWindow = false
+
+    func replacing(_ id: CommandID) -> CommandID {
+      if id == .moveToTrash, deletesPermanently { return .deletePermanently }
+      if id == .openInNewTab, opensInNewWindow { return .openInNewWindow }
+      return id
+    }
+  }
 
   static func sections(
     registry: CommandRegistry, pane: PaneModel, selection: [FileItem],
-    deletesPermanently: Bool = false
+    alternates: Alternates = Alternates()
   ) -> [[SelectionMenuEntry]] {
     CommandSection.allCases.compactMap { section in
       let entries = entries(
         in: section, registry: registry, pane: pane, selection: selection,
-        deletesPermanently: deletesPermanently)
+        alternates: alternates)
       return entries.isEmpty ? nil : entries
     }
   }
 
   private static func entries(
     in section: CommandSection, registry: CommandRegistry, pane: PaneModel,
-    selection: [FileItem], deletesPermanently: Bool
+    selection: [FileItem], alternates: Alternates
   ) -> [SelectionMenuEntry] {
     let ids = registry.contextCommands(in: section, pane: pane, selection: selection).map(\.id)
     let lastOpen = ids.last(where: openCommands.contains)
     var entries: [SelectionMenuEntry] = []
     for id in ids {
-      // Shift turns Delete into Delete Permanently in place.
-      entries.append(.command(id == .moveToTrash && deletesPermanently ? .deletePermanently : id))
+      entries.append(.command(alternates.replacing(id)))
       guard id == lastOpen else { continue }
       if OpenWithMenu.applies(to: selection) { entries.append(.openWith) }
       if registry.isApplicable(.ejectVolume, pane: pane, selection: selection) {

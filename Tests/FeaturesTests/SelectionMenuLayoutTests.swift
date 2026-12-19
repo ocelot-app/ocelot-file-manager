@@ -22,17 +22,16 @@ final class SelectionMenuLayoutTests: XCTestCase {
   // MARK: Expected menus
 
   private static let fileMenu: [[SelectionMenuEntry]] = [
-    [.command(.open), .openWith, .command(.compress), .command(.quickLook), .command(.makeAlias)],
+    [.command(.open), .openWith, .command(.quickLook)],
+    [.command(.compress), .command(.makeAlias)],
     [.command(.cut), .command(.copy)],
     [.command(.rename), .command(.moveToTrash)],
     [.command(.getInfo), .tags],
   ]
 
   private static let folderMenu: [[SelectionMenuEntry]] = [
-    [
-      .command(.open), .command(.openInNewWindow), .command(.openInNewTab), .command(.compress),
-      .command(.quickLook), .command(.makeAlias),
-    ],
+    [.command(.openInNewTab), .command(.open), .command(.quickLook)],
+    [.command(.compress), .command(.makeAlias)],
     [.command(.addToFavorites)],
     [.command(.cut), .command(.copy)],
     [.command(.rename), .command(.moveToTrash)],
@@ -99,10 +98,9 @@ final class SelectionMenuLayoutTests: XCTestCase {
   func testAnArchiveOffersExtractAndOpenWith() async throws {
     let pane = try await listing()
     var expected = Self.fileMenu
-    expected[0] = [
-      .command(.open), .command(.openInNewWindow), .command(.openInNewTab), .openWith,
-      .command(.compress), .command(.extractHere),
-      .command(.extractTo), .command(.quickLook), .command(.makeAlias),
+    expected[0] = [.command(.openInNewTab), .command(.open), .openWith, .command(.quickLook)]
+    expected[1] = [
+      .command(.compress), .command(.extractHere), .command(.extractTo), .command(.makeAlias),
     ]
     assertMenu(for: try items(["c.zip"], in: pane), in: pane, is: expected)
   }
@@ -118,7 +116,7 @@ final class SelectionMenuLayoutTests: XCTestCase {
   func testAFileAndAFolderGetNoOpenWith() async throws {
     let pane = try await listing()
     var expected = Self.folderMenu
-    expected.remove(at: 1)  // Add to Favorites takes folders only
+    expected.remove(at: 2)  // Add to Favorites takes folders only
     assertMenu(for: try items(["a.txt", "Folder"], in: pane), in: pane, is: expected)
   }
 
@@ -127,7 +125,7 @@ final class SelectionMenuLayoutTests: XCTestCase {
     let subject = try items(["a.txt"], in: pane)
     harness.clipboard.copy(subject.map(\.url))
     var expected = Self.fileMenu
-    expected[1] = [
+    expected[2] = [
       .command(.cut), .command(.copy), .command(.paste), .command(.pasteAlias),
       .command(.pasteSymbolicLink),
     ]
@@ -138,8 +136,25 @@ final class SelectionMenuLayoutTests: XCTestCase {
     let pane = try await listing()
     let subject = try items(["a.txt"], in: pane)
     let sections = SelectionMenuLayout.sections(
-      registry: registry, pane: pane, selection: subject, deletesPermanently: true)
-    XCTAssertEqual(sections[2], [.command(.rename), .command(.deletePermanently)])
+      registry: registry, pane: pane, selection: subject,
+      alternates: .init(deletesPermanently: true))
+    XCTAssertEqual(sections[3], [.command(.rename), .command(.deletePermanently)])
+  }
+
+  /// Open in New Window is the File menu's; ⌥ shows it in New Tab's place.
+  func testOptionTurnsNewTabIntoNewWindow() async throws {
+    let pane = try await listing()
+    let subject = try items(["Folder"], in: pane)
+    let sections = SelectionMenuLayout.sections(
+      registry: registry, pane: pane, selection: subject,
+      alternates: .init(opensInNewWindow: true))
+    XCTAssertEqual(
+      sections[0], [.command(.openInNewWindow), .command(.open), .command(.quickLook)])
+    XCTAssertTrue(registry.isEnabled(.openInNewWindow, pane: pane, selection: subject))
+    let file = SelectionMenuLayout.sections(
+      registry: registry, pane: pane, selection: try items(["a.txt"], in: pane),
+      alternates: .init(opensInNewWindow: true))
+    XCTAssertEqual(file, Self.fileMenu, "a file opens in no tab, so in no window either")
   }
 
   func testAnArchiveEntryGetsNoFileSystemCommands() async throws {
@@ -167,10 +182,7 @@ final class SelectionMenuLayoutTests: XCTestCase {
     }
     XCTAssertTrue(found)
     var expected = Self.fileMenu
-    expected[0] = [
-      .command(.open), .command(.openInNewWindow), .command(.openInNewTab), .openWith,
-      .command(.compress), .command(.quickLook), .command(.makeAlias),
-    ]
+    expected[0] = [.command(.openInNewTab), .command(.open), .openWith, .command(.quickLook)]
     assertMenu(for: try items(["hit-1.txt"], in: pane), in: pane, is: expected)
   }
 

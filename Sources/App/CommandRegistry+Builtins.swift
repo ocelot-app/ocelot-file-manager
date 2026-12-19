@@ -86,42 +86,46 @@ extension CommandRegistry {
     registerAppMenu(windowOpener: windowOpener)
   }
 
+  /// New Tab comes first: Open does what a double-click does, so a
+  /// right-click on a folder is mostly for the tab. Open in New Window is
+  /// the File menu's and, with ⌥ held, takes New Tab's place in the context
+  /// menu (`SelectionMenuLayout`).
   private func registerOpenCommands(windowOpener: WindowOpener) {
-    register(Self.contextMenu(.open, "Open", .primary, Rule.atLeastOne), enabled: Self.ready) {
-      _, pane in
-      pane.openSelection()
-    }
     // From search results both show each result in its own folder, selected there.
-    register(
-      Self.contextMenu(.openInNewWindow, "Open in New Window", .primary, Rule.atLeastOne),
-      applicable: { pane, items in pane.canOpenElsewhere(items) }, enabled: Self.ready,
-      execute: { _, pane in
-        pane.openSelectionInNewWindows { folder, selection in
-          windowOpener.open(folder, selecting: selection)
-        }
-      })
     register(
       Self.contextMenu(.openInNewTab, "Open in New Tab", .primary, Rule.atLeastOne),
       applicable: { pane, items in pane.canOpenElsewhere(items) }, enabled: Self.ready,
       execute: { _, pane in
         pane.openSelectionInNewTabs()
       })
-    // (Open With ▸ is a bespoke submenu rendered right after the last of these)
+    register(Self.contextMenu(.open, "Open", .primary, Rule.atLeastOne), enabled: Self.ready) {
+      _, pane in
+      pane.openSelection()
+    }
+    register(
+      Self.menuBar(.openInNewWindow, "Open in New Window", Rule.atLeastOne),
+      applicable: { pane, items in pane.canOpenElsewhere(items) }, enabled: Self.ready,
+      execute: { _, pane in
+        pane.openSelectionInNewWindows { folder, selection in
+          windowOpener.open(folder, selecting: selection)
+        }
+      })
+    // (Open With ▸ is a bespoke submenu rendered right after Open)
   }
 
   private func registerArchiveCommands() {
     register(
-      Self.contextMenu(.compress, "Compress", .primary, Rule.atLeastOneInWritableFolder),
+      Self.contextMenu(.compress, "Compress", .create, Rule.atLeastOneInWritableFolder),
       applicable: Self.onDisk, enabled: Self.ready
     ) { _, pane in
       pane.compressSelection()
     }
     register(
-      Self.contextMenu(.extractHere, "Extract to Here", .primary, Rule.atLeastOneInWritableFolder),
+      Self.contextMenu(.extractHere, "Extract to Here", .create, Rule.atLeastOneInWritableFolder),
       applicable: Self.selectedArchives, enabled: Self.ready
     ) { _, pane in pane.extractSelectionHere() }
     register(
-      Self.contextMenu(.extractTo, "Extract All…", .primary, Rule.atLeastOne),
+      Self.contextMenu(.extractTo, "Extract All…", .create, Rule.atLeastOne),
       applicable: Self.selectedArchives, enabled: Self.ready
     ) { _, pane in pane.extractSelectionChoosingFolder() }
   }
@@ -191,7 +195,7 @@ extension CommandRegistry {
         if let item = pane.selectedLink { pane.showOriginal(of: item) }
       })
     register(
-      Self.contextMenu(.makeAlias, "Make Alias", .primary, Rule.atLeastOneInWritableFolder),
+      Self.contextMenu(.makeAlias, "Make Alias", .create, Rule.atLeastOneInWritableFolder),
       applicable: onDiskSelection, enabled: Self.ready
     ) { _, pane in
       pane.makeAliasesOfSelection()

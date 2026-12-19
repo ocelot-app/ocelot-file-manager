@@ -15,7 +15,8 @@ struct SelectionContextMenu: View {
     let selected = model.items(for: ids)
     let sections = SelectionMenuLayout.sections(
       registry: registry, pane: model, selection: selected,
-      deletesPermanently: InputState.isShiftDown)
+      alternates: .init(
+        deletesPermanently: InputState.isShiftDown, opensInNewWindow: InputState.isOptionDown))
     ForEach(Array(sections.enumerated()), id: \.offset) { _, entries in
       Section {
         ForEach(entries, id: \.self) { entry in

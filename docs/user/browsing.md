@@ -54,7 +54,8 @@ colour, because Apple's licence for that symbol allows no other.
 
 ⌘T opens a tab at the current folder, ⌘W closes it, ⇧⌘[ and ⇧⌘] switch
 between tabs, and a drag reorders them. A folder dropped on the tab bar opens
-in a new tab. The context menu of a tab offers Duplicate Tab, Move Tab to
+in a new tab, and so does Open in New Tab in a folder's context menu (with ⌥
+held it reads Open in New Window). The context menu of a tab offers Duplicate Tab, Move Tab to
 New Window, Edit Path…, Copy Path, Close Other Tabs, Close Tabs to the Left
 and Close Tabs to the Right; plugins can add items there. ⇧⌘W closes the
 window with all its tabs. The app saves the open windows and tabs when you

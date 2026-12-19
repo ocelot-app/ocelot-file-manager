@@ -102,10 +102,13 @@ range, ⌘A selects everything. In icon view and the gallery, a drag that
 starts between items selects what the rectangle touches. Esc clears the
 selection.
 
-The context menu of an item has what the File and Edit menus have for it;
-the context menu of the empty area has New Folder, New Document, Paste,
-sorting and the view options. Plugins add their commands to both, in the
-last group of the menu.
+The context menu of an item has what the File and Edit menus have for it.
+It starts with the ways to open the item (Open in New Tab for a folder,
+Open, Quick Look), then Compress and Make Alias. Hold ⌥ as you open the menu
+and Open in New Tab becomes Open in New Window; hold ⇧ and Move to Trash
+becomes Delete Permanently. The context menu of the empty area has New
+Folder, New Document, Paste, sorting and the view options. Plugins add
+their commands to both, in the last group of the menu.
 
 ## Language
 
