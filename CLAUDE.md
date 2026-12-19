@@ -469,7 +469,12 @@ Layer rules:
 
 ## 6. Definition of Done (every task)
 
-1. `make check` passes (lint + gen + build + tests) with no NEW warnings.
+1. `make check` passes (lint + gen + build + tests) with no warnings. A
+   warning is fixed in the code; one that must stay carries
+   `// warning-allowed: <reason>` on its line or the line above, and the
+   pull request says why. `scripts/check-build-warnings.py` fails `make
+   build` and `make test` on any other; a build tool's warning, which has
+   no source line, passes only by its entry in that script.
 2. What the task asked for is met, and nothing else changed.
 3. A user-visible change gets a line in CHANGELOG.md; a generated document
    (`make docs`) is regenerated.

@@ -65,8 +65,16 @@ gen:
 # Where the build puts the app; scripts/update-selftest.sh copies it from there.
 print-app:
 	@echo "$(APP)"
+# This Mac's architecture: naming it spares xcodebuild a guess between the
+# destinations of one Mac, which it reports as a warning.
+DESTINATION := platform=macOS,arch=$(shell uname -m)
+# A build has no warnings but those marked on purpose: the output goes
+# through scripts/check-build-warnings.py, which fails the build on any other.
 build: gen
-	xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -configuration $(CONFIG) -derivedDataPath $(DD) build
+	@mkdir -p $(DD)
+	set -o pipefail; xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -configuration $(CONFIG) \
+	  -destination '$(DESTINATION)' -derivedDataPath $(DD) build 2>&1 | tee $(DD)/build.log
+	scripts/check-build-warnings.py $(DD)/build.log
 	@# A rebuild changes files inside the bundle but not the bundle's own date, and
 	@# macOS keys its icon cache to that date: without this the Dock keeps an old icon.
 	@touch "$(APP)"
@@ -81,12 +89,14 @@ TIMING_TESTS := FeaturesTests/FileSystemEventsTests FeaturesTests/BusyFolderSize
 # parallel batch and say nothing about whether a feature works. Every class
 # named `…LoadTests` belongs here (`make lint` checks); `make test-highload` runs them.
 HIGHLOAD_TESTS := OcelotTests/EngineLoadTests FeaturesTests/PaneLoadTests
-XCB_TEST = xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -destination 'platform=macOS' -derivedDataPath $(DD)
+XCB_TEST = xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -destination '$(DESTINATION)' -derivedDataPath $(DD)
 
 # The stamp marks the start, so the leftovers check sees only files this run wrote.
 test: gen
 	@mkdir -p $(DD) && touch $(DD)/.test-started
-	$(XCB_TEST) test -parallel-testing-enabled $(PARALLEL_TESTS) $(addprefix -skip-testing:,$(TIMING_TESTS) $(HIGHLOAD_TESTS))
+	set -o pipefail; $(XCB_TEST) test -parallel-testing-enabled $(PARALLEL_TESTS) \
+	  $(addprefix -skip-testing:,$(TIMING_TESTS) $(HIGHLOAD_TESTS)) 2>&1 | tee $(DD)/test.log
+	scripts/check-build-warnings.py $(DD)/test.log
 	$(XCB_TEST) test-without-building -parallel-testing-enabled NO $(addprefix -only-testing:,$(TIMING_TESTS))
 	scripts/check-test-leftovers.sh $(DD)/.test-started
 test-highload: gen
