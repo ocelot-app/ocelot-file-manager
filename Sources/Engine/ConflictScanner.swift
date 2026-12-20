@@ -105,8 +105,6 @@ public struct OperationPlan: Sendable {
 
 /// Pre-flight for copy/move. Runs BEFORE any mutation: the engine never asks mid-flight.
 public struct ConflictScanner: Sendable {
-  private var fm: FileManager { FileManager.default }
-
   public init() {}
 
   public func scan(kind: OperationKind, sources: [URL], destination: URL) -> OperationPlan {
