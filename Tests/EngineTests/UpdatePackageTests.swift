@@ -105,14 +105,29 @@ final class UpdatePackageTests: XCTestCase {
     XCTAssertNil(UpdatePackage.installBlocker(forAppAt: app))
   }
 
-  func testAnAppInAFolderTheUserMayNotChangeIsBlocked() throws {
+  func testAnAppInAWritableFolderNeedsNoAdministrator() throws {
+    let app = try UpdateFixtures.makeApp(version: "1.0", in: root, signed: false)
+    XCTAssertFalse(UpdatePackage.needsAdministrator(toReplaceAppAt: app))
+  }
+
+  func testAnAppInAFolderTheUserMayNotChangeNeedsAnAdministratorNotTheSite() throws {
     let locked = try folder("locked")
     let app = try UpdateFixtures.makeApp(version: "1.0", in: locked, signed: false)
     try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
     defer {
       try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path)
     }
-    XCTAssertEqual(UpdatePackage.installBlocker(forAppAt: app), .notWritable)
+    XCTAssertNil(UpdatePackage.installBlocker(forAppAt: app))
+    XCTAssertTrue(UpdatePackage.needsAdministrator(toReplaceAppAt: app))
+  }
+
+  func testAnAppTheUserMayNotChangeNeedsAnAdministrator() throws {
+    let app = try UpdateFixtures.makeApp(version: "1.0", in: root, signed: false)
+    try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: app.path)
+    defer {
+      try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.path)
+    }
+    XCTAssertTrue(UpdatePackage.needsAdministrator(toReplaceAppAt: app))
   }
 
   func testAnAppRunFromItsDownloadIsBlocked() {

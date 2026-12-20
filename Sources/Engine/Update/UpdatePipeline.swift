@@ -32,6 +32,13 @@ public struct UpdateConfiguration: Sendable {
     try FileManager.default.url(
       for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
   }
+  /// Swaps the installed app for the new one with an administrator's
+  /// password (`AdministratorExchange`); tests put a stand-in here.
+  public var exchangeAsAdministrator:
+    @Sendable (_ installed: URL, _ new: URL, AppVersion) throws ->
+      Void = { installed, new, version in
+        try AdministratorExchange.exchange(installed: installed, with: new, version: version)
+      }
 
   public init(
     feedURL: URL, urlPolicy: UpdateURLPolicy, bundleID: String, channel: String,
@@ -108,6 +115,11 @@ public struct UpdatePipeline: Sendable {
     return nil
   }
 
+  /// Whether macOS must ask for an administrator's password to replace the app.
+  public var needsAdministrator: Bool {
+    UpdatePackage.needsAdministrator(toReplaceAppAt: configuration.installedApp)
+  }
+
   /// Whether the running app is one the developer signed.
   public var isDeveloperBuild: Bool { developerTeam != nil }
 
@@ -146,9 +158,15 @@ public struct UpdatePipeline: Sendable {
 
   /// Moves the prepared app into place. Its signature is checked once more
   /// first: the folder it waited in is the user's, and time has passed.
+  /// Blocks while macOS asks for an administrator's password, when it must.
   public func install(_ staged: StagedUpdate) throws {
     try verify(staged.app, announcedBy: staged.feed)
-    try UpdatePackage.exchange(installed: configuration.installedApp, with: staged.app)
+    let installed = configuration.installedApp
+    if needsAdministrator {
+      try configuration.exchangeAsAdministrator(installed, staged.app, staged.feed.version)
+    } else {
+      try UpdatePackage.exchange(installed: installed, with: staged.app)
+    }
   }
 
   public func discard(_ staged: StagedUpdate) { discard(staged.folder) }

@@ -5,8 +5,6 @@ public enum InstallBlocker: Equatable, Sendable {
   /// macOS runs an app opened straight from a download at a random read-only path.
   case translocated
   case readOnlyVolume
-  /// The app or its folder belongs to someone else (installed by an administrator).
-  case notWritable
   /// Built from the source code, not signed by the developer: nothing to
   /// compare a downloaded version's signature with.
   case notDeveloperBuild
@@ -20,11 +18,6 @@ public enum InstallBlocker: Equatable, Sendable {
       )
     case .readOnlyVolume:
       return String(localized: "Ocelot is on a disk that cannot be written to.")
-    case .notWritable:
-      return String(
-        localized:
-          "Your account may not change the folder Ocelot is in, so it cannot replace itself."
-      )
     case .notDeveloperBuild:
       return String(
         localized: "This copy was not signed by the developer, so it does not update itself.")
@@ -56,6 +49,8 @@ public enum UpdateError: Error, Equatable, LocalizedError {
   case codeSignatureInvalid
   case cannotInstallHere(InstallBlocker)
   case fileOperationsRunning
+  /// The administrator's password was not given; nothing was changed.
+  case installCancelled
   case installFailed(String)
 
   public var errorDescription: String? {
@@ -92,6 +87,9 @@ public enum UpdateError: Error, Equatable, LocalizedError {
       return blocker.explanation
     case .fileOperationsRunning:
       return String(localized: "Wait for the running file operations to finish, or cancel them.")
+    case .installCancelled:
+      return String(
+        localized: "The update was not installed: no administrator’s password was given.")
     case .installFailed(let reason):
       return String(localized: "The new version could not be put in place: \(reason)")
     }

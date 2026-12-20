@@ -235,6 +235,40 @@ final class UpdateModelTests: XCTestCase {
     XCTAssertEqual(world.stagingLeftovers, [])
   }
 
+  func testAnAppOfAnotherAccountInstallsWithAnAdministratorsPassword() async throws {
+    let administrator = FakeAdministrator()
+    world.exchangeAsAdministrator = administrator.standIn
+    world.setApplicationsWritable(false)
+    try publish("2.0")
+    let model = try makeModel()
+    model.checkNow()
+    await model.work?.value
+    XCTAssertNil(model.blocker, "Install and Relaunch, not the download page")
+    XCTAssertTrue(model.needsAdministrator)
+    model.install()
+    let done = await waitUntil { self.relaunched.count == 1 }
+    XCTAssertTrue(done, "\(model.phase)")
+    XCTAssertEqual(administrator.requests.map(\.installed), [world.installedApp])
+  }
+
+  func testNoPasswordGivenReturnsToTheOfferAndLeavesNothingBehind() async throws {
+    let administrator = FakeAdministrator()
+    administrator.setCancels(true)
+    world.exchangeAsAdministrator = administrator.standIn
+    world.setApplicationsWritable(false)
+    try publish("2.0")
+    let model = try makeModel()
+    model.checkNow()
+    await model.work?.value
+    model.install()
+    let back = await waitUntil { administrator.requests.count == 1 && self.isAvailable(model) }
+    XCTAssertTrue(back, "\(model.phase)")
+    XCTAssertTrue(relaunched.isEmpty)
+    XCTAssertEqual(world.installedVersion, "1.0")
+    let cleaned = await waitUntil { self.world.stagingLeftovers.isEmpty }
+    XCTAssertTrue(cleaned, "\(world.stagingLeftovers)")
+  }
+
   func testRunningFileOperationsHoldTheInstallUntilTheUserAsksAgain() async throws {
     try publish("2.0")
     let model = try makeModel()

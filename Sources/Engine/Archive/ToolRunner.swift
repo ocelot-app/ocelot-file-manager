@@ -23,12 +23,12 @@ struct ToolRunner {
   static func run(
     _ executable: String, arguments: [String], timeout: TimeInterval = defaultTimeout,
     stdoutCap: Int = defaultStdoutCap, stopWhenStderrContains marker: String? = nil,
-    shouldStop: () -> Bool = { false }
+    environment: [String: String] = [:], shouldStop: () -> Bool = { false }
   ) throws -> Result {
     var collected = Data()
     let result = try run(
       executable, arguments: arguments, timeout: timeout, stopWhenStderrContains: marker,
-      shouldStop: shouldStop
+      environment: environment, shouldStop: shouldStop
     ) { chunk in
       guard collected.count + chunk.count <= stdoutCap else { return false }
       collected.append(chunk)
@@ -43,16 +43,18 @@ struct ToolRunner {
   /// input it can never get (stdin is /dev/null) would otherwise ask again
   /// until the deadline. `shouldStop`, asked every `watchInterval`, stops
   /// it for a reason only the caller can see (a disk filling up).
+  /// `environment` overrides entries of the minimal one.
   /// `sink` runs on the calling thread only and never outlives
   /// this call: a reader thread queues the chunks, this thread hands them on.
   /// (Handing `sink` to a pipe's readabilityHandler let Foundation keep it
   /// after `run` returned — a trap under `withoutActuallyEscaping`.)
   static func run(
     _ executable: String, arguments: [String], timeout: TimeInterval = defaultTimeout,
-    stopWhenStderrContains marker: String? = nil, shouldStop: () -> Bool = { false },
-    sink: (Data) -> Bool
+    stopWhenStderrContains marker: String? = nil, environment: [String: String] = [:],
+    shouldStop: () -> Bool = { false }, sink: (Data) -> Bool
   ) throws -> Result {
-    let (process, out, err) = makeProcess(executable, arguments: arguments)
+    let (process, out, err) = makeProcess(
+      executable, arguments: arguments, environment: environment)
     let finished = DispatchSemaphore(value: 0)
     let state = RunState()
     let chunks = ChunkQueue()
@@ -87,13 +89,14 @@ struct ToolRunner {
 
   /// A fixed environment (the tool's own messages in English, for the
   /// stderr marker), no stdin, and pipes for both outputs.
-  private static func makeProcess(_ executable: String, arguments: [String]) -> (
-    Process, out: Pipe, err: Pipe
-  ) {
+  private static func makeProcess(
+    _ executable: String, arguments: [String], environment: [String: String]
+  ) -> (Process, out: Pipe, err: Pipe) {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: executable)
     process.arguments = arguments
-    process.environment = ["PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"]
+    let minimal = ["PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"]
+    process.environment = minimal.merging(environment) { _, given in given }
     process.standardInput = FileHandle.nullDevice
     let out = Pipe()
     let err = Pipe()

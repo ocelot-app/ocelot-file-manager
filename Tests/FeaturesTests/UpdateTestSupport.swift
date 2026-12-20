@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+import os
 
 /// A code signature that says what the test wants: who signed the running
 /// app and who signed the download.
@@ -24,6 +25,10 @@ final class UpdateWorld {
   var codeSignature: any CodeSignatureChecking = FakeCodeSignature()
   var acceptsUnsignedBuilds = false
   var systemVersion = "15.0"
+  /// Stands in for the password dialog: a test never asks for a real one.
+  var exchangeAsAdministrator: @Sendable (URL, URL, AppVersion) throws -> Void = { _, _, _ in
+    throw UpdateError.installFailed("a test asked for an administrator")
+  }
 
   init(installedVersion: String = "1.0", signed: Bool = false) throws {
     root = FileManager.default.temporaryDirectory
@@ -38,7 +43,16 @@ final class UpdateWorld {
   }
 
   func tearDown() {
+    setApplicationsWritable(true)
     try? FileManager.default.removeItem(at: root)
+  }
+
+  /// The folder of the installed app as an administrator's: this account
+  /// may not change it.
+  func setApplicationsWritable(_ writable: Bool) {
+    try? FileManager.default.setAttributes(
+      [.posixPermissions: writable ? 0o755 : 0o555],
+      ofItemAtPath: installedApp.deletingLastPathComponent().path)
   }
 
   var installedVersion: String? { UpdateFixtures.version(ofAppAt: installedApp) }
@@ -92,6 +106,7 @@ final class UpdateWorld {
       currentVersion: try XCTUnwrap(AppVersion(currentVersion)),
       systemVersion: try XCTUnwrap(AppVersion(systemVersion)), installedApp: installedApp)
     configuration.acceptsUnsignedBuilds = acceptsUnsignedBuilds
+    configuration.exchangeAsAdministrator = exchangeAsAdministrator
     configuration.makeStagingFolder = { [stagingRoot] _ in
       let folder = stagingRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
@@ -117,5 +132,43 @@ func assertUpdateError<T>(
     XCTFail("expected \(expected), nothing was thrown", file: file, line: line)
   } catch {
     XCTAssertEqual(error as? UpdateError, expected, file: file, line: line)
+  }
+}
+
+/// What the stand-in for the password dialog was asked to do, and what it
+/// answers: the swap done, or the dialog cancelled.
+struct FakeAdministrator: Sendable {
+  struct Request: Equatable {
+    let installed: URL
+    let new: URL
+    let version: String
+  }
+
+  private struct State {
+    var requests: [Request] = []
+    var cancels = false
+  }
+
+  // The pipeline calls in from a detached task; tests read on the main actor.
+  private let state = OSAllocatedUnfairLock(initialState: State())
+
+  var requests: [Request] { state.withLock { $0.requests } }
+
+  func setCancels(_ cancels: Bool) { state.withLock { $0.cancels = cancels } }
+
+  /// What `UpdateWorld.exchangeAsAdministrator` takes.
+  var standIn: @Sendable (URL, URL, AppVersion) throws -> Void {
+    { [self] installed, new, version in
+      try exchange(installed: installed, new: new, version: version)
+    }
+  }
+
+  func exchange(installed: URL, new: URL, version: AppVersion) throws {
+    let request = Request(installed: installed, new: new, version: version.description)
+    let cancels = state.withLock { current in
+      current.requests.append(request)
+      return current.cancels
+    }
+    if cancels { throw UpdateError.installCancelled }
   }
 }

@@ -187,4 +187,49 @@ final class UpdatePipelineTests: XCTestCase {
     }
     XCTAssertEqual(world.installedVersion, "1.0")
   }
+
+  // MARK: Install with an administrator's password
+
+  func testAnAppInAFolderThisAccountMayNotChangeIsOfferedWithAPassword() async throws {
+    let feed = try await publishedFeed()
+    world.setApplicationsWritable(false)
+    let pipeline = try world.pipeline()
+    XCTAssertNil(pipeline.blocker(for: feed), "no detour to the download page")
+    XCTAssertTrue(pipeline.needsAdministrator)
+  }
+
+  func testInstallAsksTheAdministratorToSwapTheVerifiedApp() async throws {
+    let administrator = FakeAdministrator()
+    world.exchangeAsAdministrator = administrator.standIn
+    let feed = try await publishedFeed()
+    world.setApplicationsWritable(false)
+    let pipeline = try world.pipeline()
+    let staged = try await pipeline.prepare(feed, progress: { _ in })
+    try pipeline.install(staged)
+    XCTAssertEqual(
+      administrator.requests,
+      [.init(installed: world.installedApp, new: staged.app, version: "2.0")])
+  }
+
+  func testAnAppChangedWhileItWaitedNeverReachesTheAdministrator() async throws {
+    let administrator = FakeAdministrator()
+    world.exchangeAsAdministrator = administrator.standIn
+    let feed = try await publishedFeed()
+    let staged = try await world.pipeline().prepare(feed, progress: { _ in })
+    world.codeSignature = FakeCodeSignature(downloadedTeam: "OTHERTEAM1")
+    world.setApplicationsWritable(false)
+    XCTAssertThrowsError(try world.pipeline().install(staged))
+    XCTAssertEqual(administrator.requests, [], "no password asked for an app that fails its check")
+  }
+
+  func testAWritableAppIsReplacedWithoutAnAdministrator() async throws {
+    let administrator = FakeAdministrator()
+    world.exchangeAsAdministrator = administrator.standIn
+    let feed = try await publishedFeed()
+    let pipeline = try world.pipeline()
+    XCTAssertFalse(pipeline.needsAdministrator)
+    try pipeline.install(try await pipeline.prepare(feed, progress: { _ in }))
+    XCTAssertEqual(world.installedVersion, "2.0")
+    XCTAssertEqual(administrator.requests, [])
+  }
 }

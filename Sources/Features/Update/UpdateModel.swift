@@ -43,6 +43,9 @@ final class UpdateModel {
   /// Why this copy cannot install the offered version; the window then
   /// sends the user to the download page instead.
   private(set) var blocker: String?
+  /// Installing will ask for an administrator's password: the app belongs
+  /// to another account, or its folder may not be changed by this one.
+  private(set) var needsAdministrator = false
   /// Why the switch could not be saved; nil once it is.
   private(set) var saveError: String?
   var checksAutomatically: Bool { preferences.checksAutomatically }
@@ -179,9 +182,12 @@ final class UpdateModel {
           if showingProgress { phase = .upToDate }
           return
         }
-        let blocker = await Task.detached(priority: .utility) { pipeline.blocker(for: feed) }.value
+        let place = await Task.detached(priority: .utility) {
+          (blocker: pipeline.blocker(for: feed), needsAdministrator: pipeline.needsAdministrator)
+        }.value
         guard run == generation else { return }
-        self.blocker = blocker?.localizedDescription
+        blocker = place.blocker?.localizedDescription
+        needsAdministrator = place.needsAdministrator
         phase = .available(feed)
         if !showingProgress { presentWindow() }
       } catch {
@@ -254,7 +260,9 @@ final class UpdateModel {
       } catch {
         await Self.discard(staged, with: pipeline)
         guard run == generation else { return }
-        phase = .failed(error.localizedDescription)
+        // No password given: the offer stays, as before the click.
+        let cancelled = error as? UpdateError == .installCancelled
+        phase = cancelled ? .available(staged.feed) : .failed(error.localizedDescription)
       }
     }
   }
@@ -283,6 +291,7 @@ final class UpdateModel {
     }
     phase = .idle
     blocker = nil
+    needsAdministrator = false
   }
 
   nonisolated private static func discard(

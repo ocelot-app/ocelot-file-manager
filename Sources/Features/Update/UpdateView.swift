@@ -35,6 +35,12 @@ struct UpdateView: View {
       if let blocker = model.blocker {
         Text(verbatim: blocker).foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
+      } else if model.needsAdministrator {
+        Text(
+          "Your account may not change Ocelot or the folder it is in, so macOS will ask for an administrator’s name and password."
+        )
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
       }
     case .downloading(let feed, let received):
       offer(feed)

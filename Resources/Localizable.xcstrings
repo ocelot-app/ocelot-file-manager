@@ -102090,6 +102090,208 @@
         }
       }
     },
+    "Ocelot File Manager wants to install version %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يرغب Ocelot File Manager في تثبيت الإصدار %@."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager vol instal·lar la versió %@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager chce nainstalovat verzi %@."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager vil installere version %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager möchte Version %@ installieren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το Ocelot File Manager θέλει να εγκαταστήσει την έκδοση %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager quiere instalar la versión %@."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager quiere instalar la versión %@."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager haluaa asentaa version %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager souhaite installer la version %@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager מבקש להתקין את גירסה %@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager संस्करण %@ इंस्टॉल करना चाहता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager želi instalirati verziju %@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az Ocelot File Manager telepíteni szeretné a(z) %@ verziót."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager ingin menginstal versi %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager vuole installare la versione %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Managerがバージョン%@をインストールしようとしています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager이(가) 버전 %@을(를) 설치하려고 합니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager mahu memasang versi %@."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager vil installere versjon %@."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager wil versie %@ installeren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager chce zainstalować wersję %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Ocelot File Manager quer instalar a versão %@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager dorește să instaleze versiunea %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager хочет установить версию %@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager chce nainštalovať verziu %@."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager vill installera version %@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager ต้องการติดตั้งเวอร์ชั่น %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager %@ sürümünü yüklemek istiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager хоче встановити версію %@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot File Manager muốn cài đặt phiên bản %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“Ocelot File Manager”想要安装版本 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「Ocelot File Manager」想要安裝版本%@。"
+          }
+        }
+      }
+    },
     "Ocelot can only open files and folders on disk.": {
       "localizations": {
         "ar": {
@@ -164958,6 +165160,208 @@
         }
       }
     },
+    "The update was not installed: no administrator’s password was given.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم تثبيت التحديث: لم يتم إدخال كلمة سر مسؤول."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No s’ha instal·lat l’actualització: no s’ha introduït cap contrasenya d’administrador."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizace nebyla nainstalována: nebylo zadáno heslo správce."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opdateringen blev ikke installeret: Der blev ikke angivet en administratoradgangskode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Update wurde nicht installiert: Es wurde kein Admin-Passwort eingegeben."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η ενημέρωση δεν εγκαταστάθηκε: δεν δόθηκε συνθηματικό διαχειριστή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La actualización no se ha instalado: no se ha introducido ninguna contraseña de administración."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La actualización no se instaló: no se ingresó ninguna contraseña de administración."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Päivitystä ei asennettu: ylläpitäjän salasanaa ei annettu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La mise à jour n’a pas été installée : aucun mot de passe d’administrateur n’a été saisi."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "העדכון לא הותקן: לא הוזנה סיסמה של מנהל מערכת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "अपडेट इंस्टॉल नहीं किया गया : ऐडमिनिस्ट्रेटर का पासवर्ड दर्ज नहीं किया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ažuriranje nije instalirano: nije unesena lozinka administratora."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A frissítés nem lett telepítve: nem adott meg adminisztrátori jelszót."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pembaruan tidak diinstal: kata sandi administrator tidak dimasukkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’aggiornamento non è stato installato: non è stata inserita la password di un amministratore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アップデートはインストールされませんでした: 管理者のパスワードが入力されませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "업데이트가 설치되지 않았습니다: 관리자 암호가 입력되지 않았습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kemas kini tidak dipasang: kata laluan pentadbir tidak dimasukkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oppdateringen ble ikke installert: Det ble ikke oppgitt noe administratorpassord."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De update is niet geïnstalleerd: er is geen beheerderswachtwoord ingevoerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uaktualnienie nie zostało zainstalowane: nie podano hasła administratora."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A atualização não foi instalada: a senha de um administrador não foi digitada."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizarea nu a fost instalată: nu a fost introdusă o parolă de administrator."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Обновление не установлено: пароль администратора не введён."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizácia nebola nainštalovaná: nebolo zadané heslo správcu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uppdateringen installerades inte: inget administratörslösenord angavs."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่ได้ติดตั้งอัปเดต: ไม่ได้ป้อนรหัสผ่านของผู้ดูแลระบบ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Güncelleme yüklenmedi: Yönetici parolası girilmedi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оновлення не встановлено: пароль адміністратора не введено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bản cập nhật chưa được cài đặt: chưa nhập mật khẩu của quản trị viên."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "未安装更新：未输入管理员密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "未安裝更新：未輸入管理者密碼。"
+          }
+        }
+      }
+    },
     "The view, columns and sorting of this folder become the default. Every folder's own view settings will be forgotten.": {
       "localizations": {
         "ar": {
@@ -182960,204 +183364,204 @@
         }
       }
     },
-    "Your account may not change the folder Ocelot is in, so it cannot replace itself.": {
+    "Your account may not change Ocelot or the folder it is in, so macOS will ask for an administrator’s name and password.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "لا يُسمح لحسابك بتغيير المجلد الذي يوجد فيه Ocelot، لذلك لا يمكنه استبدال نفسه."
+            "value": "لا يُسمح لحسابك بتغيير Ocelot أو المجلد الذي يوجد فيه، لذلك سيطلب macOS اسم وكلمة سر مسؤول."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El teu compte no pot modificar la carpeta on és Ocelot, així que no es pot substituir a si mateix."
+            "value": "El teu compte no pot modificar Ocelot ni la carpeta on és, així que el macOS demanarà un nom d’administrador i una contrasenya."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Váš účet nesmí měnit složku, ve které je Ocelot, a proto se aplikace nemůže nahradit."
+            "value": "Váš účet nesmí měnit Ocelot ani složku, ve které je, a proto macOS požádá o jméno a heslo správce."
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Din konto må ikke ændre den mappe, Ocelot ligger i, så det kan ikke erstatte sig selv."
+            "value": "Din konto må ikke ændre Ocelot eller den mappe, det ligger i, så macOS beder om en administrators navn og adgangskode."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dein Account darf den Ordner, in dem Ocelot liegt, nicht ändern. Daher kann Ocelot sich nicht selbst ersetzen."
+            "value": "Dein Account darf Ocelot oder den Ordner, in dem es liegt, nicht ändern. Daher fragt macOS nach einem Admin-Namen und Passwort."
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ο λογαριασμός σας δεν επιτρέπεται να αλλάξει τον φάκελο όπου βρίσκεται το Ocelot, γι’ αυτό το Ocelot δεν μπορεί να αντικαταστήσει τον εαυτό του."
+            "value": "Ο λογαριασμός σας δεν επιτρέπεται να αλλάξει το Ocelot ή τον φάκελο όπου βρίσκεται, γι’ αυτό το macOS θα ζητήσει το όνομα και το συνθηματικό ενός διαχειριστή."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tu cuenta no puede modificar la carpeta donde está Ocelot, así que no puede sustituirse a sí mismo."
+            "value": "Tu cuenta no puede modificar Ocelot ni la carpeta donde está, así que macOS pedirá un nombre y una contraseña de administración."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tu cuenta no puede modificar la carpeta donde está Ocelot, por lo que no puede reemplazarse a sí mismo."
+            "value": "Tu cuenta no puede modificar Ocelot ni la carpeta donde está, por lo que macOS pedirá un nombre y una contraseña de administración."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tililläsi ei ole lupaa muuttaa kansiota, jossa Ocelot on, joten se ei voi korvata itseään."
+            "value": "Tililläsi ei ole lupaa muuttaa Ocelotia tai kansiota, jossa se on, joten macOS kysyy ylläpitäjän käyttäjätunnusta ja salasanaa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Votre compte n’est pas autorisé à modifier le dossier où se trouve Ocelot : il ne peut donc pas se remplacer lui-même."
+            "value": "Votre compte n’est pas autorisé à modifier Ocelot ni le dossier où il se trouve : macOS demandera donc le nom et le mot de passe d’un administrateur."
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "לחשבון שלך אין הרשאה לשנות את התיקיה שבה נמצא Ocelot, ולכן הוא אינו יכול להחליף את עצמו."
+            "value": "לחשבון שלך אין הרשאה לשנות את Ocelot או את התיקיה שבה הוא נמצא, ולכן macOS יבקש שם וסיסמה של מנהל מערכת."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "आपका अकाउंट उस फ़ोल्डर को नहीं बदल सकता जिसमें Ocelot है, इसलिए वह ख़ुद को बदल नहीं सकता।"
+            "value": "आपका अकाउंट Ocelot या उसके फ़ोल्डर को नहीं बदल सकता, इसलिए macOS ऐडमिनिस्ट्रेटर का नाम और पासवर्ड माँगेगा।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Vaš račun ne smije mijenjati mapu u kojoj je Ocelot pa ne može zamijeniti sam sebe."
+            "value": "Vaš račun ne smije mijenjati Ocelot ni mapu u kojoj se nalazi pa će macOS zatražiti ime i lozinku administratora."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "A fiókja nem módosíthatja az Ocelotot tartalmazó mappát, ezért az Ocelot nem tudja lecserélni magát."
+            "value": "A fiókja nem módosíthatja az Ocelotot és az azt tartalmazó mappát, ezért a macOS egy adminisztrátor nevét és jelszavát fogja kérni."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Akun Anda tidak boleh mengubah folder tempat Ocelot berada, sehingga Ocelot tidak dapat menggantikan dirinya sendiri."
+            "value": "Akun Anda tidak boleh mengubah Ocelot atau folder tempatnya berada, sehingga macOS akan meminta nama dan kata sandi administrator."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il tuo account non può modificare la cartella in cui si trova Ocelot, che quindi non può sostituire se stesso."
+            "value": "Il tuo account non può modificare Ocelot o la cartella in cui si trova, quindi macOS chiederà il nome e la password di un amministratore."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "お使いのアカウントにはOcelotのあるフォルダを変更する権限がないため、Ocelotを置き換えられません。"
+            "value": "お使いのアカウントにはOcelotまたはそのフォルダを変更する権限がないため、macOSが管理者の名前とパスワードを求めます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "사용자 계정에 Ocelot이 있는 폴더를 변경할 권한이 없어 Ocelot을 교체할 수 없습니다."
+            "value": "사용자 계정에 Ocelot 또는 Ocelot이 있는 폴더를 변경할 권한이 없어 macOS가 관리자 이름 및 암호를 요청합니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Akaun anda tidak dibenarkan mengubah folder tempat Ocelot berada, jadi ia tidak boleh menggantikan dirinya sendiri."
+            "value": "Akaun anda tidak dibenarkan mengubah Ocelot atau folder tempatnya berada, jadi macOS akan meminta nama dan kata laluan pentadbir."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Kontoen din har ikke lov til å endre mappen Ocelot ligger i, så den kan ikke erstatte seg selv."
+            "value": "Kontoen din har ikke lov til å endre Ocelot eller mappen den ligger i, så macOS ber om et administratornavn og passord."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Je account mag de map waarin Ocelot staat niet wijzigen, dus Ocelot kan zichzelf niet vervangen."
+            "value": "Je account mag Ocelot of de map waarin het staat niet wijzigen, dus macOS vraagt om de naam en het wachtwoord van een beheerder."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Twoje konto nie może zmieniać folderu, w którym jest Ocelot, więc nie może on zastąpić samego siebie."
+            "value": "Twoje konto nie może zmieniać Ocelota ani folderu, w którym się znajduje, więc macOS poprosi o nazwę użytkownika i hasło administratora."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sua conta não pode alterar a pasta em que o Ocelot está, por isso ele não consegue substituir a si mesmo."
+            "value": "Sua conta não pode alterar o Ocelot nem a pasta em que ele está, por isso o macOS pedirá o nome e a senha de um administrador."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Contul dvs. nu poate modifica dosarul în care se află Ocelot, așa că aplicația nu se poate înlocui singură."
+            "value": "Contul dvs. nu poate modifica Ocelot sau dosarul în care se află, așa că macOS va cere un nume și o parolă de administrator."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Вашей учётной записи нельзя изменять папку, в которой находится Ocelot, поэтому он не может заменить себя."
+            "value": "Вашей учётной записи нельзя изменять Ocelot или папку, в которой он находится, поэтому macOS запросит имя и пароль администратора."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Váš účet nesmie meniť priečinok, v ktorom je Ocelot, preto sa nemôže nahradiť."
+            "value": "Váš účet nesmie meniť Ocelot ani priečinok, v ktorom je, preto macOS požiada o meno a heslo správcu."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ditt konto får inte ändra mappen där Ocelot ligger, så det kan inte ersätta sig självt."
+            "value": "Ditt konto får inte ändra Ocelot eller mappen där det ligger, så macOS ber om ett administratörsnamn och -lösenord."
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "บัญชีของคุณไม่สามารถเปลี่ยนแปลงโฟลเดอร์ที่ Ocelot อยู่ได้ จึงไม่สามารถแทนที่ตัวเองได้"
+            "value": "บัญชีของคุณไม่สามารถเปลี่ยนแปลง Ocelot หรือโฟลเดอร์ที่ Ocelot อยู่ได้ macOS จึงจะขอชื่อและรหัสผ่านของผู้ดูแลระบบ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hesabınız Ocelot’un bulunduğu klasörü değiştiremiyor, bu yüzden Ocelot kendini değiştiremez."
+            "value": "Hesabınız Ocelot’u veya bulunduğu klasörü değiştiremiyor, bu yüzden macOS bir yönetici adı ve parolası isteyecek."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Вашому обліковому запису не можна змінювати папку, у якій розташований Ocelot, тому він не може замінити себе."
+            "value": "Вашому обліковому запису не можна змінювати Ocelot або папку, у якій він розташований, тому macOS запитає імʼя та пароль адміністратора."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tài khoản của bạn không được phép thay đổi thư mục chứa Ocelot, nên Ocelot không thể tự thay thế."
+            "value": "Tài khoản của bạn không được phép thay đổi Ocelot hoặc thư mục chứa Ocelot, nên macOS sẽ yêu cầu tên và mật khẩu của quản trị viên."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "你的账户无权更改 Ocelot 所在的文件夹，因此它无法替换自身。"
+            "value": "你的账户无权更改 Ocelot 或它所在的文件夹，因此 macOS 将要求输入管理员名称和密码。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "你的帳號無法更改Ocelot所在的檔案夾，因此它無法取代自己。"
+            "value": "你的帳號無法更改Ocelot或其所在的檔案夾，因此macOS會要求輸入管理者的名稱和密碼。"
           }
         }
       }

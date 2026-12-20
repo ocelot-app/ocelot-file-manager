@@ -56,16 +56,21 @@ public enum UpdatePackage {
     return (bundleID, version)
   }
 
-  /// Why the app at `app` cannot be replaced by the user running it, if anything.
+  /// Why the app at `app` cannot be replaced at all, if anything.
   public static func installBlocker(forAppAt app: URL) -> InstallBlocker? {
     if app.path.contains(translocationMarker) { return .translocated }
     if (try? app.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly == true {
       return .readOnlyVolume
     }
-    // Renaming a folder needs the right to change it and the folder it is in.
-    let parent = app.deletingLastPathComponent()
-    guard access(parent.path, W_OK) == 0, access(app.path, W_OK) == 0 else { return .notWritable }
     return nil
+  }
+
+  /// Whether replacing the app needs an administrator: it belongs to another
+  /// account, or its folder may not be changed by this one. Moving a folder
+  /// elsewhere needs the right to change it and the folder it is in.
+  public static func needsAdministrator(toReplaceAppAt app: URL) -> Bool {
+    let parent = app.deletingLastPathComponent()
+    return access(parent.path, W_OK) != 0 || access(app.path, W_OK) != 0
   }
 
   /// Puts `new` where `installed` is; what was installed ends up at `new`'s
