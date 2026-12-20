@@ -30,8 +30,8 @@ Status: public beta. Download the signed and notarized disk image from
 (below).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/navigate-move-dark.gif">
-  <img src="docs/assets/navigate-move-light.gif" width="880" alt="Folders expand in the sidebar tree and ⌘T opens a tab; files are cut with ⌘X, pasted into another folder with ⌘V and moved back with ⌘Z; a pasted file whose name is taken is shown next to the existing one, and Keep Both names the copy 'Opening poster 2.pdf'">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/navigate-move-dark.webp">
+  <img src="docs/assets/navigate-move-light.webp" width="880" alt="Folders expand in the sidebar tree and ⌘T opens a tab; files are cut with ⌘X, pasted into another folder with ⌘V and moved back with ⌘Z; a pasted file whose name is taken is shown next to the existing one, and Keep Both names the copy 'Opening poster 2.pdf'">
 </picture>
 
 ## What it does
@@ -71,8 +71,8 @@ Status: public beta. Download the signed and notarized disk image from
   found.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/search-dark.gif">
-  <img src="docs/assets/search-light.gif" width="880" alt="⌘F searches by name, a filter narrows the results to documents, and a search that includes archives lists the matches grouped by folder">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/search-dark.webp">
+  <img src="docs/assets/search-light.webp" width="880" alt="⌘F searches by name, a filter narrows the results to documents, and a search that includes archives lists the matches grouped by folder">
 </picture>
 
 ### Archives
@@ -83,8 +83,8 @@ Status: public beta. Download the signed and notarized disk image from
 - **Compress** makes zip archives.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/views-archives-dark.gif">
-  <img src="docs/assets/views-archives-light.gif" width="880" alt="A folder is shown as a list with folder sizes, as icons with Properties open, and as a photo gallery; then a zip archive opens like a folder and files copied out of it are pasted into Downloads">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/views-archives-dark.webp">
+  <img src="docs/assets/views-archives-light.webp" width="880" alt="A folder is shown as a list with folder sizes, as icons with Properties open, and as a photo gallery; then a zip archive opens like a folder and files copied out of it are pasted into Downloads">
 </picture>
 
 ### Network
@@ -96,8 +96,8 @@ Status: public beta. Download the signed and notarized disk image from
 - **A slow server** never freezes the window.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/network-dark.gif">
-  <img src="docs/assets/network-light.gif" width="880" alt="Computers on the local network and saved servers appear in the sidebar; signing in to another Mac shows its shared folders, Share Screen asks it to show its screen, and AirDrop takes the files dropped on it">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/network-dark.webp">
+  <img src="docs/assets/network-light.webp" width="880" alt="Computers on the local network and saved servers appear in the sidebar; signing in to another Mac shows its shared folders, Share Screen asks it to show its screen, and AirDrop takes the files dropped on it">
 </picture>
 
 ### Other apps
