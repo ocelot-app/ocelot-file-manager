@@ -7,7 +7,7 @@ scripts write only under `/tmp/ocelot*` and the probe only reads.
 Three languages, each for one job: shell runs commands (git, xcodebuild,
 codesign); Python reads text and JSON — the `python3` that comes with Xcode,
 standard library only, started isolated (`-I`) by the script's first line;
-Swift is for the two tools that need a system framework.
+Swift is for the three tools that need a system framework.
 
 | Script | What it does |
 |---|---|

@@ -31,7 +31,8 @@ to stop it, `pkill -x OcelotFM`.
 ## Before you open a pull request
 
 1. `make format`, then `make check` passes with no new warnings.
-2. A user-visible change gets a line in `CHANGELOG.md`.
+2. A user-visible change is described in the pull request: `CHANGELOG.md`
+   is written per release.
 3. A bug fix lands with the test that would have caught it. New code in
    Engine, PluginHost or Features ships with tests for the unhappy paths:
    symlinks where a folder is expected, vanished items, unreadable
