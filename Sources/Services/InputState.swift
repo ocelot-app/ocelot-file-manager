@@ -23,3 +23,20 @@ enum InputState {
     }
   }
 }
+
+/// The modifier keys and the click count one handler acts on, read once.
+struct InputSnapshot: Equatable {
+  var isShiftDown = false
+  var isCommandDown = false
+  var isOptionDown = false
+  var clickCount = 1
+
+  /// No key held, a single click.
+  static let plain = InputSnapshot()
+
+  @MainActor static var current: InputSnapshot {
+    InputSnapshot(
+      isShiftDown: InputState.isShiftDown, isCommandDown: InputState.isCommandDown,
+      isOptionDown: InputState.isOptionDown, clickCount: InputState.clickCount)
+  }
+}

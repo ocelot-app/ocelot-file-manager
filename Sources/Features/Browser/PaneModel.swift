@@ -129,6 +129,10 @@ final class PaneModel {
   /// How long a click on a selected name waits for a second click before it
   /// renames: the user's double-click speed. Tests pass a short one.
   @ObservationIgnored var slowClickInterval: () -> TimeInterval = { InputState.doubleClickInterval }
+  /// The keys held and the click count of the event being handled. Tests pass
+  /// `.plain`: the keyboard is the machine's, so a key held while they run
+  /// would otherwise change what a click does.
+  @ObservationIgnored var input: () -> InputSnapshot = { .current }
   /// What the last press on a grid or filmstrip cell did, for the click that ends it.
   @ObservationIgnored var cellPress: CellPress?
   /// The run Shift+arrows grow in the grid and the filmstrip (the list's table keeps its own).

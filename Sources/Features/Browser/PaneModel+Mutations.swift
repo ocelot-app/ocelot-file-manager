@@ -241,7 +241,8 @@ extension PaneModel {
       Task { await transfer(dropped.urls, kind: .copy, into: destination) }
       return true
     }
-    if asAliases ?? (InputState.isCommandDown && InputState.isOptionDown) {
+    let keys = input()
+    if asAliases ?? (keys.isCommandDown && keys.isOptionDown) {
       createAliases(to: dropped.urls, in: destination)
       return true
     }

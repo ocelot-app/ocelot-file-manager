@@ -20,7 +20,8 @@ extension PaneModel {
   /// ends the press narrows it. ⌘/⇧ toggle here.
   func cellPressed(_ item: FileItem) {
     slowClickRenameTask?.cancel()
-    let toggles = InputState.isCommandDown || InputState.isShiftDown
+    let keys = input()
+    let toggles = keys.isCommandDown || keys.isShiftDown
     cellPress = CellPress(
       id: item.id, wasSoleSelection: selection == [item.id], toggled: toggles)
     if toggles {
@@ -41,15 +42,16 @@ extension PaneModel {
   /// second click lands first.
   func cellClicked(_ item: FileItem, onName: Bool) {
     DebugProbes.mark("click")
+    let keys = input()
     let press = cellPress?.id == item.id ? cellPress : nil
     cellPress = nil
-    if InputState.clickCount >= 2 {
+    if keys.clickCount >= 2 {
       cellDoubleClicked(item)
       return
     }
     slowClickRenameTask?.cancel()
     if let press, press.toggled { return }
-    if press == nil, InputState.isCommandDown || InputState.isShiftDown {
+    if press == nil, keys.isCommandDown || keys.isShiftDown {
       toggleSelection(of: item)
       return
     }

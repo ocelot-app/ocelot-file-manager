@@ -158,6 +158,8 @@ final class PaneHarness {
     pane.asksBeforeTrash = { false }
     // Nor the user's double-click speed, which a test would then have to wait out.
     pane.slowClickInterval = { PaneHarness.slowClickInterval }
+    // Nor the keys the user happens to hold while the tests run.
+    pane.input = { .plain }
     pane.clipboard = clipboard
     panes.append(pane)
     return pane

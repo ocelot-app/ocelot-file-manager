@@ -108,4 +108,16 @@ final class FileGridViewClickTests: XCTestCase {
     XCTAssertNotNil(pane.slowClickRenameTask, "a second click on the name renames")
     pane.slowClickRenameTask?.cancel()
   }
+
+  /// ⌘ held at the press toggles the item; that click never starts a rename.
+  func testACommandClickTogglesWithoutArmingARename() async throws {
+    let pane = try await hostGrid()
+    let item = pane.items[0]
+    pane.selection = [item.id]
+    pane.input = { InputSnapshot(isCommandDown: true) }
+    pane.cellPressed(item)
+    pane.cellClicked(item, onName: true)
+    XCTAssertEqual(pane.selection, [], "toggled off")
+    XCTAssertNil(pane.slowClickRenameTask)
+  }
 }
