@@ -380,13 +380,13 @@ public struct OperationEngine: Sendable {
 
     /// For the file being copied: each report carries its bytes so far. It
     /// snapshots the counts, which do not change while one file copies.
-    func bytesReporter(fileSize: Int64) -> (Int64) -> Void {
+    func bytesReporter(fileSize: Int64) -> @Sendable (Int64) -> Void {
       let report = packageReporter()
       return { copied in report(copied, fileSize) }
     }
 
     /// The same for a package: its bytes so far against all of its files'.
-    func packageReporter() -> (Int64, Int64) -> Void {
+    func packageReporter() -> @Sendable (Int64, Int64) -> Void {
       let snapshot = OperationProgress(done: done, total: total, currentName: current)
       let progress = self.progress
       return { copied, size in

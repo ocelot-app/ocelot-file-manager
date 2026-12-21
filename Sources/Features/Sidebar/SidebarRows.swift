@@ -155,7 +155,7 @@ struct TreeRowView: View {
           if let symbol {
             SidebarSymbol(name: symbol, tint: tint)
           } else {
-            Image(nsImage: IconProvider.icon(for: node.url))
+            Image(nsImage: IconProvider.icon(for: node.url, isFolder: true))
               .resizable()
               .frame(width: size.sidebarIconSize, height: size.sidebarIconSize)
           }

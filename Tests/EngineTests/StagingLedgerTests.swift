@@ -106,7 +106,7 @@ final class StagingLedgerTests: XCTestCase {
     let seen = Seen()
     try FileCopier(clones: false, reportInterval: .zero).copy(
       source, to: target, size: Int64(size)
-    ) { _ in seen.add(fm.fileExists(atPath: target.path)) }
+    ) { _ in seen.add(FileManager.default.fileExists(atPath: target.path)) }
     XCTAssertTrue(seen.any, "written under its own name from the start")
     try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dropBox.path)
     XCTAssertEqual(try fm.contentsOfDirectory(atPath: dropBox.path), ["big.bin"])

@@ -107,6 +107,40 @@ final class FileIconTests: XCTestCase {
     XCTAssertFalse(registry.isEnabled(.changeIcon, pane: pane))
   }
 
+  /// A server that stopped answering would hold the system's icon lookup on
+  /// the main thread for minutes: an item on a network volume is drawn by its
+  /// kind and is never asked about itself, so its own icon does not show.
+  func testANetworkItemGetsTheIconOfItsKindNotItsOwn() throws {
+    let folder = try harness.dir("Shared")
+    let picture = try XCTUnwrap(NSImage(data: try pngData(1)))
+    XCTAssertTrue(NSWorkspace.shared.setIcon(picture, forFile: folder.path, options: []))
+    let saved = IconProvider.isOnNetwork
+    defer {
+      IconProvider.isOnNetwork = saved
+      IconProvider.forgetAll()
+    }
+    IconProvider.forgetAll()
+    let own = IconProvider.icon(for: folder, isFolder: true)
+    IconProvider.forgetAll()
+    IconProvider.isOnNetwork = { $0.path.hasPrefix(folder.path) }
+    let drawn = IconProvider.icon(for: folder, isFolder: true)
+    XCTAssertEqual(
+      drawn.tiffRepresentation, NSWorkspace.shared.icon(for: .folder).tiffRepresentation)
+    XCTAssertNotEqual(drawn.tiffRepresentation, own.tiffRepresentation, "the own icon was set")
+  }
+
+  func testANetworkItemOfUnknownKindIsJudgedByItsName() {
+    let saved = IconProvider.isOnNetwork
+    defer { IconProvider.isOnNetwork = saved }
+    IconProvider.isOnNetwork = { _ in true }
+    let share = URL(fileURLWithPath: "/Volumes/NoSuchShare")
+    let folder = IconProvider.icon(for: share.appendingPathComponent("Reports"))
+    XCTAssertTrue(
+      folder === IconProvider.icon(for: share.appendingPathComponent("A"), isFolder: true))
+    let document = IconProvider.icon(for: share.appendingPathComponent("Plan.pdf"))
+    XCTAssertTrue(document === IconProvider.icon(forExtension: "pdf"))
+  }
+
   func testTheModesFollowTheRule() {
     XCTAssertFalse(IconProvider.usesTypeIcon(mode: .system, category: .code) { false })
     XCTAssertTrue(IconProvider.usesTypeIcon(mode: .byType, category: .wordProcessing) { true })

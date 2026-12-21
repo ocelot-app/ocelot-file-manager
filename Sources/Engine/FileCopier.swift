@@ -14,12 +14,16 @@ public struct FileCopier: Sendable {
   let clones: Bool
   /// Tests report every block; their files copy faster than one interval.
   let reportInterval: Duration
+  /// Claimed on Cancel for a copy that runs on a thread of its own
+  /// (FileCopier+Network), which has no task to cancel.
+  let stop: OneShotGate?
 
   public init() { self.init(clones: true, reportInterval: Self.defaultReportInterval) }
 
-  init(clones: Bool, reportInterval: Duration) {
+  init(clones: Bool, reportInterval: Duration, stop: OneShotGate? = nil) {
     self.clones = clones
     self.reportInterval = reportInterval
+    self.stop = stop
   }
 
   /// Clone where the volume can (instant on APFS), else copy data, ACLs,
@@ -45,7 +49,19 @@ public struct FileCopier: Sendable {
   /// length, which decides whether the copy is staged.
   func copy(
     _ source: URL, to target: URL, size: Int64,
-    progress: @escaping (_ bytesCopied: Int64) -> Void
+    progress: @escaping @Sendable (_ bytesCopied: Int64) -> Void
+  ) throws {
+    guard Self.involvesNetwork(source, target) else {
+      return try copyHere(source, to: target, size: size, progress: progress)
+    }
+    try runAbandoningOnCancel { worker in
+      try worker.copyHere(source, to: target, size: size, progress: progress)
+    }
+  }
+
+  private func copyHere(
+    _ source: URL, to target: URL, size: Int64,
+    progress: @escaping @Sendable (_ bytesCopied: Int64) -> Void
   ) throws {
     guard size >= Self.stagedCopyMinimumBytes, !Self.isLocked(source),
       !Self.isWriteOnly(target.deletingLastPathComponent())
@@ -92,7 +108,7 @@ public struct FileCopier: Sendable {
     _ source: URL, to destination: URL, namedAs target: URL,
     progress: @escaping (Int64) -> Void
   ) throws {
-    let context = CopyContext(progress: progress, interval: reportInterval)
+    let context = CopyContext(progress: progress, interval: reportInterval, stop: stop)
     guard let state = copyfile_state_alloc() else { throw Self.posixError(ENOMEM, source) }
     defer { copyfile_state_free(state) }
     let callback: copyfile_callback_t = statusCallback
@@ -144,14 +160,16 @@ public struct FileCopier: Sendable {
 private final class CopyContext {
   let progress: (Int64) -> Void
   let interval: Duration
+  let stop: OneShotGate?
   var lastReport = ContinuousClock.now
   var cancelled = false
   /// The errno of a failed step, read inside the callback before anything can clobber it.
   var failure: Int32?
 
-  init(progress: @escaping (Int64) -> Void, interval: Duration) {
+  init(progress: @escaping (Int64) -> Void, interval: Duration, stop: OneShotGate?) {
     self.progress = progress
     self.interval = interval
+    self.stop = stop
   }
 
   /// Every stage passes here. An error quits: Continue would make `copyfile`
@@ -162,7 +180,7 @@ private final class CopyContext {
       failure = failure ?? errno
       return COPYFILE_QUIT
     }
-    if Task.isCancelled {
+    if Task.isCancelled || stop?.isClaimed == true {
       cancelled = true
       return COPYFILE_QUIT
     }

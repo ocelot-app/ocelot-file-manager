@@ -158,7 +158,8 @@ private struct ConflictItemCard: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-      Image(nsImage: IconProvider.icon(for: url)).resizable().frame(width: 48, height: 48)
+      Image(nsImage: IconProvider.icon(for: url, isFolder: isFolder)).resizable().frame(
+        width: 48, height: 48)
       HStack(spacing: 6) {
         Text(
           isFolder

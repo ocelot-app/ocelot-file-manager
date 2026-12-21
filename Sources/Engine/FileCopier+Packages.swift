@@ -28,9 +28,22 @@ extension FileCopier {
   /// Throws `CancellationError` on Cancel; nothing of the copy is left then,
   /// nor after any failure (or the error says where it is).
   func copyPackage(
-    _ source: URL, to target: URL, progress: @escaping (_ copied: Int64, _ total: Int64) -> Void
+    _ source: URL, to target: URL,
+    progress: @escaping @Sendable (_ copied: Int64, _ total: Int64) -> Void
   ) throws {
-    let survey = try Self.survey(source)
+    guard Self.involvesNetwork(source, target) else {
+      return try copyPackageHere(source, to: target, progress: progress)
+    }
+    try runAbandoningOnCancel { worker in
+      try worker.copyPackageHere(source, to: target, progress: progress)
+    }
+  }
+
+  private func copyPackageHere(
+    _ source: URL, to target: URL,
+    progress: @escaping @Sendable (_ copied: Int64, _ total: Int64) -> Void
+  ) throws {
+    let survey = try Self.survey(source, stop: stop)
     // A tree copy cannot go straight to the name (it would copy INTO an item
     // that appeared there), so a drop box gets the whole copy FileManager makes.
     guard !survey.needsPlainCopy, !Self.isWriteOnly(target.deletingLastPathComponent()) else {
@@ -40,7 +53,9 @@ extension FileCopier {
     let staging = Self.stagingURL(beside: target)
     let note = StagingLedger.note(staging)
     defer { note.close() }
-    let context = TreeCopyContext(interval: reportInterval) { progress($0, survey.bytes) }
+    let context = TreeCopyContext(interval: reportInterval, stop: stop) {
+      progress($0, survey.bytes)
+    }
     do {
       try runTreeCopy(source, to: staging, namedAs: target, context: context)
       try Self.renameIntoPlace(staging, target)
@@ -85,12 +100,12 @@ extension FileCopier {
 
   /// One lstat per entry, the package itself included. Read before copying:
   /// a walk of stats is cheap next to copying the bytes to another volume.
-  static func survey(_ package: URL) throws -> PackageSurvey {
+  static func survey(_ package: URL, stop: OneShotGate? = nil) throws -> PackageSurvey {
     var survey = PackageSurvey()
     survey.note(package)
     guard let walk = FileManager.default.enumerator(atPath: package.path) else { return survey }
     for case let relative as String in walk {
-      try Task.checkCancellation()
+      if Task.isCancelled || stop?.isClaimed == true { throw CancellationError() }
       survey.note(package.appendingPathComponent(relative))
       if survey.needsPlainCopy { break }  // the total is not needed then
     }
@@ -175,13 +190,15 @@ private final class TreeCopyContext {
 
   let report: (Int64) -> Void
   let interval: Duration
+  let stop: OneShotGate?
   var lastReport = ContinuousClock.now
   var finishedBytes: Int64 = 0
   var cancelled = false
   var failure: Failure?
 
-  init(interval: Duration, report: @escaping (Int64) -> Void) {
+  init(interval: Duration, stop: OneShotGate?, report: @escaping (Int64) -> Void) {
     self.interval = interval
+    self.stop = stop
     self.report = report
   }
 
@@ -191,7 +208,7 @@ private final class TreeCopyContext {
       failure = failure ?? Failure(code: errno, url: URL(fileURLWithPath: path))
       return COPYFILE_QUIT  // Skip would drop the file and still report success
     }
-    if Task.isCancelled {
+    if Task.isCancelled || stop?.isClaimed == true {
       cancelled = true
       return COPYFILE_QUIT
     }

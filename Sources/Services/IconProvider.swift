@@ -21,13 +21,17 @@ enum IconProvider {
       return NSWorkspace.shared.icon(for: link.kind == .alias ? .aliasFile : .symbolicLink)
     }
     if let typed = typeIcon(for: item) { return typed }
-    if item.url.isFileURL { return icon(for: item.url) }
+    if item.url.isFileURL {
+      return icon(for: item.url, isFolder: item.isDirectory && !item.isPackage)
+    }
     return item.isDirectory
       ? NSWorkspace.shared.icon(for: .folder)
       : icon(forExtension: (item.name as NSString).pathExtension)
   }
 
-  static func icon(for url: URL) -> NSImage {
+  /// `isFolder`, where the caller knows it, picks the icon of an item on a
+  /// network volume, which is drawn without asking about the item itself.
+  static func icon(for url: URL, isFolder: Bool? = nil) -> NSImage {
     if let location = ArchiveURL.location(of: url) {
       if location.isRoot { return icon(for: location.archiveFile) }
       // Inside an archive only the name is known: a dot suggests a file, otherwise a folder.
@@ -46,7 +50,25 @@ enum IconProvider {
       cache.setObject(guarded, forKey: key)
       return guarded
     }
+    if isOnNetwork(shown) { return networkIcon(named: shown.lastPathComponent, isFolder: isFolder) }
     let image = NSWorkspace.shared.icon(forFile: shown.path)
+    cache.setObject(image, forKey: key)
+    return image
+  }
+
+  /// Where an item lives on a network volume. Tests swap in their own.
+  static var isOnNetwork: (URL) -> Bool = { MountTable.shared.isNetwork($0) }
+
+  /// The system draws an item's icon from the item's attributes, read on the
+  /// main thread, and a server that stopped answering holds that read for
+  /// minutes; a network item's icon comes from its kind and extension
+  /// instead. Without a known kind, a name without an extension is a folder.
+  private static func networkIcon(named name: String, isFolder: Bool?) -> NSImage {
+    let ext = (name as NSString).pathExtension
+    guard isFolder ?? ext.isEmpty else { return icon(forExtension: ext) }
+    let key = "kind:folder" as NSString
+    if let hit = cache.object(forKey: key) { return hit }
+    let image = NSWorkspace.shared.icon(for: .folder)
     cache.setObject(image, forKey: key)
     return image
   }
@@ -149,7 +171,7 @@ enum IconProvider {
   private static func hasCustomIcon(_ url: URL) -> Bool {
     let key = url.path as NSString
     if let known = customIconCache.object(forKey: key) { return known.boolValue }
-    if MountTable.shared.isNetwork(url) { return false }
+    if isOnNetwork(url) { return false }
     let answer = CustomIcons.hasCustomIcon(url)
     customIconCache.setObject(NSNumber(value: answer), forKey: key)
     return answer

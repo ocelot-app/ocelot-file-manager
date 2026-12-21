@@ -24,7 +24,7 @@ struct TabItemView: View {
 
   var body: some View {
     HStack(spacing: 6) {
-      Image(nsImage: IconProvider.icon(for: tab.url))
+      Image(nsImage: IconProvider.icon(for: tab.url, isFolder: true))
         .resizable()
         .frame(width: 15, height: 15)
       Text(NameDirection.plain(tab.title))

@@ -7,7 +7,7 @@ struct FolderInfo: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack {
-        Image(nsImage: IconProvider.icon(for: pane.currentURL)).resizable().frame(
+        Image(nsImage: IconProvider.icon(for: pane.currentURL, isFolder: true)).resizable().frame(
           width: 48, height: 48)
         VStack(alignment: .leading) {
           Text(NameDirection.plain(pane.title)).font(.headline)
