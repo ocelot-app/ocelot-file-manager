@@ -10,20 +10,23 @@ public enum AdministratorExchange {
   /// AppleScript's "User canceled." error, as osascript prints it.
   private static let cancelMarker = "(-128)"
 
-  /// Runs as root. The previous app goes into a folder only root may open,
-  /// beside the installed one (one volume, so both moves are renames), and is
-  /// removed there: root never deletes anything inside a folder the user can
-  /// change. A failed second move puts the previous app back.
+  /// Runs as root. The new app is taken first, into a folder only root may
+  /// open beside the installed one: when that fails (another volume, a
+  /// refused read) the installed app has not been touched. The swap is then
+  /// two renames on one volume, and a failed second one puts the previous
+  /// app back. It is removed in root's folder: root never deletes anything
+  /// inside a folder the user can change.
   static let script = """
     set -eu
     installed=$1
     new=$2
     aside=$(/usr/bin/mktemp -d "$(/usr/bin/dirname "$installed")/.ocelot-previous.XXXXXX")
-    /bin/mv -- "$installed" "$aside/previous.app"
-    if ! /bin/mv -- "$new" "$installed"; then
+    give_up() { /bin/rm -rf -- "$aside/new.app"; /bin/rmdir -- "$aside"; exit 1; }
+    /bin/mv -- "$new" "$aside/new.app" || give_up
+    /bin/mv -- "$installed" "$aside/previous.app" || give_up
+    if ! /bin/mv -- "$aside/new.app" "$installed"; then
       /bin/mv -- "$aside/previous.app" "$installed"
-      /bin/rmdir -- "$aside"
-      exit 1
+      give_up
     fi
     /bin/rm -rf -- "$aside"
     """

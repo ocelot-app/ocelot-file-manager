@@ -130,6 +130,20 @@ final class UpdatePackageTests: XCTestCase {
     XCTAssertTrue(UpdatePackage.needsAdministrator(toReplaceAppAt: app))
   }
 
+  func testAnAdministratorsUpdateIsPreparedWhereRootMayTakeIt() throws {
+    let locked = try folder("locked")
+    let app = try UpdateFixtures.makeApp(version: "1.0", in: locked, signed: false)
+    try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
+    defer {
+      try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path)
+    }
+    let staging = try UpdatePackage.makeStagingFolder(forAppAt: app)
+    defer { try? FileManager.default.removeItem(at: staging) }
+    XCTAssertFalse(staging.pathComponents.contains("TemporaryItems"), staging.path)
+    let attributes = try FileManager.default.attributesOfItem(atPath: staging.path)
+    XCTAssertEqual(attributes[.posixPermissions] as? Int, 0o700, "only this account may open it")
+  }
+
   func testAnAppRunFromItsDownloadIsBlocked() {
     let translocated = URL(
       fileURLWithPath: "/private/var/folders/xx/T/AppTranslocation/ABCD/d/Ocelot File Manager.app")

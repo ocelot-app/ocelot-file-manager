@@ -26,11 +26,10 @@ public struct UpdateConfiguration: Sendable {
   /// Only development builds trying the updater set this; a released build
   /// insists on its own developer and on notarization.
   public var acceptsUnsignedBuilds = false
-  /// A new, empty folder on the volume of the given app, so the new version
-  /// can be moved into place without a copy.
+  /// A new, empty folder for the given app's update, on its volume where
+  /// possible, so the new version can be moved into place without a copy.
   public var makeStagingFolder: @Sendable (URL) throws -> URL = { app in
-    try FileManager.default.url(
-      for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
+    try UpdatePackage.makeStagingFolder(forAppAt: app)
   }
   /// Swaps the installed app for the new one with an administrator's
   /// password (`AdministratorExchange`); tests put a stand-in here.

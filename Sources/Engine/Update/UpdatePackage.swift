@@ -73,6 +73,22 @@ public enum UpdatePackage {
     return access(parent.path, W_OK) != 0 || access(app.path, W_OK) != 0
   }
 
+  /// A new folder for the download, on the app's volume where possible. The
+  /// system's own folder for replacements (TemporaryItems) is closed to
+  /// programs other than its maker, and the administrator's shell is one of
+  /// them: such an install gets a plain temporary folder instead.
+  static func makeStagingFolder(forAppAt app: URL) throws -> URL {
+    guard needsAdministrator(toReplaceAppAt: app) else {
+      return try FileManager.default.url(
+        for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
+    }
+    let folder = FileManager.default.temporaryDirectory
+      .appendingPathComponent("ocelot-update-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(
+      at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+    return folder
+  }
+
   /// Puts `new` where `installed` is; what was installed ends up at `new`'s
   /// path. One atomic step where the volume can do it, so no moment exists
   /// with no app, or half of one, at the installed path. Both must be on one volume.
