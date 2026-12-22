@@ -23,19 +23,30 @@ struct SidebarGroupLabel<Menu: View>: View {
       .padding(.vertical, size.sidebarRowPadding)
       Spacer(minLength: 4)
       if Menu.self != EmptyView.self {
-        SwiftUI.Menu {
-          menu()
-        } label: {
-          Image(systemName: "ellipsis.circle")
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .opacity(hovering ? 1 : 0)
-        .help("Favorites options")
+        SidebarMenuButton(menu: menu)
+          .opacity(hovering ? 1 : 0)
+          .help("Favorites options")
       }
     }
     .onHover { hovering = $0 }
+  }
+}
+
+/// The "⋯" of a sidebar row. SwiftUI draws it: AppKit's borderless menu
+/// style paints the symbol black in a sidebar list, unseen on a dark one.
+struct SidebarMenuButton<Items: View>: View {
+  @ViewBuilder var menu: () -> Items
+
+  var body: some View {
+    Menu {
+      menu()
+    } label: {
+      Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+    }
+    .menuStyle(.button)
+    .buttonStyle(.plain)
+    .menuIndicator(.hidden)
+    .fixedSize()
   }
 }
 
