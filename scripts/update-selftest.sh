@@ -7,6 +7,10 @@
 #   scripts/update-selftest.sh             opens the installed copy: choose
 #                                          Ocelot ▸ Check for Updates…, then
 #                                          Install and Relaunch
+#   scripts/update-selftest.sh --admin     the same, with the copy in a folder
+#                                          this account may not write to, so the
+#                                          update asks for an administrator's
+#                                          password
 #   scripts/update-selftest.sh --headless  the copy checks, downloads, verifies
 #                                          and installs by itself, without a
 #                                          window or a relaunch, and reports
@@ -29,9 +33,10 @@ readonly EXECUTABLE=OcelotFM
 mode=manual
 case "${1:-}" in
   "") ;;
+  --admin) mode=admin ;;
   --headless) mode=headless ;;
   --relaunch) mode=relaunch ;;
-  *) echo "usage: scripts/update-selftest.sh [--headless | --relaunch]" >&2; exit 2 ;;
+  *) echo "usage: scripts/update-selftest.sh [--admin | --headless | --relaunch]" >&2; exit 2 ;;
 esac
 # How long the relaunch may take: a local feed and a small archive need a
 # few seconds; the app's own probe gives up after a minute.
@@ -45,7 +50,8 @@ feed_tool() { xcrun swift -suppress-warnings scripts/update-feed.swift "$@"; }
 # Ocelot may be running and are left alone.
 test_copies() { pgrep -f "ocelot-update-test/installed/.*/$EXECUTABLE" || true; }
 
-if [ "$mode" = manual ] && pgrep -x "$EXECUTABLE" >/dev/null; then
+# Only this account's copies: another account's cannot be quit from here.
+if [[ "$mode" = manual || "$mode" = admin ]] && pgrep -U "$(id -u)" -x "$EXECUTABLE" >/dev/null; then
   die "quit Ocelot first: the copy under test must be the only one running"
 fi
 [ -z "$(test_copies)" ] || die "a copy from $ROOT is still running: quit it first"
@@ -58,7 +64,11 @@ name="$(basename "$built")"
 target="$(realpath -q "$ROOT" || true)"
 case "$target" in
   "") ;;
-  /tmp/ocelot* | /private/tmp/ocelot*) rm -rf "$target" ;;
+  /tmp/ocelot* | /private/tmp/ocelot*)
+    # An --admin run leaves this folder closed to writing.
+    [ ! -d "$target/installed" ] || chmod u+w "$target/installed"
+    rm -rf "$target"
+    ;;
   *) die "refused: $target is not the test folder" ;;
 esac
 mkdir -p "$ROOT/installed" "$ROOT/next" "$ROOT/feed"
@@ -128,8 +138,25 @@ if [ "$mode" = relaunch ]; then
   exit 0
 fi
 
+[ "$mode" != admin ] || chmod a-w "$ROOT/installed"
 open -n --env "OCELOT_UPDATE_FEED=$ROOT/feed/feed.json" --env "OCELOT_UPDATE_KEY=$public_key" \
   "$installed"
+if [ "$mode" = admin ]; then
+  cat <<STEPS
+
+The copy at $installed (version $before) is running, in a folder
+this account may not write to.
+  1. Ocelot ▸ Check for Updates…  → the offer says macOS will ask for an
+     administrator's name and password.
+  2. Install and Relaunch, then Cancel in the password dialog → the offer
+     is back and nothing changed.
+  3. Install and Relaunch again, give the password → the app quits and opens again.
+  4. Ocelot ▸ About Ocelot        → version $NEW_VERSION.
+  5. ls -la $ROOT/installed → only the app, no .ocelot-previous folder.
+Quit it when done; the next run removes $ROOT.
+STEPS
+  exit 0
+fi
 cat <<STEPS
 
 The copy at $installed (version $before) is running.
