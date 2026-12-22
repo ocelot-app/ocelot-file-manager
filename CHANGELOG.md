@@ -2,6 +2,15 @@
 
 User-visible changes, newest first.
 
+## 0.2.2 — 2026-12-22
+
+- A network folder that stops answering no longer freezes the window, and
+  Cancel during a copy from or to it works at once.
+- A copy installed by another account can now update itself: macOS asks
+  for an administrator's name and password. This works from the next
+  update on.
+- Small interface fixes.
+
 ## 0.2.1 — 2026-12-19
 
 - The context menu starts with what you use most: Open in New Tab, Open
