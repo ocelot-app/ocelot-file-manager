@@ -102,11 +102,13 @@ test: gen
 test-highload: gen
 	$(XCB_TEST) test -parallel-testing-enabled NO $(addprefix -only-testing:,$(HIGHLOAD_TESTS))
 # A running instance that does not quit would only be brought to the front
-# by `open`, and the old build tested by mistake: stop instead.
+# by `open`, and the old build tested by mistake: stop instead. Only this
+# user's instances count: another account's copy cannot be signalled and is
+# not the one `open` brings to the front.
 run: build
-	-pkill -x OcelotFM
-	@i=0; while pgrep -x OcelotFM >/dev/null && [ $$i -lt 50 ]; do sleep 0.1; i=$$((i+1)); done
-	@if pgrep -x OcelotFM >/dev/null; then \
+	-pkill -U "$$(id -u)" -x OcelotFM
+	@i=0; while pgrep -U "$$(id -u)" -x OcelotFM >/dev/null && [ $$i -lt 50 ]; do sleep 0.1; i=$$((i+1)); done
+	@if pgrep -U "$$(id -u)" -x OcelotFM >/dev/null; then \
 	  echo "run: the running OcelotFM did not quit; quit it (Force Quit if needed), then make run again"; \
 	  exit 1; fi
 	open "$(APP)"
