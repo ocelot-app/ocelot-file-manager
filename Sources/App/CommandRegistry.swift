@@ -188,6 +188,16 @@ final class CommandRegistry {
     return command.enabled?(pane) ?? true
   }
 
+  /// `isEnabled` for a menu-bar item. A disabled item is what keeps its
+  /// shortcut from firing, so commands whose keys a search field needs wait
+  /// here; context menus and toolbar buttons have no keys and do not.
+  func isEnabledInMenuBar(_ id: CommandID, pane: PaneModel?) -> Bool {
+    if pane?.isEditingSearch == true, BuiltinShortcut.heldWhileSearching.contains(id) {
+      return false
+    }
+    return isEnabled(id, pane: pane)
+  }
+
   /// Whether the command applies to the selection in this place at all:
   /// Extract to a text file, Rename to three items or Delete to an archive
   /// entry does not. Context menus leave such a command out and only dim one

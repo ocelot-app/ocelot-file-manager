@@ -44,7 +44,7 @@ extension CommandRegistry {
   }
 
   /// No change running in this pane and no name being edited — the state most file commands need.
-  static let ready: PanePredicate = { !$0.isMutating && !$0.isEditingText }
+  static let ready: PanePredicate = { !$0.isMutating && !$0.isEditingField }
   /// Mutations and tags need real files: never inside an archive.
   /// A server's list of shares is not a folder: a share is mounted, never renamed or trashed.
   private static let placeOnDisk: PanePredicate = {
@@ -167,7 +167,7 @@ extension CommandRegistry {
       })
     register(
       Self.contextMenu(.quickLook, "Quick Look", .primary, Rule.atLeastOne),
-      enabled: { !$0.isEditingText }, execute: { _, pane in pane.toggleQuickLook() })
+      enabled: { !$0.isEditingField }, execute: { _, pane in pane.toggleQuickLook() })
     // Lock/Unlock: File menu only (Properties ▸ Flags has the same switch). Info section: Properties, Tags ▸ (bespoke)
     register(
       Self.menuBar(.toggleLock, "Lock", Rule.atLeastOne),
@@ -342,7 +342,7 @@ extension CommandRegistry {
       _, pane in pane.createNewFolder()
     }
 
-    // Undo/Redo: disabled while a text field is active so Cmd+Z reaches the field.
+    // While a text has the keyboard, Cmd+Z is the text's (TextEditingService).
     // The title names the operation ("Undo Move"), as the Edit menu does.
     register(
       Self.menuBar(.undo, "Undo"), enabled: { undo.canUndo && Self.ready($0) },
@@ -359,7 +359,7 @@ extension CommandRegistry {
 
   }
 
-  /// Disabled while editing text so the field keeps ⌘X/⌘C/⌘V/⌘A.
+  /// While a text has the keyboard, ⌘X/⌘C/⌘V/⌘A are the text's (TextEditingService).
   private func registerClipboard() {
     register(
       Self.contextMenu(.cut, "Cut", .clipboard, Rule.atLeastOne), applicable: Self.onDisk,
@@ -381,7 +381,7 @@ extension CommandRegistry {
       enabled: { Self.ready($0) && $0.operations.acceptsTransfer(into: $0.currentURL) },
       execute: { _, pane in pane.duplicateSelection() })
     register(
-      Self.menuBar(.selectAll, "Select All"), enabled: { !$0.isEditingText },
+      Self.menuBar(.selectAll, "Select All"), enabled: { !$0.isEditingField },
       execute: { _, pane in
         pane.selectAll()
       })

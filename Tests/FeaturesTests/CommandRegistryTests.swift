@@ -80,6 +80,52 @@ final class CommandRegistryTests: XCTestCase {
     }
   }
 
+  func testAnOpenSearchFieldLeavesTheContextMenuEnabled() async throws {
+    let src = try harness.dir("src")
+    try harness.file("a.txt", in: src)
+    let zip = try harness.zip(src, as: "x.zip")
+    let registry = builtins()
+    let pane = await harness.pane()
+    pane.selection = [zip.standardizedFileURL.path]
+    XCTAssertEqual(pane.selectedItems.count, 1)
+    pane.isSearchFieldPresented = true
+
+    for id in [
+      CommandID.extractHere, .extractTo, .open, .compress, .cut, .copy, .rename, .moveToTrash,
+      .quickLook,
+    ] {
+      XCTAssertTrue(registry.isEnabled(id, pane: pane), "\(id.rawValue) in the context menu")
+    }
+    XCTAssertTrue(pane.isEditingText, "the pane's own keys still belong to the search text")
+  }
+
+  func testTypingASearchHoldsTheKeysOfFileCommandsInItsPaneOnly() async throws {
+    let file = try harness.file("a.txt")
+    let registry = builtins()
+    let searching = await harness.pane()
+    let other = await harness.pane()
+    for pane in [searching, other] { pane.selection = [file.standardizedFileURL.path] }
+    searching.isSearchFieldPresented = true
+
+    for id in [CommandID.moveToTrash, .deletePermanently, .duplicate, .rename, .open] {
+      XCTAssertFalse(registry.isEnabledInMenuBar(id, pane: searching), "\(id.rawValue) waits")
+      XCTAssertTrue(registry.isEnabledInMenuBar(id, pane: other), "\(id.rawValue) next to it")
+    }
+    searching.isSearchFieldPresented = false
+    XCTAssertTrue(registry.isEnabledInMenuBar(.moveToTrash, pane: searching))
+  }
+
+  func testANameBeingEditedStillDimsTheContextMenu() async throws {
+    let file = try harness.file("a.txt")
+    let registry = builtins()
+    let pane = await harness.pane()
+    pane.selection = [file.standardizedFileURL.path]
+    pane.beginRename()
+    XCTAssertFalse(registry.isEnabled(.moveToTrash, pane: pane))
+    pane.cancelRename()
+    XCTAssertTrue(registry.isEnabled(.moveToTrash, pane: pane))
+  }
+
   /// What the context menu shows for an archive entry is pinned in
   /// SelectionMenuLayoutTests; these are the menu-bar commands.
   func testAnArchiveEntryDimsTheFileMenuCommandsThatNeedADisk() async throws {

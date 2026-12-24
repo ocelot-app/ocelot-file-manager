@@ -360,9 +360,14 @@ final class PaneModel {
     rowIndexByID[id].map { items[$0] }
   }
   func index(of id: FileItem.ID) -> Int? { rowIndexByID[id] }
-  var isEditingText: Bool {
-    renamingID != nil || isEditingPath || isEditingSearch || isEditingInspector
-      || batchRename != nil
+  /// Text is typed for this pane anywhere, the window's search field
+  /// included: keys belong to the text.
+  var isEditingText: Bool { isEditingField || isEditingSearch }
+  /// A name, the path or a tag is being typed, or the rename sheet is open:
+  /// file commands wait for it. An open search field is no reason to wait:
+  /// its results are there to be acted on.
+  var isEditingField: Bool {
+    renamingID != nil || isEditingPath || isEditingInspector || batchRename != nil
   }
   /// Search results grouped by folder: a SwiftUI list in place of the view mode.
   var showsGroupedResults: Bool { showsSearchResults && resultGrouping != .none }

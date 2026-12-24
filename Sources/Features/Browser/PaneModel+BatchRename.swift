@@ -11,7 +11,7 @@ extension PaneModel {
 
   func beginBatchRename() {
     let selected = selectedItems
-    guard canStartMutation, !isEditingText, selected.count > 1, !refusesEssential(selected)
+    guard canStartMutation, !isEditingField, selected.count > 1, !refusesEssential(selected)
     else { return }
     guard selected.count <= BatchRenamePlanner.maxItems else {
       alertMessage = BatchRenamePlanner.tooManyItemsMessage

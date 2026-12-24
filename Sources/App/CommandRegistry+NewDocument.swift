@@ -35,7 +35,7 @@ extension CommandRegistry {
       }
     }
     register(
-      Self.menuBar(.openTemplatesFolder, "Open Templates Folder"), enabled: { !$0.isEditingText },
+      Self.menuBar(.openTemplatesFolder, "Open Templates Folder"), enabled: { !$0.isEditingField },
       execute: { _, pane in pane.openTemplatesFolder() }
     )
   }

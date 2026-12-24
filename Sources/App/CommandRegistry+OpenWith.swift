@@ -10,7 +10,7 @@ extension CommandRegistry {
     register(
       Self.menuBar(.openWithOther, "Other…", Rule.atLeastOne),
       enabled: { pane in
-        !pane.isEditingText && pane.selectedItems.contains { pane.canChooseApp(for: $0) }
+        !pane.isEditingField && pane.selectedItems.contains { pane.canChooseApp(for: $0) }
       },
       execute: { _, pane in
         pane.openWithOther(pane.selectedItems.filter { pane.canChooseApp(for: $0) })

@@ -90,5 +90,13 @@ extension BuiltinShortcut {
     .makeAlias: .init("a", [.command, .control]),
   ]
 
+  /// Commands on files whose keys must not fire while a search is typed: ⌘⌫
+  /// there clears the text, never the selected files. (⌘X, ⌘C, ⌘V, ⌘A and ⌘Z
+  /// reach the text before the menu does: TextEditingService.)
+  static let heldWhileSearching: Set<CommandID> = [
+    .newFolder, .open, .rename, .duplicate, .moveToTrash, .deletePermanently, .makeAlias,
+    .ejectVolume,
+  ]
+
   static func of(_ id: CommandID) -> BuiltinShortcut? { table[id] }
 }

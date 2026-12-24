@@ -238,7 +238,7 @@ struct AppCommands: Commands {
       if let textAction, TextEditingService.perform(textAction) { return }
       registry.perform(id, pane: pane)
     }
-    .disabled(!registry.isEnabled(id, pane: pane) && !(textAction != nil && editsText))
+    .disabled(!registry.isEnabledInMenuBar(id, pane: pane) && !(textAction != nil && editsText))
     if let shortcut = registry.shortcut(for: id) {
       button.keyboardShortcut(shortcut.key, modifiers: shortcut.modifiers)
     } else {

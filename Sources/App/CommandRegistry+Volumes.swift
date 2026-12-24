@@ -10,7 +10,7 @@ extension CommandRegistry {
     register(
       Self.menuBar(.ejectVolume, "Eject", AvailabilityRule(minSelection: 1, maxSelection: 1)),
       applicable: { pane, items in pane.ejectableVolume(for: items) != nil },
-      enabled: { !$0.isEditingText },
+      enabled: { !$0.isEditingField },
       title: { pane, items in
         pane.ejectableVolume(for: items).map(PaneModel.ejectTitle) ?? String(localized: "Eject")
       },
