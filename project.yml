@@ -126,6 +126,11 @@ targets:
         # a browser that unpacks downloads) takes it for one. The name is
         # localized in InfoPlist.xcstrings, keyed by the name itself.
         UTExportedTypeDeclarations:
+          # Files dragged inside Ocelot (DragDrop.pathsType). It must conform to
+          # public.data: SwiftUI's drop targets register for that alone, so an
+          # archive entry, which carries no file URL, would never reach them.
+          - UTTypeIdentifier: dev.ocelot.paths
+            UTTypeConformsTo: [public.data]
           - UTTypeIdentifier: app.getocelot.ocelotplugin
             UTTypeDescription: Ocelot File Manager Plugin
             UTTypeConformsTo: [public.data]

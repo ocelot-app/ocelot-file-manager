@@ -110,6 +110,22 @@ final class PaneModelTests: XCTestCase {
     XCTAssertTrue(harness.undo.canUndo)
   }
 
+  func testOptionHeldAtTheDropCopiesWithinOneVolume() async throws {
+    let file = try harness.file("copy.txt")
+    let target = try harness.dir("target")
+    let pane = await harness.pane(at: target)
+    XCTAssertTrue(
+      pane.handleDrop(
+        DroppedItems(urls: [file], isInternal: true), into: target,
+        keys: InputSnapshot(isOptionDown: true)))
+    let landed = await waitUntil {
+      FileManager.default.fileExists(atPath: target.appendingPathComponent("copy.txt").path)
+        && !self.harness.operations.isRunning
+    }
+    XCTAssertTrue(landed)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: file.path), "the original stays")
+  }
+
   func testDeletedFolderRelocatesToTheNearestAncestorWithAnExplanation() async throws {
     let sub = try harness.dir("sub")
     let pane = await harness.pane(at: sub)

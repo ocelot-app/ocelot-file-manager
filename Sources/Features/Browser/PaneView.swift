@@ -93,11 +93,10 @@ struct PaneView: View {
       content
         .opacity(model.loadError == nil ? 1 : 0)
         // Drop anywhere in the pane = into the current folder (folder cells take precedence).
-        .dropDestination(for: DroppedItems.self) { items, _ in
-          model.handleDrop(DroppedItems.merge(items), into: model.currentURL)
-        } isTargeted: {
-          dropTargeted = $0
-        }
+        .transferDrop(
+          into: model.isInsideArchive ? nil : model.currentURL, pane: model,
+          targeted: $dropTargeted
+        )
         .overlay {
           Rectangle()
             .strokeBorder(Color.accentColor, lineWidth: 3)

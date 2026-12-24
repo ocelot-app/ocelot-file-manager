@@ -159,11 +159,8 @@ struct BreadcrumbView: View {
         .buttonStyle(BreadcrumbSegmentStyle(dropTargeted: targeted))
         .foregroundStyle(segment.url == pane.currentURL ? .primary : .secondary)
         .lineLimit(1)
-        .dropDestination(for: DroppedItems.self) { items, _ in
-          segment.url.isFileURL && pane.handleDrop(DroppedItems.merge(items), into: segment.url)
-        } isTargeted: {
-          targeted = $0 && segment.url.isFileURL
-        }
+        .transferDrop(
+          into: segment.url.isFileURL ? segment.url : nil, pane: pane, targeted: $targeted)
     }
   }
 

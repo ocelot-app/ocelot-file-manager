@@ -48,4 +48,36 @@ final class DragDropTests: XCTestCase {
     XCTAssertTrue(ours.isInternal)
     XCTAssertEqual(ours.urls, [URL(fileURLWithPath: "/tmp/mine.txt")])
   }
+
+  /// SwiftUI's drop targets register for `public.data`: a type the app does not
+  /// declare as data never reaches them, and it is all an archive entry carries.
+  func testTheInternalDragTypeIsDeclaredAsData() throws {
+    let plist = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Resources/Info.plist")
+    let info = try XCTUnwrap(
+      PropertyListSerialization.propertyList(from: Data(contentsOf: plist), format: nil)
+        as? [String: Any])
+    let types = try XCTUnwrap(info["UTExportedTypeDeclarations"] as? [[String: Any]])
+    let paths = try XCTUnwrap(
+      types.first { $0["UTTypeIdentifier"] as? String == DragDrop.pathsType.identifier })
+    XCTAssertEqual(paths["UTTypeConformsTo"] as? [String], ["public.data"])
+  }
+
+  func testATextFileOutOfAnArchiveIsReadAsAFileNotAsATab() async {
+    let zip = URL(fileURLWithPath: "/tmp/a.zip")
+    let entry = ArchiveURL.url(archiveFile: zip, innerPath: "notes.txt")
+    let dropped = await DragDrop.extract(from: [DragDrop.provider(for: [entry]) { $0 }])
+    XCTAssertEqual(dropped.urls, [entry])
+    XCTAssertTrue(dropped.isInternal)
+    XCTAssertNil(dropped.tabID)
+  }
+
+  @MainActor
+  func testTheBadgeSaysWhatTheDropDoes() {
+    let option = InputSnapshot(isOptionDown: true)
+    XCTAssertEqual(TransferDropDelegate.operation(isInternal: true, keys: .plain), .move)
+    XCTAssertEqual(TransferDropDelegate.operation(isInternal: true, keys: option), .copy)
+    XCTAssertEqual(TransferDropDelegate.operation(isInternal: false, keys: .plain), .copy)
+  }
 }

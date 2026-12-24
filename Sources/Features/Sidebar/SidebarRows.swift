@@ -9,11 +9,8 @@ struct SidebarDropTarget: ViewModifier {
   func body(content: Content) -> some View {
     content
       .listRowBackground(targeted ? Color.accentColor.opacity(0.25) : nil)
-      .dropDestination(for: DroppedItems.self) { items, _ in
-        destination.isFileURL && pane.handleDrop(DroppedItems.merge(items), into: destination)
-      } isTargeted: {
-        targeted = $0 && destination.isFileURL
-      }  // archives are read-only
+      .transferDrop(
+        into: destination.isFileURL ? destination : nil, pane: pane, targeted: $targeted)
   }
 }
 

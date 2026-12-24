@@ -225,13 +225,16 @@ extension PaneModel {
 
   /// Drop into `destination`. Internal + same volume → MOVE, otherwise COPY
   /// (the system's convention: a drag within one volume rearranges, anything
-  /// else duplicates). ⌘⌥ held at the drop creates aliases instead; the
-  /// modifiers are read from the current event state.
+  /// else duplicates). ⌥ held at the drop copies, ⌘⌥ creates aliases; `keys`
+  /// are those of the drop, for a caller that reads its items after it.
   /// The pre-flight stats the disk, so it runs off the main actor; a drop that
   /// turns out to have nothing to transfer beeps. Returns false only when the
   /// drop cannot be accepted at all (tab drag, a full line of waiting operations).
   @discardableResult
-  func handleDrop(_ dropped: DroppedItems, into destination: URL, asAliases: Bool? = nil) -> Bool {
+  func handleDrop(
+    _ dropped: DroppedItems, into destination: URL, asAliases: Bool? = nil,
+    keys: InputSnapshot? = nil
+  ) -> Bool {
     guard dropped.tabID == nil, operations.acceptsTransfer(into: destination),
       destination.isFileURL || RemoteURL.isRemote(destination)
     else {
@@ -241,19 +244,20 @@ extension PaneModel {
       Task { await transfer(dropped.urls, kind: .copy, into: destination) }
       return true
     }
-    let keys = input()
+    let keys = keys ?? input()
     if asAliases ?? (keys.isCommandDown && keys.isOptionDown) {
       createAliases(to: dropped.urls, in: destination)
       return true
     }
-    let isInternal = dropped.isInternal
+    let mayMove = dropped.isInternal && !keys.isOptionDown
     Task { [weak self] in
       guard let self else { return }
       // Entries dragged out of an archive are extracted first, then copied like files.
       let urls: [URL]?
       do {
         urls = try await localURLs(
-          for: dropped.urls, retry: { [weak self] in self?.handleDrop(dropped, into: destination) })
+          for: dropped.urls,
+          retry: { [weak self] in self?.handleDrop(dropped, into: destination, keys: keys) })
       } catch {
         alertMessage = String(localized: "Drop failed: \(ErrorText.message(for: error))")
         return
@@ -268,7 +272,7 @@ extension PaneModel {
       case .alreadyThere:
         break
       case .transfer(let sources, let sameVolume):
-        let kind: OperationKind = (isInternal && sameVolume) ? .move : .copy
+        let kind: OperationKind = (mayMove && sameVolume) ? .move : .copy
         await transfer(sources, kind: kind, into: destination.standardizedFileURL)
       }
     }

@@ -8,6 +8,8 @@ import UniformTypeIdentifiers
 enum DragDrop {
   static let pathsType = UTType(exportedAs: "dev.ocelot.paths")
   static let tabType = UTType(exportedAs: "dev.ocelot.tab")
+  /// What a folder takes: this process's items, or another app's file.
+  static let fileTypes: [UTType] = [pathsType, .fileURL]
   /// Proves a payload came from THIS process. The private type alone proves
   /// nothing: any app can put it on its drag pasteboard, naming files the user
   /// never dragged, and an "internal" drop would MOVE them. A foreign payload
@@ -113,6 +115,14 @@ extension DragDrop {
         if let data = await loadData(provider, tabType.identifier) {
           result.tabID = UUID(uuidString: String(decoding: data, as: UTF8.self))
         }
+      } else if provider.hasItemConformingToTypeIdentifier(pathsType.identifier) {
+        // Before plain text: a text file dragged out of an archive offers both.
+        if let data = await loadData(provider, pathsType.identifier),
+          let urls = decodeInternal(data)
+        {
+          result.urls += urls
+          result.isInternal = true
+        }
       } else if provider.hasItemConformingToTypeIdentifier(UTType.utf8PlainText.identifier)
         || provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier)
       {
@@ -125,13 +135,6 @@ extension DragDrop {
           if text.hasPrefix(tabStringPrefix) {
             result.tabID = UUID(uuidString: String(text.dropFirst(tabStringPrefix.count)))
           }
-        }
-      } else if provider.hasItemConformingToTypeIdentifier(pathsType.identifier) {
-        if let data = await loadData(provider, pathsType.identifier),
-          let urls = decodeInternal(data)
-        {
-          result.urls += urls
-          result.isInternal = true
         }
       } else if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
         if let data = await loadData(provider, UTType.fileURL.identifier),
