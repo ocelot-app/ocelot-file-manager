@@ -31,6 +31,7 @@ struct FileGridView: View {
             cell(item, isCut: cut.contains(item.id))
           }
         }
+        .fileDragContainer(model)
         .padding(Self.padding)
         .frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
         .modifier(

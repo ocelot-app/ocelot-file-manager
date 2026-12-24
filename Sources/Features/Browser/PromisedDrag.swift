@@ -16,20 +16,33 @@ final class PromisedDrag {
   init(model: PaneModel) { self.model = model }
 
   func promise(_ item: FileItem) -> PromisedItem {
-    urls.append(item.url)
+    add(item.url)
     return PromisedItem(item, of: self)
   }
+
+  func add(_ url: URL) { urls.append(url) }
 
   /// Writes the item as `target`, the name the receiving app chose. What
   /// stands there already is never written over.
   func deliver(_ url: URL, to target: URL) async throws {
+    let local = try await localFile(for: url)
+    do {
+      try await Task.detached(priority: .userInitiated) {
+        try FileCopier().copyItem(local, to: target)
+      }.value
+    } catch {
+      report(error)
+      throw error
+    }
+  }
+
+  /// The item as a file in a temporary folder, for a receiver that copies it itself.
+  func localFile(for url: URL) async throws -> URL {
     do {
       let files = localFiles ?? Task { try await makeLocal() }
       localFiles = files
       guard let local = try await files.value[url] else { throw CocoaError(.userCancelled) }
-      try await Task.detached(priority: .userInitiated) {
-        try FileCopier().copyItem(local, to: target)
-      }.value
+      return local
     } catch {
       report(error)
       throw error

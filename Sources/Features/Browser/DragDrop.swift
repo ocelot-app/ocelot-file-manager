@@ -64,6 +64,11 @@ enum DragDrop {
     return provider
   }
 
+  /// One item alone, for a list that asks each selected row for its own.
+  static func provider(for url: URL, in model: PaneModel) -> NSItemProvider {
+    provider(for: [url], localCopy: { [model] url in try await model.localCopyForDrag(url) })
+  }
+
   static func encodeInternal(_ urls: [URL]) -> Data? {
     try? JSONEncoder().encode(
       InternalPayload(nonce: sessionNonce, urls: urls.map(\.absoluteString)))
@@ -128,11 +133,12 @@ extension DragDrop {
     case otherApp
   }
 
-  /// Asked on every move of the pointer, so it reads the drag's first item
-  /// only: one drag never mixes files with archive entries.
+  /// Asked on every move of the pointer, so it reads one item's payload,
+  /// the first, however many are dragged: one drag never mixes files with
+  /// archive entries.
   static func origin(of pasteboard: NSPasteboard) -> Origin {
     let type = NSPasteboard.PasteboardType(pathsType.identifier)
-    guard let data = pasteboard.pasteboardItems?.first?.data(forType: type),
+    guard let data = pasteboard.data(forType: type),
       let first = decodeInternal(data)?.first
     else { return .otherApp }
     return first.isFileURL ? .ownFiles : .ownArchive

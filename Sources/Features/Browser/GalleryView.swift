@@ -105,6 +105,7 @@ private struct Filmstrip: View {
             }
           }
         }
+        .fileDragContainer(model)
         .padding(10)
         .frame(minWidth: viewport.width, minHeight: viewport.height, alignment: .leading)
         .modifier(

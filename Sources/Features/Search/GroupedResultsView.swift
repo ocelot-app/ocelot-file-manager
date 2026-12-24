@@ -62,6 +62,8 @@ struct GroupedResultsView: View {
               Text(Formatters.size(of: item)).foregroundStyle(.secondary).monospacedDigit()
             }
             .tag(item.id)
+            // The row's own drag, not a gesture: recognizers inside List rows swallow clicks.
+            .itemProvider { [pane] in DragDrop.provider(for: item.url, in: pane) }
           }
         } header: {
           Text(group.title)

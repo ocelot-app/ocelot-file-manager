@@ -158,6 +158,41 @@ final class PromisedDragTests: XCTestCase {
     XCTAssertNotNil(pane.alertMessage)
   }
 
+  // MARK: Icon view and gallery (DraggedFile)
+
+  func testEverySelectedItemIsDraggedOnItsOwnInTheListingsOrder() async throws {
+    try harness.file("b.txt")
+    try harness.file("c.txt")
+    let pane = await harness.pane()
+    let ids = pane.items.filter { !$0.isDirectory }.map(\.id)
+    XCTAssertGreaterThan(ids.count, 2)
+    XCTAssertEqual(pane.draggedFiles(ids.reversed() + ["/gone"]).map(\.id), ids)
+  }
+
+  func testAFileOnDiskOffersItsURLAndAnEntryAFileMadeOnDrop() async throws {
+    let disk = await harness.pane()
+    let file = try XCTUnwrap(disk.draggedFiles([zip.path]).first)
+    let onDisk = NSItemProvider()
+    onDisk.register(file)
+    XCTAssertTrue(onDisk.hasItemConformingToTypeIdentifier("public.file-url"))
+    let own = await DragDrop.extract(from: [onDisk])
+    XCTAssertEqual(own.urls.map(\.path), [zip.path])
+
+    let pane = await paneInsideZip()
+    let entries = pane.draggedFiles(pane.items.map(\.id))
+    XCTAssertEqual(entries.map(\.name), ["sub", "a.txt"])
+    for entry in entries {
+      let provider = NSItemProvider()
+      provider.register(entry)
+      XCTAssertFalse(provider.hasItemConformingToTypeIdentifier("public.file-url"))
+      let type = entry.isDirectory ? "public.folder" : "public.data"
+      XCTAssertTrue(provider.registeredTypeIdentifiers.contains(type))
+      let local = try await entry.promised.localFile(for: entry.url)
+      XCTAssertEqual(local.lastPathComponent, entry.name)
+      XCTAssertTrue(FileManager.default.fileExists(atPath: local.path))
+    }
+  }
+
   func testPromisedTypesAreOnesAppKitTakes() {
     func type(_ name: String, folder: Bool) -> String {
       PromisedItem.type(
