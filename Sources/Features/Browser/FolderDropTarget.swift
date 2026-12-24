@@ -55,10 +55,7 @@ struct TransferDropDelegate: DropDelegate {
     guard let destination, pane.operations.acceptsTransfer(into: destination) else { return false }
     let providers = info.itemProviders(for: DragDrop.fileTypes)
     let keys = pane.input()  // released by the time the items are read
-    Task {
-      let dropped = await DragDrop.extract(from: providers)
-      pane.handleDrop(dropped, into: destination, keys: keys)
-    }
+    DragDrop.receive(providers) { pane.handleDrop($0, into: destination, keys: keys) }
     return true
   }
 }

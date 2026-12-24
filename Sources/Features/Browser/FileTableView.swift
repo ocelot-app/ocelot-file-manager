@@ -94,6 +94,8 @@ struct FileTableView: NSViewRepresentable {
     /// a fast scroll must not start and cancel a walk per frame.
     static let visibleReportDelay: Duration = .milliseconds(150)
     var editingRow: Int?
+    /// Collects the rows of a drag while AppKit asks for them one at a time.
+    var promisedDrag: PromisedDrag?
     /// The ids the table showed after the last sync (FileTableView+Columns).
     var columnIDsSnapshot: [String] = []
     /// True while `syncColumns` moves columns itself: the move / resize callbacks must not store that.

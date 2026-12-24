@@ -134,12 +134,25 @@ extension FileTableView.Coordinator {
   {
     guard row < items.count else { return nil }
     model.slowClickRenameTask?.cancel()  // the click on the name became a drag
+    guard items[row].url.isFileURL else {
+      let drag = promisedDrag ?? PromisedDrag(model: model)
+      promisedDrag = drag
+      return drag.promise(items[row])
+    }
     let item = NSPasteboardItem()
-    if items[row].url.isFileURL { item.setString(items[row].url.absoluteString, forType: .fileURL) }
+    item.setString(items[row].url.absoluteString, forType: .fileURL)
     if let data = DragDrop.encodeInternal([items[row].url]) {
       item.setData(data, forType: NSPasteboard.PasteboardType(DragDrop.pathsType.identifier))
     }
     return item
+  }
+
+  /// The rows of this drag are all on the pasteboard; the next drag starts its own promises.
+  func tableView(
+    _ tableView: NSTableView, draggingSession session: NSDraggingSession,
+    willBeginAt screenPoint: NSPoint, forRowIndexes rowIndexes: IndexSet
+  ) {
+    promisedDrag = nil
   }
 
   // MARK: Drop target
@@ -159,19 +172,7 @@ extension FileTableView.Coordinator {
   }
 
   private func dropOperation(_ info: NSDraggingInfo) -> NSDragOperation {
-    Self.internalURLs(on: info.draggingPasteboard) == nil ? .copy : .move
-  }
-
-  /// This process's own drag payload, verified; nil for any other sender.
-  private static func internalURLs(on pasteboard: NSPasteboard) -> [URL]? {
-    let pathsType = NSPasteboard.PasteboardType(DragDrop.pathsType.identifier)
-    var urls: [URL] = []
-    for element in pasteboard.pasteboardItems ?? [] {
-      guard let data = element.data(forType: pathsType), let decoded = DragDrop.decodeInternal(data)
-      else { continue }
-      urls += decoded
-    }
-    return urls.isEmpty ? nil : urls
+    DragDrop.ownURLs(on: info.draggingPasteboard) == nil ? .copy : .move
   }
 
   func tableView(
@@ -182,7 +183,7 @@ extension FileTableView.Coordinator {
     let destination = onRow ?? model.currentURL
     let pasteboard = info.draggingPasteboard
     var dropped = DroppedItems()
-    if let internalURLs = Self.internalURLs(on: pasteboard) {
+    if let internalURLs = DragDrop.ownURLs(on: pasteboard) {
       dropped.urls = internalURLs
       dropped.isInternal = true
     } else {

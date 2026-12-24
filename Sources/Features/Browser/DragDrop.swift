@@ -1,3 +1,4 @@
+import AppKit
 import CoreTransferable
 import Foundation
 import UniformTypeIdentifiers
@@ -106,6 +107,31 @@ enum DragDrop {
 }
 
 extension DragDrop {
+  static var dragPasteboard: NSPasteboard { NSPasteboard(name: .drag) }
+
+  /// This process's own drag payload, verified; nil for any other sender.
+  static func ownURLs(on pasteboard: NSPasteboard) -> [URL]? {
+    let type = NSPasteboard.PasteboardType(pathsType.identifier)
+    let urls = (pasteboard.pasteboardItems ?? [])
+      .compactMap { $0.data(forType: type) }
+      .compactMap { decodeInternal($0) }
+      .flatMap { $0 }
+    return urls.isEmpty ? nil : urls
+  }
+
+  /// For SwiftUI's drop targets, called while the drop is handled. Ocelot's
+  /// own items are read from the drag pasteboard: for an item that is also
+  /// a file promise (PromisedItem) SwiftUI hands over an empty provider.
+  @MainActor
+  static func receive(
+    _ providers: [NSItemProvider], _ action: @escaping @MainActor (DroppedItems) -> Void
+  ) {
+    if let own = ownURLs(on: dragPasteboard) {
+      return action(DroppedItems(urls: own, isInternal: true))
+    }
+    Task { action(await extract(from: providers)) }
+  }
+
   /// Reads a drop's item providers (legacy `onDrop` API) into one payload.
   /// Used where `dropDestination` proved unreliable (tab bar inside a scroll view).
   static func extract(from providers: [NSItemProvider]) async -> DroppedItems {

@@ -39,6 +39,18 @@ extension FileCopier {
     }
   }
 
+  /// One item of any kind, a folder with all it holds: staged beside `target`
+  /// and refused when something stands there.
+  func copyItem(_ source: URL, to target: URL) throws {
+    var status = stat()
+    guard lstat(source.path, &status) == 0 else { throw Self.posixError(errno, source) }
+    if status.st_mode & S_IFMT == S_IFDIR {
+      try copyPackage(source, to: target) { _, _ in }
+    } else {
+      try copy(source, to: target, size: Int64(status.st_size)) { _ in }
+    }
+  }
+
   private func copyPackageHere(
     _ source: URL, to target: URL,
     progress: @escaping @Sendable (_ copied: Int64, _ total: Int64) -> Void

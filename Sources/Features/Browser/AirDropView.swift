@@ -36,12 +36,9 @@ struct AirDropView: View {
       )
       .opacity(targeted ? 1 : 0.35).padding(24)
     )
-    .dropDestination(for: DroppedItems.self) { items, _ in
-      let urls = DroppedItems.merge(items).urls
-      Task { await send(urls) }
-      return !urls.isEmpty
-    } isTargeted: {
-      targeted = $0
+    .onDrop(of: DragDrop.fileTypes, isTargeted: $targeted) { providers in
+      DragDrop.receive(providers) { dropped in Task { await send(dropped.urls) } }
+      return true
     }
   }
 

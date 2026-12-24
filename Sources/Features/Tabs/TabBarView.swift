@@ -199,7 +199,7 @@ private struct TabDropSlot: View {
     .padding(.leading, targeted ? 6 : 0)
     .animation(.easeOut(duration: 0.15), value: targeted)
     .onDrop(of: TabBarView.dropTypes, isTargeted: $targeted) { providers in
-      TabBarView.handle(providers) { dropped in
+      DragDrop.receive(providers) { dropped in
         if let moving = dropped.tabID {  // reorder: insert before this tab
           window.move(moving, before: tab.id)
         } else {
@@ -233,7 +233,7 @@ private struct PlusDropSlot: View {
     .padding(.leading, targeted ? 6 : 0)
     .animation(.easeOut(duration: 0.15), value: targeted)
     .onDrop(of: TabBarView.dropTypes, isTargeted: $targeted) { providers in
-      TabBarView.handle(providers) { dropped in
+      DragDrop.receive(providers) { dropped in
         if let moving = dropped.tabID {
           window.moveToEnd(moving)
           return
@@ -272,15 +272,6 @@ extension TabBarView {
         window.newTab(startingAt: folder, at: position)
         position += 1
       }
-    }
-  }
-
-  static func handle(
-    _ providers: [NSItemProvider], _ action: @escaping @MainActor (DroppedItems) -> Void
-  ) {
-    Task { @MainActor in
-      let dropped = await DragDrop.extract(from: providers)
-      action(dropped)
     }
   }
 }

@@ -35,6 +35,8 @@ the real file.
 A password-protected zip (both the classic ZipCrypto and AES encryption)
 asks for its password once per session, the first time an entry is opened
 or extracted. Encrypted 7z and rar archives are reported as unsupported.
+A drag to another app cannot wait for the answer: enter the password, then
+drag again.
 
 ## What the app refuses
 
