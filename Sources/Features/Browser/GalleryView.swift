@@ -92,6 +92,7 @@ private struct Filmstrip: View {
             )
             .id(item.id)
             .marqueeCell(item.id, in: frames)
+            .fileDragSource(item, in: model)
             // Plain LazyHStack, not a Table. One single-click gesture only:
             // a double-click arrives as a second tap with clickCount 2.
             .onTapGesture { model.cellClicked(item, onName: false) }

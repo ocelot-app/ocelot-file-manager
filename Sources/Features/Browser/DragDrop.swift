@@ -119,6 +119,30 @@ extension DragDrop {
     return urls.isEmpty ? nil : urls
   }
 
+  /// Where the dragged items come from, which decides what a drop does.
+  enum Origin {
+    /// Files on disk dragged inside Ocelot: a drop moves them.
+    case ownFiles
+    /// Entries of an archive, which is read-only: a drop copies them out.
+    case ownArchive
+    case otherApp
+  }
+
+  /// Asked on every move of the pointer, so it reads the drag's first item
+  /// only: one drag never mixes files with archive entries.
+  static func origin(of pasteboard: NSPasteboard) -> Origin {
+    let type = NSPasteboard.PasteboardType(pathsType.identifier)
+    guard let data = pasteboard.pasteboardItems?.first?.data(forType: type),
+      let first = decodeInternal(data)?.first
+    else { return .otherApp }
+    return first.isFileURL ? .ownFiles : .ownArchive
+  }
+
+  /// Whether the pointer shows a move (no badge) or a copy ("+").
+  static func moves(_ origin: Origin, keys: InputSnapshot) -> Bool {
+    origin == .ownFiles && !keys.isOptionDown
+  }
+
   /// For SwiftUI's drop targets, called while the drop is handled. Ocelot's
   /// own items are read from the drag pasteboard: for an item that is also
   /// a file promise (PromisedItem) SwiftUI hands over an empty provider.

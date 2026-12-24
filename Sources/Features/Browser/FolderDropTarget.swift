@@ -32,12 +32,6 @@ struct TransferDropDelegate: DropDelegate {
   let destination: URL?
   @Binding var targeted: Bool
 
-  /// The badge while the drag is over the target, as the list view shows it:
-  /// Ocelot's own items move unless ⌥ is held, another app's are copied.
-  static func operation(isInternal: Bool, keys: InputSnapshot) -> DropOperation {
-    isInternal && !keys.isOptionDown ? .move : .copy
-  }
-
   func validateDrop(info: DropInfo) -> Bool {
     destination != nil && info.hasItemsConforming(to: DragDrop.fileTypes)
   }
@@ -46,8 +40,9 @@ struct TransferDropDelegate: DropDelegate {
   func dropExited(info: DropInfo) { targeted = false }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
-    let isInternal = info.hasItemsConforming(to: [DragDrop.pathsType])
-    return DropProposal(operation: Self.operation(isInternal: isInternal, keys: pane.input()))
+    let origin = DragDrop.origin(of: DragDrop.dragPasteboard)
+    return DropProposal(
+      operation: DragDrop.moves(origin, keys: pane.input()) ? .move : .copy)
   }
 
   func performDrop(info: DropInfo) -> Bool {

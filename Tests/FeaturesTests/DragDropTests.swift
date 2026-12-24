@@ -75,9 +75,30 @@ final class DragDropTests: XCTestCase {
 
   @MainActor
   func testTheBadgeSaysWhatTheDropDoes() {
+    let board = NSPasteboard(name: .init("ocelot-test-\(UUID().uuidString)"))
+    defer { board.releaseGlobally() }
+    func origin(of url: URL, payload: Bool = true) throws -> DragDrop.Origin {
+      let item = NSPasteboardItem()
+      item.setString(url.absoluteString, forType: .fileURL)
+      if payload {
+        item.setData(
+          try XCTUnwrap(DragDrop.encodeInternal([url])),
+          forType: NSPasteboard.PasteboardType(DragDrop.pathsType.identifier))
+      }
+      board.clearContents()
+      board.writeObjects([item])
+      return DragDrop.origin(of: board)
+    }
+    let file = URL(fileURLWithPath: "/tmp/a.txt")
+    let entry = ArchiveURL.url(archiveFile: URL(fileURLWithPath: "/tmp/x.zip"), innerPath: "a.txt")
+    XCTAssertEqual(try origin(of: file), .ownFiles)
+    XCTAssertEqual(try origin(of: entry), .ownArchive)
+    XCTAssertEqual(try origin(of: file, payload: false), .otherApp)
+
     let option = InputSnapshot(isOptionDown: true)
-    XCTAssertEqual(TransferDropDelegate.operation(isInternal: true, keys: .plain), .move)
-    XCTAssertEqual(TransferDropDelegate.operation(isInternal: true, keys: option), .copy)
-    XCTAssertEqual(TransferDropDelegate.operation(isInternal: false, keys: .plain), .copy)
+    XCTAssertTrue(DragDrop.moves(.ownFiles, keys: .plain))
+    XCTAssertFalse(DragDrop.moves(.ownFiles, keys: option), "⌥ copies")
+    XCTAssertFalse(DragDrop.moves(.ownArchive, keys: .plain), "the archive keeps its entry")
+    XCTAssertFalse(DragDrop.moves(.otherApp, keys: .plain))
   }
 }

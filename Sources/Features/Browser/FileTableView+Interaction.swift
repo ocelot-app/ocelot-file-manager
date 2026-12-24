@@ -172,7 +172,10 @@ extension FileTableView.Coordinator {
   }
 
   private func dropOperation(_ info: NSDraggingInfo) -> NSDragOperation {
-    DragDrop.ownURLs(on: info.draggingPasteboard) == nil ? .copy : .move
+    let origin = DragDrop.origin(of: info.draggingPasteboard)
+    // A source that allows only a copy (SwiftUI's, before macOS 26) would have a move refused.
+    let mayMove = info.draggingSourceOperationMask.contains(.move)
+    return mayMove && DragDrop.moves(origin, keys: model.input()) ? .move : .copy
   }
 
   func tableView(

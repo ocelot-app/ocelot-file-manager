@@ -85,11 +85,7 @@ struct FileGridView: View {
         model: model, ids: model.selection.contains(item.id) ? model.selection : [item.id])
     }
     .opacity(isCut || item.isBrokenLink ? 0.5 : 1)
-    .onDrag {
-      DragDrop.provider(
-        for: model.dragURLs(startingAt: item),
-        localCopy: { [model] url in try await model.localCopyForDrag(url) })
-    }
+    .fileDragSource(item, in: model)
     .modifier(FolderDropTarget(model: model, item: item))
     // double-click = clickCount 2 inside
     .onTapGesture {
