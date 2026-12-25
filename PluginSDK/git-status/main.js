@@ -42,8 +42,10 @@ ocelot.provideColumn("gitstatus.state", function (paths, ctx) {
   var folder = key(ctx.directoryPath);
   // --no-optional-locks: a status never rewrites the index it is reading
   // (that write would itself look like a change to the index).
+  // core.fsmonitor=false: a repository's settings can name a program for git to
+  // run here; opening a folder somebody else prepared must not start it.
   // -z: names come as they are; without it git escapes every letter outside ASCII.
-  var status = ocelot.spawn("git", ["--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all", "--ignored=no", "--", "."], ctx.directoryPath);
+  var status = ocelot.spawn("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", "status", "--porcelain", "-z", "--untracked-files=all", "--ignored=no", "--", "."], ctx.directoryPath);
   if (status.status !== 0) return {};
   var marks = {};                                         // key(absolute path) → code
   var entries = status.stdout.split("\0");                // "XY name", …

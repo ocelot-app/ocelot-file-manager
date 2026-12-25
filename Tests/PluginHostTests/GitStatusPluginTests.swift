@@ -3,17 +3,21 @@ import XCTest
 /// The Git Status demo plugin itself (PluginSDK/git-status) against a real repository.
 @MainActor
 final class GitStatusPluginTests: XCTestCase {
-  private static let pluginFolder = URL(fileURLWithPath: #filePath)
+  private static let sourceFolder = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     .appendingPathComponent("PluginSDK/git-status", isDirectory: true)
 
   private var sandbox: PluginSandbox!
   private var recorder: Recorder!
   private var repo: URL!
+  /// A copy: the host makes the plugin's data folder beside the folder of plugins.
+  private var pluginFolder: URL!
 
   override func setUpWithError() throws {
     sandbox = try PluginSandbox()
     recorder = Recorder()
+    pluginFolder = sandbox.pluginsDir.appendingPathComponent("git-status", isDirectory: true)
+    try FileManager.default.copyItem(at: Self.sourceFolder, to: pluginFolder)
     // git names the root of a repository by its real path.
     repo = URL(fileURLWithPath: try realPath(of: sandbox.root), isDirectory: true)
       .appendingPathComponent("repo", isDirectory: true)
@@ -101,6 +105,32 @@ final class GitStatusPluginTests: XCTestCase {
     XCTAssertEqual(marked, ["новый.txt", "после.txt"])
   }
 
+  /// A repository's own settings can name a program for git to run: opening
+  /// a folder somebody else prepared must not start it.
+  func testTheMonitorNamedInARepositoryIsNotRun() async throws {
+    let mark = "monitor-ran"
+    let monitor = try sandbox.file(
+      "monitor.sh",
+      """
+      #!/bin/sh
+      touch "${OCELOT_PLUGIN_DATA:-\(sandbox.root.path)}/\(mark)"
+      """)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: monitor.path)
+    try git("config", "core.fsmonitor", monitor.path)
+    try git("status")
+    XCTAssertTrue(
+      FileManager.default.fileExists(atPath: sandbox.root.appendingPathComponent(mark).path),
+      "git runs it when nobody forbids it")
+
+    let marked = try await marks(in: repo.path, names: ["sub"])
+    XCTAssertEqual(marked, ["sub"])
+    let data = PluginSeatbelt.dataRoot(besidePluginFolder: pluginFolder)
+      .appendingPathComponent("dev.ocelot.git-status", isDirectory: true)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: data.path), "where the mark would be")
+    XCTAssertFalse(
+      FileManager.default.fileExists(atPath: data.appendingPathComponent(mark).path))
+  }
+
   // MARK: Helpers
 
   private func addFile(_ name: String, in folder: String? = nil) throws {
@@ -113,9 +143,9 @@ final class GitStatusPluginTests: XCTestCase {
   /// The names among `names` the plugin gives a badge in `folder`.
   private func marks(in folder: String, names: [String]) async throws -> [String] {
     let manifest = try PluginManifest.decode(
-      Data(contentsOf: Self.pluginFolder.appendingPathComponent("manifest.json")))
+      Data(contentsOf: pluginFolder.appendingPathComponent("manifest.json")))
     let runtime = JSPluginRuntime(
-      manifest: manifest, folderURL: Self.pluginFolder, services: recorder.services,
+      manifest: manifest, folderURL: pluginFolder, services: recorder.services,
       environment: RuntimeEnvironment(temporaryRoot: sandbox.temporaryRoot))
     let values = try await runtime.columnValues(
       ColumnID("gitstatus.state"), paths: names.map { folder + "/" + $0 },
