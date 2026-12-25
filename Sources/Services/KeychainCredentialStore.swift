@@ -21,7 +21,10 @@ enum CredentialError: Error, Equatable, LocalizedError {
 /// Keychain Access shows. Blocking (the Keychain may ask the user): never on
 /// the main actor.
 struct KeychainCredentialStore: CredentialStore {
-  static let service = "\(AppIdentity.bundleID).servers"
+  /// The released app's id in every build: the saved servers are in the data
+  /// folder all builds share, and a server removed in one must not leave its
+  /// password behind in another's item.
+  static let service = "\(AppIdentity.releaseBundleID).servers"
   /// A password longer than this is not one; it is not stored.
   static let maxSecretBytes = 16 * 1_024
 

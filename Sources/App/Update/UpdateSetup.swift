@@ -44,7 +44,7 @@ enum UpdateSetup {
       return nil
     }
     let configuration = UpdateConfiguration(
-      feedURL: feed, urlPolicy: .official, bundleID: AppIdentity.bundleID, channel: channel,
+      feedURL: feed, urlPolicy: .official, bundleID: AppIdentity.releaseBundleID, channel: channel,
       currentVersion: version,
       systemVersion: AppVersion(ProcessInfo.processInfo.operatingSystemVersion),
       installedApp: Bundle.main.bundleURL)
@@ -71,6 +71,7 @@ enum UpdateSetup {
       let folder = trial.feedURL.deletingLastPathComponent()
       trial.urlPolicy = .folder(folder)
       trial.acceptsUnsignedBuilds = true
+      trial.bundleID = AppIdentity.bundleID  // the trial's update is another development build
       return (trial, [key], folder)
     }
   #endif

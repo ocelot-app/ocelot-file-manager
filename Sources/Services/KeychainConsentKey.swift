@@ -8,7 +8,9 @@ import Security
 /// Not synchronized: consents belong to this Mac. Blocking (the Keychain may
 /// ask the user): never on the main actor.
 enum KeychainConsentKey {
-  static let service = "\(AppIdentity.bundleID).plugin-consents"
+  /// The released app's id in every build: the consents file is in the data
+  /// folder all builds share, and a second key would make it look forged.
+  static let service = "\(AppIdentity.releaseBundleID).plugin-consents"
   static let account = "consent-key"
   /// The size of an HMAC-SHA256 key that is as strong as the hash.
   static let keyBytes = 32

@@ -25,7 +25,9 @@ make check SERIAL=1  # test classes one at a time, for a timing-sensitive test o
 ```
 
 Debug builds are signed ad hoc and are not sandboxed, so macOS asks once for
-access to Desktop, Documents and Downloads. The process is named `OcelotFM`;
+access to Desktop, Documents and Downloads. Their bundle id is
+`app.getocelot.OcelotFM.debug`, so the answers and the settings are kept
+apart from an installed release's; the data folder is shared. The process is named `OcelotFM`;
 to stop it, `pkill -x OcelotFM`.
 
 ## Before you open a pull request

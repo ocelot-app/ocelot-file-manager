@@ -457,6 +457,16 @@ private final class RefusingStore: CredentialStore, @unchecked Sendable {
   }
 }
 
+/// The Keychain items belong to the data folder every build shares, so their
+/// names never follow the running copy's bundle id (here the test runner's).
+final class KeychainServiceNameTests: XCTestCase {
+  func testTheNamesAreTheReleasedAppsInEveryBuild() {
+    XCTAssertNotEqual(AppIdentity.bundleID, AppIdentity.releaseBundleID)
+    XCTAssertEqual(KeychainCredentialStore.service, "app.getocelot.OcelotFM.servers")
+    XCTAssertEqual(KeychainConsentKey.service, "app.getocelot.OcelotFM.plugin-consents")
+  }
+}
+
 /// The Keychain store refuses an oversized secret before it reaches the
 /// Keychain (this test never touches the user's).
 final class KeychainCredentialStoreLimitTests: XCTestCase {

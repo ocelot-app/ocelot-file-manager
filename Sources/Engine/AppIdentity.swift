@@ -7,8 +7,9 @@ import Foundation
 public enum AppIdentity {
   public static let fullName = "Ocelot File Manager"
   public static let systemName = "OcelotFM"
-  /// Every configuration's bundle id (project.yml). Only a fallback: the
-  /// running bundle's id wins.
+  /// The released app's bundle id; a development build adds `.debug`
+  /// (project.yml). It names what both kinds of build share: the Keychain
+  /// items that belong to the common data folder, and the update feed.
   public static let releaseBundleID = "app.getocelot.OcelotFM"
 
   /// The running app's bundle id; in a test bundle that is not the app's, so

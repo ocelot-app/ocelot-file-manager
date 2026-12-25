@@ -162,6 +162,11 @@ targets:
         # OCELOT_SELF_UPDATE while the updater is (the Makefile's SELF_UPDATE).
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ${OCELOT_PRO_FLAG} ${OCELOT_UPDATE_FLAG}"
       configs:
+        # A development build beside an installed release: macOS keeps one
+        # privacy answer per bundle id and drops it when a copy with another
+        # signature asks, so with one id each copy cancels the other's.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: app.getocelot.OcelotFM.debug
         Release:
           ENABLE_HARDENED_RUNTIME: "YES"
           CODE_SIGN_ENTITLEMENTS: Resources/OcelotFM.entitlements
