@@ -11,9 +11,10 @@ extension PaneModel {
     pluginColumnValues[column]?[item.id]
   }
 
-  /// Badge from the first badge column that has a value for `item`; an
-  /// attachment's badge comes first, then (while searching) a hit found
-  /// inside the document.
+  /// The one badge an icon has room for: from the first badge column, in the
+  /// order the list shows them, that has a value for `item`, so the user picks
+  /// the plugin that wins by dragging its column. An attachment's badge comes
+  /// before it, then (while searching) a hit found inside the document.
   func badge(for item: FileItem) -> (symbol: String, color: String)? {
     if let badge = attachment?.badge(for: item, in: self) { return badge }
     if let source = matchSource(for: item), source != .name {

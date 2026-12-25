@@ -99,6 +99,7 @@ extension FileTableView.Coordinator: NSMenuDelegate {
       if !firstSync { Task { @MainActor [model] in model.columnLayoutChanged() } }
     }
     reloadIfPluginValuesChanged(table)
+    redrawBadgesIfColumnsMoved(table)
   }
 
   private func makeColumn(_ id: String) -> NSTableColumn? {
@@ -183,6 +184,15 @@ extension FileTableView.Coordinator: NSMenuDelegate {
     table.reloadData(
       forRowIndexes: IndexSet(integersIn: visible.location..<(visible.location + visible.length)),
       columnIndexes: IndexSet(0..<table.numberOfColumns))
+  }
+
+  /// Moving a column changes no value, but it can change whose badge is on the
+  /// icons, and those are drawn in the Name cells.
+  private func redrawBadgesIfColumnsMoved(_ table: NSTableView) {
+    let badgeColumns = model.visiblePluginColumns.filter(\.isBadge).map(\.id)
+    guard badgeColumns != badgeColumnsSnapshot else { return }
+    badgeColumnsSnapshot = badgeColumns
+    reloadVisibleRows(table, column: Self.nameColumnID)
   }
 
   // MARK: Header menu

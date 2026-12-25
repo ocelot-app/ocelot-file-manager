@@ -101,6 +101,8 @@ struct FileTableView: NSViewRepresentable {
     /// True while `syncColumns` moves columns itself: the move / resize callbacks must not store that.
     var syncingColumns = false
     var valuesSnapshot: [ColumnID: [String: ColumnValue]] = [:]
+    /// The badge columns in the order last drawn: the first one's badge is on the icons.
+    var badgeColumnsSnapshot: [ColumnID] = []
     /// The folder view whose widths the columns have (FileTableView+Columns).
     var folderViewRevisionSnapshot = -1
     /// The list width the columns were last laid out for.
@@ -225,8 +227,8 @@ struct FileTableView: NSViewRepresentable {
       }
     }
 
-    /// Redraws one column of the rows on screen (folder sizes landing).
-    private func reloadVisibleRows(_ table: NSTableView, column: NSUserInterfaceItemIdentifier) {
+    /// Redraws one column of the rows on screen (folder sizes landing, badges changing).
+    func reloadVisibleRows(_ table: NSTableView, column: NSUserInterfaceItemIdentifier) {
       let rows = rowsToRedraw(table)
       guard !rows.isEmpty,
         let columnIndex = table.tableColumns.firstIndex(where: { $0.identifier == column })

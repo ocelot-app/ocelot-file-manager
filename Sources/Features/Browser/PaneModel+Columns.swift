@@ -24,10 +24,13 @@ extension PaneModel {
     columnLayout.visibleColumns(among: availableColumns)
   }
 
-  /// Plugin columns on screen: only these are asked for values.
+  /// Plugin columns on screen, in the order the list shows them: only these
+  /// are asked for values, and the first one with a badge puts it on the icon.
   var visiblePluginColumns: [ColumnSpec] {
-    let shown = Set(visibleColumns.map(\.id))
-    return pluginColumns.filter { shown.contains(Self.pluginColumnPrefix + $0.id.rawValue) }
+    let specs = Dictionary(
+      pluginColumns.map { (Self.pluginColumnPrefix + $0.id.rawValue, $0) },
+      uniquingKeysWith: { first, _ in first })
+    return visibleColumns.compactMap { specs[$0.id] }
   }
 
   /// What the next listing reads besides the basics: only what a visible column shows.

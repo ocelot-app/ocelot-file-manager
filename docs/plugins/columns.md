@@ -26,6 +26,10 @@ item's icon in every view.
   icon. `symbol` is an SF Symbols name; `color` is `red`, `orange`,
   `yellow`, `green`, `blue`, `purple` or `gray`. Both names are at most
   64 characters.
+  An icon shows one badge. When several columns have one for the same item,
+  the column nearest to Name in the list wins; a column with no value for
+  the item gives way to the next one. The user changes the order by dragging
+  column headers, and it holds for the icon view and the gallery too.
 - `defaultVisible: false` (1.2): the column starts hidden until the user
   turns it on. A hidden column is never asked for values, so it costs the
   plugin nothing.
