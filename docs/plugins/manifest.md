@@ -56,7 +56,7 @@ list disables the plugin until the user enables it again.
 
 - `id`: same grammar as the plugin id, unique within the plugin;
 - `title`: up to 128 characters, shown in the menu as it is;
-- `placement`: `contextMenu` (the Extensions section of the right-click
+- `placement`: `contextMenu` (the last group of the right-click
   menu on items and on the empty area), `pluginsMenu` (the Plugins menu in
   the menu bar) or `tabMenu` (the right-click menu of a tab; needs
   `minSelection: 0`, since a tab has no selection);

@@ -30,7 +30,7 @@ item's icon in every view.
   the column nearest to Name in the list wins; a column with no value for
   the item gives way to the next one. The user changes the order by dragging
   column headers, and it holds for the icon view and the gallery too.
-- `defaultVisible: false` (1.2): the column starts hidden until the user
+- `defaultVisible: false`: the column starts hidden until the user
   turns it on. A hidden column is never asked for values, so it costs the
   plugin nothing.
 
@@ -74,7 +74,7 @@ column. The folder's own watcher drops the folder's entries when files come
 and go. A value that depends on something else, such as the git index after
 `git add`, stays stale until the file itself changes. Two ways to fix that:
 
-**`refreshWhenChanged`** (1.7) names files whose change makes the column's
+**`refreshWhenChanged`** names files whose change makes the column's
 values stale. Each entry is a relative path (no `..`, no leading `/` or
 `~`, up to 256 characters; at most 4 per column) looked up in the shown
 folder and then in each ancestor, up to 32 levels, the way git finds its
@@ -84,7 +84,7 @@ plugin is not called for it. Network volumes are never looked up or
 watched; at most 16 folders are watched at a time, least recently used
 first out. An invalid entry makes the manifest incompatible.
 
-**`ocelot.invalidateColumn(id, paths)`** (1.6; for process plugins the
+**`ocelot.invalidateColumn(id, paths)`** (for process plugins the
 `invalidateColumn {column, paths}` notification) drops the plugin's cached
 values for those paths, or for every path when `paths` is omitted, and the
 panes re-ask for the rows on screen. Only the plugin's own columns can be

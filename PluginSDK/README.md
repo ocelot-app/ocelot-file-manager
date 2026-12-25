@@ -47,7 +47,7 @@ installs it ([Publishing](../docs/plugins/publishing.md)).
   validation. Keys: `minSelection`, `maxSelection`, `schemes`, `utTypes`,
   `requiresWritableDirectory`. Inside an archive commands are disabled unless
   `schemes` lists `"archive"`.
-- `placement`: `contextMenu` (Extensions section of the right-click menu),
+- `placement`: `contextMenu` (the last group of the right-click menu),
   `pluginsMenu` (the Plugins menu) or `tabMenu` (right-click on a tab; needs
   `"minSelection": 0`).
 - Columns: `width` (default 80), `"badge": true` to also draw the value's symbol
