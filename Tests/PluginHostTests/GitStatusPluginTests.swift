@@ -21,7 +21,10 @@ final class GitStatusPluginTests: XCTestCase {
     try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
     try "new".write(
       to: nested.appendingPathComponent("new.txt"), atomically: true, encoding: .utf8)
-    try makeRepository()
+    guard FileManager.default.isExecutableFile(atPath: "/usr/bin/git") else {
+      throw XCTSkip("no git")
+    }
+    guard try gitStatus(["init", "-q", "."]) == 0 else { throw XCTSkip("git is not usable here") }
   }
   override func tearDown() { sandbox.tearDown() }
 
@@ -54,7 +57,58 @@ final class GitStatusPluginTests: XCTestCase {
     XCTAssertEqual(marked, [])
   }
 
+  /// git quotes and escapes such names unless it is told not to.
+  func testNamesInAnyScriptAndWithAnySign() async throws {
+    let names = [
+      "тест.txt", "їжак.txt", "日本語.txt", "عربي.txt", "👩‍👩‍👧.txt", "naïve.txt", "with space.txt",
+      "a \"quoted\" name.txt", "back\\slash.txt", "a -> b.txt", "tab\there.txt", "two\nlines.txt",
+    ]
+    for name in names { try addFile(name) }
+    let marked = try await marks(in: repo.path, names: names + ["нет.txt"])
+    XCTAssertEqual(marked, names)
+  }
+
+  /// "й" is one character or a letter with a sign over it; the disk keeps
+  /// the form the file was made with, git answers with the first.
+  func testBothUnicodeFormsOfAName() async throws {
+    let composed = "йод é.txt".precomposedStringWithCanonicalMapping
+    let decomposed = "край ü.txt".decomposedStringWithCanonicalMapping
+    try addFile(composed)
+    try addFile(decomposed)
+    let marked = try await marks(in: repo.path, names: [composed, decomposed])
+    XCTAssertEqual(marked, [composed, decomposed])
+  }
+
+  func testAFolderWithANameInAnotherScript() async throws {
+    let folder = "Мой край".decomposedStringWithCanonicalMapping
+    try addFile("тест.txt", in: folder)
+    try addFile("plain.txt", in: folder)
+    let above = try await marks(in: repo.path, names: [folder])
+    XCTAssertEqual(above, [folder])
+    let names = ["тест.txt", "plain.txt"]
+    let inside = try await marks(in: repo.path + "/" + folder, names: names)
+    XCTAssertEqual(inside, names)
+  }
+
+  /// A renamed file is listed with its old name after the new one.
+  func testARenamedFileMarksTheNewNameOnly() async throws {
+    try addFile("старый.txt")
+    try git("add", ".")
+    try git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "t")
+    try git("mv", "старый.txt", "новый.txt")
+    try addFile("после.txt")
+    let marked = try await marks(in: repo.path, names: ["старый.txt", "новый.txt", "после.txt"])
+    XCTAssertEqual(marked, ["новый.txt", "после.txt"])
+  }
+
   // MARK: Helpers
+
+  private func addFile(_ name: String, in folder: String? = nil) throws {
+    let parent = folder.map { repo.path + "/" + $0 } ?? repo.path
+    try FileManager.default.createDirectory(atPath: parent, withIntermediateDirectories: true)
+    XCTAssertTrue(
+      FileManager.default.createFile(atPath: parent + "/" + name, contents: Data(name.utf8)))
+  }
 
   /// The names among `names` the plugin gives a badge in `folder`.
   private func marks(in folder: String, names: [String]) async throws -> [String] {
@@ -85,13 +139,15 @@ final class GitStatusPluginTests: XCTestCase {
     return String(cString: resolved)
   }
 
-  private func makeRepository() throws {
-    guard FileManager.default.isExecutableFile(atPath: "/usr/bin/git") else {
-      throw XCTSkip("no git")
-    }
+  private func git(_ arguments: String...) throws {
+    XCTAssertEqual(try gitStatus(arguments), 0, "git \(arguments)")
+  }
+
+  /// Runs git in the repository and returns its exit status.
+  private func gitStatus(_ arguments: [String]) throws -> Int32 {
     let git = Process()
     git.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-    git.arguments = ["init", "-q", "."]
+    git.arguments = arguments
     git.currentDirectoryURL = repo
     // The user's git configuration stays out of the test.
     git.environment = [
@@ -102,6 +158,6 @@ final class GitStatusPluginTests: XCTestCase {
     git.standardError = FileHandle.nullDevice
     try git.run()
     git.waitUntilExit()
-    guard git.terminationStatus == 0 else { throw XCTSkip("git is not usable here") }
+    return git.terminationStatus
   }
 }

@@ -28,37 +28,44 @@ function codeFor(xy) {
   return best;
 }
 
+// One spelling for a path: "й" may be one character or a letter with a sign
+// over it, and git does not always answer with the form the disk has.
+function key(path) { return path.normalize("NFC"); }
+
 ocelot.provideColumn("gitstatus.state", function (paths, ctx) {
   // Where the folder is inside the repository: "" for its root, else "sub/deep/".
   // Paths are built from the folder as it is shown: git names the root by its
   // real path, which differs when the folder is reached through a symbolic link.
   var inside = ocelot.spawn("git", ["rev-parse", "--show-prefix"], ctx.directoryPath);
   if (inside.status !== 0) return {};                    // not a repository → all empty
-  var prefix = inside.stdout.replace(/\n$/, "");
+  var prefix = key(inside.stdout.replace(/\n$/, ""));
+  var folder = key(ctx.directoryPath);
   // --no-optional-locks: a status never rewrites the index it is reading
   // (that write would itself look like a change to the index).
-  var status = ocelot.spawn("git", ["--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored=no", "--", "."], ctx.directoryPath);
+  // -z: names come as they are; without it git escapes every letter outside ASCII.
+  var status = ocelot.spawn("git", ["--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all", "--ignored=no", "--", "."], ctx.directoryPath);
   if (status.status !== 0) return {};
-  var marks = {};                                         // absolute path → code
-  status.stdout.split("\n").forEach(function (line) {
-    if (line.length < 4) return;
-    var code = codeFor(line.substring(0, 2));
-    if (!code) return;
-    var rel = line.substring(3);
-    var arrow = rel.indexOf(" -> ");
-    if (arrow >= 0) rel = rel.substring(arrow + 4);
-    if (rel.charAt(0) === '"') rel = rel.substring(1, rel.length - 1);
-    if (rel.indexOf(prefix) !== 0) return;                // outside the folder shown
+  var marks = {};                                         // key(absolute path) → code
+  var entries = status.stdout.split("\0");                // "XY name", …
+  for (var e = 0; e < entries.length; e++) {
+    var entry = entries[e];
+    if (entry.length < 4) continue;
+    var xy = entry.substring(0, 2);
+    if (/[RC]/.test(xy)) e++;                             // the old name follows: not an entry
+    var code = codeFor(xy);
+    if (!code) continue;
+    var rel = key(entry.substring(3));
+    if (rel.indexOf(prefix) !== 0) continue;              // outside the folder shown
     // Mark the entry and every folder above it with the highest-priority code.
     var parts = rel.substring(prefix.length).split("/");
     for (var i = parts.length; i > 0; i--) {
-      var p = ctx.directoryPath + "/" + parts.slice(0, i).join("/");
+      var p = folder + "/" + parts.slice(0, i).join("/");
       if (!marks[p] || PRIORITY.indexOf(code) < PRIORITY.indexOf(marks[p])) marks[p] = code;
     }
-  });
+  }
   var out = {};
   paths.forEach(function (path) {
-    var code = marks[path];
+    var code = marks[key(path)];
     out[path] = code ? BADGES[code] : null;
   });
   return out;
