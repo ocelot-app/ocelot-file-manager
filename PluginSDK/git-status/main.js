@@ -29,9 +29,12 @@ function codeFor(xy) {
 }
 
 ocelot.provideColumn("gitstatus.state", function (paths, ctx) {
-  var top = ocelot.spawn("git", ["rev-parse", "--show-toplevel"], ctx.directoryPath);
-  if (top.status !== 0) return {};                       // not a repository → all empty
-  var root = top.stdout.trim();
+  // Where the folder is inside the repository: "" for its root, else "sub/deep/".
+  // Paths are built from the folder as it is shown: git names the root by its
+  // real path, which differs when the folder is reached through a symbolic link.
+  var inside = ocelot.spawn("git", ["rev-parse", "--show-prefix"], ctx.directoryPath);
+  if (inside.status !== 0) return {};                    // not a repository → all empty
+  var prefix = inside.stdout.replace(/\n$/, "");
   // --no-optional-locks: a status never rewrites the index it is reading
   // (that write would itself look like a change to the index).
   var status = ocelot.spawn("git", ["--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored=no", "--", "."], ctx.directoryPath);
@@ -45,12 +48,11 @@ ocelot.provideColumn("gitstatus.state", function (paths, ctx) {
     var arrow = rel.indexOf(" -> ");
     if (arrow >= 0) rel = rel.substring(arrow + 4);
     if (rel.charAt(0) === '"') rel = rel.substring(1, rel.length - 1);
-    var abs = root + "/" + rel;
-    // Mark the entry and every ancestor folder with the highest-priority code.
-    var parts = abs.split("/");
-    for (var i = parts.length; i > 1; i--) {
-      var p = parts.slice(0, i).join("/");
-      if (p === root) break;
+    if (rel.indexOf(prefix) !== 0) return;                // outside the folder shown
+    // Mark the entry and every folder above it with the highest-priority code.
+    var parts = rel.substring(prefix.length).split("/");
+    for (var i = parts.length; i > 0; i--) {
+      var p = ctx.directoryPath + "/" + parts.slice(0, i).join("/");
       if (!marks[p] || PRIORITY.indexOf(code) < PRIORITY.indexOf(marks[p])) marks[p] = code;
     }
   });
