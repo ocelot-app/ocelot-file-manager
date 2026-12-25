@@ -13,8 +13,8 @@ final class ColumnRefreshWatchersTests: XCTestCase {
   }
   override func tearDown() { sandbox.tearDown() }
 
-  private func repository() throws -> (root: URL, git: URL) {
-    let root = sandbox.root.appendingPathComponent("repo", isDirectory: true)
+  private func repository(_ name: String = "repo") throws -> (root: URL, git: URL) {
+    let root = sandbox.root.appendingPathComponent(name, isDirectory: true)
     let git = root.appendingPathComponent(".git", isDirectory: true)
     try FileManager.default.createDirectory(
       at: git.appendingPathComponent("refs"), withIntermediateDirectories: true)
@@ -54,10 +54,11 @@ final class ColumnRefreshWatchersTests: XCTestCase {
 
   func testColumnsShareAFolderAndForgettingStopsTheWatch() async throws {
     let repo = try repository()
+    let sub = repo.root.appendingPathComponent("sub", isDirectory: true)
+    try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
     let watchers = ColumnRefreshWatchers()
     watchers.watch(ColumnID("a/c"), triggers: [".git/index"], from: repo.root.path)
-    watchers.watch(
-      ColumnID("b/c"), triggers: [".git/index"], from: repo.root.appendingPathComponent("sub").path)
+    watchers.watch(ColumnID("b/c"), triggers: [".git/index"], from: sub.path)
     let both = await waitUntil { watchers.watchedColumns == [ColumnID("a/c"), ColumnID("b/c")] }
     XCTAssertTrue(both, "\(watchers.watchedColumns)")
     XCTAssertEqual(watchers.watchedFolders.count, 1, "one watcher for both columns")
@@ -94,14 +95,84 @@ final class ColumnRefreshWatchersTests: XCTestCase {
       "never more descriptors than the cap")
 
     let remote = ColumnRefreshWatchers()
-    remote.isNetwork = { _ in true }
     let repo = try repository()
+    remote.mounts = networkVolume(at: repo.root)
     remote.watch(ColumnID("p/c"), triggers: [".git/index"], from: repo.root.path)
     try await Task.sleep(for: .milliseconds(200))
     XCTAssertTrue(
       remote.watchedFolders.isEmpty, "nothing is looked up or watched on a network volume")
     watchers.stopAll()
     XCTAssertTrue(watchers.watchedFolders.isEmpty)
+  }
+
+  // MARK: Folders reached through a symbolic link
+
+  func testALinkIntoARepositoryWatchesThatRepository() async throws {
+    let repo = try repository()
+    let deep = repo.root.appendingPathComponent("sub/deep", isDirectory: true)
+    try FileManager.default.createDirectory(at: deep, withIntermediateDirectories: true)
+    let link = sandbox.root.appendingPathComponent("link")
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: deep)
+    let watchers = ColumnRefreshWatchers()
+    var reports: [Set<ColumnID>] = []
+    watchers.onStale = { reports.append($0) }
+    let column = ColumnID("p/c")
+    watchers.watch(column, triggers: [".git/index"], from: link.path)
+    let watching = await waitUntil { watchers.watchedFolders == [repo.git.path] }
+    XCTAssertTrue(watching, "\(watchers.watchedFolders)")
+    try "v2".write(to: repo.git.appendingPathComponent("index"), atomically: true, encoding: .utf8)
+    let reported = await waitUntil { reports == [[column]] }
+    XCTAssertTrue(reported, "a change of the index reaches the column")
+    watchers.stopAll()
+  }
+
+  /// git looks from the folder's real place, so the repository the link
+  /// itself lies in is the wrong one.
+  func testALinkFromOneRepositoryIntoAnotherWatchesTheOther() async throws {
+    let outer = try repository("outer")
+    let other = try repository("other")
+    let sub = other.root.appendingPathComponent("sub", isDirectory: true)
+    try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+    let link = outer.root.appendingPathComponent("link")
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: sub)
+    let watchers = ColumnRefreshWatchers()
+    watchers.watch(ColumnID("p/c"), triggers: [".git/index"], from: link.path)
+    let watching = await waitUntil { !watchers.watchedFolders.isEmpty }
+    XCTAssertTrue(watching)
+    XCTAssertEqual(watchers.watchedFolders, [other.git.path])
+    watchers.stopAll()
+  }
+
+  /// Both links lie in a repository, so a search from the link would find one.
+  func testALinkToANetworkVolumeOrToNothingWatchesNothing() async throws {
+    let outer = try repository("outer")
+    let share = try repository("share")
+    let toShare = outer.root.appendingPathComponent("toShare")
+    try FileManager.default.createSymbolicLink(at: toShare, withDestinationURL: share.root)
+    let broken = outer.root.appendingPathComponent("broken")
+    try FileManager.default.createSymbolicLink(
+      at: broken, withDestinationURL: sandbox.root.appendingPathComponent("gone"))
+    let watchers = ColumnRefreshWatchers()
+    watchers.mounts = networkVolume(at: share.root)
+    watchers.watch(ColumnID("share/c"), triggers: [".git/index"], from: toShare.path)
+    watchers.watch(ColumnID("broken/c"), triggers: [".git/index"], from: broken.path)
+    // The local repository is watched last: once it is, the lookups work.
+    watchers.watch(ColumnID("local/c"), triggers: [".git/index"], from: outer.root.path)
+    let watching = await waitUntil { watchers.watchedColumns.contains(ColumnID("local/c")) }
+    XCTAssertTrue(watching)
+    try await Task.sleep(for: .milliseconds(200))
+    XCTAssertEqual(watchers.watchedFolders, [outer.git.path])
+    XCTAssertEqual(watchers.watchedColumns, [ColumnID("local/c")])
+    watchers.stopAll()
+  }
+
+  /// A mount table with `folder` as its one network volume, under both spellings of its path.
+  private func networkVolume(at folder: URL) -> @Sendable () -> MountTable {
+    let table = MountTable(networkMountPoints: [
+      folder.path,
+      PathResolver.resolve(folder.path, mounts: MountTable(networkMountPoints: [])).path,
+    ])
+    return { table }
   }
 
   func testTheCatalogDropsTheColumnWhenTheIndexChanges() async throws {
@@ -150,7 +221,7 @@ final class ColumnRefreshWatchersTests: XCTestCase {
   /// watches it again instead of silently stopping its refreshes.
   func testAnEvictedFolderIsWatchedAgainWhenListedAgain() async throws {
     let watchers = ColumnRefreshWatchers()
-    watchers.isNetwork = { _ in false }
+    watchers.mounts = { MountTable(networkMountPoints: []) }
     let column = ColumnID("p/c")
     var roots: [URL] = []
     for index in 0...ColumnRefreshWatchers.capacity {

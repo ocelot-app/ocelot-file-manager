@@ -349,7 +349,8 @@ rest is dropped with a log line; at most 2 000 paths per call.
 makes its values stale: `"refreshWhenChanged": [".git/index"]`. Each entry is
 a relative path (no `..`, no leading `/` or `~`, ≤ 256 characters, at most 4
 per column) looked up in the shown folder and then each ancestor (≤ 32), the
-way git finds its repository. The host watches the found file's folder (a
+way git finds its repository: from the folder's real place, not from where a
+symbolic link to it lies. The host watches the found file's folder (a
 file replaced by renaming a new one over it — git's `index.lock` — is still
 seen), debounces a burst into one change, drops the column's cached values
 and the panes re-ask. The plugin is not called for it and learns nothing:

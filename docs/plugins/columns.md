@@ -78,11 +78,13 @@ and go. A value that depends on something else, such as the git index after
 values stale. Each entry is a relative path (no `..`, no leading `/` or
 `~`, up to 256 characters; at most 4 per column) looked up in the shown
 folder and then in each ancestor, up to 32 levels, the way git finds its
-repository. The app watches the found file's folder itself, folds a burst
-of changes into one, drops the column's cached values and asks again. The
-plugin is not called for it. Network volumes are never looked up or
-watched; at most 16 folders are watched at a time, least recently used
-first out. An invalid entry makes the manifest incompatible.
+repository. A folder reached through a symbolic link is looked up from
+its real place, not from where the link is. The app watches the found
+file's folder itself, folds a burst of changes into one, drops the
+column's cached values and asks again. The plugin is not called for it.
+Network volumes are never looked up or watched; at most 16 folders are
+watched at a time, least recently used first out. An invalid entry makes
+the manifest incompatible.
 
 **`ocelot.invalidateColumn(id, paths)`** (for process plugins the
 `invalidateColumn {column, paths}` notification) drops the plugin's cached

@@ -38,8 +38,8 @@ final class ColumnRefreshWatchers {
   /// `folder|column` pairs already resolved, in order of use (oldest first).
   private var resolved: [String] = []
   private var useCounter: UInt64 = 0
-  /// Tests watch from a test folder without a network check.
-  var isNetwork: @Sendable (URL) -> Bool = { MountTable.shared.isNetwork($0) }
+  /// The mounted volumes, so nothing is looked up on a network one; tests name their own.
+  var mounts: @Sendable () -> MountTable = { MountTable.shared.snapshot }
 
   var watchedFolders: [String] { watched.keys.sorted() }
   var watchedColumns: Set<ColumnID> { watched.values.reduce(into: []) { $0.formUnion($1.columns) } }
@@ -58,11 +58,10 @@ final class ColumnRefreshWatchers {
     if resolved.count > Self.resolvedCapacity {
       resolved.removeFirst(resolved.count - Self.resolvedCapacity)
     }
-    let base = URL(fileURLWithPath: folder, isDirectory: true)
-    let isNetwork = self.isNetwork
+    let mounts = self.mounts
     Task { [weak self] in
       let folders = await Task.detached(priority: .utility) { () -> [String] in
-        guard !isNetwork(base) else { return [] }
+        guard let base = Self.realFolder(folder, mounts: mounts()) else { return [] }
         return triggers.compactMap {
           RefreshTrigger.resolve($0, from: base)?.deletingLastPathComponent().path
         }
@@ -72,6 +71,16 @@ final class ColumnRefreshWatchers {
       guard let self, self.resolved.contains(key) else { return }
       for watchedFolder in Set(folders) { self.add(column, watching: watchedFolder, for: key) }
     }
+  }
+
+  /// Where the lookup starts: the folder's real place, as git looks. From the
+  /// path of a symbolic link it would search around the link and miss the
+  /// repository, or find another one. Nil on a network volume, also behind a
+  /// link, and for a folder that is not there.
+  nonisolated private static func realFolder(_ folder: String, mounts: MountTable) -> URL? {
+    let real = PathResolver.resolve(folder, mounts: mounts)
+    guard !real.reachesNetwork, real.failure == nil else { return nil }
+    return URL(fileURLWithPath: real.path, isDirectory: true)
   }
 
   /// A plugin was disabled or reloaded: its columns stop being watched.
