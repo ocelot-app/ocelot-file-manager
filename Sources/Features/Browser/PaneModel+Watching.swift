@@ -138,7 +138,9 @@ extension PaneModel {
     }
   }
 
+  /// The rename ended with the listing as it was: what waited for it happens now.
   func applyDeferredReloadIfNeeded() {
+    applyDeferredResortIfNeeded()
     guard reloadDeferredByRename else { return }
     reloadDeferredByRename = false
     load()

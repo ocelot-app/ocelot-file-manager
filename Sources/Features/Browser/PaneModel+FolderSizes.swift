@@ -105,7 +105,7 @@ extension PaneModel {
     sizeResortTask = Task { [weak self] in
       try? await Task.sleep(for: Self.sizeResortDebounce)
       guard !Task.isCancelled, let self else { return }
-      self.resort()
+      self.resortForNewValues()
     }
   }
 

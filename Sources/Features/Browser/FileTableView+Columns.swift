@@ -179,11 +179,8 @@ extension FileTableView.Coordinator: NSMenuDelegate {
     let values = model.pluginColumnValues
     guard values != valuesSnapshot else { return }
     valuesSnapshot = values
-    let visible = table.rows(in: table.visibleRect)
-    guard visible.length > 0 else { return }
     table.reloadData(
-      forRowIndexes: IndexSet(integersIn: visible.location..<(visible.location + visible.length)),
-      columnIndexes: IndexSet(0..<table.numberOfColumns))
+      forRowIndexes: rowsToRedraw(table), columnIndexes: IndexSet(0..<table.numberOfColumns))
   }
 
   /// Moving a column changes no value, but it can change whose badge is on the

@@ -53,7 +53,7 @@ extension PaneModel {
         let values = await plugins.columnValues(column, items: items, context: context)
         guard let self, generation == self.columnGeneration, !Task.isCancelled else { return }
         self.pluginColumnValues[id] = values
-        if self.pluginSort?.column == id { self.resort() }
+        if self.pluginSort?.column == id { self.resortForNewValues() }
       }
     }
   }

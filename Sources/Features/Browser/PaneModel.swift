@@ -218,6 +218,7 @@ final class PaneModel {
   var debounceTask: Task<Void, Never>?
   var pendingSince: Date?
   var reloadDeferredByRename = false
+  @ObservationIgnored var resortDeferredByRename = false
   /// Current folder lives on a network file system: listings run with a
   /// timeout, no kqueue watcher (SMB/AFP deliver no events), polling instead.
   var isNetworkVolume = false

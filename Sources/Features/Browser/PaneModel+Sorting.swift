@@ -52,6 +52,23 @@ extension PaneModel {
     }
   }
 
+  /// New values for the sort column landed on their own (a plugin's, folder
+  /// sizes): the new order waits for the end of a rename, because moving the
+  /// rows rebuilds the list and drops the name typed so far.
+  func resortForNewValues() {
+    guard renamingID == nil else {
+      resortDeferredByRename = true
+      return
+    }
+    resort()
+  }
+
+  func applyDeferredResortIfNeeded() {
+    guard resortDeferredByRename else { return }
+    resortDeferredByRename = false
+    resort()
+  }
+
   /// The listing the views show: the sorted items, narrowed by an attachment's filter.
   func visibleItems(_ sorted: [FileItem]) -> [FileItem] {
     attachment?.visibleItems(sorted, in: self) ?? sorted

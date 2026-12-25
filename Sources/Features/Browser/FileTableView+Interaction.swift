@@ -81,11 +81,20 @@ extension FileTableView.Coordinator {
     if row < items.count { text.stringValue = NameDirection.plain(items[row].name) }
     if model.renamingID != nil { model.commitRename(newName) }
     table?.window?.makeFirstResponder(table)
+    redrawEditedRow(row)
+  }
+
+  /// The row was left out of every redraw while its name was typed (`rowsToRedraw`).
+  private func redrawEditedRow(_ row: Int) {
+    guard let table, row < table.numberOfRows else { return }
+    table.reloadData(
+      forRowIndexes: IndexSet(integer: row), columnIndexes: IndexSet(0..<table.numberOfColumns))
   }
 
   func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
     if selector == #selector(NSResponder.cancelOperation(_:)) {
       guard let text = control as? NSTextField else { return false }
+      let edited = editingRow
       editingRow = nil
       if let row = rowByID[model.renamingID ?? ""], row < items.count {
         text.stringValue = NameDirection.plain(items[row].name)
@@ -94,6 +103,7 @@ extension FileTableView.Coordinator {
       text.isSelectable = false
       model.cancelRename()
       table?.window?.makeFirstResponder(table)
+      if let edited { redrawEditedRow(edited) }
       return true
     }
     return false

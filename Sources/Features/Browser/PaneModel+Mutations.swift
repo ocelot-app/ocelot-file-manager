@@ -26,6 +26,7 @@ extension PaneModel {
     guard renamingID != nil else { return }
     renamingID = nil
     reloadDeferredByRename = false  // the caller loads or redraws anyway
+    applyDeferredResortIfNeeded()
   }
 
   /// The field came back as it was opened: a confirmed name the user did not
@@ -50,6 +51,7 @@ extension PaneModel {
     }
     let title = String(localized: "Rename")
     Task {
+      defer { applyDeferredResortIfNeeded() }  // also after a rename that failed
       guard let (_, unlock) = await unlockingIfNeeded([item.url], title: title) else { return }
       var unlockRegistered = false
       defer { if !unlockRegistered, let unlock { self.undo.register(unlock) } }

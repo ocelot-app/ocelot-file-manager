@@ -189,8 +189,9 @@ struct FileTableView: NSViewRepresentable {
     }
 
     /// The rows on screen but the one being renamed: reloading any cell of it
-    /// makes the table first responder, which ends the edit with the old name.
-    private func rowsToRedraw(_ table: NSTableView) -> IndexSet {
+    /// makes the table first responder, which ends the edit and gives the file
+    /// the half-typed name. That row catches up in `redrawEditedRow`.
+    func rowsToRedraw(_ table: NSTableView) -> IndexSet {
       let visible = table.rows(in: table.visibleRect)
       var rows = IndexSet(integersIn: visible.location..<(visible.location + visible.length))
       if let editingRow { rows.remove(editingRow) }
