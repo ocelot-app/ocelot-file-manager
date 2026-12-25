@@ -105322,204 +105322,204 @@
         }
       }
     },
-    "Off by default until Ocelot has Full Disk Access: without it, macOS asks about each protected folder the sizes reach.": {
+    "Off until Ocelot has Full Disk Access: without it, macOS asks about each protected folder the sizes reach.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "متوقف افتراضيًا إلى أن يحصل Ocelot على الوصول الكامل إلى القرص: بدونه، يسأل macOS عن كل مجلد محمي تصل إليه عملية حساب الأحجام."
+            "value": "متوقف إلى أن يحصل Ocelot على الوصول الكامل إلى القرص: بدونه، يسأل macOS عن كل مجلد محمي تصل إليه عملية حساب الأحجام."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Desactivat per omissió fins que Ocelot tingui accés total al disc: sense aquest accés, el macOS pregunta per cada carpeta protegida a què arriba el càlcul."
+            "value": "Desactivat fins que Ocelot tingui accés total al disc: sense aquest accés, el macOS pregunta per cada carpeta protegida a què arriba el càlcul."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ve výchozím stavu vypnuto, dokud Ocelot nemá plný přístup k disku: bez něj se macOS ptá na každou chráněnou složku, ke které se výpočet velikostí dostane."
+            "value": "Vypnuto, dokud Ocelot nemá plný přístup k disku: bez něj se macOS ptá na každou chráněnou složku, ke které se výpočet velikostí dostane."
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Slået fra som standard, indtil Ocelot har fuld diskadgang: uden den spørger macOS om hver beskyttet mappe, som beregningen når."
+            "value": "Slået fra, indtil Ocelot har fuld diskadgang: uden den spørger macOS om hver beskyttet mappe, som beregningen når."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Standardmäßig aus, bis Ocelot Festplattenvollzugriff hat: Ohne ihn fragt macOS bei jedem geschützten Ordner nach, den die Berechnung erreicht."
+            "value": "Aus, bis Ocelot Festplattenvollzugriff hat: Ohne ihn fragt macOS bei jedem geschützten Ordner nach, den die Berechnung erreicht."
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Απενεργοποιημένο από προεπιλογή μέχρι το Ocelot να αποκτήσει Πλήρη πρόσβαση στον δίσκο: χωρίς αυτήν, το macOS ρωτά για κάθε προστατευμένο φάκελο στον οποίο φτάνει ο υπολογισμός μεγεθών."
+            "value": "Απενεργοποιημένο μέχρι το Ocelot να αποκτήσει Πλήρη πρόσβαση στον δίσκο: χωρίς αυτήν, το macOS ρωτά για κάθε προστατευμένο φάκελο στον οποίο φτάνει ο υπολογισμός μεγεθών."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Desactivado por omisión hasta que Ocelot tenga acceso total al disco: sin él, macOS pregunta por cada carpeta protegida a la que llega el cálculo."
+            "value": "Desactivado hasta que Ocelot tenga acceso total al disco: sin él, macOS pregunta por cada carpeta protegida a la que llega el cálculo."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Desactivado de forma predeterminada hasta que Ocelot tenga acceso total al disco: sin él, macOS pregunta por cada carpeta protegida a la que llega el cálculo."
+            "value": "Desactivado hasta que Ocelot tenga acceso total al disco: sin él, macOS pregunta por cada carpeta protegida a la que llega el cálculo."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Oletuksena pois päältä, kunnes Ocelotilla on koko levyn käyttöoikeus: ilman sitä macOS kysyy jokaisesta suojatusta kansiosta, johon laskenta ulottuu."
+            "value": "Pois päältä, kunnes Ocelotilla on koko levyn käyttöoikeus: ilman sitä macOS kysyy jokaisesta suojatusta kansiosta, johon laskenta ulottuu."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Désactivé par défaut tant qu’Ocelot n’a pas l’accès complet au disque : sans lui, macOS demande l’accès à chaque dossier protégé atteint par le calcul."
+            "value": "Désactivé tant qu’Ocelot n’a pas l’accès complet au disque : sans lui, macOS demande l’accès à chaque dossier protégé atteint par le calcul."
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "כבוי כברירת מחדל עד ש-Ocelot יקבל גישה מלאה לדיסק: בלעדיה, macOS שואל על כל תיקיה מוגנת שהחישוב מגיע אליה."
+            "value": "כבוי עד ש-Ocelot יקבל גישה מלאה לדיסק: בלעדיה, macOS שואל על כל תיקיה מוגנת שהחישוב מגיע אליה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "जब तक Ocelot को पूर्ण डिस्क ऐक्सेस नहीं मिलता, डिफ़ॉल्ट रूप से बंद : इसके बिना macOS हर उस सुरक्षित फ़ोल्डर के बारे में पूछता है, जहाँ तक आकार की गणना पहुँचती है।"
+            "value": "जब तक Ocelot को पूर्ण डिस्क ऐक्सेस नहीं मिलता, यह बंद है: इसके बिना macOS हर उस सुरक्षित फ़ोल्डर के बारे में पूछता है, जहाँ तक आकार की गणना पहुँचती है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Zadano isključeno dok Ocelot nema potpuni pristup disku: bez njega macOS pita za svaku zaštićenu mapu do koje izračun veličina dođe."
+            "value": "Isključeno dok Ocelot nema potpuni pristup disku: bez njega macOS pita za svaku zaštićenu mapu do koje izračun veličina dođe."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Alapértelmezés szerint ki van kapcsolva, amíg az Ocelot nem kap teljes lemezhozzáférést: enélkül a macOS minden olyan védett mappánál rákérdez, amelyet a méretszámítás elér."
+            "value": "Ki van kapcsolva, amíg az Ocelot nem kap teljes lemezhozzáférést: enélkül a macOS minden olyan védett mappánál rákérdez, amelyet a méretszámítás elér."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mati secara default sampai Ocelot memiliki Akses Disk Penuh: tanpanya, macOS akan bertanya tentang setiap folder terlindungi yang dijangkau penghitungan ukuran."
+            "value": "Mati sampai Ocelot memiliki Akses Disk Penuh: tanpanya, macOS akan bertanya tentang setiap folder terlindungi yang dijangkau penghitungan ukuran."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Disattivato per impostazione predefinita finché Ocelot non ha l’accesso completo al disco: senza, macOS chiede per ogni cartella protetta raggiunta dal calcolo."
+            "value": "Disattivato finché Ocelot non ha l’accesso completo al disco: senza, macOS chiede per ogni cartella protetta raggiunta dal calcolo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ocelotにフルディスクアクセスが許可されるまでは標準でオフです。許可がないと、計算が保護されたフォルダに達するたびにmacOSが確認します。"
+            "value": "Ocelotにフルディスクアクセスが許可されるまではオフです。許可がないと、計算が保護されたフォルダに達するたびにmacOSが確認します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ocelot에 전체 디스크 접근 권한이 있을 때까지 기본적으로 꺼져 있습니다. 권한이 없으면 계산이 보호된 폴더에 닿을 때마다 macOS가 묻습니다."
+            "value": "Ocelot에 전체 디스크 접근 권한이 있을 때까지 꺼져 있습니다. 권한이 없으면 계산이 보호된 폴더에 닿을 때마다 macOS가 묻습니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dimatikan secara lalai sehingga Ocelot mempunyai Akses Cakera Penuh: tanpanya, macOS bertanya tentang setiap folder dilindungi yang dicapai semasa pengiraan saiz."
+            "value": "Dimatikan sehingga Ocelot mempunyai Akses Cakera Penuh: tanpanya, macOS bertanya tentang setiap folder dilindungi yang dicapai semasa pengiraan saiz."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Av som standard til Ocelot har full disktilgang: uten den spør macOS om hver beskyttede mappe som beregningen kommer til."
+            "value": "Av til Ocelot har full disktilgang: uten den spør macOS om hver beskyttede mappe som beregningen kommer til."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Standaard uit totdat Ocelot volledige schijftoegang heeft: zonder die toegang vraagt macOS om toestemming voor elke beveiligde map die de berekening bereikt."
+            "value": "Uit totdat Ocelot volledige schijftoegang heeft: zonder die toegang vraagt macOS om toestemming voor elke beveiligde map die de berekening bereikt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Domyślnie wyłączone, dopóki Ocelot nie ma pełnego dostępu do dysku: bez niego macOS pyta o każdy chroniony folder, do którego dotrze obliczanie."
+            "value": "Wyłączone, dopóki Ocelot nie ma pełnego dostępu do dysku: bez niego macOS pyta o każdy chroniony folder, do którego dotrze obliczanie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Desativado por padrão até o Ocelot ter Acesso Total ao Disco: sem ele, o macOS pergunta sobre cada pasta protegida que o cálculo alcança."
+            "value": "Desativado até o Ocelot ter Acesso Total ao Disco: sem ele, o macOS pergunta sobre cada pasta protegida que o cálculo alcança."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dezactivat implicit până când Ocelot are acces complet la disc: fără acesta, macOS întreabă pentru fiecare dosar protejat la care ajunge calculul dimensiunilor."
+            "value": "Dezactivat până când Ocelot are acces complet la disc: fără acesta, macOS întreabă pentru fiecare dosar protejat la care ajunge calculul dimensiunilor."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "По умолчанию выключено, пока у Ocelot нет полного доступа к диску: без него macOS спрашивает о каждой защищённой папке, до которой доходит подсчёт."
+            "value": "Выключено, пока у Ocelot нет полного доступа к диску: без него macOS спрашивает о каждой защищённой папке, до которой доходит подсчёт."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Predvolene vypnuté, kým Ocelot nemá úplný prístup k disku: bez neho sa macOS pýta na každý chránený priečinok, ku ktorému sa počítanie veľkostí dostane."
+            "value": "Vypnuté, kým Ocelot nemá úplný prístup k disku: bez neho sa macOS pýta na každý chránený priečinok, ku ktorému sa počítanie veľkostí dostane."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Av som standard tills Ocelot har full skivåtkomst: utan den frågar macOS om varje skyddad mapp som beräkningen når."
+            "value": "Av tills Ocelot har full skivåtkomst: utan den frågar macOS om varje skyddad mapp som beräkningen når."
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ปิดตามค่าเริ่มต้นจนกว่า Ocelot จะได้รับการเข้าถึงดิสก์เต็มรูปแบบ: หากไม่มีสิทธิ์นี้ macOS จะถามทุกครั้งที่การคำนวณขนาดเข้าถึงโฟลเดอร์ที่ได้รับการป้องกัน"
+            "value": "ปิดอยู่จนกว่า Ocelot จะได้รับการเข้าถึงดิสก์เต็มรูปแบบ: หากไม่มีสิทธิ์นี้ macOS จะถามทุกครั้งที่การคำนวณขนาดเข้าถึงโฟลเดอร์ที่ได้รับการป้องกัน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ocelot’un Tam Disk Erişimi olana kadar varsayılan olarak kapalıdır: O olmadan macOS, hesaplamanın ulaştığı her korumalı klasör için izin ister."
+            "value": "Ocelot’un Tam Disk Erişimi olana kadar kapalıdır: O olmadan macOS, hesaplamanın ulaştığı her korumalı klasör için izin ister."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Типово вимкнено, доки Ocelot не має повного доступу до диска: без нього macOS питає про кожну захищену папку, до якої доходить підрахунок."
+            "value": "Вимкнено, доки Ocelot не має повного доступу до диска: без нього macOS питає про кожну захищену папку, до якої доходить підрахунок."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mặc định tắt cho đến khi Ocelot có quyền Truy cập toàn bộ ổ đĩa: nếu không, macOS sẽ hỏi về từng thư mục được bảo vệ mà việc tính kích cỡ đi qua."
+            "value": "Tắt cho đến khi Ocelot có quyền Truy cập toàn bộ ổ đĩa: nếu không, macOS sẽ hỏi về từng thư mục được bảo vệ mà việc tính kích cỡ đi qua."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "在 Ocelot 获得完全磁盘访问权限之前默认关闭：否则计算大小时每遇到一个受保护的文件夹，macOS 都会询问。"
+            "value": "在 Ocelot 获得完全磁盘访问权限之前保持关闭：否则计算大小时每遇到一个受保护的文件夹，macOS 都会询问。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "在Ocelot取得完整磁碟取用權限之前預設為關閉：若沒有此權限，計算大小時每遇到一個受保護的檔案夾，macOS都會詢問。"
+            "value": "在Ocelot取得完整磁碟取用權限之前保持關閉：若沒有此權限，計算大小時每遇到一個受保護的檔案夾，macOS都會詢問。"
           }
         }
       }

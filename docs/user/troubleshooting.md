@@ -11,11 +11,10 @@ macOS may ask again after each rebuild.
 
 ## Full Disk Access
 
-A few things need Full Disk Access: folder sizes in the list (unless you
-turn them on in Settings ▸ General anyway, and accept macOS asking about
-each protected folder they reach), "Import Favorites from Finder" (macOS
-keeps that list private), and folders such as Mail's that the system hides
-from apps. Settings ▸ Access & Startup shows whether it is granted and has
+A few things need Full Disk Access: folder sizes in the list (without it,
+macOS would ask about each protected folder they reach), "Import Favorites
+from Finder" (macOS keeps that list private), and folders such as Mail's
+that the system hides from apps. Settings ▸ Access & Startup shows whether it is granted and has
 "Grant Full Disk Access…", which opens the right pane of System Settings;
 turn the app on there (add it with "+" if it is not listed) and relaunch.
 Help ▸ Welcome to Ocelot shows the same steps. macOS offers no way for an
@@ -46,8 +45,9 @@ removes one. The app shows these entries but does not change them. See
 
 ## The Size column shows "—" or "> 12 GB"
 
-"—" means folder sizes are not measured in the background (Settings ▸
-General) or the folder is on a network volume, where they never are. "> 12
+"—" means folder sizes are not measured in the background (they are turned
+off in Settings ▸ General, or the app has no
+[Full Disk Access](#full-disk-access)) or the folder is on a network volume, where they never are. "> 12
 GB" is a folder too big to count within two seconds; the app finishes the
 count later, when nothing else is going on. On local disks Properties
 always count a folder's size, live.

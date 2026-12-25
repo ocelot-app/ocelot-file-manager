@@ -32,8 +32,8 @@ your Desktop, Documents or Downloads folder, macOS asks whether to allow
 it. Allow it, or the folder shows a "No permission" message; the answer can
 be changed later in System Settings ▸ Privacy & Security ▸ Files and
 Folders. Folder sizes stay off, because measuring them would reach every
-protected folder and raise those questions one after another; Settings ▸
-General ▸ "Calculate folder sizes in the background" turns them on anyway.
+protected folder and raise those questions one after another; the switch in
+Settings ▸ General is grey until the access is granted.
 
 The first window opens at your Home folder. From then on the app opens the
 windows and tabs you had when you quit. Settings ▸ General ▸ "Open at

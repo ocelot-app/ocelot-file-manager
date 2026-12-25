@@ -91,8 +91,8 @@ enum AppSettings {
     static let sidebarIconStyle = "sidebarIconStyle"
     /// Sidebar sections the user folded, by name, comma-separated (Tags starts folded).
     static let collapsedSidebarSections = "collapsedSidebarSections"
-    /// The list measures the folders on screen by itself. Unset until the
-    /// user flips the switch: then it follows Full Disk Access.
+    /// The list measures the folders on screen by itself, given Full Disk
+    /// Access. Unset until the user flips the switch, which counts as on.
     static let backgroundFolderSizes = "backgroundFolderSizes"
     /// "Don't show this again" in the welcome window (Help ▸ Welcome to Ocelot still opens it).
     static let welcomeHidden = "welcomeHidden"
@@ -139,8 +139,9 @@ enum AppSettings {
   }
 
   /// The user's own answer to "Calculate folder sizes in the background", or
-  /// nil while they never gave one (`FolderSizeSwitch` then follows Full Disk
-  /// Access). Off: sizes are calculated only for the folder shown in Properties.
+  /// nil while they never gave one, which counts as on. `FolderSizeSwitch`
+  /// applies it only with Full Disk Access. Off: sizes are calculated only for
+  /// the folder shown in Properties.
   static var backgroundFolderSizes: Bool? {
     get { defaults.object(forKey: Key.backgroundFolderSizes) as? Bool }
     set { defaults.set(newValue, forKey: Key.backgroundFolderSizes) }

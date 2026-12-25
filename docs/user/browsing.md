@@ -118,7 +118,9 @@ nothing else is going on. Sizes are kept across launches and dropped when
 anything inside the folder changes, by any app, even while the app was not
 running. Properties show a folder's size counting up live.
 
-Settings ▸ General ▸ "Calculate folder sizes in the background" turns the
-measuring off: the list then shows "—" for a folder, and a folder's size is
-counted only while Properties show it.
+The measuring needs [Full Disk Access](troubleshooting.md#full-disk-access).
+Settings ▸ General ▸ "Calculate folder sizes in the background" turns it
+off; without the access the switch is off and cannot be turned on. The list
+then shows "—" for a folder, and a folder's size is counted only while
+Properties show it.
 

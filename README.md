@@ -138,7 +138,7 @@ Status: public beta. Download the signed and notarized disk image from
 - **A copy cannot be paused** yet, only cancelled.
 - **Search by contents** works only on volumes Spotlight indexes.
 - **Folder sizes** are measured on local disks only, and need Full Disk
-  Access or the switch in Settings ▸ General.
+  Access.
 - **macOS asks once** for access to Desktop, Documents and Downloads the
   first time Ocelot opens them.
 

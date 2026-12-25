@@ -39,7 +39,7 @@ private struct GeneralSettingsView: View {
   @AppStorage(AppSettings.Key.confirmTrash) private var confirmTrash = true
   @AppStorage(AppSettings.Key.archivesInTree) private var archivesInTree = true
   @AppStorage(AppSettings.Key.uploadsServerChanges) private var uploadsServerChanges = false
-  /// nil until the user flips the switch: then it follows Full Disk Access.
+  /// nil until the user flips the switch: on, once there is Full Disk Access.
   @AppStorage(AppSettings.Key.backgroundFolderSizes) private var backgroundFolderSizes: Bool?
   @Environment(DiskAccessMonitor.self) private var diskAccess: DiskAccessMonitor?
   @AppStorage(AppSettings.Key.listSize) private var listSize = AppSettings.ListSize.medium.rawValue
@@ -49,8 +49,8 @@ private struct GeneralSettingsView: View {
   @State private var confirmingReset = false
   @Environment(FolderViewSettings.self) private var folderViews
 
-  /// Shows what the list does now: the user's choice, or else whether the
-  /// app has Full Disk Access. Flipping it records a choice of the user's own.
+  /// Shows what the list does now. Without Full Disk Access it is off and
+  /// cannot be flipped; the caption says why.
   private var folderSizesToggle: some View {
     let lacksAccess = diskAccess?.hasFullDiskAccess == false
     let isOn = Binding(
@@ -61,11 +61,12 @@ private struct GeneralSettingsView: View {
       set: { backgroundFolderSizes = $0 })
     return VStack(alignment: .leading, spacing: 2) {
       Toggle("Calculate folder sizes in the background", isOn: isOn)
+        .disabled(diskAccess?.hasFullDiskAccess != true)
       Text("When off, a folder's size is calculated only while it is shown in Properties.")
         .font(.caption).foregroundStyle(.secondary)
       if lacksAccess {
         Text(
-          "Off by default until Ocelot has Full Disk Access: without it, macOS asks about each protected folder the sizes reach."
+          "Off until Ocelot has Full Disk Access: without it, macOS asks about each protected folder the sizes reach."
         )
         .font(.caption).foregroundStyle(.secondary)
       }

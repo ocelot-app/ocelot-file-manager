@@ -55,11 +55,13 @@ final class DiskAccessTests: XCTestCase {
 
   // MARK: Folder sizes
 
-  func testSizesFollowTheAccessUntilTheUserChooses() {
+  func testSizesNeedTheAccessWhateverTheUserChose() {
     XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: nil, hasFullDiskAccess: nil))
     XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: nil, hasFullDiskAccess: false))
     XCTAssertTrue(FolderSizeSwitch.isEnabled(userChoice: nil, hasFullDiskAccess: true))
-    XCTAssertTrue(FolderSizeSwitch.isEnabled(userChoice: true, hasFullDiskAccess: false))
+    XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: true, hasFullDiskAccess: nil))
+    XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: true, hasFullDiskAccess: false))
+    XCTAssertTrue(FolderSizeSwitch.isEnabled(userChoice: true, hasFullDiskAccess: true))
     XCTAssertFalse(FolderSizeSwitch.isEnabled(userChoice: false, hasFullDiskAccess: true))
   }
 
@@ -105,18 +107,28 @@ final class DiskAccessTests: XCTestCase {
     XCTAssertFalse(harness.sizes.isComputing(folder.path), "access taken back: the walk stops")
   }
 
-  func testTheUsersChoiceBeatsTheAccess() async {
-    let access = monitor(Flag(false))
+  func testTheUsersChoiceWaitsForTheAccess() async {
+    let granted = Flag(false)
+    let access = monitor(granted)
     await access.refresh()
     var choice: Bool? = true
     let sizeSwitch = FolderSizeSwitch(sizes: harness.sizes, access: access, userChoice: { choice })
     sizeSwitch.update()
-    XCTAssertTrue(harness.sizes.backgroundEnabled, "switched on by hand: macOS may ask, so be it")
-    XCTAssertFalse(harness.sizes.waitsForDiskAccess, "nothing waits for the access")
+    XCTAssertFalse(harness.sizes.backgroundEnabled, "switched on earlier, but no access")
+    XCTAssertTrue(harness.sizes.waitsForDiskAccess, "the Size header says what is missing")
+    granted.value = true
+    await access.refresh()
+    sizeSwitch.update()
+    XCTAssertTrue(harness.sizes.backgroundEnabled, "the kept choice applies")
+    XCTAssertFalse(harness.sizes.waitsForDiskAccess)
     choice = false
     sizeSwitch.update()
     XCTAssertFalse(harness.sizes.backgroundEnabled)
     XCTAssertFalse(harness.sizes.waitsForDiskAccess, "off by the user's own choice")
+    granted.value = false
+    await access.refresh()
+    sizeSwitch.update()
+    XCTAssertFalse(harness.sizes.waitsForDiskAccess, "the access would not turn them on")
   }
 
   // MARK: The welcome window
