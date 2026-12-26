@@ -50,7 +50,7 @@ endif
 # from the Xcode toolchain. `make lint` fails on any finding.
 SWIFT_DIRS := $(wildcard Sources Tests Tools PluginSDK)
 
-.PHONY: gen print-app build test test-highload run check clean format lint docs strings strings-check
+.PHONY: gen print-app build test test-highload test-fuzz run check clean format lint docs strings strings-check
 format:
 	xcrun swift-format format --in-place --recursive --parallel $(SWIFT_DIRS)
 lint:
@@ -89,18 +89,31 @@ TIMING_TESTS := FeaturesTests/FileSystemEventsTests FeaturesTests/BusyFolderSize
 # parallel batch and say nothing about whether a feature works. Every class
 # named `…LoadTests` belongs here (`make lint` checks); `make test-highload` runs them.
 HIGHLOAD_TESTS := OcelotTests/EngineLoadTests FeaturesTests/PaneLoadTests
+# Random copies and moves over random trees, checked for lost files
+# (OperationFuzzTests). Not part of `make test` / `make check`: each run
+# starts from another seed, so a failure there would not repeat. `make
+# test-fuzz` runs SEEDS cases from FIRST; a finding names its seed, and
+# `make test-fuzz FIRST=<seed> SEEDS=1` repeats it.
+FUZZ_TESTS := OcelotTests/OperationFuzzTests
+SEEDS ?= 5000
+FIRST ?= $(shell date +%s)
 XCB_TEST = xcodebuild -project Ocelot.xcodeproj -scheme Ocelot -destination '$(DESTINATION)' -derivedDataPath $(DD)
 
 # The stamp marks the start, so the leftovers check sees only files this run wrote.
 test: gen
 	@mkdir -p $(DD) && touch $(DD)/.test-started
 	set -o pipefail; $(XCB_TEST) test -parallel-testing-enabled $(PARALLEL_TESTS) \
-	  $(addprefix -skip-testing:,$(TIMING_TESTS) $(HIGHLOAD_TESTS)) 2>&1 | tee $(DD)/test.log
+	  $(addprefix -skip-testing:,$(TIMING_TESTS) $(HIGHLOAD_TESTS) $(FUZZ_TESTS)) 2>&1 | tee $(DD)/test.log
 	scripts/check-build-warnings.py $(DD)/test.log
 	$(XCB_TEST) test-without-building -parallel-testing-enabled NO $(addprefix -only-testing:,$(TIMING_TESTS))
 	scripts/check-test-leftovers.sh $(DD)/.test-started
 test-highload: gen
 	$(XCB_TEST) test -parallel-testing-enabled NO $(addprefix -only-testing:,$(HIGHLOAD_TESTS))
+# xcodebuild hands TEST_RUNNER_<NAME> to the tests as <NAME>.
+test-fuzz: gen
+	@echo "test-fuzz: $(SEEDS) cases from seed $(FIRST)"
+	TEST_RUNNER_FUZZ_FIRST=$(FIRST) TEST_RUNNER_FUZZ_SEEDS=$(SEEDS) \
+	  $(XCB_TEST) test -parallel-testing-enabled NO $(addprefix -only-testing:,$(FUZZ_TESTS))
 # A running instance that does not quit would only be brought to the front
 # by `open`, and the old build tested by mistake: stop instead. Only this
 # user's instances count: another account's copy cannot be signalled and is
