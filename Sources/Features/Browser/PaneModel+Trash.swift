@@ -11,11 +11,20 @@ extension PaneModel {
     let targets = selectedItems
     guard !targets.isEmpty, !refusesEssential(targets) else { return }
     if asksBeforeTrash() {
-      pendingFromTree = false
-      pendingTrash = targets
+      ask(toTrash: targets, fromTree: false)
     } else {
       trash(targets)
     }
+  }
+
+  /// Shows the question and fingerprints the items it shows: another item
+  /// can take a name while the question is open (an app saving, a sync
+  /// client), and a list of search results would not show it.
+  private func ask(toTrash targets: [FileItem], fromTree: Bool) {
+    let urls = targets.map(\.url)
+    pendingFromTree = fromTree
+    pendingDeleteCheck = Task.detached(priority: .userInitiated) { DeletionCheck.taking(urls) }
+    pendingTrash = targets
   }
 
   /// Move to Trash for a row of the sidebar tree: its item alone, whatever the
@@ -24,35 +33,26 @@ extension PaneModel {
     let item = subject.item
     guard !refusesEssential([item]), subject.mayGo else { return }
     if asksBeforeTrash() {
-      pendingFromTree = true
-      // The row may be far from what the pane watches: another item can take
-      // its name while the question is open, and nothing would show it.
-      pendingDeleteCheck = Task.detached(priority: .userInitiated) {
-        DeletionCheck.taking([item.url])
-      }
-      pendingTrash = [item]
+      ask(toTrash: [item], fromTree: true)
     } else {
       trash([item], fromTree: true)
     }
   }
 
+  /// Only the items that are still the ones the question showed go; the
+  /// others are named.
   func confirmTrash() {
-    guard let targets = pendingTrash else { return }
+    guard let targets = pendingTrash, let check = pendingDeleteCheck else { return }
+    let fromTree = pendingFromTree
     pendingTrash = nil
-    guard pendingFromTree, let check = pendingDeleteCheck else {
-      trash(targets)
-      return
-    }
     pendingDeleteCheck = nil
     Task {
       let outcome = await Task.detached(priority: .userInitiated) {
         await check.value.sort(targets.map(\.url))
       }.value
-      guard outcome.changed.isEmpty else {
-        reportChangedBeforeDeletion(outcome.changed)
-        return
-      }
-      trash(targets, fromTree: true)
+      if !outcome.changed.isEmpty { reportChangedBeforeDeletion(outcome.changed) }
+      let same = Set(outcome.deletable)
+      trash(targets.filter { same.contains($0.url) }, fromTree: fromTree)
     }
   }
 

@@ -44,6 +44,28 @@ final class TrashConfirmationTests: XCTestCase {
     XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
   }
 
+  /// While the question is open another app may put a different file under
+  /// a name it shows: that file was never chosen, and stays.
+  func testAnItemReplacedWhileTheQuestionIsOpenIsNotTrashed() async throws {
+    let replaced = try harness.file("a.txt")
+    let same = try harness.file("b.txt")
+    let pane = await harness.pane()
+    pane.asksBeforeTrash = { true }
+    pane.selection = [replaced.path, same.path]
+    pane.requestTrash()
+    XCTAssertEqual(pane.pendingTrash?.count, 2)
+    let fresh = harness.root.appendingPathComponent(UUID().uuidString)
+    try Data("another file".utf8).write(to: fresh)
+    _ = try FileManager.default.replaceItemAt(replaced, withItemAt: fresh)
+
+    pane.confirmTrash()
+    let gone = await waitUntil { !FileManager.default.fileExists(atPath: same.path) }
+    XCTAssertTrue(gone, "the item that is still the same goes")
+    let said = await waitUntil { pane.alertMessage != nil && !pane.isMutating }
+    XCTAssertTrue(said, "the other one is named")
+    XCTAssertEqual(try String(contentsOf: replaced, encoding: .utf8), "another file")
+  }
+
   func testWithTheQuestionOffDeleteTrashesAtOnce() async throws {
     let file = try harness.file("a.txt")
     let pane = await harness.pane()
