@@ -232,7 +232,7 @@ public struct ConflictScanner: Sendable {
       existingModified: existing?.contentModificationDate,
       incomingSize: values?.fileSize.map { Int64($0) },
       incomingModified: values?.contentModificationDate,
-      existingHoldsSource: FSIdentity.isDescendant(source, of: target),
+      existingHoldsSource: FSIdentity.holds(target, source),
       existingFingerprint: FSIdentity.Fingerprint.of(target),
       sourceFingerprint: FSIdentity.Fingerprint.of(source))
     return .conflict(conflict, measure(source, isDirectory: isDir, atomic: atomic))

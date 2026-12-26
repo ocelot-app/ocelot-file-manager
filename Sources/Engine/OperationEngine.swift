@@ -102,7 +102,7 @@ public struct OperationEngine: Sendable {
 
   /// Trashes the existing item (undoable), then moves or copies the source in.
   private func replace(_ conflict: Conflict, state: inout RunState) {
-    guard !FSIdentity.isDescendant(conflict.source, of: conflict.destination) else {
+    guard !FSIdentity.holds(conflict.destination, conflict.source) else {
       state.fail(conflict.source, OperationEngineError.replacedItemHoldsSource(name: conflict.name))
       return
     }

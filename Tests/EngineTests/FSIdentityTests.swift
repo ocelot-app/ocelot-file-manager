@@ -42,6 +42,29 @@ final class FSIdentityTests: XCTestCase {
     XCTAssertTrue(FSIdentity.sameVolume(file, sandbox.root))
   }
 
+  /// What a folder takes with it to the Trash: an item by the place it lies
+  /// in, also when the way there goes through a link.
+  func testAFolderHoldsALinkByWhereItLiesNotWhereItLeads() throws {
+    let folder = try sandbox.dir("folder")
+    let inner = try sandbox.dir("inner", in: folder)
+    let outside = try sandbox.dir("outside")
+    let manager = FileManager.default
+    let linkOut = folder.appendingPathComponent("out")
+    try manager.createSymbolicLink(at: linkOut, withDestinationURL: outside)
+    let linkIn = outside.appendingPathComponent("in")
+    try manager.createSymbolicLink(at: linkIn, withDestinationURL: inner)
+    let way = sandbox.root.appendingPathComponent("way")
+    try manager.createSymbolicLink(at: way, withDestinationURL: folder)
+
+    XCTAssertTrue(FSIdentity.holds(folder, inner))
+    XCTAssertTrue(FSIdentity.holds(folder, linkOut), "the link itself lies inside")
+    XCTAssertTrue(FSIdentity.holds(folder, way.appendingPathComponent("inner")))
+    XCTAssertTrue(FSIdentity.holds(folder, way.appendingPathComponent("out")))
+    XCTAssertFalse(FSIdentity.holds(folder, linkIn), "it leads inside but lies outside")
+    XCTAssertFalse(FSIdentity.holds(folder, folder), "a folder does not hold itself")
+    XCTAssertFalse(FSIdentity.holds(way, inner), "trashing a link leaves what it leads to")
+  }
+
   func testDescendantGuardSeesThroughSymlinksInTheDestination() throws {
     let real = try sandbox.dir("real")
     let inside = try sandbox.dir("sub", in: real)

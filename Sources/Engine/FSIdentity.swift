@@ -33,6 +33,14 @@ public enum FSIdentity {
     return isSameFile(prefixURL, ancestor)
   }
 
+  /// True when `item` lies inside `folder`, so that trashing the folder takes
+  /// the item with it. A symbolic link counts by where it lies, not by where
+  /// it leads: `isDescendant` follows the link and would look elsewhere.
+  public static func holds(_ folder: URL, _ item: URL) -> Bool {
+    let parent = item.standardizedFileURL.deletingLastPathComponent().resolvingSymlinksInPath()
+    return isDescendant(parent, of: folder)
+  }
+
   /// Resolves symlinks in every component except the last one.
   private static func resolvingSymlinksAboveLeaf(_ url: URL) -> URL {
     let standardized = url.standardizedFileURL

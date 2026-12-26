@@ -72,6 +72,35 @@ final class OperationEngineTests: XCTestCase {
     }
   }
 
+  /// The same clash with a symbolic link as the inner "B": the link lies in
+  /// the folder that would be trashed, wherever it leads.
+  func testReplaceNeverTrashesTheFolderHoldingALink() async throws {
+    let a = try sandbox.dir("A")
+    let outer = try sandbox.dir("B", in: a)
+    try sandbox.file("photo.jpg", bytes: 3, in: outer)
+    let link = outer.appendingPathComponent("B")
+    let targets = [
+      "a folder elsewhere": try sandbox.dir("elsewhere"),
+      "a file elsewhere": try sandbox.file("file.txt", bytes: 1),
+      "nothing": sandbox.root.appendingPathComponent("missing"),
+    ]
+
+    for (name, target) in targets {
+      try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+      let before = try snapshot(sandbox.root)
+      for kind in [OperationKind.move, .copy] {
+        let plan = scanner.scan(kind: kind, sources: [link], destination: a)
+        let conflict = try XCTUnwrap(plan.conflicts.first, "\(kind), a link to \(name)")
+        XCTAssertTrue(conflict.existingHoldsSource, "\(kind), a link to \(name)")
+        let record = try await run(plan, [conflict.id: .replace])
+        XCTAssertEqual(record.trashed, [], "\(kind), a link to \(name)")
+        XCTAssertEqual(record.failures.map(\.source), [link], "\(kind), a link to \(name)")
+        XCTAssertEqual(try snapshot(sandbox.root), before, "\(kind), a link to \(name)")
+      }
+      try FileManager.default.removeItem(at: link)
+    }
+  }
+
   /// Merging A/B/B into A/B: an inner FILE named "B" lands on the folder
   /// being merged itself. Replace is for files meeting files; a file meeting
   /// a folder keeps both, so the merged folder is never trashed under it.
