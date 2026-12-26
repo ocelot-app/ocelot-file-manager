@@ -3,7 +3,7 @@ import Foundation
 /// Executes an OperationPlan. All prompts happened before; this never asks.
 /// Checks cancellation between items and returns the partial record on cancel.
 public struct OperationEngine: Sendable {
-  private let fileOperations = FileOperations()
+  let fileOperations = FileOperations()
   let copier: FileCopier
   var fm: FileManager { FileManager.default }
 
@@ -100,51 +100,12 @@ public struct OperationEngine: Sendable {
     return false
   }
 
-  /// Trashes the existing item (undoable), then moves or copies the source in.
-  private func replace(_ conflict: Conflict, state: inout RunState) {
-    guard !FSIdentity.holds(conflict.destination, conflict.source) else {
-      state.fail(conflict.source, OperationEngineError.replacedItemHoldsSource(name: conflict.name))
-      return
-    }
-    // Only what the sheet showed is destroyed: the item at that path now
-    // must be the one fingerprinted at scan time.
-    guard conflict.existingFingerprint?.stillMatches(conflict.destination) ?? true else {
-      state.fail(conflict.source, OperationEngineError.replacedItemChanged(name: conflict.name))
-      return
-    }
-    do {
-      state.record.didTrash(try fileOperations.trash([conflict.destination]))
-    } catch let error as FileOperationError where Self.isNoTrash(error) {
-      guard state.replacesWithoutTrash else {
-        state.awaitPermanentReplace(conflict)
-        return
-      }
-      do {
-        try fm.removeItem(at: conflict.destination)
-      } catch {
-        state.fail(conflict.source, error)
-        return
-      }
-    } catch {
-      state.fail(conflict.source, error)
-      return
-    }
-    transfer(
-      conflict.source, to: conflict.destination, isDirectory: conflict.incomingIsDirectory,
-      sameVolume: conflict.sameVolume, state: &state)
-  }
-
-  private static func isNoTrash(_ error: FileOperationError) -> Bool {
-    switch error {
-    case .noTrashOnVolume, .untrashable: return true
-    default: return false
-    }
-  }
-
-  private func transfer(
+  /// True when the item arrived whole; a failure is recorded, a Cancel noted.
+  @discardableResult
+  func transfer(
     _ source: URL, to target: URL, isDirectory: Bool, sameVolume: Bool,
     state: inout RunState
-  ) {
+  ) -> Bool {
     state.begin(source.lastPathComponent)
     do {
       switch state.kind {
@@ -161,7 +122,9 @@ public struct OperationEngine: Sendable {
       state.record.cancelled = true  // Cancel inside a file: nothing failed
     } catch {
       state.fail(source, error)
+      return false
     }
+    return !state.record.cancelled
   }
 
   /// Recursive copy so progress and cancellation work inside big folders.
@@ -336,8 +299,13 @@ public struct OperationEngine: Sendable {
           child, isDirectory: childIsDir,
           atomic: state.kind == .move && sameVolume))
     case .replace:
-      state.record.didTrash(try fileOperations.trash([target]))
-      transfer(child, to: target, isDirectory: childIsDir, sameVolume: sameVolume, state: &state)
+      let replacement = Replacement(
+        source: child, existing: target, isDirectory: childIsDir, sameVolume: sameVolume,
+        shown: nil)
+      // A policy for a whole merge is no yes to deleting one item for good.
+      guard install(replacement, state: &state) == .settled else {
+        throw FileOperationError.untrashable(done: [], items: [target])
+      }
     case .keepBoth:
       let unique = KeepBothNamer.uniqueURL(for: target, in: destination, isDirectory: childIsDir) {
         FSIdentity.exists($0)

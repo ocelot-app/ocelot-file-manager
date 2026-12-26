@@ -89,7 +89,7 @@ public struct FileCopier: Sendable {
   /// A locked or append-only file passes its flag to the copy, and such a
   /// copy can be neither renamed into place nor removed: it is copied
   /// straight to its name.
-  private static func isLocked(_ url: URL) -> Bool {
+  static func isLocked(_ url: URL) -> Bool {
     var status = stat()
     guard lstat(url.path, &status) == 0 else { return false }
     let flags = UInt32(UF_IMMUTABLE | UF_APPEND | SF_IMMUTABLE | SF_APPEND)

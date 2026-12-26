@@ -66,13 +66,29 @@ public struct CompletedRecord: Sendable, Equatable {
 
   /// A cross-volume move finished: the copy it made is the moved item now.
   mutating func copyBecameMove(_ record: MoveRecord) {
-    created.removeAll { $0.url == record.to }
+    forgetCreated(at: record.to)
+    didMove(record)
+  }
+
+  /// The item at `url` is not this run's to undo any more: discarded, or
+  /// recorded again under the name it took.
+  mutating func forgetCreated(at url: URL) {
+    created.removeAll { $0.url == url }
     journal = journal.compactMap { op in
       guard case .copy(let made) = op else { return op }
-      let kept = made.filter { $0.url != record.to }
+      let kept = made.filter { $0.url != url }
       return kept.isEmpty ? nil : .copy(created: kept)
     }
-    didMove(record)
+  }
+
+  /// A Replace that did not happen put its item back from the Trash.
+  mutating func forgetTrashed(_ records: [TrashRecord]) {
+    trashed.removeAll(where: records.contains)
+    journal = journal.compactMap { op in
+      guard case .trash(let made) = op else { return op }
+      let kept = made.filter { !records.contains($0) }
+      return kept.isEmpty ? nil : .trash(kept)
+    }
   }
 
   private mutating func append(_ op: FileOp) {

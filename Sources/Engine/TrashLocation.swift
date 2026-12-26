@@ -28,6 +28,26 @@ extension FileOperations {
       trashLocationLock.unlock()
     }
   }
+  /// False when `url` is known to have no Trash to go to. Only a hint that
+  /// spares a copy made for nothing: a wrong "true" is found out when the
+  /// item is trashed, and nothing is ever deleted on this answer alone.
+  static func hasTrash(for url: URL) -> Bool {
+    switch trashLocation {
+    case .folder:
+      return true
+    case .folderRefusing(_, let refused):
+      return !refused.contains(url.path)
+    case .system:
+      do {
+        _ = try FileManager.default.url(
+          for: .trashDirectory, in: .userDomainMask, appropriateFor: url, create: false)
+        return true
+      } catch {
+        return !isNoTrashError(error)
+      }
+    }
+  }
+
   private static let trashLocationLock = NSLock()
   // Guarded by `trashLocationLock`.
   nonisolated(unsafe) private static var currentTrashLocation = TrashLocation.system

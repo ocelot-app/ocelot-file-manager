@@ -12,7 +12,13 @@ extension OperationEngine {
     state.copied = CopiedEntries()
     defer { state.copied = nil }
     try copyTree(source, to: target, state: &state)
-    guard !state.record.cancelled, let copied = state.copied else { return }
+    guard !state.record.cancelled else { return }
+    finishMoveAcrossVolumes(source, to: target, state: &state)
+  }
+
+  /// The copy at `target` is whole: the originals it was read from go.
+  func finishMoveAcrossVolumes(_ source: URL, to target: URL, state: inout RunState) {
+    guard let copied = state.copied else { return }
     let leftovers = copied.removeOriginals()
     if leftovers.unmatched > 0 {
       state.report(
@@ -117,6 +123,18 @@ struct CopiedEntries {
     for case let relative as String in walk {
       try Task.checkCancellation()
       add(url.appendingPathComponent(relative), copy: copy.appendingPathComponent(relative))
+    }
+  }
+
+  /// The copy was made under one name and renamed whole to another.
+  mutating func copyMoved(from old: URL, to new: URL) {
+    entries = entries.map { entry in
+      guard let path = FSIdentity.path(entry.copy.path, movedFrom: old.path, to: new.path) else {
+        return entry
+      }
+      return Entry(
+        url: entry.url, fingerprint: entry.fingerprint,
+        copy: URL(fileURLWithPath: path, isDirectory: entry.copy.hasDirectoryPath))
     }
   }
 

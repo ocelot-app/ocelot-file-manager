@@ -251,7 +251,7 @@ public struct FileOperations: Sendable {
       .appendingPathComponent(name, isDirectory: url.hasDirectoryPath)
   }
 
-  private static func isNoTrashError(_ error: Error) -> Bool {
+  static func isNoTrashError(_ error: Error) -> Bool {
     let ns = error as NSError
     if ns.domain == NSCocoaErrorDomain && ns.code == NSFeatureUnsupportedError { return true }
     if ns.domain == NSPOSIXErrorDomain && (ns.code == Int(ENOTSUP) || ns.code == Int(EXDEV)) {

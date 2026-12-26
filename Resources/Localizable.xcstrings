@@ -153430,6 +153430,208 @@
         }
       }
     },
+    "The item that was there before is kept as “%@”.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "العنصر الذي كان موجودًا من قبل محفوظ باسم \"%@\"."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’ítem que hi havia abans es conserva com a “%@”."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka, která tam byla předtím, zůstává jako „%@“."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det emne, der var der før, er beholdt som “%@”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Objekt, das vorher dort war, bleibt als „%@“ erhalten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το στοιχείο που υπήρχε εκεί πριν διατηρείται ως «%@»."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ítem que había antes se conserva como “%@”."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El elemento que estaba antes se conserva como “%@”."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Siellä aiemmin ollut kohde on säilytetty nimellä ”%@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’élément qui s’y trouvait auparavant est conservé sous le nom « %@ »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הפריט שהיה שם קודם נשמר בשם ״%@״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "पहले वहाँ मौजूद आइटम “%@” नाम से रखा गया है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavka koja je ondje bila prije zadržana je kao “%@”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A korábban ott lévő elem „%@” néven megmaradt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item yang sebelumnya ada di sana disimpan sebagai “%@”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’elemento che c’era prima è conservato come “%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "以前そこにあった項目は“%@”として残されています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이전에 있던 항목은 “%@”(으)로 보관됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item yang ada di situ sebelum ini disimpan sebagai “%@”."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Objektet som var der fra før, er beholdt som «%@»."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het onderdeel dat er eerder stond, is bewaard als '%@'."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rzecz, która była tam wcześniej, została zachowana jako „%@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O item que estava lá antes foi mantido como “%@”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Articolul care era acolo înainte este păstrat ca „%@”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Объект, который был там раньше, сохранён как «%@»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka, ktorá tam bola predtým, zostáva ako „%@“."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Objektet som fanns där tidigare finns kvar som ”%@”."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "รายการที่เคยอยู่ที่นั่นถูกเก็บไว้เป็น “%@”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daha önce orada olan öğe “%@” olarak saklandı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Об’єкт, який був там раніше, збережено як «%@»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mục có ở đó trước đây được giữ lại với tên “%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "之前在那里的项目已保留为“%@”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "先前在該處的項目已保留為「%@」。"
+          }
+        }
+      }
+    },
     "The items selected in Ocelot's frontmost pane, as files.": {
       "localizations": {
         "ar": {
@@ -196958,12 +197160,6 @@
     },
     "“%@” was created in “%@”.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "“%1$@” was created in “%2$@”."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
@@ -196998,6 +197194,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Το στοιχείο «%@» δημιουργήθηκε στο «%@»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” was created in “%2$@”."
           }
         },
         "es": {
