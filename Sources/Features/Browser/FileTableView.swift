@@ -36,7 +36,7 @@ struct FileTableView: NSViewRepresentable {
     table.registerForDraggedTypes([
       .fileURL, NSPasteboard.PasteboardType(DragDrop.pathsType.identifier),
     ])
-    table.setDraggingSourceOperationMask([.move, .copy], forLocal: true)
+    table.setDraggingSourceOperationMask(DragDrop.ownOperations, forLocal: true)
     table.setDraggingSourceOperationMask(.copy, forLocal: false)
 
     // columns are added by `syncColumns`

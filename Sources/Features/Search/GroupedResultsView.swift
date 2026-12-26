@@ -18,6 +18,7 @@ struct GroupedResultsView: View {
   @Bindable var pane: PaneModel
   /// Grouping sorts up to 2 000 rows: done when the results change, never in `body`.
   @State private var groups: [Group] = []
+  @State private var rowDrag = GroupedRowDrag()
 
   private struct Group: Identifiable {
     let id: String
@@ -63,7 +64,9 @@ struct GroupedResultsView: View {
             }
             .tag(item.id)
             // The row's own drag, not a gesture: recognizers inside List rows swallow clicks.
-            .itemProvider { [pane] in DragDrop.provider(for: item.url, in: pane) }
+            .itemProvider { [pane, rowDrag] in
+              DragDrop.provider(for: item.url, in: pane, allowing: rowDrag.operations)
+            }
           }
         } header: {
           Text(group.title)
@@ -71,6 +74,7 @@ struct GroupedResultsView: View {
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .truncationMode(.head)
+            .background(GroupedRowDragSetup(drag: rowDrag))
         }
       }
     }

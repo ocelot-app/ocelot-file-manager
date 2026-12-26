@@ -151,7 +151,9 @@ extension FileTableView.Coordinator {
     }
     let item = NSPasteboardItem()
     item.setString(items[row].url.absoluteString, forType: .fileURL)
-    if let data = DragDrop.encodeInternal([items[row].url]) {
+    if let data = DragDrop.encodeInternal(
+      [items[row].url], allowing: DragDrop.ownOperations)
+    {
       item.setData(data, forType: NSPasteboard.PasteboardType(DragDrop.pathsType.identifier))
     }
     return item
@@ -173,19 +175,17 @@ extension FileTableView.Coordinator {
   ) -> NSDragOperation {
     guard model.operations.acceptsTransfer(into: model.currentURL) else { return [] }
     if operation == .on, row >= 0, row < items.count,
-      PaneModel.dropDestination(for: items[row]) != nil
+      let folder = PaneModel.dropDestination(for: items[row])
     {
-      return dropOperation(info)  // onto a folder row
+      return dropOperation(info, into: folder)  // onto a folder row
     }
     tableView.setDropRow(-1, dropOperation: .on)  // whole table = current folder
-    return dropOperation(info)
+    return dropOperation(info, into: model.currentURL)
   }
 
-  private func dropOperation(_ info: NSDraggingInfo) -> NSDragOperation {
-    let origin = DragDrop.origin(of: info.draggingPasteboard)
-    // A source that allows only a copy (SwiftUI's, before macOS 26) would have a move refused.
-    let mayMove = info.draggingSourceOperationMask.contains(.move)
-    return mayMove && DragDrop.moves(origin, keys: model.input()) ? .move : .copy
+  private func dropOperation(_ info: NSDraggingInfo, into folder: URL) -> NSDragOperation {
+    model.dropEffect(of: info.draggingPasteboard, into: folder)
+      .operation(allowedBy: info.draggingSourceOperationMask)
   }
 
   func tableView(

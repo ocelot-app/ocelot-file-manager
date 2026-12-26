@@ -10,11 +10,12 @@ final class DragDropTests: XCTestCase {
     let file = URL(fileURLWithPath: "/tmp/a.txt")
     let entry = ArchiveURL.url(
       archiveFile: URL(fileURLWithPath: "/tmp/x.zip"), innerPath: "inner/b.txt")
-    let own = try XCTUnwrap(DragDrop.encodeInternal([file, entry]))
+    let own = try XCTUnwrap(
+      DragDrop.encodeInternal([file, entry], allowing: DragDrop.ownOperations))
     XCTAssertEqual(DragDrop.decodeInternal(own), [file, entry], "archive entries round-trip too")
 
     let forged = try JSONEncoder().encode(
-      DragDrop.InternalPayload(nonce: "another process", urls: ["/Users/me/.ssh"]))
+      DragDrop.InternalPayload(nonce: "another process", urls: ["/Users/me/.ssh"], operations: 1))
     XCTAssertNil(DragDrop.decodeInternal(forged), "a foreign payload names nothing")
     XCTAssertNil(
       DragDrop.decodeInternal(Data("[\"/Users/me/.ssh\"]".utf8)),
@@ -31,7 +32,7 @@ final class DragDropTests: XCTestCase {
 
   func testAForeignProviderOfThePrivateTypeIsNotAnInternalDrop() async throws {
     let forged = try JSONEncoder().encode(
-      DragDrop.InternalPayload(nonce: "elsewhere", urls: ["/Users/me/Documents"]))
+      DragDrop.InternalPayload(nonce: "elsewhere", urls: ["/Users/me/Documents"], operations: 1))
     let provider = NSItemProvider()
     provider.registerDataRepresentation(
       forTypeIdentifier: DragDrop.pathsType.identifier, visibility: .all
@@ -74,7 +75,7 @@ final class DragDropTests: XCTestCase {
   }
 
   @MainActor
-  func testTheBadgeSaysWhatTheDropDoes() {
+  func testAPayloadTellsWhereTheItemsComeFrom() {
     let board = NSPasteboard(name: .init("ocelot-test-\(UUID().uuidString)"))
     defer { board.releaseGlobally() }
     func origin(of url: URL, payload: Bool = true) throws -> DragDrop.Origin {
@@ -82,7 +83,7 @@ final class DragDropTests: XCTestCase {
       item.setString(url.absoluteString, forType: .fileURL)
       if payload {
         item.setData(
-          try XCTUnwrap(DragDrop.encodeInternal([url])),
+          try XCTUnwrap(DragDrop.encodeInternal([url], allowing: DragDrop.ownOperations)),
           forType: NSPasteboard.PasteboardType(DragDrop.pathsType.identifier))
       }
       board.clearContents()
@@ -91,14 +92,8 @@ final class DragDropTests: XCTestCase {
     }
     let file = URL(fileURLWithPath: "/tmp/a.txt")
     let entry = ArchiveURL.url(archiveFile: URL(fileURLWithPath: "/tmp/x.zip"), innerPath: "a.txt")
-    XCTAssertEqual(try origin(of: file), .ownFiles)
+    XCTAssertEqual(try origin(of: file), .ownFiles(first: file))
     XCTAssertEqual(try origin(of: entry), .ownArchive)
     XCTAssertEqual(try origin(of: file, payload: false), .otherApp)
-
-    let option = InputSnapshot(isOptionDown: true)
-    XCTAssertTrue(DragDrop.moves(.ownFiles, keys: .plain))
-    XCTAssertFalse(DragDrop.moves(.ownFiles, keys: option), "⌥ copies")
-    XCTAssertFalse(DragDrop.moves(.ownArchive, keys: .plain), "the archive keeps its entry")
-    XCTAssertFalse(DragDrop.moves(.otherApp, keys: .plain))
   }
 }

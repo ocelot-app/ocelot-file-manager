@@ -40,9 +40,10 @@ struct TransferDropDelegate: DropDelegate {
   func dropExited(info: DropInfo) { targeted = false }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
-    let origin = DragDrop.origin(of: DragDrop.dragPasteboard)
-    return DropProposal(
-      operation: DragDrop.moves(origin, keys: pane.input()) ? .move : .copy)
+    guard let destination else { return DropProposal(operation: .forbidden) }
+    let board = DragDrop.dragPasteboard
+    return pane.dropEffect(of: board, into: destination)
+      .proposal(allowedBy: DragDrop.allowedOperations(on: board))
   }
 
   func performDrop(info: DropInfo) -> Bool {

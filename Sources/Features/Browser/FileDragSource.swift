@@ -38,10 +38,8 @@ extension DragConfiguration {
   /// Anything inside Ocelot, a copy in other apps, as in the list view.
   /// SwiftUI allows a copy only unless told otherwise, and then shows "+".
   fileprivate static var files: DragConfiguration {
-    var inside = OperationsWithinApp(allowCopy: true, allowMove: true)
-    inside.allowAlias = true  // ⌥⌘
-    return DragConfiguration(
-      operationsWithinApp: inside,
+    DragConfiguration(
+      operationsWithinApp: OperationsWithinApp(allowCopy: true, allowMove: true),
       operationsOutsideApp: OperationsOutsideApp(allowCopy: true))
   }
 }
@@ -56,11 +54,16 @@ struct DraggedFile: Transferable, Identifiable, Sendable {
   let isDirectory: Bool
   let promised: PromisedDrag
 
+  /// What `DragConfiguration.files` comes to. No alias: SwiftUI takes the
+  /// request for one and leaves it out of what the drag allows.
+  private static let operations: NSDragOperation = [.move, .copy]
+
   static var transferRepresentation: some TransferRepresentation {
     ProxyRepresentation(exporting: \.url)
       .exportingCondition { $0.url.isFileURL }
     DataRepresentation(exportedContentType: DragDrop.pathsType) { file in
-      guard let payload = DragDrop.encodeInternal([file.url]) else {
+      guard let payload = DragDrop.encodeInternal([file.url], allowing: DraggedFile.operations)
+      else {
         throw CocoaError(.coderInvalidValue)
       }
       return payload

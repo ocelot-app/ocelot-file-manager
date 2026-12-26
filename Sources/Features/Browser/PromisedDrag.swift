@@ -107,7 +107,8 @@ final class PromisedItem: NSFilePromiseProvider, NSFilePromiseProviderDelegate {
 
   override func pasteboardPropertyList(forType type: NSPasteboard.PasteboardType) -> Any? {
     type == Self.payloadType
-      ? DragDrop.encodeInternal([url]) : super.pasteboardPropertyList(forType: type)
+      ? DragDrop.encodeInternal([url], allowing: DragDrop.ownOperations)
+      : super.pasteboardPropertyList(forType: type)
   }
 
   // MARK: Promise

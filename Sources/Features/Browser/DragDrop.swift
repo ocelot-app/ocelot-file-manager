@@ -21,14 +21,21 @@ enum DragDrop {
   struct InternalPayload: Codable {
     var nonce: String
     var urls: [String]
+    /// What the source allows (`NSDragOperation`): SwiftUI's drop targets are not told.
+    var operations: UInt
   }
+
+  /// What a drop inside Ocelot may do with files on disk.
+  static let ownOperations: NSDragOperation = [.move, .copy, .link]
 
   /// Built ONLY inside an onDrag closure (never eagerly in body). Items that
   /// are not files on disk (archive entries) travel as a file representation
   /// that is produced on drop through `localCopy`, so Finder receives a real file.
-  static func provider(for urls: [URL], localCopy: @escaping @Sendable (URL) async throws -> URL)
-    -> NSItemProvider
-  {
+  /// `operations`: SwiftUI's `onDrag` allows a copy only.
+  static func provider(
+    for urls: [URL], allowing operations: NSDragOperation = .copy,
+    localCopy: @escaping @Sendable (URL) async throws -> URL
+  ) -> NSItemProvider {
     guard let first = urls.first else { return NSItemProvider() }
     let provider: NSItemProvider
     if first.isFileURL {
@@ -54,7 +61,7 @@ enum DragDrop {
         return progress
       }
     }
-    if let data = encodeInternal(urls) {
+    if let data = encodeInternal(urls, allowing: operations) {
       provider.registerDataRepresentation(forTypeIdentifier: pathsType.identifier, visibility: .all)
       { completion in
         completion(data, nil)
@@ -65,22 +72,31 @@ enum DragDrop {
   }
 
   /// One item alone, for a list that asks each selected row for its own.
-  static func provider(for url: URL, in model: PaneModel) -> NSItemProvider {
-    provider(for: [url], localCopy: { [model] url in try await model.localCopyForDrag(url) })
+  static func provider(
+    for url: URL, in model: PaneModel, allowing operations: NSDragOperation
+  ) -> NSItemProvider {
+    provider(
+      for: [url], allowing: operations,
+      localCopy: { [model] url in try await model.localCopyForDrag(url) })
   }
 
-  static func encodeInternal(_ urls: [URL]) -> Data? {
+  static func encodeInternal(_ urls: [URL], allowing operations: NSDragOperation) -> Data? {
     try? JSONEncoder().encode(
-      InternalPayload(nonce: sessionNonce, urls: urls.map(\.absoluteString)))
+      InternalPayload(
+        nonce: sessionNonce, urls: urls.map(\.absoluteString), operations: operations.rawValue))
   }
 
   /// The dragged URLs when `data` is this process's payload; nil for anything
   /// else (another process, another build, a crafted pasteboard).
   static func decodeInternal(_ data: Data) -> [URL]? {
+    ownPayload(data).map { decode($0.urls) }
+  }
+
+  private static func ownPayload(_ data: Data) -> InternalPayload? {
     guard let payload = try? JSONDecoder().decode(InternalPayload.self, from: data),
       payload.nonce == sessionNonce
     else { return nil }
-    return decode(payload.urls)
+    return payload
   }
 
   /// Files on disk and archive entries only: nothing else can be dropped into a folder.
@@ -112,7 +128,8 @@ enum DragDrop {
 }
 
 extension DragDrop {
-  static var dragPasteboard: NSPasteboard { NSPasteboard(name: .drag) }
+  /// The system's drag pasteboard; a test puts its own here.
+  @MainActor static var dragPasteboard = NSPasteboard(name: .drag)
 
   /// This process's own drag payload, verified; nil for any other sender.
   static func ownURLs(on pasteboard: NSPasteboard) -> [URL]? {
@@ -125,9 +142,9 @@ extension DragDrop {
   }
 
   /// Where the dragged items come from, which decides what a drop does.
-  enum Origin {
-    /// Files on disk dragged inside Ocelot: a drop moves them.
-    case ownFiles
+  enum Origin: Equatable {
+    /// Files on disk dragged inside Ocelot: a drop within their disk moves them.
+    case ownFiles(first: URL)
     /// Entries of an archive, which is read-only: a drop copies them out.
     case ownArchive
     case otherApp
@@ -141,12 +158,17 @@ extension DragDrop {
     guard let data = pasteboard.data(forType: type),
       let first = decodeInternal(data)?.first
     else { return .otherApp }
-    return first.isFileURL ? .ownFiles : .ownArchive
+    return first.isFileURL ? .ownFiles(first: first) : .ownArchive
   }
 
-  /// Whether the pointer shows a move (no badge) or a copy ("+").
-  static func moves(_ origin: Origin, keys: InputSnapshot) -> Bool {
-    origin == .ownFiles && !keys.isOptionDown
+  /// What the source of the drag on `pasteboard` allows, for a target SwiftUI
+  /// does not tell. Another app is only known to allow a copy.
+  static func allowedOperations(on pasteboard: NSPasteboard) -> NSDragOperation {
+    let type = NSPasteboard.PasteboardType(pathsType.identifier)
+    guard let data = pasteboard.data(forType: type), let payload = ownPayload(data) else {
+      return .copy
+    }
+    return NSDragOperation(rawValue: payload.operations)
   }
 
   /// For SwiftUI's drop targets, called while the drop is handled. Ocelot's

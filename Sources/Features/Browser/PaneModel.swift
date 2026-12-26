@@ -133,6 +133,8 @@ final class PaneModel {
   /// `.plain`: the keyboard is the machine's, so a key held while they run
   /// would otherwise change what a click does.
   @ObservationIgnored var input: () -> InputSnapshot = { .current }
+  /// Which folders are on the dragged items' disk; a test answers for the disk.
+  @ObservationIgnored var dropVolumes = DropVolumes.shared
   /// What the last press on a grid or filmstrip cell did, for the click that ends it.
   @ObservationIgnored var cellPress: CellPress?
   /// The run Shift+arrows grow in the grid and the filmstrip (the list's table keeps its own).
