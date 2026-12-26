@@ -567,6 +567,8 @@ final class ArchiveTests: XCTestCase {
       [.modificationDate: threeDays], ofItemAtPath: recent.path)
     ArchiveMaterializer(root: root).purge()
     XCTAssertFalse(FileManager.default.fileExists(atPath: old.path), "all of it old: it goes")
+    let trashed = sandbox.trash.appendingPathComponent("old/a/b/kept.txt")
+    XCTAssertTrue(sandbox.exists(trashed), "a file extraction did not write goes to the Trash")
   }
 
   // MARK: Hardening (G3)

@@ -22,26 +22,30 @@ public enum TemporaryFolders {
     return Hex.lowercase(Array(digest.prefix(16)))
   }
 
-  /// Removes the folders in `root` nobody touched for `age`. A folder's own
-  /// date changes only when an entry right inside it comes or goes, so an
-  /// old one is walked before it goes: a file saved deep inside it, or an
-  /// edit kept there an hour ago, keeps the whole folder.
+  /// Removes the folders in `root` nobody touched for `age`.
   static func purge(_ root: URL, olderThan age: TimeInterval, now: Date) {
-    let fm = FileManager.default
+    for folder in untouched(in: root, olderThan: age, now: now) {
+      try? FileManager.default.removeItem(at: folder)
+    }
+  }
+
+  /// The items right inside `root` nobody touched for `age`. A folder's own
+  /// date changes only when an entry right inside it comes or goes, so an
+  /// old one is walked: a file saved deep inside it, or an edit kept there
+  /// an hour ago, keeps the whole folder off the list.
+  static func untouched(in root: URL, olderThan age: TimeInterval, now: Date) -> [URL] {
     guard
-      let folders = try? fm.contentsOfDirectory(
+      let items = try? FileManager.default.contentsOfDirectory(
         at: root, includingPropertiesForKeys: [.contentModificationDateKey],
         options: [.skipsHiddenFiles])
-    else { return }
+    else { return [] }
     let cutoff = now.addingTimeInterval(-age)
-    for folder in folders where !touched(folder, since: cutoff) {
-      try? fm.removeItem(at: folder)
-    }
+    return items.filter { !touched($0, since: cutoff) }
   }
 
   /// True when the item or anything inside it changed after `cutoff`; the
   /// walk stops at the first such entry and never follows links.
-  private static func touched(_ item: URL, since cutoff: Date) -> Bool {
+  static func touched(_ item: URL, since cutoff: Date) -> Bool {
     if modified(item) > cutoff { return true }
     guard
       let walk = FileManager.default.enumerator(

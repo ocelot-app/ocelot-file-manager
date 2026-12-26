@@ -24,8 +24,9 @@ public struct ArchiveMaterializer: Sendable {
 
   /// Part of every folder name: folders an older layout left are never read
   /// as this one's, and the launch purge drops them. Version 2 stamps dates;
-  /// version 3 gives files the archive's quarantine mark and execute bits.
-  static let layoutVersion = "3"
+  /// version 3 gives files the archive's quarantine mark and execute bits;
+  /// version 4 lists what it extracted for the launch purge.
+  static let layoutVersion = "4"
 
   /// Where changed extractions are kept, beside the extraction folders.
   public var edited: URL { root.appendingPathComponent("Edited", isDirectory: true) }
@@ -34,7 +35,7 @@ public struct ArchiveMaterializer: Sendable {
     root.appendingPathComponent(Self.folderName(for: opened), isDirectory: true)
   }
 
-  private static func folderName(for opened: ArchiveIndexCache.Opened) -> String {
+  static func folderName(for opened: ArchiveIndexCache.Opened) -> String {
     TemporaryFolders.hashName("\(layoutVersion)|\(opened.key)")
   }
 
@@ -59,7 +60,7 @@ public struct ArchiveMaterializer: Sendable {
     }
   }
 
-  private static let runs = KeyedSerialRuns()
+  static let runs = KeyedSerialRuns()
 
   private func materializeAlone(
     _ entries: [ArchiveEntry], from opened: ArchiveIndexCache.Opened, password: String?,
@@ -111,6 +112,7 @@ public struct ArchiveMaterializer: Sendable {
       throw error
     }
     for file in missing { Self.stamp(localURL(for: file, in: opened), for: file) }
+    listExtracted(missing, in: opened)
     try? FileManager.default.removeItem(at: runNote(for: opened))
     return entries.map { localURL(for: $0, in: opened) }
   }
@@ -129,8 +131,10 @@ public struct ArchiveMaterializer: Sendable {
   /// until they are stamped: a run the app did not live to finish leaves
   /// them unstamped, and the next run must not take them for edits.
   private func runNote(for opened: ArchiveIndexCache.Opened) -> URL {
-    root.appendingPathComponent(Self.folderName(for: opened) + ".run")
+    root.appendingPathComponent(Self.folderName(for: opened) + "." + Self.runNoteExtension)
   }
+
+  static let runNoteExtension = "run"
 
   private func noteRun(of files: [ArchiveEntry], in opened: ArchiveIndexCache.Opened) throws {
     guard !files.isEmpty else { return }
@@ -237,11 +241,6 @@ public struct ArchiveMaterializer: Sendable {
 
   /// Where a 32-bit size field wraps (ZipReader+Wrapped).
   private static let sizeWrap: Int64 = 1 << 32
-
-  /// Launch-time cleanup: drop extraction folders nobody touched for `maxAge`.
-  public func purge(olderThan age: TimeInterval = TemporaryFolders.maxAge, now: Date = Date()) {
-    TemporaryFolders.purge(root, olderThan: age, now: now)
-  }
 }
 
 /// Work on one key at a time; different keys run side by side. A key's lock
