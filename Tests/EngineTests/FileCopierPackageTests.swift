@@ -130,7 +130,7 @@ final class FileCopierPackageTests: XCTestCase {
     let target = dest.appendingPathComponent("Foo.app")
     let copier = dataCopier
     let task = Task {
-      try copier.copyPackage(package, to: target) { _, _ in
+      _ = try copier.copyPackage(package, to: target) { _, _ in
         withUnsafeCurrentTask { $0?.cancel() }
       }
     }

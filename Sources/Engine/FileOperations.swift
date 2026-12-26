@@ -171,7 +171,10 @@ public struct FileOperations: Sendable {
 
   static func validate(name: String) throws {
     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty, name == trimmed, !name.contains("/"), name != ".", name != ".."
+    // A NUL ends the name for the system: the item would get another name
+    // than the one typed.
+    guard !trimmed.isEmpty, name == trimmed, !name.contains("/"), !name.contains("\0"),
+      name != ".", name != ".."
     else { throw FileOperationError.invalidName(name) }
   }
 
@@ -263,8 +266,11 @@ public struct FileOperations: Sendable {
     return false
   }
 
+  /// Nothing is deleted when any entry among `urls`, or inside them, may
+  /// not be removed (`DeletionPreflight`).
   public func deletePermanently(_ urls: [URL]) throws {
     try EssentialFolders.refuse(urls)
+    try DeletionPreflight.check(urls)
     for url in urls { try fm.removeItem(at: url) }
   }
 
