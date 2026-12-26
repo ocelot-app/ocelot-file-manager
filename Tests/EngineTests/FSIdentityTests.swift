@@ -160,6 +160,24 @@ final class DropPreflightTests: XCTestCase {
     XCTAssertEqual(FSIdentity.ancestors(of: "/a/b/c"), ["/a/b", "/a", "/"])
   }
 
+  /// The temporary folder has two spellings, with and without "/private". A
+  /// broken link inside a chosen folder still counts as inside it: named
+  /// with "/private", the folder loses the prefix when standardized and the
+  /// link, which leads nowhere, used to keep it.
+  func testOutermostDropsABrokenLinkInsideAChosenFolder() throws {
+    let root = sandbox.root.standardizedFileURL.path
+    guard root.hasPrefix("/var/") || root.hasPrefix("/tmp/") else {
+      throw XCTSkip("the temporary folder is not under /private here")
+    }
+    let folder = try sandbox.dir("f")
+    let broken = folder.appendingPathComponent("broken")
+    try FileManager.default.createSymbolicLink(
+      at: broken, withDestinationURL: sandbox.root.appendingPathComponent("missing"))
+    let spelled = [broken, folder].map { URL(fileURLWithPath: "/private" + $0.path) }
+    XCTAssertEqual(FSIdentity.outermost(spelled).map(\.lastPathComponent), ["f"])
+    XCTAssertEqual(FSIdentity.outermost(spelled.reversed()).map(\.lastPathComponent), ["f"])
+  }
+
   func testTheSameFileThroughALinkedFolderIsAlreadyThere() throws {
     let real = try sandbox.dir("real")
     try sandbox.file("f.txt", bytes: 1, in: real)

@@ -80,7 +80,7 @@ public enum FSIdentity {
   public static func outermost(_ urls: [URL]) -> [URL] {
     // Each path's ancestors are looked up in a set: a Select All of 30 000
     // items costs 30 000 × depth lookups, not 30 000² comparisons.
-    let paths = urls.map { $0.standardizedFileURL.path }
+    let paths = urls.map(listedPath)
     let listed = Set(paths)
     var kept = Set<String>()
     return urls.indices.filter { index in
@@ -88,6 +88,20 @@ public enum FSIdentity {
       guard kept.insert(path).inserted else { return false }  // named twice: the first stays
       return !ancestors(of: path).contains(where: listed.contains)
     }.map { urls[$0] }
+  }
+
+  /// The folders macOS keeps under "/private" and also shows at the top level.
+  private static let privateFolders = ["/private/tmp", "/private/var", "/private/etc"]
+
+  /// A path that spells two items of one list the same way.
+  /// `standardizedFileURL` drops "/private" only while the item can be
+  /// reached, so a broken link would be spelled unlike the folder it lies in.
+  static func listedPath(_ url: URL) -> String {
+    let standardized = url.standardizedFileURL.path
+    guard privateFolders.contains(where: { path(standardized, isInside: $0) }) else {
+      return standardized
+    }
+    return String(standardized.dropFirst("/private".count))
   }
 
   /// "/a/b/c" → "/a/b", "/a", "/".
