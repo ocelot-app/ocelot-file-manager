@@ -274,26 +274,38 @@ struct RemoteEditStore: Sendable {
     }
   }
 
-  /// Launch-time cleanup. Unchanged copies nobody opened for `age` go, as do
-  /// records whose copy is gone and leftovers of uploads; changed copies
-  /// stay however old they are. A folder without a record cannot be told
-  /// from a changed copy, so it is never deleted: it goes to the Trash.
+  /// A record outlives its unused copy by this long. The app the file was
+  /// opened in may still hold it and save again: with the record, that save
+  /// is a change to upload; without one it would be a file nobody knows,
+  /// never sent to the server.
+  static let recordKept: TimeInterval = 30 * 24 * 60 * 60
+
+  /// When the copy was last opened from the server or saved, whichever is
+  /// later: an upload makes the save the baseline.
+  private func lastUse(of record: Record) -> Date {
+    let saved = Date(timeIntervalSince1970: TimeInterval(record.baseline.seconds))
+    return max(record.opened, saved)
+  }
+
+  /// Launch-time cleanup. An unchanged copy nobody used for `age` is
+  /// removed, its record and folder only after `recordKept`; leftovers of
+  /// uploads go; changed copies stay however old they are. A folder without
+  /// a record cannot be told from a changed copy, so it is never deleted:
+  /// it goes to the Trash.
   func sweep(olderThan age: TimeInterval = TemporaryFolders.maxAge, now: Date = Date()) {
     let fm = FileManager.default
     var kept: Set<String> = []
     for record in records() {
-      switch state(of: record) {
-      case .changed:
-        kept.insert(Self.key(for: record.remote))
-      case .missing:
+      let state = state(of: record)
+      let idle = now.timeIntervalSince(lastUse(of: record))
+      if state == .missing || state == .unchanged, idle > Self.recordKept {
         retire(record)
-      case .unchanged:
-        if now.timeIntervalSince(record.opened) > age {
-          retire(record)
-        } else {
-          kept.insert(Self.key(for: record.remote))
-        }
+        continue
       }
+      if state == .unchanged, idle > age {
+        try? fm.removeItem(at: fileURL(for: record.remote))
+      }
+      kept.insert(Self.key(for: record.remote))
     }
     let entries =
       (try? fm.contentsOfDirectory(

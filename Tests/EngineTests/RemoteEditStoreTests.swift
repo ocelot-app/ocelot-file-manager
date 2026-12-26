@@ -11,6 +11,9 @@ final class RemoteEditStoreTests: XCTestCase {
       fileURLWithPath: "/")
   private let version = RemoteVersion(etag: "\"v1\"", size: 5, modified: nil)
   private let longAgo = Date(timeIntervalSinceNow: -30 * 24 * 60 * 60)
+  /// Past the day an unused copy is kept. A copy's last use is its file's
+  /// own date too, which a test cannot set back, so the sweeps look ahead.
+  private let twoDaysOn = Date(timeIntervalSinceNow: 2 * 24 * 60 * 60)
 
   override func setUpWithError() throws {
     sandbox = try Sandbox()
@@ -176,33 +179,63 @@ final class RemoteEditStoreTests: XCTestCase {
     XCTAssertEqual(text(at: kept), "my edit")
   }
 
-  func testSweepRemovesOldUnchangedCopiesAndKeepsChangedOnes() throws {
+  func testSweepRemovesUnusedUnchangedCopiesAndKeepsChangedOnes() throws {
     let recent = try XCTUnwrap(URL(string: "davs://cloud.example.com/docs/recent.txt"))
     let edited = try XCTUnwrap(URL(string: "davs://cloud.example.com/docs/edited.txt"))
-    _ = try store.adopt(try download("old"), of: remote, version: version, now: longAgo)
-    _ = try store.adopt(try download("recent"), of: recent, version: version)
-    _ = try store.adopt(try download("text"), of: edited, version: version, now: longAgo)
+    _ = try store.adopt(try download("old"), of: remote, version: version)
+    _ = try store.adopt(try download("recent"), of: recent, version: version, now: twoDaysOn)
+    _ = try store.adopt(try download("text"), of: edited, version: version)
     try save("my edit", to: store.fileURL(for: edited))
 
-    store.sweep()
+    store.sweep(now: twoDaysOn)
 
-    XCTAssertNil(store.record(for: remote))
-    XCTAssertFalse(sandbox.exists(store.folder(for: remote)))
-    XCTAssertNotNil(store.record(for: recent))
+    XCTAssertFalse(sandbox.exists(store.fileURL(for: remote)), "the unused copy goes")
+    XCTAssertEqual(text(at: store.fileURL(for: recent)), "recent")
     XCTAssertEqual(text(at: store.fileURL(for: edited)), "my edit", "however old the copy is")
     XCTAssertNotNil(store.record(for: edited))
     XCTAssertEqual(trashed, [], "nothing of the user's was in the way")
   }
 
-  /// An export saved beside the copy is the user's file.
+  /// The app a file was opened in may hold it for days and save it after
+  /// its unused copy was removed: the record is still there, so the save is
+  /// a change to upload, not a file nobody knows.
+  func testASaveAfterTheCopyWasRemovedIsStillAChange() throws {
+    _ = try store.adopt(try download("old"), of: remote, version: version)
+    store.sweep(now: twoDaysOn)
+    let record = try XCTUnwrap(store.record(for: remote), "the record outlives the copy")
+    XCTAssertEqual(store.state(of: record), .missing)
+
+    try Data("saved later".utf8).write(to: store.fileURL(for: remote))
+    guard case .changed = store.state(of: record) else {
+      return XCTFail("a save into the kept folder must read as changed")
+    }
+    store.sweep(now: twoDaysOn.addingTimeInterval(2 * RemoteEditStore.recordKept))
+    XCTAssertEqual(text(at: store.fileURL(for: remote)), "saved later")
+    XCTAssertEqual(trashed, [])
+  }
+
+  /// Opened long ago, saved and uploaded since: the save counts as use.
+  func testACopySavedRecentlyStaysHoweverLongAgoItWasOpened() throws {
+    _ = try store.adopt(try download("text"), of: remote, version: version, now: longAgo)
+    store.sweep()
+    XCTAssertEqual(text(at: store.fileURL(for: remote)), "text")
+    XCTAssertNotNil(store.record(for: remote))
+  }
+
+  /// An export saved beside the copy is the user's file: it stays where it
+  /// is while the record does, then goes to the Trash with the folder.
   func testSweepTrashesAFolderThatHoldsOtherFiles() throws {
-    _ = try store.adopt(try download("old"), of: remote, version: version, now: longAgo)
+    _ = try store.adopt(try download("old"), of: remote, version: version)
     let export = store.folder(for: remote).appendingPathComponent("report.pdf")
     try Data("pdf".utf8).write(to: export)
 
-    store.sweep()
+    store.sweep(now: twoDaysOn)
+    XCTAssertEqual(text(at: export), "pdf")
+    XCTAssertEqual(trashed, [])
 
+    store.sweep(now: twoDaysOn.addingTimeInterval(RemoteEditStore.recordKept))
     XCTAssertFalse(sandbox.exists(store.folder(for: remote)))
+    XCTAssertNil(store.record(for: remote))
     let kept = sandbox.trash.appendingPathComponent(RemoteEditStore.key(for: remote))
     XCTAssertEqual(text(at: kept.appendingPathComponent("report.pdf")), "pdf")
   }
@@ -240,10 +273,12 @@ final class RemoteEditStoreTests: XCTestCase {
       text(at: sandbox.trash.appendingPathComponent(key).appendingPathComponent(".env")), "KEY=2")
   }
 
-  func testSweepForgetsARecordWhoseCopyIsGone() throws {
+  func testSweepForgetsARecordWhoseCopyIsGoneAfterAMonth() throws {
     _ = try store.adopt(try download("hello"), of: remote, version: version)
     try FileManager.default.removeItem(at: store.fileURL(for: remote))
     store.sweep()
+    XCTAssertNotNil(store.record(for: remote))
+    store.sweep(now: twoDaysOn.addingTimeInterval(RemoteEditStore.recordKept))
     XCTAssertNil(store.record(for: remote))
     XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.root.path), [])
   }
