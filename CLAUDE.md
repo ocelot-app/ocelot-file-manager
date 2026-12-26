@@ -164,6 +164,10 @@ make test    # xcodebuild test — EngineTests (target OcelotTests), PluginHostT
              # no GUI; skips the load tests
 make test-highload   # only the load tests (HIGHLOAD_TESTS): speed at volume, one at a time;
                      # not part of make test / make check
+make test-fuzz       # random copies and moves over random trees, checked for lost files
+                     # (OperationFuzzTests); not part of make test / make check.
+                     # SEEDS=5000 cases from a new seed each run; a finding names its
+                     # seed: make test-fuzz FIRST=<seed> SEEDS=1 repeats it
 make run     # kills a running instance, rebuilds, opens the .app
 make format  # swift-format (Apple's, from Xcode) rewrites the Swift files in place
 make lint    # swift-format lint --strict, the document links, the load-test list:
