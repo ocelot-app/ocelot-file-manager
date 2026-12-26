@@ -206,6 +206,11 @@ final class S3Client: Sendable {
       objects += page.objects
       return objects.count
     }
+    // A service that ignores the prefix lists the whole bucket: acting on
+    // that list would rename or delete everything in it.
+    guard objects.allSatisfy({ S3Provider.suffix(of: $0.key, under: prefix) != nil }) else {
+      throw RemoteError.malformedResponse("the listing of \(prefix) holds keys outside it")
+    }
     switch end {
     case .last: return objects
     case .capped: throw RemoteError.tooManyObjects(S3Provider.lastComponent(of: prefix))

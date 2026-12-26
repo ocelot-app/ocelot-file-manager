@@ -162938,6 +162938,208 @@
         }
       }
     },
+    "The server’s top folder can’t be renamed, moved or deleted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يمكن إعادة تسمية المجلد الرئيسي للخادم أو نقله أو حذفه."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta principal del servidor no es pot reanomenar, moure ni eliminar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hlavní složku serveru nelze přejmenovat, přesunout ani smazat."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serverens øverste mappe kan ikke omdøbes, flyttes eller slettes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der oberste Ordner des Servers kann nicht umbenannt, bewegt oder gelöscht werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο κορυφαίος φάκελος του διακομιστή δεν μπορεί να μετονομαστεί, να μετακινηθεί ή να διαγραφεί."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta principal del servidor no se puede renombrar, trasladar ni eliminar."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta principal del servidor no se puede renombrar, mover ni eliminar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Palvelimen ylintä kansiota ei voi nimetä uudelleen, siirtää eikä poistaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le dossier principal du serveur ne peut pas être renommé, déplacé ni supprimé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן לשנות את השם של התיקייה הראשית של השרת, להעביר אותה או למחוק אותה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "सर्वर के शीर्ष फ़ोल्डर का नाम बदला, उसे स्थानांतरित या डिलीट नहीं किया जा सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Glavna mapa poslužitelja ne može se preimenovati, premjestiti ni obrisati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A szerver legfelső mappája nem nevezhető át, nem helyezhető át és nem törölhető."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder teratas server tidak dapat diubah namanya, dipindahkan, atau dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La cartella principale del server non può essere rinominata, spostata o eliminata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "サーバの最上位フォルダは、名称変更、移動、削除できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "서버의 최상위 폴더는 이름을 변경하거나 이동하거나 삭제할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder teratas pelayan tidak boleh dinamakan semula, dialihkan atau dipadamkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serverens øverste mappe kan ikke endres navn på, flyttes eller slettes."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De bovenste map van de server kan niet worden hernoemd, verplaatst of verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Głównego folderu serwera nie można zmienić nazwy, przenieść ani usunąć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A pasta principal do servidor não pode ser renomeada, movida nem apagada."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosarul principal al serverului nu poate fi redenumit, mutat sau șters."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Главную папку сервера нельзя переименовать, переместить или удалить."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hlavný priečinok servera nemožno premenovať, presunúť ani vymazať."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serverns översta mapp kan inte byta namn, flyttas eller raderas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถเปลี่ยนชื่อ ย้าย หรือลบโฟลเดอร์บนสุดของเซิร์ฟเวอร์ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sunucunun en üst klasörü yeniden adlandırılamaz, taşınamaz veya silinemez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Головну теку сервера не можна перейменувати, перемістити чи видалити."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể đổi tên, di chuyển hoặc xóa thư mục trên cùng của máy chủ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法重新命名、移动或删除服务器的顶层文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法重新命名、搬移或刪除伺服器的最上層檔案夾。"
+          }
+        }
+      }
+    },
     "The settings are too large to save.": {
       "localizations": {
         "ar": {

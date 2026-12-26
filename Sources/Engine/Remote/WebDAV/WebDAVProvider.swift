@@ -132,8 +132,17 @@ struct WebDAVProvider: FileSystemProvider {
 
   // MARK: Mutations
 
+  /// The folder a saved server opens at is the whole of what it shares:
+  /// one request on it would delete or move everything there.
+  private func refuseRoot(_ url: URL) throws {
+    guard isRoot(url) else { return }
+    throw FileSystemError.unsupported(
+      String(localized: "The server’s top folder can’t be renamed, moved or deleted."))
+  }
+
   func rename(_ url: URL, to name: String) async throws -> URL {
     try FileOperations.validate(name: name)
+    try refuseRoot(url)
     guard name != url.lastPathComponent else { return url }
     let client = try clients.client(for: url)
     let target = url.deletingLastPathComponent().appendingPathComponent(
@@ -148,6 +157,7 @@ struct WebDAVProvider: FileSystemProvider {
   }
 
   func deletePermanently(_ urls: [URL]) async throws {
+    for url in urls { try refuseRoot(url) }
     for url in urls {
       let client = try clients.client(for: url)
       try await client.delete(try Self.httpURL(for: url))
@@ -185,6 +195,7 @@ struct WebDAVProvider: FileSystemProvider {
 
   func move(_ sources: [URL], into dir: URL) async throws -> [MoveRecord] {
     let client = try clients.client(for: dir)
+    for source in sources { try refuseRoot(source) }
     var moved: [MoveRecord] = []
     for source in sources {
       if source.deletingLastPathComponent().path == RemoteTransfers.folderURL(dir).path { continue }

@@ -113,11 +113,25 @@ struct S3Provider: FileSystemProvider {
     return items
   }
 
+  /// Cut at the `/` code point, not the character: a key may put a
+  /// combining mark right after a slash, and the two then read as one
+  /// character that is no slash.
   static func lastComponent(of key: String) -> String {
-    var trimmed = key
-    if trimmed.hasSuffix("/") { trimmed.removeLast() }
-    return trimmed.split(separator: "/", omittingEmptySubsequences: false).last.map(String.init)
-      ?? trimmed
+    var scalars = Substring.UnicodeScalarView(key.unicodeScalars)
+    if scalars.last == "/" { scalars.removeLast() }
+    guard let last = scalars.split(separator: "/", omittingEmptySubsequences: false).last else {
+      return String(scalars)
+    }
+    return String(last)
+  }
+
+  /// What follows `prefix` in `key`, or nil when the key is not under it.
+  /// Compared and cut by bytes, as the service does: by characters, a mark
+  /// after the prefix's last slash would make the key look foreign, or be
+  /// cut off the name.
+  static func suffix(of key: String, under prefix: String) -> String? {
+    guard key.utf8.starts(with: prefix.utf8) else { return nil }
+    return String(decoding: key.utf8.dropFirst(prefix.utf8.count), as: UTF8.self)
   }
 
   /// A key segment that can be a file name: `.` and `..` would name the
@@ -184,6 +198,11 @@ struct S3Provider: FileSystemProvider {
   /// The object itself, or every object under a folder (the marker
   /// included), each with the ETag that later changes are checked against.
   private func objects(of location: Location, bucket: String) async throws -> [S3Client.Object] {
+    // No key: the bucket itself. A request on it would delete the bucket.
+    guard !location.key.isEmpty else {
+      throw FileSystemError.unsupported(
+        String(localized: "Buckets are managed in the storage provider’s console, not here."))
+    }
     guard location.key.hasSuffix("/") else {
       let etag = try await location.client.etag(bucket: bucket, key: location.key)
       return [S3Client.Object(key: location.key, size: 0, modified: nil, etag: etag)]
@@ -247,7 +266,9 @@ struct S3Provider: FileSystemProvider {
     let objects = try await objects(of: from, bucket: bucket)
     for object in objects {
       try Task.checkCancellation()
-      let suffix = String(object.key.dropFirst(from.key.count))
+      guard let suffix = Self.suffix(of: object.key, under: from.key) else {
+        throw RemoteError.malformedResponse("\(object.key) is not under \(from.key)")
+      }
       try await from.client.copy(
         bucket: bucket, from: object.key, to: to.key + suffix, sourceETag: object.etag)
     }
