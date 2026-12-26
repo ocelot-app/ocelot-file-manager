@@ -119,7 +119,7 @@ enum SigV4 {
 
   /// SHA-256 of a file, read in slices (an upload body that is signed).
   static func sha256(ofFile url: URL) throws -> Data {
-    let handle = try FileHandle(forReadingFrom: url)
+    let handle = try SpecialFile.openRegularFile(url)
     defer { try? handle.close() }
     var context = CC_SHA256_CTX()
     CC_SHA256_Init(&context)

@@ -22,11 +22,14 @@ extension FileCopier {
   /// Runs `work` with a copier that watches a stop flag, on the network
   /// queue, and waits here, on the calling task's thread. A copy that ends
   /// as Cancel comes is reported as it ended, not as cancelled: its item exists.
-  func runAbandoningOnCancel(_ work: @escaping @Sendable (FileCopier) throws -> Void) throws {
+  @discardableResult
+  func runAbandoningOnCancel<Value>(
+    _ work: @escaping @Sendable (FileCopier) throws -> Value
+  ) throws -> Value {
     let stop = OneShotGate()
     let worker = FileCopier(clones: clones, reportInterval: reportInterval, stop: stop)
     let finished = DispatchSemaphore(value: 0)
-    let outcome = CopyOutcome()
+    let outcome = CopyOutcome<Value>()
     Self.networkQueue.async {
       outcome.store(Result { try work(worker) })
       finished.signal()
@@ -37,23 +40,25 @@ extension FileCopier {
       guard finished.wait(timeout: .now()) == .success else { throw CancellationError() }
       break
     }
-    try outcome.result?.get()
+    // Signalled only after the result was stored.
+    guard let result = outcome.result else { throw CancellationError() }
+    return try result.get()
   }
 }
 
 /// The copy's result, handed from the network queue to the waiting thread.
-private final class CopyOutcome: @unchecked Sendable {
+private final class CopyOutcome<Value>: @unchecked Sendable {
   private let lock = NSLock()
   // Guarded by `lock`; written once, by the copying thread.
-  private var stored: Result<Void, Error>?
+  private var stored: Result<Value, Error>?
 
-  func store(_ result: Result<Void, Error>) {
+  func store(_ result: Result<Value, Error>) {
     lock.lock()
     stored = result
     lock.unlock()
   }
 
-  var result: Result<Void, Error>? {
+  var result: Result<Value, Error>? {
     lock.lock()
     defer { lock.unlock() }
     return stored

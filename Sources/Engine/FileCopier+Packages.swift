@@ -23,18 +23,23 @@ extension FileCopier {
     /// fill it, and a locked copy cannot be removed after a failure. Such a
     /// package copies as before, whole through FileManager, without a bar.
     var needsPlainCopy = false
+    /// A pipe, a socket or a device inside: the tree copy passes over it,
+    /// the plain copy fails on it halfway.
+    var firstSpecialFile: URL?
   }
 
   /// Throws `CancellationError` on Cancel; nothing of the copy is left then,
-  /// nor after any failure (or the error says where it is).
+  /// nor after any failure (or the error says where it is). Returns the
+  /// pipes, sockets and devices inside that the copy passed over.
+  @discardableResult
   func copyPackage(
     _ source: URL, to target: URL,
     progress: @escaping @Sendable (_ copied: Int64, _ total: Int64) -> Void
-  ) throws {
+  ) throws -> [URL] {
     guard Self.involvesNetwork(source, target) else {
       return try copyPackageHere(source, to: target, progress: progress)
     }
-    try runAbandoningOnCancel { worker in
+    return try runAbandoningOnCancel { worker in
       try worker.copyPackageHere(source, to: target, progress: progress)
     }
   }
@@ -54,13 +59,17 @@ extension FileCopier {
   private func copyPackageHere(
     _ source: URL, to target: URL,
     progress: @escaping @Sendable (_ copied: Int64, _ total: Int64) -> Void
-  ) throws {
+  ) throws -> [URL] {
     let survey = try Self.survey(source, stop: stop)
     // A tree copy cannot go straight to the name (it would copy INTO an item
     // that appeared there), so a drop box gets the whole copy FileManager makes.
     guard !survey.needsPlainCopy, !Self.isWriteOnly(target.deletingLastPathComponent()) else {
+      // The plain copy stops at such an entry and leaves half a package.
+      if let special = try survey.firstSpecialFile ?? SpecialFile.first(in: [source]) {
+        throw SpecialFile.NotCopied(name: special.lastPathComponent)
+      }
       try FileManager.default.copyItem(at: source, to: target)
-      return
+      return []
     }
     let staging = Self.stagingURL(beside: target)
     let note = StagingLedger.note(staging)
@@ -75,6 +84,7 @@ extension FileCopier {
       guard Self.removeStaging(staging) else { throw Self.leftBehind(staging, after: error) }
       throw error
     }
+    return context.passedOver
   }
 
   /// Errors name `target`, never the hidden staging name the user never saw.
@@ -189,6 +199,9 @@ extension FileCopier.PackageSurvey {
       needsPlainCopy = true
     }
     if kind == S_IFREG { bytes += Int64(status.st_size) }
+    if firstSpecialFile == nil, SpecialFile.isSpecial(mode: status.st_mode) {
+      firstSpecialFile = url
+    }
   }
 }
 
@@ -207,6 +220,9 @@ private final class TreeCopyContext {
   var finishedBytes: Int64 = 0
   var cancelled = false
   var failure: Failure?
+  /// Pipes, sockets and devices: nothing of them can be read, so the walk
+  /// goes past them and the caller reports each.
+  var passedOver: [URL] = []
 
   init(interval: Duration, stop: OneShotGate?, report: @escaping (Int64) -> Void) {
     self.interval = interval
@@ -223,6 +239,12 @@ private final class TreeCopyContext {
     if Task.isCancelled || stop?.isClaimed == true {
       cancelled = true
       return COPYFILE_QUIT
+    }
+    if what == COPYFILE_RECURSE_FILE, stage == COPYFILE_START, let source,
+      SpecialFile.isSpecial(URL(fileURLWithPath: source))
+    {
+      passedOver.append(URL(fileURLWithPath: source))
+      return COPYFILE_SKIP
     }
     if what == COPYFILE_RECURSE_FILE, stage == COPYFILE_FINISH {
       finishedBytes += copied(state)

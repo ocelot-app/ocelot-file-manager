@@ -3,6 +3,26 @@ import Foundation
 public enum ArchiveError: Error, Equatable, Sendable {
   case toolFailed(status: Int32, message: String)
   case nothingToCompress
+  /// The selection holds a pipe, a socket or a device: the archiver waits on
+  /// the first for ever and fails on the others.
+  case specialFile(name: String)
+}
+
+extension ArchiveError: LocalizedError {
+  public var errorDescription: String? {
+    switch self {
+    case .specialFile(let name):
+      return String(
+        localized:
+          "“\(NameDirection.isolated(name))” is a pipe, a socket or a device and can’t be compressed."
+      )
+    case .toolFailed(_, let message):
+      // The archiver's own words, when it said any.
+      return message.isEmpty ? nil : message
+    case .nothingToCompress:
+      return nil
+    }
+  }
 }
 
 /// Zip creation through Apple's `ditto` (the system's archiver: resource
@@ -35,6 +55,9 @@ public struct ArchiveService: Sendable {
       defer {
         try? FileManager.default.removeItem(at: output)  // still there only after a failure
         note.close()
+      }
+      if let special = try SpecialFile.first(in: sources) {
+        throw ArchiveError.specialFile(name: special.lastPathComponent)
       }
       try await Self.archive(sources, in: dir, to: output)
       return try Self.renameIntoPlace(output, wanted: wanted, in: dir)

@@ -28,7 +28,8 @@ extension OperationEngine {
             "Copied, but \(leftovers.unmatched) items whose copy doesn’t match stay in the original place too."
         ))
     }
-    if leftovers.changed {
+    // An item left out explains why its folders stay: no second reason is given.
+    if leftovers.changed, !copied.leftOutSpecialFile {
       state.report(
         source,
         String(
@@ -113,6 +114,8 @@ struct CopiedEntries {
   }
 
   private(set) var entries: [Entry] = []
+  /// A pipe, a socket or a device was passed over: it stays in the original.
+  var leftOutSpecialFile = false
 
   /// A package is copied whole in one call, so everything inside it is
   /// fingerprinted here, before that call reads it. Links inside are
@@ -168,6 +171,8 @@ struct CopiedEntries {
       leftovers.changed = true
       return
     }
+    // Passed over by the copy and reported then: it stays, with its folders.
+    guard !SpecialFile.isSpecial(entry.url) else { return }
     guard copyMatches(entry) else {
       leftovers.unmatched += 1
       return

@@ -138,15 +138,31 @@ enum RemoteTransfers {
 
   /// Uploads `local` to `target`: a folder is made with `makeFolder`, then
   /// its children follow; a file goes up with `putFile`; links are not
-  /// followed. `advance` is called once per item.
+  /// followed. `advance` is called once per item. A pipe, a socket or a
+  /// device is refused when it is the item to upload and passed over inside
+  /// a folder, as a link is: read as a file it would hang the upload or
+  /// arrive as an empty file.
   static func upload(
     _ local: URL, to target: URL,
     makeFolder: (URL) async throws -> Void,
     putFile: (_ local: URL, _ target: URL) async throws -> Void,
     advance: () -> Void
   ) async throws {
+    guard !SpecialFile.isSpecial(local) else {
+      throw SpecialFile.NotCopied(name: local.lastPathComponent)
+    }
+    try await uploadTree(
+      local, to: target, makeFolder: makeFolder, putFile: putFile, advance: advance)
+  }
+
+  private static func uploadTree(
+    _ local: URL, to target: URL,
+    makeFolder: (URL) async throws -> Void,
+    putFile: (_ local: URL, _ target: URL) async throws -> Void,
+    advance: () -> Void
+  ) async throws {
     let values = try local.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-    guard values.isSymbolicLink != true else {
+    guard values.isSymbolicLink != true, !SpecialFile.isSpecial(local) else {
       advance()
       return
     }
@@ -163,7 +179,7 @@ enum RemoteTransfers {
       try Task.checkCancellation()
       let childIsDirectory =
         (try? child.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-      try await upload(
+      try await uploadTree(
         child,
         to: target.appendingPathComponent(child.lastPathComponent, isDirectory: childIsDirectory),
         makeFolder: makeFolder, putFile: putFile, advance: advance)

@@ -193706,6 +193706,410 @@
         }
       }
     },
+    "“%@” is a pipe, a socket or a device and can’t be compressed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "\"%@\" قناة أو مقبس أو جهاز ولا يمكن ضغطه."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” és una canonada, un sòcol o un dispositiu i no es pot comprimir."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ je roura, soket nebo zařízení a nelze je komprimovat."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” er et rør, en socket eller en enhed og kan ikke komprimeres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ ist eine Pipe, ein Socket oder ein Gerät und kann nicht komprimiert werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το «%@» είναι σωλήνωση, υποδοχή ή συσκευή και δεν μπορεί να συμπιεστεί."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” es una tubería, un socket o un dispositivo y no se puede comprimir."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” es una tubería, un socket o un dispositivo y no se puede comprimir."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” on putki, pistoke tai laite, eikä sitä voi pakata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %@ » est un tube, un socket ou un périphérique et ne peut pas être compressé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%@״ הוא צינור, שקע או התקן ולא ניתן לכווץ אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” एक पाइप, सॉकेट या डिवाइस है और इसे संपीड़ित नहीं किया जा सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” je cjevovod, utičnica ili uređaj i ne može se sažeti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” csővezeték, socket vagy eszköz, ezért nem tömöríthető."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” adalah pipa, soket, atau perangkat dan tidak dapat dikompres."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” è una pipe, un socket o un dispositivo e non può essere compresso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”はパイプ、ソケット、またはデバイスのため、圧縮できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”은(는) 파이프, 소켓 또는 장치이므로 압축할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” ialah paip, soket atau peranti dan tidak boleh dimampatkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» er et rør, en socket eller en enhet og kan ikke komprimeres."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%@' is een pipe, een socket of een apparaat en kan niet worden gecomprimeerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” to potok, gniazdo lub urządzenie i nie można tego skompresować."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” é um pipe, um soquete ou um dispositivo e não pode ser comprimido."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” este un pipe, un socket sau un dispozitiv și nu poate fi comprimat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» — это канал, сокет или устройство; такой объект нельзя сжать."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ je rúra, soket alebo zariadenie a nedá sa komprimovať."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” är ett rör, en sockel eller en enhet och kan inte komprimeras."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” เป็นไปป์ ซ็อกเก็ต หรืออุปกรณ์ จึงไม่สามารถบีบอัดได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” bir kanal, soket veya aygıt olduğundan sıkıştırılamaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» — це канал, сокет або пристрій; такий об’єкт не можна стиснути."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” là một đường ống, socket hoặc thiết bị nên không thể nén."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”是管道、套接字或设备，无法压缩。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」是管道、通訊端或裝置，無法壓縮。"
+          }
+        }
+      }
+    },
+    "“%@” is a pipe, a socket or a device and was not copied.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "\"%@\" قناة أو مقبس أو جهاز ولم يتم نسخه."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” és una canonada, un sòcol o un dispositiu i no s’ha copiat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ je roura, soket nebo zařízení a nebylo zkopírováno."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” er et rør, en socket eller en enhed og blev ikke kopieret."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ ist eine Pipe, ein Socket oder ein Gerät und wurde nicht kopiert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το «%@» είναι σωλήνωση, υποδοχή ή συσκευή και δεν αντιγράφηκε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” es una tubería, un socket o un dispositivo y no se ha copiado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” es una tubería, un socket o un dispositivo y no se copió."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” on putki, pistoke tai laite, eikä sitä kopioitu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %@ » est un tube, un socket ou un périphérique et n’a pas été copié."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%@״ הוא צינור, שקע או התקן ולא הועתק."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” एक पाइप, सॉकेट या डिवाइस है और कॉपी नहीं किया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” je cjevovod, utičnica ili uređaj i nije kopirano."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” csővezeték, socket vagy eszköz, ezért nem lett átmásolva."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” adalah pipa, soket, atau perangkat dan tidak disalin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” è una pipe, un socket o un dispositivo e non è stato copiato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”はパイプ、ソケット、またはデバイスのため、コピーされませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”은(는) 파이프, 소켓 또는 장치이므로 복사되지 않았습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” ialah paip, soket atau peranti dan tidak disalin."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» er et rør, en socket eller en enhet og ble ikke kopiert."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%@' is een pipe, een socket of een apparaat en is niet gekopieerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” to potok, gniazdo lub urządzenie i nie zostało skopiowane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” é um pipe, um soquete ou um dispositivo e não foi copiado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” este un pipe, un socket sau un dispozitiv și nu a fost copiat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» — это канал, сокет или устройство; объект не скопирован."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ je rúra, soket alebo zariadenie a nebolo skopírované."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” är ett rör, en sockel eller en enhet och kopierades inte."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” เป็นไปป์ ซ็อกเก็ต หรืออุปกรณ์ จึงไม่ได้คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” bir kanal, soket veya aygıt olduğundan kopyalanmadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» — це канал, сокет або пристрій; об’єкт не скопійовано."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” là một đường ống, socket hoặc thiết bị nên không được sao chép."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”是管道、套接字或设备，未被拷贝。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」是管道、通訊端或裝置，未被拷貝。"
+          }
+        }
+      }
+    },
     "“%@” is a whole disk: what is on it can be deleted, the disk itself can’t.": {
       "localizations": {
         "ar": {

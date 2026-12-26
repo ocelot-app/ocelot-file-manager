@@ -70,6 +70,12 @@ public final class ArchiveIndexCache: @unchecked Sendable {
     guard values.isDirectory != true else {
       throw ArchiveReadError.corrupt("a folder is not an archive")
     }
+    // A pipe named like an archive would be opened to read its first bytes,
+    // and that waits for a writer. `stat` follows a link to the archive.
+    var status = stat()
+    guard stat(archiveFile.path, &status) == 0, (status.st_mode & S_IFMT) == S_IFREG else {
+      throw ArchiveReadError.corrupt("not a file")
+    }
     return
       "\(archiveFile.path)|\(values.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(values.fileSize ?? 0)"
   }
