@@ -322,7 +322,12 @@ public struct OperationEngine: Sendable {
     // The policy is about "files that exist in both folders": a file meeting
     // a folder (or the reverse) is neither, and a folder is never trashed
     // under a policy the user set for files — both are kept.
-    let policy = childIsDir != existingIsDir && policy == .replace ? Resolution.keepBoth : policy
+    // Nor is a package that holds the child (a folder merged out of a
+    // package into the folder above it): the Trash would take the child along.
+    var policy = policy
+    if policy == .replace, childIsDir != existingIsDir || FSIdentity.holds(target, child) {
+      policy = .keepBoth
+    }
     switch policy {
     case .skip, .merge:
       state.skip(

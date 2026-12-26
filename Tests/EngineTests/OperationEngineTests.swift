@@ -122,6 +122,66 @@ final class OperationEngineTests: XCTestCase {
     XCTAssertEqual(record.trashedSources.count, 1, "the emptied inner B is the only shell trashed")
   }
 
+  /// Two chosen items of one name, one of them in the destination already
+  /// (search results list both): the arriving one lands beside it, whichever
+  /// comes first. Offered as a clash, Replace would trash an item chosen for
+  /// the same transfer.
+  func testAnItemOfTheSameTransferIsNeverOfferedForReplacing() async throws {
+    let names = try sandbox.isCaseInsensitive() ? ["B", "b"] : ["B", "B"]
+    var round = 0
+    for kind in [OperationKind.move, .copy] {
+      for arrivingFirst in [true, false] {
+        round += 1
+        let dest = try sandbox.dir("dest \(round)")
+        let staying = try sandbox.file(names[0], bytes: 2, in: dest)
+        let elsewhere = try sandbox.dir("elsewhere \(round)")
+        let arriving = try sandbox.file(names[1], bytes: 5, in: elsewhere)
+        let sources = arrivingFirst ? [arriving, staying] : [staying, arriving]
+        let label = "\(kind), the arriving item first: \(arrivingFirst)"
+
+        let plan = scanner.scan(kind: kind, sources: sources, destination: dest)
+        XCTAssertEqual(plan.conflicts.count, 0, label)
+        let record = try await run(plan)
+        XCTAssertEqual(record.trashed, [], label)
+        XCTAssertEqual(record.failures, [], label)
+        // A copy also duplicates the item that was there.
+        XCTAssertEqual(try sizes(in: dest), kind == .move ? [2, 5] : [2, 2, 5], label)
+        XCTAssertEqual(try sizes(in: elsewhere), kind == .move ? [] : [5], label)
+      }
+    }
+  }
+
+  /// A folder merged out of a package into the folder above it, holding a
+  /// file named like the package: the policy for inner clashes must not
+  /// replace the package, which holds the folder being merged.
+  func testMergeNeverTrashesThePackageHoldingTheFolder() async throws {
+    let a = try sandbox.dir("A")
+    let outer = try sandbox.dir("B", in: a)
+    let package = try sandbox.dir("Tool.app", in: outer)
+    guard (try package.resourceValues(forKeys: [.isPackageKey])).isPackage == true else {
+      throw XCTSkip("the system does not treat an empty .app folder as a package here")
+    }
+    let inner = try sandbox.dir("B", in: package)
+    try sandbox.file("Tool.app", bytes: 2, in: inner)
+    try sandbox.file("photo.jpg", bytes: 3, in: inner)
+
+    let plan = scanner.scan(kind: .move, sources: [inner], destination: a)
+    let conflict = try XCTUnwrap(plan.conflicts.first)
+    let record = try await run(plan, [conflict.id: .merge], mergePolicy: .replace)
+    XCTAssertEqual(record.trashed, [], "the package is not replaced")
+    XCTAssertEqual(record.failures, [])
+    XCTAssertTrue(sandbox.exists(package), "the package stays")
+    XCTAssertTrue(sandbox.exists(outer.appendingPathComponent("photo.jpg")), "the rest merges")
+    XCTAssertTrue(sandbox.exists(outer.appendingPathComponent("Tool 2.app")), "the file keeps both")
+  }
+
+  /// The sizes of a folder's entries, smallest first.
+  private func sizes(in folder: URL) throws -> [Int] {
+    try FileManager.default.contentsOfDirectory(
+      at: folder, includingPropertiesForKeys: [.fileSizeKey]
+    ).map { try $0.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 }.sorted()
+  }
+
   func testKeepBothAndSkipResolutions() async throws {
     let dest = try sandbox.dir("dest")
     let a = try sandbox.file("a.txt", bytes: 1)

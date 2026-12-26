@@ -113,9 +113,6 @@ public struct ConflictScanner: Sendable {
     var rejected: [Rejection] = []
     var total = 0
     var footprints: [String: SpaceNeed] = [:]
-    // Names already claimed at the destination by an earlier source, as the
-    // volume sees them (`FileNameKey`).
-    var plannedNames: Set<String> = []
     let caseSensitive =
       (try? destination.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
         .volumeSupportsCaseSensitiveNames) ?? false
@@ -133,7 +130,18 @@ public struct ConflictScanner: Sendable {
         kind: kind, destination: destination, steps: [], conflicts: [],
         rejected: sources.map { Rejection(source: $0, reason: reason) }, totalItems: 0)
     }
-    for source in FSIdentity.outermost(sources) {
+    let chosen = FSIdentity.outermost(sources)
+    let alreadyThere = chosen.map { Self.isAlreadyThere($0, in: destination) }
+    // Names claimed at the destination, as the volume sees them
+    // (`FileNameKey`): by an earlier source, and from the start by every
+    // source that is in the destination already. Another source of that name
+    // lands beside it; offered as a clash, Replace would trash an item the
+    // user chose for this very transfer.
+    var plannedNames = Set(
+      zip(chosen, alreadyThere).filter(\.1).map {
+        Self.nameKey($0.0.lastPathComponent, caseSensitive: caseSensitive)
+      })
+    for (source, isThere) in zip(chosen, alreadyThere) {
       if let reason = Self.rejection(of: source, into: destination, kind: kind) {
         rejected.append(Rejection(source: source, reason: reason))
         continue
@@ -141,7 +149,9 @@ public struct ConflictScanner: Sendable {
       let nameTaken = !plannedNames.insert(
         Self.nameKey(source.lastPathComponent, caseSensitive: caseSensitive)
       ).inserted
-      switch Self.placement(of: source, into: destination, kind: kind, nameTaken: nameTaken) {
+      let placement = Self.placement(
+        of: source, into: destination, kind: kind, nameTaken: nameTaken, alreadyThere: isThere)
+      switch placement {
       case .nothingToDo:
         continue
       case .step(let step, let measured):
@@ -159,6 +169,14 @@ public struct ConflictScanner: Sendable {
       kind: kind, destination: destination,
       steps: steps, conflicts: conflicts, rejected: rejected, totalItems: total,
       footprints: footprints)
+  }
+
+  /// The source already IS the item at its target (it lies in the destination,
+  /// or is the same file reached through a link).
+  private static func isAlreadyThere(_ source: URL, in destination: URL) -> Bool {
+    if FSIdentity.isSameFile(source.deletingLastPathComponent(), destination) { return true }
+    let target = destination.appendingPathComponent(source.lastPathComponent)
+    return FSIdentity.exists(target) && FSIdentity.isSameFile(source, target)
   }
 
   /// A folder, or a link to one: the pane may stand in a folder entered through a link.
@@ -194,7 +212,8 @@ public struct ConflictScanner: Sendable {
   }
 
   private static func placement(
-    of source: URL, into destination: URL, kind: OperationKind, nameTaken: Bool
+    of source: URL, into destination: URL, kind: OperationKind, nameTaken: Bool,
+    alreadyThere: Bool
   ) -> Placement {
     let values = try? source.resourceValues(forKeys: [
       .isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey,
@@ -210,13 +229,11 @@ public struct ConflictScanner: Sendable {
           autoKeepBoth: autoKeepBoth, sourceFingerprint: FSIdentity.Fingerprint.of(source)),
         measure(source, isDirectory: isDir, atomic: atomic))
     }
-    // The source already IS the item at the target (its own folder, or the same
-    // file reached through a link): a move is nothing, a copy is a duplicate.
-    // Replacing it would trash the source itself.
-    let selfClash =
-      FSIdentity.isSameFile(source.deletingLastPathComponent(), destination)
-      || (FSIdentity.exists(target) && FSIdentity.isSameFile(source, target))
-    if selfClash { return kind == .move ? .nothingToDo : step(autoKeepBoth: true, atomic: false) }
+    // The source already is the item at the target: a move is nothing, a
+    // copy is a duplicate. Replacing it would trash the source itself.
+    if alreadyThere {
+      return kind == .move ? .nothingToDo : step(autoKeepBoth: true, atomic: false)
+    }
     // Two sources with one name (from different folders): the second lands as
     // "name 2" instead of failing on the first or replacing it.
     if nameTaken { return step(autoKeepBoth: true, atomic: atomic) }
