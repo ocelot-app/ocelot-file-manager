@@ -19,6 +19,31 @@ final class SelectionMenuLayoutTests: XCTestCase {
     harness.tearDown()
   }
 
+  /// A folder the system needs refuses Cut, Rename and Move to Trash, so its
+  /// menu does not offer them, alone or among others; its tags can change.
+  func testAProtectedFolderIsNotOfferedWhatItRefuses() async throws {
+    let home = try harness.dir("home")
+    EssentialFolders.testHome = home
+    defer { EssentialFolders.testHome = nil }
+    try harness.dir("Documents", in: home)
+    try harness.dir("Work", in: home)
+    let pane = await harness.pane(at: home)
+    let refused: Set<SelectionMenuEntry> = [
+      .command(.cut), .command(.rename), .command(.moveToTrash), .command(.deletePermanently),
+    ]
+    for subject in [["Documents"], ["Documents", "Work"]] {
+      let entries = SelectionMenuLayout.sections(
+        registry: registry, pane: pane, selection: try items(subject, in: pane),
+        alternates: .init(deletesPermanently: subject.count == 1)
+      ).flatMap { $0 }
+      XCTAssertTrue(refused.isDisjoint(with: entries), "\(entries)")
+      XCTAssertTrue(entries.contains(.tags) && entries.contains(.command(.copy)))
+    }
+    let work = SelectionMenuLayout.sections(
+      registry: registry, pane: pane, selection: try items(["Work"], in: pane))
+    XCTAssertEqual(work, Self.folderMenu)
+  }
+
   // MARK: Expected menus
 
   private static let fileMenu: [[SelectionMenuEntry]] = [

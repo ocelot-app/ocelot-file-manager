@@ -11,6 +11,8 @@ struct WindowNotice: Equatable {
     /// A plugin's `notify`: drawn under a label of the app's own that names
     /// the plugin, so its text never reads as the app speaking.
     case plugin(PluginNotice)
+    /// A command on a sidebar row made an item in a folder no pane shows.
+    case made(CreatedRecord)
   }
 
   let level: NoticeLevel
@@ -20,8 +22,15 @@ struct WindowNotice: Equatable {
     switch content {
     case .text(let text): return text
     case .renamedDownloads(let items): return Self.renamedDownloadsText(items) ?? ""
+    case .made(let record): return Self.madeText(record.url)
     case .plugin(let notice): return Self.pluginLabel(notice.plugin) + " " + Self.pluginText(notice)
     }
+  }
+
+  static func madeText(_ url: URL) -> String {
+    let name = NameDirection.isolated(url.lastPathComponent)
+    let folder = NameDirection.isolated(url.deletingLastPathComponent().lastPathComponent)
+    return String(localized: "“\(name)” was created in “\(folder)”.")
   }
 
   /// Who sent a plugin's notice, in the app's words. The plugin chooses its
@@ -99,6 +108,19 @@ struct WindowNotices: Equatable {
     let posted = WindowNotice(level: notice.level, content: .plugin(notice))
     guard queues[notice.level]?.contains(posted) != true else { return }
     append(posted)
+  }
+
+  mutating func post(made record: CreatedRecord) {
+    append(WindowNotice(level: .info, content: .made(record)))
+  }
+
+  /// Takes away the notices about made items that `matches` picks: undone, or
+  /// shown long enough.
+  mutating func removeMade(where matches: (CreatedRecord) -> Bool) {
+    queues[.info]?.removeAll { notice in
+      if case .made(let record) = notice.content { return matches(record) }
+      return false
+    }
   }
 
   /// Information: nothing went wrong, the items are all there.

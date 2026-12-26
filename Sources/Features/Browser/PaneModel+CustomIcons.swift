@@ -12,6 +12,17 @@ extension PaneModel {
     item.isNavigable && item.url.isFileURL && item.link == nil && !isInsideArchive
   }
 
+  /// Asks for a picture; it goes to `item`, whatever is chosen meanwhile.
+  func chooseIcon(for item: FileItem) {
+    Task {
+      guard
+        let image = await PanelService.chooseImage(
+          title: String(localized: "Choose a Picture for the Icon"))
+      else { return }
+      changeIcon(of: item, toImageAt: image)
+    }
+  }
+
   func changeIcon(of item: FileItem, toImageAt imageURL: URL) {
     Task {
       let data = await Task.detached(priority: .userInitiated) { () -> Data? in

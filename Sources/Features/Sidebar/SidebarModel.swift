@@ -349,6 +349,40 @@ final class SidebarModel {
     }
   }
 
+  /// What was last read of the rows pointed at, by item id (SidebarModel+Rows).
+  var rowFacts: [FileItem.ID: RowFacts] = [:]
+  /// The newest read of each row: an older one that lands late is dropped.
+  @ObservationIgnored var newestFactsRead: [FileItem.ID: Int] = [:]
+  @ObservationIgnored var factsGeneration = 0
+
+  /// The row whose name is being typed; its row draws the field.
+  private(set) var renaming: TreeSubject?
+
+  /// One name is edited at a time: a rename open in the pane ends first.
+  func beginRename(_ subject: TreeSubject, pane: PaneModel) {
+    guard subject.mayGo, !pane.refusesEssential([subject.item]) else { return }
+    pane.abandonRename()
+    renaming = subject
+  }
+
+  func endRename() { renaming = nil }
+
+  /// An item was renamed in Ocelot: its branch opens again under the new name.
+  func itemRenamed(from old: URL, to new: URL) {
+    rowFacts[old.path] = nil
+    for root in [homeRoot] + cloudEntries.map(\.node) + volumeEntries.map(\.node) {
+      root.keepBranchOpen(from: old.standardizedFileURL.path, to: new.standardizedFileURL.path)
+    }
+  }
+
+  /// Entries of `folders` were changed by a command: the tree shows them
+  /// without waiting for a watcher, which a network volume does not have.
+  func relist(_ folders: Set<URL>) {
+    let paths = Set(folders.map(\.standardizedFileURL.path))
+    let roots = [homeRoot] + cloudEntries.map(\.node) + volumeEntries.map(\.node)
+    for root in roots { root.relist(paths) }
+  }
+
   /// Expand the tree to `url`: Home root inside Home, otherwise the deepest
   /// matching volume/cloud root.
   func reveal(_ url: URL) async {

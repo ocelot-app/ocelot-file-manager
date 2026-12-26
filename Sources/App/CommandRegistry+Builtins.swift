@@ -84,6 +84,7 @@ extension CommandRegistry {
     registerFolderViewCommands()
     registerVolumeCommands()
     registerAppMenu(windowOpener: windowOpener)
+    registerTreeCommands(windowOpener: windowOpener)
   }
 
   /// New Tab comes first: Open does what a double-click does, so a

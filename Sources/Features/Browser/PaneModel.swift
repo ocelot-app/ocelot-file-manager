@@ -190,6 +190,9 @@ final class PaneModel {
   @ObservationIgnored var pendingDeleteCheck: Task<DeletionCheck, Never>?
   /// Items Delete is about to move to the Trash, while the user is asked.
   var pendingTrash: [FileItem]?
+  /// The items of the open question come from a row of the sidebar tree, not
+  /// from this pane's listing (PaneModel+Trash).
+  @ObservationIgnored var pendingFromTree = false
   /// The folder whose same-looking server names were reported already (PaneModel+Loading).
   @ObservationIgnored var sameLookingNamesNoted: URL?
   /// Whether Delete asks first (Settings ▸ General); injected so tests never read the user's.
@@ -371,6 +374,7 @@ final class PaneModel {
   /// its results are there to be acted on.
   var isEditingField: Bool {
     renamingID != nil || isEditingPath || isEditingInspector || batchRename != nil
+      || window?.sidebar?.renaming != nil
   }
   /// Search results grouped by folder: a SwiftUI list in place of the view mode.
   var showsGroupedResults: Bool { showsSearchResults && resultGrouping != .none }

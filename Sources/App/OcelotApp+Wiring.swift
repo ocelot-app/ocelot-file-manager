@@ -65,14 +65,22 @@ extension OcelotApp {
   @MainActor
   static func installReloadOnFileChanges(
     undo: AppUndo, operations: OperationCenter, folderSizes: FolderSizeService,
-    panes: PaneRegistry, proExtensions: ProExtensions
+    panes: PaneRegistry, proExtensions: ProExtensions, session: SessionCoordinator
   ) {
+    undo.onDidRename = { old, new in
+      session.favorites.follow(from: old, to: new)
+      for window in session.orderedWindows { window.itemRenamed(from: old, to: new) }
+    }
     undo.onDidApply = { dirs in
       // An undone icon change lives in extended attributes, not in the listing.
       IconProvider.forgetAll()
       for pane in panes.livePanes { pane.iconsChanged() }
       folderSizes.invalidate(dirs)
       panes.reloadLivePanes(showing: dirs)
+      for window in session.orderedWindows {
+        window.dropMadeNotices(where: undo.wasRemovedHere)
+        window.sidebar?.relist(dirs)
+      }
       proExtensions.filesDidChange()
       NotificationCenter.default.post(name: AppLifecycle.diskSpaceMayHaveChanged, object: nil)
     }

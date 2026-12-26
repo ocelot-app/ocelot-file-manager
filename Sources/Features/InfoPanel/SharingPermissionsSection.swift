@@ -18,7 +18,9 @@ struct SharingPermissionsSection: View {
     CollapsibleSection("Sharing & Permissions:", storageKey: AppSettings.Key.permissionsExpanded) {
       VStack(alignment: .leading, spacing: 8) {
         if let line = SharingRow.accessSummary(permissions) { Text(line) }
-        PermissionsReadOnlyReason(pane: pane, canChange: permissions.allSatisfy(\.canChange))
+        PermissionsReadOnlyReason(
+          isOnNetwork: pane.isOnNetwork(permissions.map(\.url)),
+          canChange: permissions.allSatisfy(\.canChange))
         SharingTable(
           rows: rows, pending: SharingRow.pendingIDs(for: permissions, draft: draft),
           selection: $selectedRowID, isEditable: isEditable,

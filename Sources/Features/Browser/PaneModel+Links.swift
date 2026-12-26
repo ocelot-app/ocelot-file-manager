@@ -191,7 +191,10 @@ extension PaneModel {
           return try sources.map { try make(operations, $0) }
         }.value
         self.undo.register(.create(title: title, created.map(CreatedRecord.disposable)))
-        guard self.currentURL == folder.standardizedFileURL else { return }
+        guard self.currentURL == folder.standardizedFileURL else {
+          await self.didChangeFromTree(in: [folder])  // a drop or paste on a sidebar row
+          return
+        }
         await self.reloadAndWait()
         self.selection = Set(created.map(\.path))
       }

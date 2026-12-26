@@ -22,7 +22,11 @@ struct InfoPanelView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 14) {
         let selected = pane.selectedItems
-        if selected.count == 1, let item = selected.first {
+        if let row = pane.window?.inspectedRow {
+          let current = pane.window?.sidebar?.current(row) ?? row
+          SingleItemInfo(pane: pane, item: current.item, tagsAreKnown: current.facts?.tags != nil)
+            .id(row.item.id)  // nothing typed or read for one row may reach the next
+        } else if selected.count == 1, let item = selected.first {
           SingleItemInfo(pane: pane, item: item)
         } else if selected.count > 1 {
           MultiItemInfo(pane: pane, items: selected)
@@ -60,6 +64,9 @@ struct InfoPanelHeader: View {
 private struct SingleItemInfo: View {
   @Bindable var pane: PaneModel
   let item: FileItem
+  /// False while a sidebar row's tags are being read: shown as none, a tag
+  /// the item has could be set again instead of cleared.
+  var tagsAreKnown = true
   @Environment(CommandRegistry.self) private var registry
   @State private var copied = false
   /// Permissions of the item: the Mode line here, the sections below.
@@ -113,7 +120,7 @@ private struct SingleItemInfo: View {
       OpenWithSection(pane: pane, item: item)
     }
 
-    if item.url.isFileURL {  // archive entries carry no tags
+    if item.url.isFileURL, tagsAreKnown {  // archive entries carry no tags
       Divider()
       TagChipsSection(pane: pane, item: item)
     }
@@ -173,22 +180,22 @@ private struct SingleItemInfo: View {
       Text("Original").foregroundStyle(.secondary)
       VStack(alignment: .leading, spacing: 4) {
         Button {
-          registry.perform(.showOriginal, pane: pane)
+          pane.showOriginal(of: item)
         } label: {
           Text(link.targetURL?.path ?? link.rawTarget)
             .lineLimit(3).truncationMode(.middle).multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
-        .disabled(link.isBroken || !registry.isEnabled(.showOriginal, pane: pane))
+        .disabled(link.isBroken || !CommandRegistry.ready(pane))
         .help("Show Original")
         if let status = Self.linkStatus(link) {
           Text(status).font(.caption).foregroundStyle(.orange)
         }
         Button(registry.title(for: .editLinkTarget)) {
-          registry.perform(.editLinkTarget, pane: pane)
+          pane.beginEditingLinkTarget(item)
         }
         .controlSize(.small)
-        .disabled(!registry.isEnabled(.editLinkTarget, pane: pane))
+        .disabled(!item.url.isFileURL || !CommandRegistry.ready(pane))
       }
     }
   }
@@ -223,13 +230,14 @@ private struct SingleItemInfo: View {
   }
 
   @ViewBuilder private var iconButtonList: some View {
-    iconButton(.changeIcon)
-    if hasCustomIcon { iconButton(.removeCustomIcon) }
+    // The item named in the panel, which need not be the pane's selection.
+    iconButton(.changeIcon) { pane.chooseIcon(for: item) }
+    if hasCustomIcon { iconButton(.removeCustomIcon) { pane.removeCustomIcon(of: item) } }
   }
 
-  private func iconButton(_ id: CommandID) -> some View {
-    Button(registry.title(for: id)) { registry.perform(id, pane: pane) }
-      .disabled(!registry.isEnabled(id, pane: pane))
+  private func iconButton(_ id: CommandID, action: @escaping () -> Void) -> some View {
+    Button(registry.title(for: id), action: action)
+      .disabled(!registry.isEnabled(id, pane: pane, selection: [item]))
   }
 
   /// Folders are measured as soon as Properties show them, with a live total; the same numbers feed the Size column.

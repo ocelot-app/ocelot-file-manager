@@ -19,13 +19,7 @@ extension CommandRegistry {
       enabled: Self.ready
     ) { _, pane in
       guard let item = pane.selectedItems.first else { return }
-      Task { @MainActor in
-        guard
-          let image = await PanelService.chooseImage(
-            title: String(localized: "Choose a Picture for the Icon"))
-        else { return }
-        pane.changeIcon(of: item, toImageAt: image)
-      }
+      pane.chooseIcon(for: item)
     }
     register(
       Self.menuBar(.removeCustomIcon, "Remove Custom Icon", Rule.exactlyOne),

@@ -208,6 +208,7 @@ extension PaneModel {
       load()  // restarts the watcher chain
     case .ancestor(let resolved):
       navigate(to: resolved)
+      guard !undo.wasRemovedHere(lost) else { return }
       alertMessage = String(
         localized:
           "“\(NameDirection.isolated(lost.lastPathComponent))” is no longer available. Moved to “\(NameDirection.isolated(resolved.lastPathComponent))”."

@@ -61,7 +61,8 @@ public enum FileOp: Equatable, Sendable {
     return inverse.trashRecords.map(\.original).filter(created.contains)
   }
 
-  private var createdURLs: [URL] {
+  /// What this step made or copied.
+  public var createdURLs: [URL] {
     switch self {
     case .copy(let created), .create(_, let created): return created.map(\.url)
     case .composite(_, let parts): return parts.flatMap(\.createdURLs)
@@ -73,6 +74,20 @@ public enum FileOp: Equatable, Sendable {
     switch self {
     case .trash(let records): return records
     case .composite(_, let parts): return parts.flatMap(\.trashRecords)
+    default: return []
+    }
+  }
+
+  /// Where the items this step moved to the Trash were.
+  public var trashedPaths: Set<String> {
+    Set(trashRecords.map(\.original.standardizedFileURL.path))
+  }
+
+  /// The renames in this step, in order.
+  public var renames: [(from: URL, to: URL)] {
+    switch self {
+    case .rename(let from, let to, _): return [(from, to)]
+    case .composite(_, let parts): return parts.flatMap(\.renames)
     default: return []
     }
   }

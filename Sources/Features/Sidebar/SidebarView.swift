@@ -85,7 +85,8 @@ struct SidebarView: View {
       if let boot = model.bootVolume { VolumeTreeRowView(entry: boot, pane: pane, sidebar: model) }
     case .applications:
       SidebarPlaceRow(
-        item: item, selectionID: Self.bookmarkSelectionPrefix + StandardLocations.applications.path)
+        item: item, selectionID: Self.bookmarkSelectionPrefix + StandardLocations.applications.path,
+        pane: pane, sidebar: model, url: StandardLocations.applications, role: .system)
     case .cloud:
       ForEach(model.cloudEntries) { entry in
         TreeRowView(
@@ -98,18 +99,30 @@ struct SidebarView: View {
         VolumeTreeRowView(entry: entry, pane: pane, sidebar: model)
       }
     case .recents:
-      SidebarPlaceRow(item: item, selectionID: PlaceURL.url(for: .recents)?.absoluteString ?? "")
+      listRow(item, .recents)
     case .shared:
-      SidebarPlaceRow(item: item, selectionID: PlaceURL.url(for: .shared)?.absoluteString ?? "")
+      listRow(item, .shared)
     case .airDrop:
-      SidebarPlaceRow(item: item, selectionID: PlaceURL.url(for: .airDrop)?.absoluteString ?? "")
+      listRow(item, .airDrop)
     case .network:
       SidebarNetworkGroup(
         pane: pane, sidebar: model, servers: servers, isExpanded: expanded(.network))
     case .tags:
       SidebarTagsGroup(sidebar: model, showsTextTags: showsTextTags, isExpanded: expanded(.tags))
     case .bin:
-      SidebarPlaceRow(item: item, selectionID: StandardLocations.trash.path)
+      SidebarPlaceRow(
+        item: item, selectionID: StandardLocations.trash.path, pane: pane, sidebar: model,
+        url: StandardLocations.trash, role: .trash)
+    }
+  }
+
+  /// Recents, Shared, AirDrop: rows that open a list, not a folder.
+  @ViewBuilder
+  private func listRow(_ item: SidebarItem, _ place: Place) -> some View {
+    if let url = PlaceURL.url(for: place) {
+      SidebarPlaceRow(
+        item: item, selectionID: url.absoluteString, pane: pane, sidebar: model, url: url,
+        role: .list)
     }
   }
 

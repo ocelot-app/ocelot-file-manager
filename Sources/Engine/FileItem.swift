@@ -142,6 +142,15 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     return item
   }
 
+  /// Same item under another path, after a rename.
+  public func renamed(to url: URL) -> FileItem {
+    FileItem(
+      url: url, isDirectory: isDirectory, isPackage: isPackage, isSymlink: isSymlink,
+      isHidden: isHidden, isLocked: isLocked, details: details, size: size, modified: modified,
+      created: created, contentTypeIdentifier: contentTypeIdentifier,
+      kindDescription: kindDescription, tagNames: tagNames, link: link)
+  }
+
   /// Same item with a corrected content type (and the Kind that follows from it):
   /// a `.ts` that turned out to be TypeScript, not a video (ContentSniffer).
   public func withContentType(_ identifier: String) -> FileItem {

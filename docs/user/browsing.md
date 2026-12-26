@@ -19,6 +19,19 @@ private, so the import needs Full Disk Access).
 really a link to another folder expands too, unless the link points back at
 one of its own ancestors.
 
+A folder in the tree has the context menu it has in the file area, and Copy
+Path. A command there works on that folder alone; what is selected in the
+file area stays as it is. Paste puts the items into the folder you clicked.
+Rename opens the name right in the row: Return or a click elsewhere saves
+it, Escape does not. When Compress, Make Alias or Extract makes something in
+a folder that is not on screen, a notice above the tabs says what and where;
+Show opens that folder, and the notice leaves by itself after ten seconds.
+
+Bookmarks, Home, disks and the folders macOS needs (Desktop, Documents and
+the others) have no Cut, Rename or Move to Trash. Applications, Bin, Recents,
+Shared and AirDrop have a short menu. A bookmark follows its folder when you
+rename the folder in the app.
+
 **Cloud** lists iCloud Drive and other cloud folders. With Settings ▸ Sidebar
 ▸ "Show the apps' folders in iCloud Drive", the folders of the apps that keep
 documents in iCloud appear with their icons; the path bar then reads

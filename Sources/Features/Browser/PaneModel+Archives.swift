@@ -191,8 +191,11 @@ extension PaneModel {
     }
   }
 
-  func copySelection() {
-    let items = selectedItems
+  func copySelection() { copy(selectedItems) }
+
+  /// Puts `items` on the clipboard; entries of an archive or a server are
+  /// made local first.
+  func copy(_ items: [FileItem]) {
     guard !items.isEmpty else { return }
     if items.allSatisfy(\.url.isFileURL) {
       clipboard.copy(items.map(\.url))
@@ -202,7 +205,7 @@ extension PaneModel {
       await performMutation(title: String(localized: "Copy")) {
         guard
           let locals = try await self.localURLs(
-            for: items.map(\.url), retry: { self.copySelection() })
+            for: items.map(\.url), retry: { self.copy(items) })
         else { return }
         self.clipboard.copy(locals)
       }
@@ -221,21 +224,33 @@ extension PaneModel {
   /// "Extract All…": the user picks the destination folder.
   func extractSelectionChoosingFolder() {
     let archives = selectedItems.filter(\.isArchive).map(\.url)
+    extractChoosingFolder(archives, startingAt: currentURL.isFileURL ? currentURL : nil)
+  }
+
+  private func extractChoosingFolder(_ archives: [URL], startingAt start: URL?) {
     guard !archives.isEmpty else { return }
+    chooseExtractionFolder(startingAt: start) { self.extract(archives, into: $0) }
+  }
+
+  func chooseExtractionFolder(startingAt start: URL?, then extract: @escaping (URL) -> Void) {
     Task {
       guard
         let folder = await PanelService.chooseFolder(
           title: String(localized: "Extract To"),
           prompt: String(localized: "Extract"),
-          startingAt: currentURL.isFileURL ? currentURL : nil)
+          startingAt: start)
       else { return }
-      extract(archives, into: folder)
+      extract(folder)
     }
   }
 
   /// No question first, however large: the space check refuses what does
   /// not fit, and an archive that fits is extracted as asked.
-  func extract(_ archives: [URL], into destination: URL) {
+  /// `whenMade` is told of each folder made, for a caller that shows it itself.
+  func extract(
+    _ archives: [URL], into destination: URL,
+    whenMade: ((CreatedRecord) async -> Void)? = nil
+  ) {
     guard let provider = archiveProvider else { return }
     Task {
       let need =
@@ -249,7 +264,8 @@ extension PaneModel {
       }
       await performMutation(title: String(localized: "Extract")) {
         for archive in archives {
-          try await self.extractOne(archive, into: destination, provider: provider)
+          try await self.extractOne(
+            archive, into: destination, provider: provider, whenMade: whenMade)
         }
       }
     }
@@ -268,9 +284,10 @@ extension PaneModel {
   /// Extraction goes straight into a fresh "<name>" folder, which is one
   /// Undo step once it is complete. A run that fails leaves nothing: the
   /// provider removes what it wrote, and the empty folder goes to the Trash.
-  private func extractOne(_ archive: URL, into destination: URL, provider: ArchiveProvider)
-    async throws
-  {
+  private func extractOne(
+    _ archive: URL, into destination: URL, provider: ArchiveProvider,
+    whenMade: ((CreatedRecord) async -> Void)?
+  ) async throws {
     let local = try providers.require(destination)
     let folder = try await local.createFolder(
       in: destination, name: Self.extractionFolderName(for: archive))
@@ -282,11 +299,16 @@ extension PaneModel {
       _ = try? await local.trash([folder])
       guard case FileSystemError.passwordRequired(let path) = error else { throw error }
       passwordPrompt = PasswordPrompt(archive: URL(fileURLWithPath: path)) { [weak self] in
-        self?.extract([archive], into: destination)
+        self?.extract([archive], into: destination, whenMade: whenMade)
       }
       return
     }
-    undo.register(.create(title: String(localized: "Extract"), [.of(folder)]))
+    let created = CreatedRecord.of(folder)
+    undo.register(.create(title: String(localized: "Extract"), [created]))
+    if let whenMade {
+      await whenMade(created)
+      return
+    }
     if currentURL == destination.standardizedFileURL {
       await reloadAndWait()
       selection = [folder.path]

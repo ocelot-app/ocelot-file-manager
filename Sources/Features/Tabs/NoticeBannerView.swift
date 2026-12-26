@@ -6,7 +6,9 @@ struct NoticeBannersView: View {
 
   var body: some View {
     ForEach(window.notices.stacks) { stack in
-      NoticeBannerView(stack: stack) { window.dismissNotice(stack.level) }
+      NoticeBannerView(stack: stack, show: { window.showMade($0) }) {
+        window.dismissNotice(stack.level)
+      }
       Divider()
     }
   }
@@ -15,6 +17,7 @@ struct NoticeBannersView: View {
 /// One level's shown notice, how many there are when more than one, and Dismiss.
 struct NoticeBannerView: View {
   let stack: WindowNotices.Stack
+  var show: (CreatedRecord) -> Void = { _ in }
   let dismiss: () -> Void
 
   /// A notice is a sentence or two; a plugin's long text must not push the files away.
@@ -39,6 +42,9 @@ struct NoticeBannerView: View {
           .padding(.horizontal, Self.badgeHorizontalPadding)
           .padding(.vertical, Self.badgeVerticalPadding)
           .background(tint.opacity(Self.badgeOpacity), in: Capsule())
+      }
+      if case .made(let record) = stack.shown.content {
+        Button("Show") { show(record) }.controlSize(.small)
       }
       Button("Dismiss", action: dismiss).controlSize(.small)
     }

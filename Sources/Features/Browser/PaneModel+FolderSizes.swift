@@ -98,7 +98,8 @@ extension PaneModel {
   /// Wired by the app: sizes that started or landed anywhere. Only paths in
   /// this listing matter; a size sort follows the numbers after a short pause.
   func folderSizesDidChange(_ paths: Set<String>) {
-    guard paths.contains(where: { index(of: $0) != nil }) else { return }
+    let inspected = window?.inspectedRow?.item.id
+    guard paths.contains(where: { $0 == inspected || index(of: $0) != nil }) else { return }
     folderSizeTick &+= 1
     guard sortSpec.field == .size else { return }
     sizeResortTask?.cancel()

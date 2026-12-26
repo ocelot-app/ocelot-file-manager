@@ -14,35 +14,6 @@ struct SidebarDropTarget: ViewModifier {
   }
 }
 
-/// Context menu for a folder in the sidebar (tree node or favorite).
-struct SidebarFolderMenu: View {
-  let pane: PaneModel
-  let sidebar: SidebarModel
-  let url: URL
-
-  var body: some View {
-    Button("Open") { pane.navigate(to: url) }
-    Button("Open in New Tab") { pane.window?.newTab(startingAt: url) }
-    if url.isFileURL {
-      Divider()
-      if sidebar.isFavorite(url) {
-        Button("Remove from Favorites") { sidebar.removeFavorite(url.standardizedFileURL.path) }
-      } else {
-        Button("Add to Favorites") { sidebar.addFavorite(url, reportingTo: pane) }
-      }
-    }
-    Button("Copy Path") { PasteboardService.shared.copyString(url.path) }
-    if let screen = sidebar.screenSharingName(forShareAt: url) {
-      Divider()
-      Button("Share Screen…") { sidebar.shareScreen(of: screen, pane: pane) }
-    }
-    if let volume = sidebar.ejectableVolume(at: url) {
-      Divider()
-      Button(PaneModel.ejectTitle(for: volume)) { pane.eject(volume) }  // only on a mounted volume
-    }
-  }
-}
-
 /// A mounted volume as a tree root: capacity bar under the name, eject
 /// button on every volume but the startup disk.
 struct VolumeTreeRowView: View {
@@ -143,11 +114,32 @@ struct TreeRowView: View {
     }
   }
 
+  /// Only a root has a symbol of its own: Home, a disk, a cloud folder.
+  private var subject: TreeSubject {
+    sidebar.subject(for: node, role: symbol == nil ? .item : .system)
+  }
+
+  /// The name, or the field to change it in. The row is always "selected" for
+  /// the field: the menu renames a row without choosing it.
+  @ViewBuilder private var name: some View {
+    if let renaming = sidebar.renaming, renaming.item.id == node.id, symbol == nil {
+      RenameField(
+        original: renaming.item.name, isDirectory: renaming.item.isDirectory, itemSelected: true,
+        onCommit: { typed in
+          sidebar.endRename()
+          pane.renameTreeItem(renaming, to: typed)
+        },
+        onCancel: { sidebar.endRename() })
+    } else {
+      Text(NameDirection.plain(node.name)).lineLimit(1).truncationMode(.middle)
+    }
+  }
+
   private var label: some View {
     VStack(alignment: .leading, spacing: 3) {
       HStack(spacing: 4) {
         Label {
-          Text(NameDirection.plain(node.name)).lineLimit(1).truncationMode(.middle)
+          name
         } icon: {
           if let symbol {
             SidebarSymbol(name: symbol, tint: tint)
@@ -176,9 +168,11 @@ struct TreeRowView: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .tag(node.id)
-    .contextMenu {
-      SidebarFolderMenu(pane: pane, sidebar: sidebar, url: node.url)
-    }
+    .modifier(
+      SidebarRowCommands(
+        pane: pane, sidebar: sidebar, subject: subject,
+        wasListed: node.children != nil && !node.hadError)
+    )
     .modifier(SidebarDropTarget(pane: pane, destination: node.url))
   }
 }

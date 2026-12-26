@@ -61,6 +61,11 @@ struct SidebarPlaceRow: View {
   let item: SidebarItem
   /// The row's id in the sidebar's selection (`SidebarView.selectionID(for:)`).
   let selectionID: String
+  let pane: PaneModel
+  let sidebar: SidebarModel
+  /// The place, and what its menu may do with it.
+  let url: URL
+  let role: TreeSubject.Role
   @Environment(\.sidebarListSize) private var size
 
   var body: some View {
@@ -72,6 +77,10 @@ struct SidebarPlaceRow: View {
     .font(.system(size: size.fontSize))
     .padding(.vertical, size.sidebarRowPadding)
     .tag(selectionID)
+    .modifier(
+      SidebarRowCommands(
+        pane: pane, sidebar: sidebar,
+        subject: sidebar.subject(at: url, name: item.title, role: role)))
   }
 }
 
@@ -125,7 +134,11 @@ struct SidebarFavoritesGroup: View {
     .tag(SidebarView.bookmarkSelectionPrefix + favorite.id)
     // The group's own options stay on the group row: on a bookmark they
     // read as if they acted on that folder.
-    .contextMenu { SidebarFolderMenu(pane: pane, sidebar: sidebar, url: favorite.url) }
+    .modifier(
+      SidebarRowCommands(
+        pane: pane, sidebar: sidebar,
+        subject: sidebar.subject(at: favorite.url, name: favorite.name, role: .bookmark))
+    )
     .modifier(SidebarDropTarget(pane: pane, destination: favorite.url))
   }
 }

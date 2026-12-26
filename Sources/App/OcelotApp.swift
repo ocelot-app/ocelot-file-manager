@@ -39,7 +39,7 @@ struct OcelotApp: App {
     folderViews.panes = { panes.allPanes }
     Self.installReloadOnFileChanges(
       undo: undo, operations: operations, folderSizes: folderSizes, panes: panes,
-      proExtensions: proExtensions)
+      proExtensions: proExtensions, session: session)
     undo.onNotice = { text in session.frontmostWindow?.post(text, level: .info) }
     let catalog = Self.makePluginCatalog(session: session, registry: registry, panes: panes)
     ScriptingContext.install(session: session, opener: opener)

@@ -80,6 +80,7 @@ extension PaneModel {
   /// Becomes the tab's command target. Replaces container gestures (which broke
   /// Table selection) — called from user-driven state changes only.
   func becomeActive() {
+    window?.propertiesFollowPane()
     window?.tab(containing: self)?.activate(self)
   }
 

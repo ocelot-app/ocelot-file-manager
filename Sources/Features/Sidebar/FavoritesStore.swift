@@ -98,6 +98,21 @@ final class FavoritesStore {
     if favorites.count != before { onChange?(paths) }
   }
 
+  /// A folder was renamed in Ocelot: its bookmark, and those of folders inside it, follow.
+  func follow(from old: URL, to new: URL) {
+    var changed = false
+    for index in favorites.indices {
+      let path = favorites[index].id
+      guard
+        let moved = FSIdentity.path(
+          path, movedFrom: old.standardizedFileURL.path, to: new.standardizedFileURL.path)
+      else { continue }
+      favorites[index] = Self.location(for: URL(fileURLWithPath: moved, isDirectory: true))
+      changed = true
+    }
+    if changed { onChange?(paths) }
+  }
+
   /// Drag to reorder (Settings ▸ Sidebar).
   func move(fromOffsets source: IndexSet, toOffset destination: Int) {
     favorites.move(fromOffsets: source, toOffset: destination)

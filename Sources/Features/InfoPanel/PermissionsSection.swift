@@ -14,15 +14,19 @@ struct PermissionsSections: View {
     "\(targets.map(\.path).joined(separator: "\u{0}"))|\(pane.permissionsVersion)|\(pane.itemsVersion)"
   }
 
+  /// Asked of the items: a sidebar row may be on another volume than the pane.
+  private var isOnNetwork: Bool { pane.isOnNetwork(targets) }
+
   var body: some View {
     // A VStack, not a Group: before the first load there is nothing to show,
     // and an empty Group never appears, so its `.task` would never start the load.
     VStack(alignment: .leading, spacing: 14) {
       if !editor.permissions.isEmpty {
         let preview = PermissionsSummary(editor.previews)
-        let isEditable = preview.canChange && !pane.isNetworkVolume && !pane.isMutating
+        let isEditable = preview.canChange && !isOnNetwork && !pane.isMutating
         Divider()
-        FlagsSection(pane: pane, editor: editor, summary: preview, isEditable: isEditable)
+        FlagsSection(
+          isOnNetwork: isOnNetwork, editor: editor, summary: preview, isEditable: isEditable)
         Divider()
         SharingPermissionsSection(pane: pane, editor: editor, isEditable: isEditable)
         PendingChangesBar(pane: pane, editor: editor, isEditable: isEditable)
@@ -112,11 +116,11 @@ struct ModeValue: View {
 
 /// Why the controls are disabled, under the section title.
 struct PermissionsReadOnlyReason: View {
-  let pane: PaneModel
+  let isOnNetwork: Bool
   let canChange: Bool
 
   var body: some View {
-    if pane.isNetworkVolume {
+    if isOnNetwork {
       Text("Shown as the server reports them; change them on the server.").font(.caption)
         .foregroundStyle(.secondary)
     } else if !canChange {
@@ -127,14 +131,14 @@ struct PermissionsReadOnlyReason: View {
 
 /// Hidden / Locked / Hide extension, edited into the draft (applied with Apply).
 private struct FlagsSection: View {
-  let pane: PaneModel
+  let isOnNetwork: Bool
   let editor: PermissionsEditor
   let summary: PermissionsSummary
   let isEditable: Bool
 
   var body: some View {
     Text("Flags").font(.subheadline.bold())
-    PermissionsReadOnlyReason(pane: pane, canChange: summary.canChange)
+    PermissionsReadOnlyReason(isOnNetwork: isOnNetwork, canChange: summary.canChange)
     // One row while it fits, else one per line: checkboxes never shrink, and
     // a row wider than the panel spills over the file area beside it.
     ViewThatFits(in: .horizontal) {

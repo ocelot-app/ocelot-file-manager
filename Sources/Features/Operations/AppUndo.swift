@@ -50,8 +50,38 @@ final class AppUndo {
     stack.redoTitle.map { String(localized: "Redo \($0)") } ?? String(localized: "Redo")
   }
 
+  /// Called for every rename done, undone or done again here: bookmarks, open
+  /// branches and Properties follow the item to its new name.
+  @ObservationIgnored var onDidRename: ((_ from: URL, _ to: URL) -> Void)?
+
   func register(_ op: FileOp) {
     stack.push(op)
+    reportRenames(in: op)
+  }
+
+  private func reportRenames(in op: FileOp) {
+    for rename in op.renames { onDidRename?(rename.from, rename.to) }
+  }
+
+  /// Folders and files the user trashed or deleted here. A pane that showed
+  /// one leaves it without an alert: the user knows where it went.
+  @ObservationIgnored private var removedPaths: Set<String> = []
+
+  func noteRemoved(_ urls: [URL]) {
+    removedPaths.formUnion(urls.map(\.standardizedFileURL.path))
+  }
+
+  /// Undoing a step takes away what it made, some of it without the Trash.
+  private func noteRemovals(_ op: FileOp, inverse: FileOp, _ direction: Direction) {
+    let returned = direction == .redo ? inverse.createdURLs : []
+    removedPaths.subtract(op.trashedPaths.union(returned.map(\.standardizedFileURL.path)))
+    removedPaths.formUnion(inverse.trashedPaths)
+    if direction == .undo { noteRemoved(op.createdURLs) }
+  }
+
+  func wasRemovedHere(_ url: URL) -> Bool {
+    let path = url.standardizedFileURL.path
+    return removedPaths.contains { FSIdentity.path(path, isInside: $0) }
   }
 
   func undo() async { await apply(.undo) }
@@ -69,6 +99,9 @@ final class AppUndo {
     do {
       guard let inverse = try await invert(op, direction, notes: notes) else { return }
       record(op, inverse: inverse, direction)
+      noteRemovals(op, inverse: inverse, direction)
+      // An inverse is stored as the step that undoes it: it describes what was just done.
+      reportRenames(in: inverse)
       onDidApply?(op.affectedDirectories.union(inverse.affectedDirectories))
       if direction == .undo { sayTrashed(op.trashedCreated(by: inverse)) }
     } catch UndoError.partial(let inverse, let remaining, let failed, let reason) {

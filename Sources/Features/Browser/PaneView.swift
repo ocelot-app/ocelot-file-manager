@@ -24,6 +24,17 @@ struct PaneView: View {
         Divider()
       }
       browser
+        // A click on an item that is already selected changes no selection, yet
+        // it is a choice in this pane. One rule for every view mode, seen
+        // without a gesture, which would swallow clicks in lists.
+        .background {
+          LocalEventMonitor(mask: .leftMouseDown) { event, view in
+            if view.bounds.contains(view.convert(event.locationInWindow, from: nil)) {
+              model.window?.propertiesFollowPane()
+            }
+            return event
+          }
+        }
       Divider()
       statusBar
       OperationStatusBar(center: model.operations)

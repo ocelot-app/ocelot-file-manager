@@ -42,6 +42,9 @@ final class TreeNode: Identifiable {
   let url: URL
   let name: String
   let isLeaf: Bool
+  /// The listed item this node stands for; nil for a root. Refreshed with
+  /// every listing of the folder above.
+  @ObservationIgnored private(set) var item: FileItem?
 
   var isExpanded = false {
     didSet {
@@ -137,9 +140,55 @@ final class TreeNode: Identifiable {
   /// The node of a listed item: identified by the item's own path, leading
   /// where entering it leads (an alias → its original).
   static func node(for item: FileItem, loader: TreeLoader, pool: TreeWatcherPool) -> TreeNode {
-    TreeNode(
+    let node = TreeNode(
       url: PaneModel.enterURL(for: item), id: item.id, name: item.name, isLeaf: isLeaf(item),
       loader: loader, pool: pool)
+    node.item = item
+    return node
+  }
+
+  /// Whether this node still stands for `item`: the same path may now be an
+  /// alias or a link leading elsewhere.
+  private func stillShows(_ item: FileItem) -> Bool {
+    url == PaneModel.enterURL(for: item).standardizedFileURL && isLeaf == Self.isLeaf(item)
+  }
+
+  // MARK: Renamed branches
+
+  /// Which rows below a node are open, by name.
+  struct OpenBranch {
+    var children: [String: OpenBranch] = [:]
+  }
+
+  /// Branches to open again once their renamed row is listed, by its new id.
+  @ObservationIgnored private var branchesToOpen: [String: OpenBranch] = [:]
+
+  private var openBranch: OpenBranch? {
+    guard isExpanded else { return nil }
+    let open = (children ?? []).compactMap { child in child.openBranch.map { (child.name, $0) } }
+    return OpenBranch(children: Dictionary(open, uniquingKeysWith: { first, _ in first }))
+  }
+
+  /// The row `old` was renamed to `new`; a rename in place keeps its parent.
+  func keepBranchOpen(from old: String, to new: String) {
+    guard let children else { return }
+    if let renamed = children.first(where: { $0.id == old }) {
+      branchesToOpen[new] = renamed.openBranch
+    } else {
+      for child in children where FSIdentity.path(old, isInside: child.id) {
+        child.keepBranchOpen(from: old, to: new)
+      }
+    }
+  }
+
+  private func open(_ branch: OpenBranch) {
+    isExpanded = true
+    guard !branch.children.isEmpty else { return }
+    Task {
+      for child in await loadedChildren() {
+        if let inner = branch.children[child.name] { child.open(inner) }
+      }
+    }
   }
 
   /// Claims a pool slot (LRU-capped). An evicted node just refreshes on next expand.
@@ -186,7 +235,13 @@ final class TreeNode: Identifiable {
         let items = try await loader.subdirectories(of: url)
         guard generation == self.loadGeneration else { return }
         self.children = items.map { item in
-          previous[item.id] ?? Self.node(for: item, loader: loader, pool: pool)
+          if let kept = previous[item.id], kept.stillShows(item) {
+            kept.item = item
+            return kept
+          }
+          let node = Self.node(for: item, loader: loader, pool: pool)
+          if let branch = self.branchesToOpen.removeValue(forKey: item.id) { node.open(branch) }
+          return node
         }
         self.hadError = false
       } catch {
@@ -205,6 +260,16 @@ final class TreeNode: Identifiable {
     let expandedChildren = (children ?? []).filter(\.isExpanded)
     reloadChildrenPreservingExpansion()  // keeps those child nodes (same ids)
     for child in expandedChildren { child.refreshExpandedSubtree() }
+  }
+
+  /// The entries of `folders` (paths) changed: every loaded node showing one
+  /// lists it again. A collapsed node forgets its children and lists them when
+  /// it opens; an open one keeps those that are still there.
+  func relist(_ folders: Set<String>) {
+    guard let children else { return }
+    for child in children { child.relist(folders) }
+    guard folders.contains(url.path) else { return }
+    if isExpanded { reloadChildrenPreservingExpansion() } else { reload() }
   }
 
   /// Depth-first lookup among LOADED nodes (collapsed branches are not searched).

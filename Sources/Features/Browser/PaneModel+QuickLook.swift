@@ -21,8 +21,12 @@ extension PaneModel {
   /// Points Quick Look at the selection, in listing order. An item in an
   /// archive or on a server is extracted or downloaded first and shown alone:
   /// fetching every selected one would make a look wait for all of them.
-  func showQuickLook() {
-    let selected = selectedItems
+  func showQuickLook() { showQuickLook(selectedItems) }
+
+  /// Quick Look on a row of the sidebar tree; the selection stays.
+  func showQuickLook(of item: FileItem) { showQuickLook([item]) }
+
+  private func showQuickLook(_ selected: [FileItem]) {
     guard let first = selected.first else { return }
     quickLookGeneration += 1
     if selected.allSatisfy({ $0.url.isFileURL }) {
@@ -37,7 +41,8 @@ extension PaneModel {
       guard let self else { return }
       do {
         guard
-          let local = try await self.localURLs(for: [first.url], retry: { self.showQuickLook() }),
+          let local = try await self.localURLs(
+            for: [first.url], retry: { self.showQuickLook(selected) }),
           let url = local.first, generation == self.quickLookGeneration
         else { return }
         // A look at a server's file is no place to save into: nothing would

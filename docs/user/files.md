@@ -145,8 +145,8 @@ Some folders never go: the root of a disk, the system's own folders
 startup disk), your home folder and the folders macOS makes in it
 (Desktop, Documents, Downloads, Library, Movies, Music, Pictures, Public).
 Moving one to the Trash, deleting, cutting, moving or renaming it is
-refused at once, before any question; what is inside them is yours to
-change. Copying them is allowed.
+refused at once, before any question, and their context menu does not offer
+it; what is inside them is yours to change. Copying them is allowed.
 
 ⇧⌘⌫ (File ▸ Delete Permanently…) always asks and cannot be undone. A volume
 without a Trash of its own, such as some network shares, offers the
@@ -221,6 +221,10 @@ up live), the dates, the kind, the mode in `rw-r--r-- (644)` form, Flags,
 Sharing & Permissions (see [Permissions](permissions.md)), Tags, Open With
 and, for a link, the original. A selection of several items shows what they
 share; a change applies to all of them.
+
+Properties in the context menu of a folder in the sidebar shows that folder
+and leaves the selection alone. The panel follows your last choice: click
+anything in the file area, even the item selected already, and it shows that.
 
 Flags and permissions are not written as you click: a bar under the section
 counts the pending changes, Reset discards them, Apply lists them, asks, and

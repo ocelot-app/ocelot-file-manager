@@ -98,6 +98,13 @@ public enum FSIdentity {
     return path.hasPrefix(directory + "/")
   }
 
+  /// `path` after the item at `old` moved to `new`: nil for a path that is
+  /// neither that item nor inside it.
+  public static func path(_ path: String, movedFrom old: String, to new: String) -> String? {
+    guard old != "/", FSIdentity.path(path, isInside: old) else { return nil }
+    return new + path.dropFirst(old.count)
+  }
+
   public static func volumeIdentifier(of url: URL) -> (
     NSCopying & NSSecureCoding & NSObjectProtocol
   )? {

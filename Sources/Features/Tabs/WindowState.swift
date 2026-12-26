@@ -18,7 +18,17 @@ final class WindowState {
   private(set) var tabs: [TabState] = []
   private(set) var activeTabID: UUID
   var sidebarVisibility: NavigationSplitViewVisibility = .all
-  var inspectorPresented = false
+  var inspectorPresented = false {
+    didSet { if !inspectorPresented { propertiesFollowPane() } }
+  }
+  /// The sidebar row Properties shows instead of the pane's selection, until
+  /// the user chooses something in the pane.
+  var inspectedRow: TreeSubject? {
+    didSet { if inspectedRow?.item.id != oldValue?.item.id { watchInspectedRow() } }
+  }
+  /// Tells when another app renames, removes or changes that row's item.
+  @ObservationIgnored var inspectedRowWatcher: DirectoryPathWatcher?
+  @ObservationIgnored var inspectedRowCheck: Task<Void, Never>?
   /// Non-blocking notices above the tabs ("Couldn't restore …"), dismissible.
   private(set) var notices = WindowNotices()
   var connectSheetPresented = false
@@ -79,6 +89,42 @@ final class WindowState {
   func post(_ notice: PluginNotice) { notices.post(notice) }
 
   func postRenamedDownloads(_ items: [RenamedItem]) { notices.postRenamedDownloads(items) }
+
+  /// How long a notice about a made item stays: long enough to read it and
+  /// reach for Show. Tests pass a short one.
+  @ObservationIgnored var madeNoticeDuration: Duration = .seconds(10)
+
+  /// Says what was made and where. It leaves by itself: nothing went wrong,
+  /// and nobody has to answer it.
+  func post(made record: CreatedRecord) {
+    notices.post(made: record)
+    Task { [weak self, madeNoticeDuration] in
+      try? await Task.sleep(for: madeNoticeDuration)
+      self?.notices.removeMade { $0 == record }
+    }
+  }
+
+  /// Items `isGone` picks are not there any more: nothing is left to show.
+  func dropMadeNotices(where isGone: (URL) -> Bool) {
+    notices.removeMade { isGone($0.url) }
+  }
+
+  /// Show: the made item, selected in its folder, in the active pane. Another
+  /// item that took its name is not it; then only the folder opens.
+  func showMade(_ record: CreatedRecord) {
+    notices.removeMade { $0 == record }
+    let pane = activePane
+    Task {
+      let isThere = await Task.detached(priority: .userInitiated) {
+        record.fingerprint?.stillSameEntry(at: record.url) ?? false
+      }.value
+      if isThere {
+        pane.reveal(record.url)
+      } else {
+        pane.navigate(to: record.url.deletingLastPathComponent())
+      }
+    }
+  }
 
   func dismissNotice(_ level: NoticeLevel) { notices.dismiss(level) }
 
@@ -178,6 +224,7 @@ final class WindowState {
   func activate(_ id: UUID) {
     guard id != activeTabID, tabs.contains(where: { $0.id == id }) else { return }
     activeTab.setLive(false)
+    propertiesFollowPane()
     activeTabID = id
     activeTab.setLive(true)
   }
@@ -197,6 +244,9 @@ final class WindowState {
   /// unmounts: a pane left on the disk would hold it open and list it again.
   /// (`home` is a parameter for tests, which never list the user's Home.)
   func leaveVolume(at url: URL, to home: URL = StandardLocations.home) {
+    if let row = inspectedRow?.item.url, row.isFileURL, FSIdentity.isDescendant(row, of: url) {
+      inspectedRow = nil
+    }
     for tab in tabs {
       for pane in tab.panes
       where pane.currentURL.isFileURL
@@ -211,6 +261,7 @@ final class WindowState {
   /// network checks) and the sidebar lets go of its browsers and watchers.
   /// `close(_:)` keeps the last tab, so nothing else would retire them.
   func retire() {
+    inspectedRow = nil
     for tab in tabs { tab.retire() }
     sidebar?.retire()
   }
@@ -226,6 +277,7 @@ final class WindowState {
     tabs.remove(at: index)
     if wasActive {
       let next = tabs[min(index, tabs.count - 1)]
+      propertiesFollowPane()
       activeTabID = next.id
       next.setLive(true)
     }

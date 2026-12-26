@@ -48,6 +48,10 @@ final class CommandRegistry {
   private(set) var checkmarks: [CommandID: (PaneModel) -> Bool] = [:]
   /// Commands that need no pane: the app menu works with every window closed.
   private(set) var appActions: [CommandID: () -> Void] = [:]
+  /// What context-menu commands do on a sidebar row (CommandRegistry+Tree).
+  private(set) var treeCommands: [CommandID: TreeCommand] = [:]
+
+  func setTreeCommand(_ id: CommandID, _ command: TreeCommand) { treeCommands[id] = command }
 
   /// Shows a registered command in `menu`. A shortcut that a built-in or
   /// another module command already uses is dropped (the command stays):

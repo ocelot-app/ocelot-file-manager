@@ -32,6 +32,13 @@ struct LockedItemsPrompt: Identifiable {
 extension PaneModel {
   // MARK: Editing
 
+  /// Whether Properties of `urls` are the server's to change. A sidebar row
+  /// may be on another volume than the folder on screen.
+  func isOnNetwork(_ urls: [URL]) -> Bool {
+    guard window?.inspectedRow != nil else { return isNetworkVolume }
+    return urls.contains { MountTable.shared.isNetwork($0) }
+  }
+
   /// Properties ▸ Apply (confirmed): every pending edit as one Undo step.
   /// The self-lockout rule is checked again: the item may have changed owner
   /// since the edit was made.
@@ -62,6 +69,7 @@ extension PaneModel {
         }
         self.permissionsVersion &+= 1
         await self.reloadAndWait()
+        await self.window?.sidebar?.attributesChanged(at: changes.map(\.url))
         if let failure = outcome.failure { self.alertMessage = Self.message(for: failure) }
       }
     }

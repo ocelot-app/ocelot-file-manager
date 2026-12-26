@@ -11,21 +11,74 @@ extension PaneModel {
     let targets = selectedItems
     guard !targets.isEmpty, !refusesEssential(targets) else { return }
     if asksBeforeTrash() {
+      pendingFromTree = false
       pendingTrash = targets
     } else {
       trash(targets)
     }
   }
 
+  /// Move to Trash for a row of the sidebar tree: its item alone, whatever the
+  /// pane shows or has selected.
+  func requestTrash(of subject: TreeSubject) {
+    let item = subject.item
+    guard !refusesEssential([item]), subject.mayGo else { return }
+    if asksBeforeTrash() {
+      pendingFromTree = true
+      // The row may be far from what the pane watches: another item can take
+      // its name while the question is open, and nothing would show it.
+      pendingDeleteCheck = Task.detached(priority: .userInitiated) {
+        DeletionCheck.taking([item.url])
+      }
+      pendingTrash = [item]
+    } else {
+      trash([item], fromTree: true)
+    }
+  }
+
   func confirmTrash() {
     guard let targets = pendingTrash else { return }
     pendingTrash = nil
-    trash(targets)
+    guard pendingFromTree, let check = pendingDeleteCheck else {
+      trash(targets)
+      return
+    }
+    pendingDeleteCheck = nil
+    Task {
+      let outcome = await Task.detached(priority: .userInitiated) {
+        await check.value.sort(targets.map(\.url))
+      }.value
+      guard outcome.changed.isEmpty else {
+        reportChangedBeforeDeletion(outcome.changed)
+        return
+      }
+      trash(targets, fromTree: true)
+    }
   }
 
   func trashSelection() { trash(selectedItems) }
 
-  private func trash(_ selected: [FileItem]) {
+  /// The provider that changes `items`: the pane's for its own listing, the
+  /// item's own for a row of the tree, which may be on another file system.
+  private func provider(changing items: [FileItem], fromTree: Bool) throws
+    -> any FileSystemProvider
+  {
+    try providers.require(fromTree ? items.first?.url ?? currentURL : currentURL)
+  }
+
+  /// `items` left their folder. A command of the pane clears the selection
+  /// with them; one of the tree leaves the user's selection alone (the
+  /// listing drops what is gone) and says which folders changed.
+  private func didRemove(_ items: [FileItem], fromTree: Bool) async {
+    guard fromTree else {
+      await reloadAndWait()
+      selection = []
+      return
+    }
+    await didChangeFromTree(in: Set(items.map { $0.url.deletingLastPathComponent() }))
+  }
+
+  private func trash(_ selected: [FileItem], fromTree: Bool = false) {
     guard !selected.isEmpty else { return }
     let title = String(localized: "Move to Trash")
     Task {
@@ -42,9 +95,10 @@ extension PaneModel {
       var unlockRegistered = false
       defer { if !unlockRegistered, let unlock { self.undo.register(unlock) } }
       await performMutation(title: title) {
-        let provider = try self.providers.require(self.currentURL)
+        let provider = try self.provider(changing: targets, fromTree: fromTree)
         do {
           let records = try await provider.trash(urls)
+          self.undo.noteRemoved(records.map(\.original))
           self.undo.register(Self.compose(unlock, .trash(records), title: title))
           unlockRegistered = true
           for target in targets where target.isNavigable {
@@ -54,7 +108,8 @@ extension PaneModel {
           // A server: none of the items has a Trash.
           if let unlock { self.undo.register(unlock) }
           unlockRegistered = true
-          self.askToDeletePermanently(targets, message: Self.deletedImmediately(targets.count))
+          self.askToDeletePermanently(
+            targets, message: Self.deletedImmediately(targets.count), fromTree: fromTree)
           return
         } catch FileOperationError.untrashable(let done, let items) {
           // The others went to the Trash; only these are asked about.
@@ -68,15 +123,14 @@ extension PaneModel {
               : String(
                 localized:
                   "The other items were moved to the Trash. These will be deleted immediately. You can’t undo this action."
-              ))
+              ), fromTree: fromTree)
           if done.isEmpty { return }
         } catch FileOperationError.partialTrash(let done, let failed, let reason) {
           self.registerPartialTrash(
             done, failed: failed, reason: reason, unlock: unlock, title: title)
           unlockRegistered = true
         }
-        await self.reloadAndWait()
-        self.selection = []
+        await self.didRemove(targets, fromTree: fromTree)
       }
     }
   }
@@ -164,10 +218,20 @@ extension PaneModel {
     askToDeletePermanently(targets, message: String(localized: "This cannot be undone."))
   }
 
+  /// Delete Permanently… for a row of the sidebar tree.
+  func requestPermanentDelete(of subject: TreeSubject) {
+    guard !refusesEssential([subject.item]), subject.mayGo else { return }
+    askToDeletePermanently(
+      [subject.item], message: String(localized: "This cannot be undone."), fromTree: true)
+  }
+
   /// Shows the question and fingerprints the items it shows: the answer
   /// may come minutes later, and deletes only those same items.
-  private func askToDeletePermanently(_ targets: [FileItem], message: String) {
+  private func askToDeletePermanently(
+    _ targets: [FileItem], message: String, fromTree: Bool = false
+  ) {
     let urls = targets.map(\.url)
+    pendingFromTree = fromTree
     pendingDeleteCheck = Task.detached(priority: .userInitiated) { DeletionCheck.taking(urls) }
     pendingDeleteMessage = message
     pendingPermanentDelete = targets
@@ -175,6 +239,7 @@ extension PaneModel {
 
   func confirmPermanentDelete() {
     guard let targets = pendingPermanentDelete, let check = pendingDeleteCheck else { return }
+    let fromTree = pendingFromTree
     pendingPermanentDelete = nil
     pendingDeleteCheck = nil
     let title = String(localized: "Delete")
@@ -190,10 +255,10 @@ extension PaneModel {
         let (urls, _) = await unlockingIfNeeded(outcome.deletable, title: title), !urls.isEmpty
       else { return }
       await performMutation(title: title) {
-        let provider = try self.providers.require(self.currentURL)
+        let provider = try self.provider(changing: targets, fromTree: fromTree)
         try await provider.deletePermanently(urls)
-        await self.reloadAndWait()
-        self.selection = []
+        self.undo.noteRemoved(urls)
+        await self.didRemove(targets, fromTree: fromTree)
       }
     }
   }

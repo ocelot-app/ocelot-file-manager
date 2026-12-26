@@ -32,6 +32,10 @@ struct SelectionContextMenu: View {
 
   private func item(_ id: CommandID, _ selected: [FileItem]) -> some View {
     Button(registry.title(for: id, pane: model, selection: selected)) {
+      if id == .getInfo, model.window?.takePropertiesFromRow() == true {
+        model.selection = ids
+        return
+      }
       model.selection = ids
       registry.perform(id, pane: model)
     }
@@ -94,6 +98,10 @@ struct BackgroundContextMenu: View {
 
   private func item(_ id: CommandID) -> some View {
     Button(registry.title(for: id)) {
+      if id == .getInfo, model.window?.takePropertiesFromRow() == true {
+        model.selection = []
+        return
+      }
       model.selection = []
       registry.perform(id, pane: model)
     }
@@ -112,6 +120,8 @@ struct BackgroundContextMenu: View {
 struct OpenWithMenu: View {
   let model: PaneModel
   let selection: [FileItem]
+  /// Other… for items that are not the pane's selection (a sidebar row).
+  var openWithOther: (() -> Void)?
   @Environment(CommandRegistry.self) private var registry
 
   /// Files and packages on disk only: for plain folders LaunchServices returns
@@ -138,9 +148,15 @@ struct OpenWithMenu: View {
         }
         Divider()
         Button(registry.title(for: .openWithOther)) {
-          registry.perform(.openWithOther, pane: model)
+          if let openWithOther {
+            openWithOther()
+          } else {
+            registry.perform(.openWithOther, pane: model)
+          }
         }
-        .disabled(!registry.isEnabled(.openWithOther, pane: model, selection: selection))
+        .disabled(
+          openWithOther == nil
+            && !registry.isEnabled(.openWithOther, pane: model, selection: selection))
       }
     }
   }
@@ -158,6 +174,8 @@ struct OpenWithMenu: View {
 struct TagsMenu: View {
   let model: PaneModel
   let selection: [FileItem]
+  /// Sets or clears a tag of items that are not the pane's (a sidebar row).
+  var toggle: ((String) -> Void)?
 
   /// Tags are extended attributes of files on disk: an archive entry or a
   /// server item has none.
@@ -167,13 +185,15 @@ struct TagsMenu: View {
   }
 
   var body: some View {
-    if Self.applies(to: selection, in: model) {
+    if toggle != nil || Self.applies(to: selection, in: model) {
       Menu("Tags") {
         ForEach(TagService.standardTags, id: \.self) { tag in
           Toggle(
             isOn: Binding(
               get: { model.allSelected(selection, haveTag: tag) },
-              set: { _ in model.toggleTag(tag, on: selection) })
+              set: { _ in
+                if let toggle { toggle(tag) } else { model.toggleTag(tag, on: selection) }
+              })
           ) {
             Label {
               Text(tag)

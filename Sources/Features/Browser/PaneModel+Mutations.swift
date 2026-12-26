@@ -11,6 +11,7 @@ extension PaneModel {
       let item = selectedItems.first, !refusesEssential([item])
     else { return }
     becomeActive()
+    window?.sidebar?.endRename()  // one name is edited at a time
     renamingID = item.id
   }
 
@@ -200,6 +201,7 @@ extension PaneModel {
           }
         }.value
         self.load()  // the watcher would do it too; this makes the dots update instantly
+        await self.window?.sidebar?.refreshFacts(at: urls)
       }
     }
   }
