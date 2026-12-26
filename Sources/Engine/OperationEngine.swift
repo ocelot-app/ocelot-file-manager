@@ -25,16 +25,33 @@ public struct OperationEngine: Sendable {
 
     for step in plan.steps {
       if Task.isCancelled { return state.finishCancelled() }
+      guard destinationHolds(plan, for: step.source, state: &state) else { continue }
       run(step, state: &state)
     }
     for conflict in plan.conflicts {
       if Task.isCancelled { return state.finishCancelled() }
       let resolution = resolutions[conflict.id] ?? .skip
+      guard resolution == .skip || destinationHolds(plan, for: conflict.source, state: &state)
+      else { continue }
       let stopped = resolve(
         conflict, as: resolution, plan: plan, mergePolicy: mergePolicy, state: &state)
       if stopped { return state.record }
     }
     return state.record
+  }
+
+  /// False, with the failure recorded for `source`, when another folder
+  /// stands at the destination's path now (or a link was put there): the
+  /// user chose the folder, not whatever answers to its path later. Asked
+  /// before each item, since a run can last as long as the question did.
+  private func destinationHolds(
+    _ plan: OperationPlan, for source: URL, state: inout RunState
+  ) -> Bool {
+    guard let planned = plan.destinationIdentity, !planned.isStill(at: plan.destination) else {
+      return true
+    }
+    state.fail(source, OperationEngineError.destinationChanged)
+    return false
   }
 
   // MARK: Transfers

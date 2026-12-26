@@ -123,6 +123,8 @@ public enum OperationEngineError: Error, Equatable, LocalizedError {
   /// The item to transfer is no longer the one planned (an earlier step put
   /// another item at its path, or it changed meanwhile).
   case sourceChanged(name: String)
+  /// Another folder stands at the destination's path than the one planned for.
+  case destinationChanged
 
   public var errorDescription: String? {
     switch self {
@@ -136,6 +138,11 @@ public enum OperationEngineError: Error, Equatable, LocalizedError {
       return String(
         localized:
           "“\(NameDirection.isolated(name))” changed after the operation was planned, so it was not replaced."
+      )
+    case .destinationChanged:
+      return String(
+        localized:
+          "The destination folder was replaced after the operation was planned, so this item was not transferred."
       )
     case .sourceChanged(let name):
       return String(

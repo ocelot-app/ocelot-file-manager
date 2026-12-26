@@ -85,6 +85,10 @@ public struct OperationPlan: Sendable {
   /// What each source (by path) writes when it is copied rather than moved
   /// within its volume; none for an atomic move. Read by `SpaceCheck`.
   public var footprints: [String: SpaceNeed] = [:]
+  /// The destination folder as it was when the plan was made; nil for a
+  /// plan built without a scan. The run puts nothing into another folder
+  /// that took its path meanwhile (`OperationEngine.destinationHolds`).
+  public var destinationIdentity: FSIdentity.FolderIdentity? = nil
 
   public var isEmpty: Bool { steps.isEmpty && conflicts.isEmpty }
 
@@ -97,9 +101,11 @@ public struct OperationPlan: Sendable {
           conflict.source, isDirectory: conflict.incomingIsDirectory,
           atomic: kind == .move && conflict.sameVolume)
     }
-    return OperationPlan(
+    var plan = OperationPlan(
       kind: kind, destination: destination, steps: [], conflicts: conflicts, rejected: [],
       totalItems: total)
+    plan.destinationIdentity = destinationIdentity
+    return plan
   }
 }
 
@@ -130,6 +136,9 @@ public struct ConflictScanner: Sendable {
         kind: kind, destination: destination, steps: [], conflicts: [],
         rejected: sources.map { Rejection(source: $0, reason: reason) }, totalItems: 0)
     }
+    // Read before any target is looked at: a folder put there during the
+    // scan is then not the one planned for.
+    let destinationIdentity = FSIdentity.FolderIdentity.of(destination)
     let chosen = FSIdentity.outermost(sources)
     let alreadyThere = chosen.map { Self.isAlreadyThere($0, in: destination) }
     // Names claimed at the destination, as the volume sees them
@@ -168,7 +177,7 @@ public struct ConflictScanner: Sendable {
     return OperationPlan(
       kind: kind, destination: destination,
       steps: steps, conflicts: conflicts, rejected: rejected, totalItems: total,
-      footprints: footprints)
+      footprints: footprints, destinationIdentity: destinationIdentity)
   }
 
   /// The source already IS the item at its target (it lies in the destination,

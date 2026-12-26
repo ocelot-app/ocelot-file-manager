@@ -139,16 +139,57 @@ public enum FSIdentity {
     (try? url.resourceValues(forKeys: [.fileResourceIdentifierKey]))?.fileResourceIdentifier
   }
 
+  /// A folder as the volume knows it, whatever path leads to it now. A path
+  /// names a place; this names the folder that was at that place.
+  public struct FolderIdentity: Hashable, Sendable {
+    public let device: UInt64
+    public let inode: UInt64
+
+    /// A link to a folder is followed: what is entered there is the folder.
+    public static func of(_ url: URL) -> FolderIdentity? {
+      var status = stat()
+      let found = url.withUnsafeFileSystemRepresentation { path in
+        path.map { stat($0, &status) == 0 } ?? false
+      }
+      guard found, (status.st_mode & S_IFMT) == S_IFDIR else { return nil }
+      return FolderIdentity(
+        device: Fingerprint.deviceNumber(status.st_dev), inode: UInt64(status.st_ino))
+    }
+
+    /// True while the folder at `url` is this one.
+    public func isStill(at url: URL) -> Bool { FolderIdentity.of(url) == self }
+  }
+
   /// What a plan remembers about an item it may destroy later: the entry
-  /// itself (`lstat`, so a link is the link), its size and modification time.
-  /// Checked again before the item is trashed, because minutes pass between
-  /// the scan and the run while the user reads the conflict sheet.
+  /// itself (`lstat`, so a link is the link), its size and modification
+  /// time, and the folder that holds it. Checked again before the item is
+  /// trashed, because minutes pass between the scan and the run while the
+  /// user reads the conflict sheet.
+  ///
+  /// The folder is part of it because one file can have several names (hard
+  /// links): put another folder at the path, with a link to the same file
+  /// under the same name, and the entry alone still matches. The decision
+  /// was made about the item in the folder the user saw.
   public struct Fingerprint: Hashable, Sendable {
     public let device: UInt64
     public let inode: UInt64
     public let size: Int64
     public let modified: Date?
     public let isDirectory: Bool
+    /// The folder holding the entry; nil when it could not be read.
+    public let holder: FolderIdentity?
+
+    public init(
+      device: UInt64, inode: UInt64, size: Int64, modified: Date?, isDirectory: Bool,
+      holder: FolderIdentity? = nil
+    ) {
+      self.device = device
+      self.inode = inode
+      self.size = size
+      self.modified = modified
+      self.isDirectory = isDirectory
+      self.holder = holder
+    }
 
     public static func of(_ url: URL) -> Fingerprint? {
       var status = stat()
@@ -162,7 +203,8 @@ public enum FSIdentity {
         device: deviceNumber(status.st_dev), inode: UInt64(status.st_ino),
         size: Int64(status.st_size),
         modified: Date(timeIntervalSince1970: seconds + nanoseconds),
-        isDirectory: (status.st_mode & S_IFMT) == S_IFDIR)
+        isDirectory: (status.st_mode & S_IFMT) == S_IFDIR,
+        holder: FolderIdentity.of(url.deletingLastPathComponent()))
     }
 
     /// `dev_t` is signed and may be negative (NODEV is -1): its bits, never a trap.
@@ -170,9 +212,11 @@ public enum FSIdentity {
       UInt64(UInt32(bitPattern: device))
     }
 
-    /// The same entry (device and inode), whatever it holds now.
+    /// The same entry (device and inode) in the same folder, whatever it
+    /// holds now. Both fingerprints are of one path, read at two moments.
     public func isSameEntry(as current: Fingerprint) -> Bool {
       device == current.device && inode == current.inode && isDirectory == current.isDirectory
+        && holder == current.holder
     }
 
     /// The same entry, and for a file the same bytes as far as size and time

@@ -149588,6 +149588,208 @@
         }
       }
     },
+    "The destination folder was replaced after the operation was planned, so this item was not transferred.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم استبدال المجلد الوجهة بعد التخطيط للعملية، لذلك لم يتم نقل هذا العنصر."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta de destinació s’ha substituït després de planificar l’operació, de manera que aquest ítem no s’ha transferit."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cílová složka byla po naplánování operace nahrazena, takže tato položka nebyla přenesena."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Destinationsmappen blev erstattet, efter at handlingen blev planlagt, så dette emne blev ikke overført."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Zielordner wurde ersetzt, nachdem der Vorgang geplant wurde. Dieses Objekt wurde deshalb nicht übertragen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο φάκελος προορισμού αντικαταστάθηκε μετά τον σχεδιασμό της λειτουργίας, οπότε αυτό το στοιχείο δεν μεταφέρθηκε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta de destino se ha reemplazado después de planificar la operación, por lo que este ítem no se ha transferido."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta de destino se reemplazó después de planificar la operación, por lo que este elemento no se transfirió."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kohdekansio korvattiin toiminnon suunnittelun jälkeen, joten tätä kohdetta ei siirretty."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le dossier de destination a été remplacé après la planification de l’opération. Cet élément n’a donc pas été transféré."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "תיקיית היעד הוחלפה לאחר תכנון הפעולה, ולכן פריט זה לא הועבר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ऑपरेशन की योजना बनने के बाद गंतव्य फ़ोल्डर बदल दिया गया, इसलिए यह आइटम स्थानांतरित नहीं किया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odredišna mapa zamijenjena je nakon planiranja operacije, pa ova stavka nije prenesena."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A célmappát lecserélték a művelet megtervezése után, ezért ez az elem nem lett átvíve."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder tujuan diganti setelah operasi direncanakan, sehingga item ini tidak ditransfer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La cartella di destinazione è stata sostituita dopo la pianificazione dell’operazione, quindi questo elemento non è stato trasferito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "操作の計画後に保存先フォルダが置き換えられたため、この項目は転送されませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "작업을 계획한 후 대상 폴더가 대치되어 이 항목은 전송되지 않았습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder destinasi telah digantikan selepas operasi dirancang, jadi item ini tidak dipindahkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Målmappen ble erstattet etter at operasjonen ble planlagt, så dette objektet ble ikke overført."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De doelmap is vervangen nadat de bewerking was gepland. Dit onderdeel is daarom niet overgezet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder docelowy został zastąpiony po zaplanowaniu operacji, więc ta rzecz nie została przeniesiona."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A pasta de destino foi substituída depois que a operação foi planejada, portanto este item não foi transferido."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosarul de destinație a fost înlocuit după planificarea operațiunii, așa că acest articol nu a fost transferat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Папку назначения заменили после планирования операции, поэтому этот объект не перенесён."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cieľový priečinok bol po naplánovaní operácie nahradený, takže táto položka nebola prenesená."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Målmappen ersattes efter att åtgärden planerades, så det här objektet överfördes inte."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "โฟลเดอร์ปลายทางถูกแทนที่หลังจากวางแผนการดำเนินการ รายการนี้จึงไม่ได้ถูกถ่ายโอน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İşlem planlandıktan sonra hedef klasör değiştirildi, bu nedenle bu öğe aktarılmadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Теку призначення замінили після планування операції, тому цей об’єкт не перенесено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thư mục đích đã bị thay thế sau khi thao tác được lên kế hoạch nên mục này không được chuyển."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "目标文件夹在操作规划后已被替换，因此未传输此项目。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "目標檔案夾在作業規劃後已被取代，因此未傳送此項目。"
+          }
+        }
+      }
+    },
     "The destination is inside the item being moved.": {
       "localizations": {
         "ar": {
