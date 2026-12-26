@@ -321,4 +321,118 @@ final class ReplaceSafetyTests: XCTestCase {
     XCTAssertEqual(trashed(), ["x.txt"])
     XCTAssertEqual(try names(in: dest), ["x.txt"])
   }
+
+  /// Copied straight to its name, the old item already in the Trash: a copy
+  /// that stops halfway holds the name, so the old item waits for Undo.
+  func testALockedFolderThatFailsHalfwayLeavesTheOldOneToUndo() async throws {
+    let (source, dest) = try lockedFolderThatCannotBeCopiedWhole()
+
+    let record = try await replace(.copy, source, into: dest)
+    XCTAssertEqual(record.failures.map(\.source), [source])
+    XCTAssertEqual(try names(in: dest), ["Album"])
+    XCTAssertFalse(treeSnapshot(dest).contains("Album/z.txt"), "the copy is not whole")
+    XCTAssertEqual(trashed(), ["Album"], "the old one is not lost")
+
+    var stack = UndoStack()
+    stack.push(try XCTUnwrap(record.undoOperation))
+    try stack.undo(using: ops)
+    XCTAssertEqual(treeSnapshot(dest), ["Album", "Album/precious.txt"])
+  }
+
+  /// The same without a Trash: the old item stays beside the half-made one,
+  /// in sight, and the report names it.
+  func testWithoutATrashALockedFolderThatFailsKeepsTheOldOneInSight() async throws {
+    let (source, dest) = try lockedFolderThatCannotBeCopiedWhole()
+    FileOperations.trashLocation = .folderRefusing(
+      sandbox.trash, refused: [dest.appendingPathComponent("Album").path])
+
+    let record = try await replace(.copy, source, into: dest, agreed: true)
+    XCTAssertEqual(try names(in: dest), ["Album", "Album 2"])
+    XCTAssertTrue(treeSnapshot(dest).contains("Album 2/precious.txt"))
+    XCTAssertTrue(record.failures.contains { $0.reason.contains("Album 2") }, "\(record.failures)")
+  }
+
+  /// `z.txt` cannot be read. The disk decides whether `a.txt` is copied first.
+  private func lockedFolderThatCannotBeCopiedWhole() throws -> (source: URL, dest: URL) {
+    let dest = try sandbox.dir("dest")
+    let old = try sandbox.dir("Album", in: dest)
+    try text("precious", at: old.appendingPathComponent("precious.txt"))
+    let source = try sandbox.dir("Album", in: try sandbox.dir("from"))
+    try text("a", at: source.appendingPathComponent("a.txt"))
+    try text("z", at: source.appendingPathComponent("z.txt"))
+    chmod(source.appendingPathComponent("z.txt").path, 0)
+    XCTAssertEqual(chflags(source.path, UInt32(UF_IMMUTABLE)), 0)
+    return (source, dest)
+  }
+
+  // MARK: A folder that takes items but cannot be read
+
+  func testInAWriteOnlyFolderAFailedCopyBringsTheOldItemBack() async throws {
+    let (source, old, dest) = try pair()
+    let identity = FSIdentity.Fingerprint.of(old)
+    chmod(source.path, 0)
+    chmod(dest.path, 0o333)
+
+    let record = try await replace(.copy, source, into: dest)
+    chmod(dest.path, 0o755)
+    XCTAssertEqual(record.failures.map(\.source), [source])
+    XCTAssertEqual(read(old), "old")
+    XCTAssertEqual(FSIdentity.Fingerprint.of(old), identity, "the same item came back")
+    XCTAssertEqual(try names(in: dest), ["x.txt"])
+    XCTAssertEqual(trashed(), [])
+  }
+
+  func testInAWriteOnlyFolderTheNewItemArrivesAndTheOldOneIsInTheTrash() async throws {
+    let (source, old, dest) = try pair()
+    chmod(dest.path, 0o333)
+
+    let record = try await replace(.copy, source, into: dest)
+    chmod(dest.path, 0o755)
+    XCTAssertEqual(record.failures, [])
+    XCTAssertEqual(read(old), "new")
+    XCTAssertEqual(trashed(), ["x.txt"])
+  }
+
+  // MARK: No room
+
+  func testATrashWithoutRoomKeepsTheOldItemAndDropsTheCopy() async throws {
+    let (source, old, dest) = try pair()
+    let identity = FSIdentity.Fingerprint.of(old)
+    FileOperations.trashLocation = .folderFull(sandbox.trash, refused: [old.path])
+
+    let record = try await replace(.copy, source, into: dest)
+    XCTAssertEqual(record.failures.map(\.source), [source])
+    XCTAssertEqual(record.awaitingPermanentReplace, [], "no room is not no Trash")
+    XCTAssertEqual(FSIdentity.Fingerprint.of(old), identity)
+    XCTAssertEqual(try names(in: dest), ["x.txt"], "no hidden copy is left")
+    XCTAssertNil(record.undoOperation)
+  }
+
+  /// A yes to deleting for good is for a volume without a Trash, not for a
+  /// full one.
+  func testATrashWithoutRoomDeletesNothingEvenAfterAYes() async throws {
+    let (source, old, dest) = try pair()
+    FileOperations.trashLocation = .folderFull(sandbox.trash, refused: [old.path])
+
+    let record = try await replace(.copy, source, into: dest, agreed: true)
+    XCTAssertEqual(record.failures.map(\.source), [source])
+    XCTAssertEqual(read(old), "old")
+    XCTAssertEqual(try names(in: dest), ["x.txt"])
+  }
+
+  /// The copy is made under a hidden name; the user knows only the real one.
+  func testAFailureNamesTheItemAndNeverItsHiddenCopy() {
+    let target = sandbox.root.appendingPathComponent("Album")
+    let staging = sandbox.root.appendingPathComponent(StagingLedger.stagingName())
+    func named(_ path: String) -> String? {
+      let full = CocoaError(.fileWriteOutOfSpace, userInfo: [NSFilePathErrorKey: path])
+      let shown = OperationEngine.naming(target, for: staging, in: full) as NSError
+      XCTAssertEqual(shown.code, NSFileWriteOutOfSpaceError)
+      XCTAssertFalse(shown.localizedDescription.contains(".partial"), shown.localizedDescription)
+      return shown.userInfo[NSFilePathErrorKey] as? String
+    }
+    XCTAssertEqual(named(staging.path), target.path)
+    XCTAssertEqual(named(staging.path + "/a.txt"), target.path + "/a.txt")
+    XCTAssertEqual(named("/elsewhere/b.txt"), "/elsewhere/b.txt")
+  }
 }

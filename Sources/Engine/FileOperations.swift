@@ -239,6 +239,10 @@ public struct FileOperations: Sendable {
       guard !refused.contains(url.path) else { throw CocoaError(.featureUnsupported) }
       try fm.createDirectory(at: folder, withIntermediateDirectories: true)
       return try moveItem(url, into: folder)
+    case .folderFull(let folder, let refused):
+      guard !refused.contains(url.path) else { throw CocoaError(.fileWriteOutOfSpace) }
+      try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+      return try moveItem(url, into: folder)
     }
   }
 

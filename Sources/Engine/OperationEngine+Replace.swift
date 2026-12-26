@@ -106,12 +106,24 @@ extension OperationEngine {
       return .needsPermanentDeletion
     } catch {
       discard(staging, state: &state)
-      state.fail(item.source, error)
+      state.fail(item.source, Self.naming(item.existing, for: staging, in: error))
       return .settled
     }
     state.copied?.copyMoved(from: staging, to: item.existing)
     if moves { finishMoveAcrossVolumes(item.source, to: item.existing, state: &state) }
     return .settled
+  }
+
+  /// `error` as if the copy had been made straight to its name: a message
+  /// that names the hidden copy tells the user nothing.
+  static func naming(_ target: URL, for staging: URL, in error: Error) -> Error {
+    let original = error as NSError
+    guard let path = original.userInfo[NSFilePathErrorKey] as? String,
+      path == staging.path || path.hasPrefix(staging.path + "/")
+    else { return error }
+    var info = original.userInfo
+    info[NSFilePathErrorKey] = target.path + path.dropFirst(staging.path.count)
+    return NSError(domain: original.domain, code: original.code, userInfo: info)
   }
 
   /// The whole copy takes the name; the item that had it goes aside first

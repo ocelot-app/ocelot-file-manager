@@ -76,7 +76,14 @@ public struct FileCopier: Sendable {
       StagingLedger.stagingName())
     let note = StagingLedger.note(staging)
     defer { note.close() }
-    try copyData(source, to: staging, namedAs: target, progress: progress)
+    do {
+      try copyData(source, to: staging, namedAs: target, progress: progress)
+    } catch {
+      // copyfile removes what it could not finish, but not on every file
+      // system: a full exFAT volume keeps an empty file.
+      try? FileManager.default.removeItem(at: staging)
+      throw error
+    }
     let code = Self.placeExclusively(staging, at: target)
     guard code != 0 else { return }
     try? FileManager.default.removeItem(at: staging)  // this copy's own, by its unique name

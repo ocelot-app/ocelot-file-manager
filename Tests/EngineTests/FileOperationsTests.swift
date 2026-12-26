@@ -124,6 +124,40 @@ final class FileOperationsTests: XCTestCase {
     XCTAssertTrue(sandbox.exists(b))
   }
 
+  /// A full volume is not one without a Trash: the run stops, the item is
+  /// named with the reason, and nothing is offered for permanent deletion.
+  func testATrashWithoutRoomStopsAndLeavesTheItem() throws {
+    let a = try sandbox.file("a.txt", bytes: 1)
+    let b = try sandbox.file("b.txt", bytes: 1)
+    let c = try sandbox.file("c.txt", bytes: 1)
+    FileOperations.trashLocation = .folderFull(sandbox.trash, refused: [b.path])
+    XCTAssertThrowsError(try ops.trash([a, b, c])) { error in
+      guard case .partialTrash(let done, let failed, let reason)? = error as? FileOperationError
+      else { return XCTFail("expected partialTrash, got \(error)") }
+      XCTAssertEqual(done.map(\.original.lastPathComponent), ["a.txt"])
+      XCTAssertEqual(failed, b)
+      XCTAssertFalse(reason.isEmpty)
+    }
+    XCTAssertTrue(sandbox.exists(b))
+    XCTAssertTrue(sandbox.exists(c), "nothing after the failure is touched")
+  }
+
+  /// What the system answers before anything was trashed on a volume.
+  func testAVolumeWhoseTrashIsNotMadeYetIsNotOneWithoutATrash() {
+    func answer(_ cause: Int32?) -> NSError {
+      let beneath = cause.map { NSError(domain: NSPOSIXErrorDomain, code: Int($0)) }
+      return NSError(
+        domain: NSCocoaErrorDomain, code: NSFeatureUnsupportedError,
+        userInfo: beneath.map { [NSUnderlyingErrorKey: $0] } ?? [:])
+    }
+    XCTAssertTrue(FileOperations.mayHaveTrash(afterLookup: answer(ENOENT), isLocal: true))
+    XCTAssertFalse(FileOperations.mayHaveTrash(afterLookup: answer(ENOENT), isLocal: false))
+    XCTAssertFalse(FileOperations.mayHaveTrash(afterLookup: answer(ENOTSUP), isLocal: true))
+    XCTAssertFalse(FileOperations.mayHaveTrash(afterLookup: answer(nil), isLocal: true))
+    let full = CocoaError(.fileWriteOutOfSpace)
+    XCTAssertTrue(FileOperations.mayHaveTrash(afterLookup: full, isLocal: false))
+  }
+
   func testCreateFolderUsesKeepBothNames() throws {
     let first = try ops.createFolder(in: sandbox.root)
     let second = try ops.createFolder(in: sandbox.root)

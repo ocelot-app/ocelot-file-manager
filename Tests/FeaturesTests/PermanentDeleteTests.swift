@@ -83,6 +83,28 @@ final class PermanentDeleteTests: XCTestCase {
     XCTAssertTrue(pane.alertMessage?.contains("b.txt") ?? false, pane.alertMessage ?? "")
   }
 
+  /// A full volume has a Trash: the item stays and is named, and nobody is
+  /// asked to delete it for good. What went before it is one Undo step.
+  func testATrashWithoutRoomNeverOffersToDeleteForGood() async throws {
+    let a = try harness.file("a.txt")
+    let b = try harness.file("b.txt")
+    let pane = await harness.pane()
+    FileOperations.trashLocation = .folderFull(harness.trash, refused: [b.path])
+    pane.asksBeforeTrash = { false }
+    pane.selection = [a.path, b.path]
+    pane.requestTrash()
+    let told = await waitUntil { pane.alertMessage != nil }
+    XCTAssertTrue(told)
+    XCTAssertTrue(pane.alertMessage?.contains("b.txt") ?? false, pane.alertMessage ?? "")
+    XCTAssertNil(pane.pendingPermanentDelete)
+    XCTAssertTrue(exists(b))
+    XCTAssertFalse(exists(a))
+    let undoable = await waitUntil { self.harness.undo.canUndo }
+    XCTAssertTrue(undoable)
+    await harness.undo.undo()
+    XCTAssertTrue(exists(a), "the trashed one comes back")
+  }
+
   // MARK: Replace where the item has no Trash
 
   /// Replace on a volume without a Trash asks once; No leaves both items,

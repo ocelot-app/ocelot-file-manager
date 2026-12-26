@@ -22,7 +22,8 @@ public enum TrashFolders {
     var folders = [StandardLocations.trash]
     switch FileOperations.trashLocation {
     case .system: break
-    case .folder(let folder), .folderRefusing(let folder, _): folders.append(folder)
+    case .folder(let folder), .folderRefusing(let folder, _), .folderFull(let folder, _):
+      folders.append(folder)
     }
     return folders.compactMap(FSIdentity.Fingerprint.of)
   }
