@@ -19,12 +19,14 @@ public enum FSIdentity {
   /// prefix is then confirmed by identity, so case and normalization
   /// differences cannot fool the check.
   public static func isDescendant(_ candidate: URL, of ancestor: URL) -> Bool {
-    let candidateComponents = candidate.standardizedFileURL.resolvingSymlinksInPath().pathComponents
+    let resolved = candidate.standardizedFileURL.resolvingSymlinksInPath()
+    let candidateComponents = resolved.pathComponents
     let ancestorComponents = resolvingSymlinksAboveLeaf(ancestor).pathComponents
 
     if candidateComponents.count < ancestorComponents.count { return false }
     if candidateComponents.count == ancestorComponents.count {
-      return isSameFile(candidate, ancestor)
+      // The place the link leads to: a link's own identity is never the folder's.
+      return isSameFile(resolved, ancestor)
     }
 
     let prefix = Array(candidateComponents.prefix(ancestorComponents.count))

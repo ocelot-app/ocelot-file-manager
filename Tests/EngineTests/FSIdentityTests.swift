@@ -80,6 +80,7 @@ final class FSIdentityTests: XCTestCase {
         FSIdentity.isDescendant(inside, of: upper), "case-only prefix variant still matches")
     }
     XCTAssertTrue(FSIdentity.isDescendant(throughLink, of: real), "/link/sub is /real/sub")
+    XCTAssertTrue(FSIdentity.isDescendant(link, of: real), "/link is /real")
     XCTAssertTrue(
       FSIdentity.isDescendant(real, of: real), "an item is its own descendant for the guard")
     XCTAssertFalse(FSIdentity.isDescendant(real, of: inside))

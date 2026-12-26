@@ -153,4 +153,27 @@ final class ConflictScannerTests: XCTestCase {
       uniqueKeysWithValues: plan.conflicts.map { ($0.name, $0.existingHoldsSource) })
     XCTAssertEqual(marked, ["B": true, "C": false])
   }
+
+  /// A link to a folder opens as that folder: transferring the folder into
+  /// the link is transferring it into itself, a copy that would never end.
+  func testAFolderIsNotTransferredIntoItselfThroughALink() throws {
+    let folder = try sandbox.dir("B", in: try sandbox.dir("A"))
+    try sandbox.file("x.txt", bytes: 1, in: folder)
+    let manager = FileManager.default
+    let link = sandbox.root.appendingPathComponent("link")
+    try manager.createSymbolicLink(at: link, withDestinationURL: folder)
+    let linkToLink = sandbox.root.appendingPathComponent("link to link")
+    try manager.createSymbolicLink(at: linkToLink, withDestinationURL: link)
+    let deepLink = try sandbox.dir("one/two/three").appendingPathComponent("link")
+    try manager.createSymbolicLink(at: deepLink, withDestinationURL: folder)
+
+    for destination in [link, linkToLink, deepLink] {
+      for kind in [OperationKind.move, .copy] {
+        let plan = ConflictScanner().scan(kind: kind, sources: [folder], destination: destination)
+        XCTAssertEqual(plan.steps, [], "\(kind) into \(destination.lastPathComponent)")
+        XCTAssertEqual(plan.conflicts.count, 0, "\(kind) into \(destination.lastPathComponent)")
+        XCTAssertEqual(plan.rejected.map(\.source.lastPathComponent), ["B"], "\(kind)")
+      }
+    }
+  }
 }
