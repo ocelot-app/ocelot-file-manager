@@ -257,20 +257,31 @@ final class RemoteServersTests: XCTestCase {
     pane.clearSearch()
   }
 
-  func testCopyingOffAServerDownloadsAndMovesIntoPlaceWithUndo() async throws {
+  /// Undo of a download is the undo of a copy: what landed goes to the
+  /// Trash. It must not go back into the temporary folder the download came
+  /// through, which is emptied after a day.
+  func testCopyingOffAServerDownloadsAndCopiesIntoPlaceWithUndo() async throws {
     let (pane, root) = try await remotePane()
     defer { pane.retire() }
     let target = try harness.dir("landing")
-    let record = await pane.transfer(
-      [root.appendingPathComponent("Café notes.txt")], kind: .copy, into: target)
+    let remote = root.appendingPathComponent("Café notes.txt")
+    let record = await pane.transfer([remote], kind: .copy, into: target)
     XCTAssertNotNil(record)
     let landed = target.appendingPathComponent("Café notes.txt")
     XCTAssertEqual(try String(contentsOf: landed, encoding: .utf8), "downloaded")
     XCTAssertTrue(StubURLProtocol.requests.contains { $0.method == "GET" })
+    let download = RemoteCache.defaultRoot
+      .appendingPathComponent(TemporaryFolders.hashName(remote.absoluteString))
+    XCTAssertFalse(
+      FileManager.default.fileExists(atPath: download.path), "the download is not kept twice")
+
+    try Data("downloaded, then edited".utf8).write(to: landed)
     await harness.undo.undo()
     XCTAssertFalse(
       FileManager.default.fileExists(atPath: landed.path),
       "the landed copy is undone like a local paste")
+    let trashed = harness.trash.appendingPathComponent("Café notes.txt")
+    XCTAssertEqual(try String(contentsOf: trashed, encoding: .utf8), "downloaded, then edited")
   }
 
   /// A server folder with two names that are one on a Mac lands whole, and

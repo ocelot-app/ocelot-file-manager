@@ -2,7 +2,7 @@ import Foundation
 
 /// Transfers that touch a server. Within one server its provider
 /// copies or moves; onto a server local items are uploaded; off a server
-/// items are downloaded into the temp folder and then MOVED into place by
+/// items are downloaded into the temp folder and then copied into place by
 /// the OperationCenter, so conflicts, progress and Undo work as for any
 /// local paste. A server has no Trash: uploads and server-side copies are
 /// not undoable, and a move off a server copies and leaves the originals.
@@ -39,9 +39,17 @@ extension PaneModel {
       alertMessage = String(localized: "Download failed: \(ErrorText.message(for: error))")
       return nil
     }
-    // Downloaded copies are consumed by a move, not duplicated; local items keep the asked kind.
-    let localKind: OperationKind = sources.allSatisfy(RemoteURL.isRemote) ? .move : kind
-    let record = await transfer(locals.urls, kind: localKind, into: destination)
+    // Downloads are copied into place and then removed, so Undo sends what
+    // landed to the Trash like any copy. Moved, Undo would put it back into
+    // the temporary folder, which is emptied after a day. Local items keep
+    // the asked kind.
+    let onlyDownloads = sources.allSatisfy(RemoteURL.isRemote)
+    let record = await transfer(
+      locals.urls, kind: onlyDownloads ? .copy : kind, into: destination)
+    if onlyDownloads {
+      let downloads = locals.urls
+      await Task.detached(priority: .utility) { RemoteCache().discard(downloads) }.value
+    }
     // Said once the items are in place: a cancelled or failed paste has its own message.
     if record != nil { window?.postRenamedDownloads(locals.renamed) }
     return record
