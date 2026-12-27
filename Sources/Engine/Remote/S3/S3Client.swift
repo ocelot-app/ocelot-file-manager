@@ -315,6 +315,14 @@ final class S3Client: Sendable {
     return true
   }
 
+  /// A copy and the end of a multipart upload can fail after the status
+  /// line was sent: the answer is then 200 with an Error document as its
+  /// body, and nothing was written.
+  func checkBodyIsNoError(_ response: Response) throws {
+    guard let error = S3XML.error(in: response.body) else { return }
+    throw RemoteError.server(status: response.status, message: "\(error.code): \(error.message)")
+  }
+
   /// Copies onto a free key only, and with `sourceETag` only the version
   /// listed: either failing is `RemoteError.changedMeanwhile`.
   func copy(bucket: String, from source: String, to key: String, sourceETag: String? = nil)
@@ -326,6 +334,7 @@ final class S3Client: Sendable {
       "PUT", bucket: bucket, key: key, headers: headers, precondition: .absent)
     if response.status == 412 { throw await refusedCopy(bucket: bucket, from: source, to: key) }
     try check(response, name: key)
+    try checkBodyIsNoError(response)
   }
 
   /// Either condition refuses with the same 412: a key at the target that
@@ -389,6 +398,7 @@ final class S3Client: Sendable {
         "POST", bucket: bucket, key: key, query: [("uploadId", uploadID)], body: completion,
         precondition: precondition)
       try checkWritten(done, name: key, precondition: precondition)
+      try checkBodyIsNoError(done)
     } catch {
       // Cancellation is how uploads usually stop: a request from this task
       // would fail at once and leave the parts (billed) on the server, so the

@@ -426,6 +426,45 @@ final class S3Tests: XCTestCase {
     XCTAssertTrue(aborted, "AbortMultipartUpload was sent despite the cancellation")
   }
 
+  /// The end of a multipart upload can fail inside a 200 answer too: the
+  /// object was not put together, so the upload fails and its parts go.
+  func testAMultipartUploadWhoseEndFailedInsideA200IsNotAnUpload() async throws {
+    StubURLProtocol.install { request in
+      if request.method == "GET", request.query.contains("list-type=2") {
+        return StubURLProtocol.Reply(200, xml: S3Tests.page2)  // the free-name check
+      }
+      if request.method == "POST", request.query == "uploads=" {
+        return StubURLProtocol.Reply(
+          200,
+          xml:
+            "<InitiateMultipartUploadResult><UploadId>upload-1</UploadId></InitiateMultipartUploadResult>"
+        )
+      }
+      if request.method == "POST" {
+        return StubURLProtocol.Reply(
+          200, xml: "<Error><Code>InternalError</Code><Message>try again</Message></Error>")
+      }
+      return StubURLProtocol.Reply(200, headers: ["ETag": "\"etag-\(request.query)\""])
+    }
+    let big = harness.root.appendingPathComponent("big.bin")
+    XCTAssertTrue(FileManager.default.createFile(atPath: big.path, contents: nil))
+    let file = try FileHandle(forWritingTo: big)
+    try file.truncate(atOffset: UInt64(S3Client.multipartThreshold + 1))
+    try file.close()
+    do {
+      _ = try await provider.upload(big, into: root) { _, _ in }
+      XCTFail("the object was never put together")
+    } catch RemoteError.server(let status, let message) {
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(message, "InternalError: try again")
+    }
+    XCTAssertTrue(
+      StubURLProtocol.requests.contains {
+        $0.method == "DELETE" && $0.query == "uploadId=upload-1"
+      },
+      "the parts were given up")
+  }
+
   /// Long enough that six parts cannot finish before the test cancels.
   nonisolated static let slowPart: TimeInterval = 0.3
 

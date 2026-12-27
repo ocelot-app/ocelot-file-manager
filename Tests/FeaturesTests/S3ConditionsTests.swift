@@ -179,6 +179,30 @@ final class S3ConditionsTests: XCTestCase {
     XCTAssertFalse(writes.contains { $0.method == "DELETE" }, "nothing of the original was deleted")
   }
 
+  /// A copy can fail inside a 200 answer: the body is then an Error
+  /// document, and the object is not at the new key.
+  func testACopyThatFailedInsideA200StopsTheMoveBeforeAnyDelete() async throws {
+    StubURLProtocol.install { request in
+      if request.method == "GET" {
+        return StubURLProtocol.Reply(
+          200, xml: request.query.contains("delimiter") ? Self.emptyFolder : Self.trip)
+      }
+      return request.path.hasSuffix("Journey/b.jpg")
+        ? StubURLProtocol.Reply(
+          200, xml: "<Error><Code>InternalError</Code><Message>try again</Message></Error>")
+        : StubURLProtocol.Reply(200, xml: "<CopyObjectResult><ETag>\"e\"</ETag></CopyObjectResult>")
+    }
+    do {
+      _ = try await provider.rename(
+        root.appendingPathComponent("Trip", isDirectory: true), to: "Journey")
+      XCTFail("an object that was not copied must stop the move")
+    } catch RemoteError.server(let status, let message) {
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(message, "InternalError: try again")
+    }
+    XCTAssertFalse(writes.contains { $0.method == "DELETE" }, "nothing of the original was deleted")
+  }
+
   /// The same 412 also answers a copy onto a key that appeared meanwhile:
   /// the target, looked at, tells that apart from a changed source.
   func testACopyOntoAKeyTakenMeanwhileSaysTheNameIsTaken() async throws {
