@@ -173,7 +173,6 @@ extension FileTableView.Coordinator {
     _ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
     proposedDropOperation operation: NSTableView.DropOperation
   ) -> NSDragOperation {
-    guard model.operations.acceptsTransfer(into: model.currentURL) else { return [] }
     if operation == .on, row >= 0, row < items.count,
       let folder = PaneModel.dropDestination(for: items[row])
     {

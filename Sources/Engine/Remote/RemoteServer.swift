@@ -53,6 +53,11 @@ struct RemoteServer: Codable, Identifiable, Equatable, Sendable {
 
   var addressURL: URL? { URL(string: address) }
 
+  /// The schemes of every URL a server's items can have.
+  static let schemes: Set<String> = [
+    WebDAVProvider.scheme, WebDAVProvider.insecureScheme, S3Provider.scheme,
+  ]
+
   /// The pane URL of the server's top folder. WebDAV keeps the real host and
   /// base path (`davs://host/base/`); S3 names the server by its slug
   /// (`s3://my-bucket-server/`), since the host of a bucket means nothing to

@@ -3,9 +3,11 @@ import SwiftUI
 
 extension DragDrop {
   /// What a drop does, as the pointer shows it before the button is released:
-  /// nothing beside it for a move, "+" for a copy, an arrow for an alias.
+  /// nothing beside it for a move, "+" for a copy, an arrow for an alias. A
+  /// drop that would do nothing is refused while the pointer is still over
+  /// the folder, not in silence afterwards.
   enum Effect: Equatable {
-    case move, copy, alias
+    case move, copy, alias, refused
   }
 
   /// The rule `PaneModel.handleDrop` follows, asked while the pointer is over
@@ -14,11 +16,21 @@ extension DragDrop {
   static func effect(
     of origin: Origin, into destination: URL, keys: InputSnapshot, sameVolume: Bool?
   ) -> Effect {
-    guard !RemoteURL.isRemote(destination) else { return .copy }  // uploads never take the original
-    guard origin != .ownArchive else { return .copy }
-    if keys.isCommandDown, keys.isOptionDown { return .alias }
-    guard case .ownFiles = origin, !keys.isOptionDown else { return .copy }
-    return sameVolume == false ? .copy : .move
+    if RemoteURL.isRemote(destination) {  // uploads never take the original
+      return origin == .ownServer || origin == .ownPlace ? .refused : .copy
+    }
+    guard destination.isFileURL else { return .refused }  // archives are read-only
+    let wantsAlias = keys.isCommandDown && keys.isOptionDown
+    switch origin {
+    case .ownPlace: return .refused
+    case .ownArchive, .ownServer:  // an alias needs an original on a disk
+      return wantsAlias ? .refused : .copy
+    case .otherApp:
+      return wantsAlias ? .alias : .copy
+    case .ownFiles:
+      if wantsAlias { return .alias }
+      return keys.isOptionDown || sameVolume == false ? .copy : .move
+    }
   }
 }
 
@@ -32,6 +44,7 @@ extension DragDrop.Effect {
     case .move: wanted = .move
     case .copy: wanted = .copy
     case .alias: wanted = .link
+    case .refused: return []
     }
     if operations.contains(wanted) { return wanted }
     return operations.contains(.move) && !operations.contains(.copy) ? .move : .copy
@@ -40,6 +53,7 @@ extension DragDrop.Effect {
   /// The same for a SwiftUI target, which has no arrow before macOS 26 and shows "+".
   func proposal(allowedBy operations: NSDragOperation) -> DropProposal {
     switch operation(allowedBy: operations) {
+    case []: return DropProposal(operation: .forbidden)
     case .move: return DropProposal(operation: .move)
     case .link:
       if #available(macOS 26.0, *) { return DropProposal(operation: .alias) }
@@ -53,6 +67,7 @@ extension PaneModel {
   /// What dropping the items on `pasteboard` into `destination` would do now.
   func dropEffect(of pasteboard: NSPasteboard, into destination: URL) -> DragDrop.Effect {
     let origin = DragDrop.origin(of: pasteboard)
+    guard takesDrop(into: destination, fromServer: origin == .ownServer) else { return .refused }
     var sameVolume: Bool?
     if case .ownFiles(let first) = origin, destination.isFileURL {
       sameVolume = dropVolumes.sameVolume(
@@ -60,6 +75,12 @@ extension PaneModel {
     }
     return DragDrop.effect(
       of: origin, into: destination, keys: input(), sameVolume: sameVolume)
+  }
+
+  /// False while a drop would find no room: the line of waiting operations is
+  /// full, an Undo runs, or a transfer with a server needs the slot for itself.
+  func takesDrop(into destination: URL, fromServer: Bool) -> Bool {
+    operations.acceptsTransfer(into: destination) && !(fromServer && operations.isRunning)
   }
 }
 

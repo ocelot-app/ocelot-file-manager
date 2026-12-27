@@ -148,7 +148,8 @@ What this does not cover:
 - **Only Open keeps track.** Quick Look shows a read-only copy, so that an
   edit made there is refused by the app instead of being lost. A file
   copied or dragged from a server to a folder or another app is your own
-  copy; changes to it are not offered for upload.
+  copy; changes to it are not offered for upload. A drag from one folder of
+  a server to another is refused; use Copy and Paste.
 - **Mounted shares** (SMB, NFS, AFP, and WebDAV mounted by macOS) are
   disks to every app: apps save straight to the server and none of this
   applies.

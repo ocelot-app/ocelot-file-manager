@@ -22,12 +22,13 @@ final class DragDropTests: XCTestCase {
       "the old plain-path form is not accepted either")
   }
 
-  func testOnlyFileAndArchiveURLsSurviveDecoding() {
+  func testOnlyFilesArchiveEntriesAndServerItemsSurviveDecoding() {
     let decoded = DragDrop.decode([
       "https://evil.example/Users", "ftp://host/x", "file:///tmp/ok.txt", "archive:///tmp/x.zip!/a",
-      "not a url", "",
+      "not a url", "", "davs://host/a.txt", "dav://host/a.txt", "s3://bucket/a.txt",
+      "sftp://host/a.txt", "place:airdrop",
     ])
-    XCTAssertEqual(decoded.map(\.scheme), ["file", "archive"])
+    XCTAssertEqual(decoded.map(\.scheme), ["file", "archive", "davs", "dav", "s3"])
   }
 
   func testAForeignProviderOfThePrivateTypeIsNotAnInternalDrop() async throws {
@@ -75,7 +76,7 @@ final class DragDropTests: XCTestCase {
   }
 
   @MainActor
-  func testAPayloadTellsWhereTheItemsComeFrom() {
+  func testAPayloadTellsWhereTheItemsComeFrom() throws {
     let board = NSPasteboard(name: .init("ocelot-test-\(UUID().uuidString)"))
     defer { board.releaseGlobally() }
     func origin(of url: URL, payload: Bool = true) throws -> DragDrop.Origin {
@@ -94,6 +95,11 @@ final class DragDropTests: XCTestCase {
     let entry = ArchiveURL.url(archiveFile: URL(fileURLWithPath: "/tmp/x.zip"), innerPath: "a.txt")
     XCTAssertEqual(try origin(of: file), .ownFiles(first: file))
     XCTAssertEqual(try origin(of: entry), .ownArchive)
+    let onServer = try XCTUnwrap(URL(string: "davs://host/a.txt"))
+    XCTAssertEqual(try origin(of: onServer), .ownServer)
+    for place in ["place:/server/smb/nas.local", "smb://nas.local/Media"] {
+      XCTAssertEqual(try origin(of: try XCTUnwrap(URL(string: place))), .ownPlace, place)
+    }
     XCTAssertEqual(try origin(of: file, payload: false), .otherApp)
   }
 }

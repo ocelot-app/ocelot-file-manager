@@ -36,19 +36,26 @@ struct TransferDropDelegate: DropDelegate {
     destination != nil && info.hasItemsConforming(to: DragDrop.fileTypes)
   }
 
-  func dropEntered(info: DropInfo) { targeted = true }
+  private var effect: DragDrop.Effect {
+    guard let destination else { return .refused }
+    return pane.dropEffect(of: DragDrop.dragPasteboard, into: destination)
+  }
+
+  func dropEntered(info: DropInfo) { targeted = effect != .refused }
   func dropExited(info: DropInfo) { targeted = false }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
-    guard let destination else { return DropProposal(operation: .forbidden) }
-    let board = DragDrop.dragPasteboard
-    return pane.dropEffect(of: board, into: destination)
-      .proposal(allowedBy: DragDrop.allowedOperations(on: board))
+    let effect = self.effect
+    // The keys change under a resting pointer: a highlight says "drop here".
+    let isWelcome = effect != .refused
+    if targeted != isWelcome { targeted = isWelcome }
+    return effect.proposal(
+      allowedBy: DragDrop.allowedOperations(on: DragDrop.dragPasteboard))
   }
 
   func performDrop(info: DropInfo) -> Bool {
     targeted = false
-    guard let destination, pane.operations.acceptsTransfer(into: destination) else { return false }
+    guard let destination, effect != .refused else { return false }
     let providers = info.itemProviders(for: DragDrop.fileTypes)
     let keys = pane.input()  // released by the time the items are read
     DragDrop.receive(providers) { pane.handleDrop($0, into: destination, keys: keys) }

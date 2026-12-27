@@ -186,6 +186,20 @@ final class ArchiveBrowsingTests: XCTestCase {
         into: ArchiveURL.root(of: zip)), "nothing can be dropped INTO an archive")
   }
 
+  func testAliasKeysMakeNothingOfAnEntry() async throws {
+    let target = try harness.dir("target")
+    let pane = await harness.pane(at: target)
+    let entry = ArchiveURL.url(archiveFile: zip, innerPath: "notes.md")
+    XCTAssertFalse(
+      pane.handleDrop(
+        DroppedItems(urls: [entry], isInternal: true), into: target,
+        keys: InputSnapshot(isCommandDown: true, isOptionDown: true)))
+    try await Task.sleep(for: .milliseconds(200))  // proving that nothing happens
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: target.path), [])
+    XCTAssertNil(pane.alertMessage)
+    XCTAssertFalse(harness.undo.canUndo)
+  }
+
   func testADropWhoseExtractionFailsSaysSo() async throws {
     let target = try harness.dir("target")
     let pane = await harness.pane(at: target)

@@ -262,7 +262,7 @@ extension TabBarView {
   /// a dead share must not freeze the window.
   @MainActor
   static func openTabs(_ window: WindowState, for dropped: DroppedItems, at index: Int) {
-    let urls = dropped.urls
+    let urls = dropped.urls.filter(\.isFileURL)
     Task { @MainActor in
       let folders = await Task.detached(priority: .userInitiated) {
         urls.filter { FSAccess.isReadableDirectory($0) }

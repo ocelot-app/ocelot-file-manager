@@ -233,23 +233,30 @@ extension PaneModel {
   /// are those of the drop, for a caller that reads its items after it.
   /// The pre-flight stats the disk, so it runs off the main actor; a drop that
   /// turns out to have nothing to transfer beeps. Returns false only when the
-  /// drop cannot be accepted at all (tab drag, a full line of waiting operations).
+  /// drop cannot be accepted at all (what `DragDrop.Effect.refused` shows).
   @discardableResult
   func handleDrop(
     _ dropped: DroppedItems, into destination: URL, asAliases: Bool? = nil,
     keys: InputSnapshot? = nil
   ) -> Bool {
-    guard dropped.tabID == nil, operations.acceptsTransfer(into: destination),
-      destination.isFileURL || RemoteURL.isRemote(destination)
+    let isDownload = dropped.urls.contains(where: RemoteURL.isRemote)
+    let isUpload = RemoteURL.isRemote(destination)
+    guard dropped.tabID == nil, takesDrop(into: destination, fromServer: isDownload),
+      destination.isFileURL || (isUpload && !isDownload)
     else {
       return false  // archives are read-only
     }
-    if RemoteURL.isRemote(destination) {  // the pre-flight below stats the disk
-      Task { await transfer(dropped.urls, kind: .copy, into: destination) }
+    let keys = keys ?? input()
+    let wantsAliases = asAliases ?? (keys.isCommandDown && keys.isOptionDown)
+    if wantsAliases, !isUpload, !dropped.urls.allSatisfy(\.isFileURL) {
+      return false  // an alias needs an original on a disk
+    }
+    if isUpload || isDownload {  // the pre-flight below stats the disk
+      let folder = isUpload ? destination : destination.standardizedFileURL
+      Task { await transfer(dropped.urls, kind: .copy, into: folder) }
       return true
     }
-    let keys = keys ?? input()
-    if asAliases ?? (keys.isCommandDown && keys.isOptionDown) {
+    if wantsAliases {
       createAliases(to: dropped.urls, in: destination)
       return true
     }

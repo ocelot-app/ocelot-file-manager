@@ -6,7 +6,9 @@
 screen. Cut items are moved on paste, copied items copied. Drag and drop
 works between tabs, the sidebar and other apps: a drag within one disk
 moves the items, a drag to another disk copies them, ⌥-drag always copies
-and ⌥⌘-drag makes an alias. Items dragged in from another app are always copied. A move to another disk is a full copy followed by the removal of
+and ⌥⌘-drag makes an alias. An alias needs an original on a disk: with ⌥⌘
+held, items of an archive or a server cannot be dropped. Release the keys to
+copy them. Items dragged in from another app are always copied. A move to another disk is a full copy followed by the removal of
 the original; if the copy fails or you cancel, the original stays untouched.
 Before an original goes, its copy is checked to be there with the same
 size; a file whose copy does not match stays where it was, and you are

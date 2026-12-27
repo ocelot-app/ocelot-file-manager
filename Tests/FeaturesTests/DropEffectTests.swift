@@ -3,7 +3,7 @@ import SwiftUI
 import XCTest
 
 /// What the pointer promises before a drop: nothing beside it for a move, "+"
-/// for a copy, an arrow for an alias. The rule is tested alone, then through
+/// for a copy, an arrow for an alias, a refusal where the drop would do nothing. The rule is tested alone, then through
 /// the real views, which get a drag made up by the test.
 @MainActor
 final class DropEffectTests: XCTestCase {
@@ -14,6 +14,8 @@ final class DropEffectTests: XCTestCase {
 
   private static let option = InputSnapshot(isOptionDown: true)
   private static let alias = InputSnapshot(isCommandDown: true, isOptionDown: true)
+  private static let entry = ArchiveURL.url(
+    archiveFile: URL(fileURLWithPath: "/tmp/x.zip"), innerPath: "a.txt")
   private nonisolated static let everything: NSDragOperation = [.move, .copy, .link]
 
   override func setUpWithError() throws {
@@ -49,6 +51,12 @@ final class DropEffectTests: XCTestCase {
     XCTAssertEqual(effect(own, keys: Self.alias), .alias)
     XCTAssertEqual(effect(own, keys: Self.alias, sameVolume: false), .alias)
     XCTAssertEqual(effect(.ownArchive), .copy, "the archive keeps its entry")
+    XCTAssertEqual(effect(.ownArchive, keys: Self.option), .copy)
+    XCTAssertEqual(effect(.ownArchive, keys: Self.alias), .refused, "no original on a disk")
+    XCTAssertEqual(effect(.ownServer), .copy)
+    XCTAssertEqual(effect(.ownServer, keys: Self.option), .copy)
+    XCTAssertEqual(effect(.ownServer, keys: Self.alias), .refused)
+    XCTAssertEqual(effect(.ownPlace), .refused, "a computer of the network is no file")
     XCTAssertEqual(effect(.otherApp), .copy)
     XCTAssertEqual(effect(.otherApp, keys: Self.alias), .alias)
   }
@@ -59,7 +67,45 @@ final class DropEffectTests: XCTestCase {
     for keys in [.plain, Self.option, Self.alias] {
       XCTAssertEqual(
         DragDrop.effect(of: own, into: server, keys: keys, sameVolume: nil), .copy)
+      XCTAssertEqual(
+        DragDrop.effect(of: .ownArchive, into: server, keys: keys, sameVolume: nil), .copy)
+      XCTAssertEqual(
+        DragDrop.effect(of: .ownServer, into: server, keys: keys, sameVolume: nil), .refused,
+        "a drop does not copy from server to server")
     }
+  }
+
+  func testNothingIsPromisedInsideAnArchive() {
+    let file = URL(fileURLWithPath: "/tmp/a.txt")
+    let inside = ArchiveURL.root(of: URL(fileURLWithPath: "/tmp/x.zip"))
+    for origin in [DragDrop.Origin.ownFiles(first: file), .ownArchive, .ownServer, .otherApp] {
+      XCTAssertEqual(
+        DragDrop.effect(of: origin, into: inside, keys: .plain, sameVolume: nil), .refused)
+    }
+  }
+
+  /// The pointer asks what the drop asks: a drop that would find no room is
+  /// refused while it can still be taken elsewhere.
+  func testNothingIsPromisedWhileATransferWithAServerWouldBeRefused() async throws {
+    let pane = await harness.pane()
+    let server = try XCTUnwrap(URL(string: "davs://host/folder/"))
+    let mayEnd = TestGate()
+    let job = Task { @MainActor in
+      await harness.operations.runJob(title: "Busy", total: 1) { _ in await mayEnd.wait() }
+    }
+    let started = await waitUntil { self.harness.operations.isRunning }
+    XCTAssertTrue(started)
+    let file = try harness.file("a.txt")
+    startDrag(of: file)
+    XCTAssertEqual(pane.dropEffect(of: board, into: server), .refused, "an upload has no line")
+    XCTAssertEqual(pane.dropEffect(of: board, into: pane.currentURL), .move, "this one waits")
+    startDrag(of: server.appendingPathComponent("b.txt"))
+    XCTAssertEqual(pane.dropEffect(of: board, into: pane.currentURL), .refused)
+    mayEnd.release()
+    _ = await job.value
+    XCTAssertEqual(pane.dropEffect(of: board, into: pane.currentURL), .copy)
+    startDrag(of: file)
+    XCTAssertEqual(pane.dropEffect(of: board, into: server), .copy)
   }
 
   func testAnAppKitTargetAnswersOnlyWhatTheSourceAllows() {
@@ -69,6 +115,7 @@ final class DropEffectTests: XCTestCase {
     XCTAssertEqual(DragDrop.Effect.move.operation(allowedBy: .copy), .copy)
     XCTAssertEqual(DragDrop.Effect.alias.operation(allowedBy: [.move, .copy]), .copy)
     XCTAssertEqual(DragDrop.Effect.copy.operation(allowedBy: .move), .move)
+    XCTAssertEqual(DragDrop.Effect.refused.operation(allowedBy: Self.everything), [])
   }
 
   // MARK: The disk
@@ -150,6 +197,39 @@ final class DropEffectTests: XCTestCase {
       GroupedResultsView(pane: pane).transferDrop(
         into: pane.currentURL, pane: pane, targeted: .constant(false))
     }
+  }
+
+  /// The keys change while the pointer rests: the highlight goes with the
+  /// refusal and comes back with the promise, and a refused drop does nothing.
+  func testTheHighlightFollowsTheKeysAndARefusedDropMakesNothing() async throws {
+    let folder = try harness.dir("folder")
+    let pane = await harness.pane()
+    var targeted = false
+    let size = NSSize(width: 200, height: 100)
+    let host = NSHostingView(
+      rootView: Color.white.frame(width: size.width, height: size.height).transferDrop(
+        into: folder, pane: pane, targeted: Binding(get: { targeted }, set: { targeted = $0 })))
+    window = hostOffScreen(host, size: size, styleMask: [.titled])
+    let middle = NSPoint(x: 100, y: 50)
+    let target = try XCTUnwrap(Self.targets(under: middle, in: host).first)
+    let window = try XCTUnwrap(window)
+    let info = MadeUpDrag(
+      window: window, pasteboard: board, location: middle, mask: Self.everything)
+
+    startDrag(of: Self.entry)
+    pane.input = { Self.alias }
+    XCTAssertEqual(target.draggingEntered(info), [])
+    XCTAssertFalse(targeted, "refused from the start")
+    pane.input = { .plain }
+    XCTAssertEqual(target.draggingUpdated(info), .copy)
+    XCTAssertTrue(targeted)
+    pane.input = { Self.alias }
+    XCTAssertEqual(target.draggingUpdated(info), [])
+    XCTAssertFalse(targeted)
+    XCTAssertFalse(target.performDragOperation(info))
+    try await Task.sleep(for: .milliseconds(200))  // proving that nothing happens
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+    XCTAssertNil(pane.alertMessage)
   }
 
   /// SwiftUI's list allows its rows a move only; the table under it is told
@@ -239,6 +319,21 @@ final class DropEffectTests: XCTestCase {
     startDrag(of: file)
     ok = await shown(.copy)
     XCTAssertTrue(ok, "another disk copies")
+
+    let onServer = try XCTUnwrap(URL(string: "davs://host/a.txt"))
+    for item in [Self.entry, onServer] {
+      startDrag(of: item)
+      pane.input = { .plain }
+      ok = await shown(.copy)
+      XCTAssertTrue(ok, "\(item) is copied out")
+      pane.input = { Self.alias }
+      XCTAssertEqual(
+        hover(over: host, at: NSPoint(x: 300, y: 60), mask: Self.everything), [],
+        "no alias to \(item)")
+      pane.input = { .plain }
+      ok = await shown(.copy)
+      XCTAssertTrue(ok, "the keys are released: the same drag copies again")
+    }
   }
 
   /// One move of the pointer with a drag, as the window delivers it.

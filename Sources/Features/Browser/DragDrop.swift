@@ -99,13 +99,15 @@ enum DragDrop {
     return payload
   }
 
-  /// Files on disk and archive entries only: nothing else can be dropped into a folder.
+  /// Files on disk, archive entries and items of the user's servers only:
+  /// nothing else can be dropped into a folder.
   static func decode(_ strings: [String]) -> [URL] {
     strings.compactMap { text in
-      guard let url = URL(string: text), url.isFileURL || ArchiveURL.isArchiveURL(url) else {
-        return nil
-      }
-      return url
+      guard let url = URL(string: text) else { return nil }
+      let isKnown =
+        url.isFileURL || ArchiveURL.isArchiveURL(url)
+        || RemoteServer.schemes.contains(url.scheme ?? "")
+      return isKnown ? url : nil
     }
   }
 
@@ -147,6 +149,10 @@ extension DragDrop {
     case ownFiles(first: URL)
     /// Entries of an archive, which is read-only: a drop copies them out.
     case ownArchive
+    /// Items on a server: a drop into a folder on disk downloads them.
+    case ownServer
+    /// Nothing that can be copied: a computer or a share of the network's list.
+    case ownPlace
     case otherApp
   }
 
@@ -155,10 +161,12 @@ extension DragDrop {
   /// archive entries.
   static func origin(of pasteboard: NSPasteboard) -> Origin {
     let type = NSPasteboard.PasteboardType(pathsType.identifier)
-    guard let data = pasteboard.data(forType: type),
-      let first = decodeInternal(data)?.first
-    else { return .otherApp }
-    return first.isFileURL ? .ownFiles(first: first) : .ownArchive
+    guard let data = pasteboard.data(forType: type), let own = decodeInternal(data) else {
+      return .otherApp
+    }
+    guard let first = own.first else { return .ownPlace }
+    if first.isFileURL { return .ownFiles(first: first) }
+    return RemoteURL.isRemote(first) ? .ownServer : .ownArchive
   }
 
   /// What the source of the drag on `pasteboard` allows, for a target SwiftUI
