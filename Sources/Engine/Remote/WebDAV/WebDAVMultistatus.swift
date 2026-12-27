@@ -147,7 +147,9 @@ enum WebDAVMultistatus {
 
     private func finishResponse(_ parser: XMLParser) {
       guard !href.isEmpty else { return }
-      let decodedPath = (URL(string: href)?.path ?? href).removingPercentEncoding ?? href
+      // Decoded one time only: `URL.path` has done it, and a second pass
+      // would turn the name "100%25.txt" into the name of another file.
+      let decodedPath = URL(string: href)?.path ?? href.removingPercentEncoding ?? href
       var trimmed = decodedPath
       if trimmed.count > 1, trimmed.hasSuffix("/") { trimmed.removeLast() }
       let name = (trimmed as NSString).lastPathComponent

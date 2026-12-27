@@ -506,6 +506,8 @@ final class WebDAVTests: XCTestCase {
     let names = [
       "Café NFC.txt", "Cafe\u{301} NFD.txt", "مجلد عربي", "תיקייה", "report\u{202E}txt.exe",
       "📸 Trip 2026", "日本語のフォルダ", "mixed עברית and English",
+      // A percent sign is a character of the name, never a second encoding.
+      "Budget 100%.xlsx", "Report%20Final.pdf", "Report Final.pdf", "a%2Fb.txt", "b.txt",
     ]
     var xml =
       "<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/dav/files/me/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
@@ -529,7 +531,7 @@ final class WebDAVTests: XCTestCase {
     for (item, name) in zip(items, names) {
       let http = try WebDAVProvider.httpURL(for: item.url)
       XCTAssertEqual(http.lastPathComponent, name)
-      XCTAssertEqual(WebDAVClient.normalizedPath(http.path), "/dav/files/me/\(name)")
+      XCTAssertEqual(http.path, "/dav/files/me/\(name)")
     }
   }
 }
