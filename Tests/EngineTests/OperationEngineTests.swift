@@ -119,7 +119,7 @@ final class OperationEngineTests: XCTestCase {
     XCTAssertTrue(sandbox.exists(outer.appendingPathComponent("B 2")), "the file keeps both")
     XCTAssertFalse(sandbox.exists(sameName))
     XCTAssertEqual(record.failures, [])
-    XCTAssertEqual(record.trashedSources.count, 1, "the emptied inner B is the only shell trashed")
+    XCTAssertEqual(record.emptiedSources.count, 1, "the emptied inner B is the only shell removed")
   }
 
   /// Two chosen items of one name, one of them in the destination already
@@ -246,7 +246,7 @@ final class OperationEngineTests: XCTestCase {
     }
   }
 
-  func testMoveMergeTrashesEmptiedSourceAndUndoRestores() async throws {
+  func testMoveMergeRemovesEmptiedSourceAndUndoRestores() async throws {
     let dest = try sandbox.dir("dest")
     let src = try sandbox.dir("Docs")
     try sandbox.file("a.txt", bytes: 1, in: src)
@@ -258,8 +258,8 @@ final class OperationEngineTests: XCTestCase {
     let record = try await run(plan, [conflict.id: .merge], mergePolicy: .skip)
     XCTAssertEqual(record.moved.map(\.to.lastPathComponent), ["a.txt"])
     XCTAssertEqual(
-      record.trashedSources.map(\.original.lastPathComponent), ["Docs"],
-      "emptied source shell trashed")
+      record.emptiedSources.map(\.url.lastPathComponent), ["Docs"],
+      "emptied source shell removed")
     XCTAssertFalse(sandbox.exists(src))
     let afterMerge = try snapshot(sandbox.root)
 

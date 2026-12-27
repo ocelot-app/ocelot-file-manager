@@ -21,7 +21,9 @@ already there beside the one arriving, marks which is newer and which is
 larger, and offers Skip, Replace and Keep Both; for folders also Merge, with
 a choice of what to do with the files that exist in both. "Do the same for
 the other N" answers the rest at once. Return keeps both (for folders:
-merges) and never replaces. Stop cancels the whole operation before anything
+merges) and never replaces. When a move merges two folders, the source
+folder is removed once it is empty; Undo makes it again, with its tags, icon
+and permissions. Stop cancels the whole operation before anything
 is touched.
 
 Replace moves the old item to the Trash, and Undo brings it back; the sheet

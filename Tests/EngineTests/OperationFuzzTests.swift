@@ -291,25 +291,45 @@ private struct FuzzCase {
     }
     let after = world()
     let detail = header + "\n  after:  \(Self.text(after))"
-    checkNothingLost(from: before, to: after, mayLeave: mayLeave, detail: detail)
+    let emptied = record.emptiedSources
+    let remembered = systemFiles(of: emptied, in: before)
+    checkNothingLost(
+      from: before, to: after, mayLeave: mayLeave, emptied: emptied.count,
+      remembered: remembered, detail: detail)
     guard let undo = record.undoOperation else { return }
     let clean = record.failures.isEmpty && !record.cancelled
-    checkUndo(undo, restores: before, exactly: clean, detail: detail)
+    checkUndo(
+      undo, restores: before, exactly: clean, remembered: remembered, detail: detail)
   }
 
   // MARK: The invariants
 
+  /// How often each value was a system file of a folder the merge emptied:
+  /// it went with its folder, and only Undo knows it until then.
+  private func systemFiles(of emptied: [EmptiedFolder], in before: World) -> [String: Int] {
+    var counts: [String: Int] = [:]
+    for folder in emptied {
+      guard let key = key(folder.url), let value = before[key + "/.DS_Store"] else { continue }
+      counts[value, default: 0] += 1
+    }
+    return counts
+  }
+
+  /// `emptied` folders are gone on purpose, with their `remembered` system
+  /// files; not one more of either.
   private mutating func checkNothingLost(
-    from before: World, to after: World, mayLeave: Set<String>, detail: String
+    from before: World, to after: World, mayLeave: Set<String>, emptied: Int,
+    remembered: [String: Int], detail: String
   ) {
     let had = Self.counts(before)
     let has = Self.counts(after)
-    for (value, count) in had where has[value, default: 0] < count {
+    for (value, count) in had
+    where has[value, default: 0] < count - remembered[value, default: 0] {
       report("DESTROYED", "\(value): \(count) -> \(has[value, default: 0])", detail)
     }
     let foldersBefore = before.values.filter { $0 == "d" }.count
     let foldersAfter = after.values.filter { $0 == "d" }.count
-    if foldersAfter < foldersBefore {
+    if foldersAfter < foldersBefore - emptied {
       report("FOLDER DESTROYED", "\(foldersBefore) -> \(foldersAfter)", detail)
     }
     let live = Self.counts(after, liveOnly: true)
@@ -323,7 +343,8 @@ private struct FuzzCase {
   /// a link that was itself moved); it must never lose anything, and after
   /// a clean run a step that succeeds gives back the tree exactly.
   private mutating func checkUndo(
-    _ operation: FileOp, restores before: World, exactly: Bool, detail: String
+    _ operation: FileOp, restores before: World, exactly: Bool, remembered: [String: Int],
+    detail: String
   ) {
     var stack = UndoStack()
     stack.push(operation)
@@ -342,7 +363,8 @@ private struct FuzzCase {
       let now = world()
       let has = Self.counts(now)
       let state = detail + "\n  now:    \(Self.text(now))"
-      for (value, count) in had where has[value, default: 0] < count {
+      for (value, count) in had
+      where has[value, default: 0] < count - (isUndo ? 0 : remembered[value, default: 0]) {
         report("\(step) DESTROYED", "\(value): \(count) -> \(has[value, default: 0])", state)
       }
       guard done else { return }

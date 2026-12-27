@@ -18,6 +18,10 @@ public enum FileOp: Equatable, Sendable {
   case defaultApp(title: String, type: String, app: URL)
   /// A custom icon changed: `state` is what to put back.
   case customIcon(title: String, url: URL, state: CustomIconState)
+  /// Folders a merge emptied and removed; Undo makes them again.
+  case emptiedFolders([EmptiedFolder])
+  /// The same folders made again by Undo; Redo removes them.
+  case remadeFolders([CreatedRecord])
   /// Several ops that undo together, in the stored order's REVERSE
   /// (e.g. [trash replaced, copy created] → undo removes copies, then restores).
   indirect case composite(title: String, [FileOp])
@@ -32,7 +36,7 @@ public enum FileOp: Equatable, Sendable {
     switch self {
     case .rename: return String(localized: "Rename")
     case .trash: return String(localized: "Move to Trash")
-    case .move: return String(localized: "Move")
+    case .move, .emptiedFolders, .remadeFolders: return String(localized: "Move")
     case .copy: return String(localized: "Copy")
     case .create(let title, _), .permissions(let title, _), .composite(let title, _),
       .customIcon(let title, _, _),
@@ -46,7 +50,9 @@ public enum FileOp: Equatable, Sendable {
   public var isEmpty: Bool {
     switch self {
     case .trash(let records): return records.isEmpty
-    case .copy(let created), .create(_, let created): return created.isEmpty
+    case .copy(let created), .create(_, let created), .remadeFolders(let created):
+      return created.isEmpty
+    case .emptiedFolders(let folders): return folders.isEmpty
     case .move(let records): return records.isEmpty
     case .permissions(_, let records): return records.isEmpty
     case .composite(_, let parts): return parts.allSatisfy(\.isEmpty)
@@ -64,7 +70,8 @@ public enum FileOp: Equatable, Sendable {
   /// What this step made or copied.
   public var createdURLs: [URL] {
     switch self {
-    case .copy(let created), .create(_, let created): return created.map(\.url)
+    case .copy(let created), .create(_, let created), .remadeFolders(let created):
+      return created.map(\.url)
     case .composite(_, let parts): return parts.flatMap(\.createdURLs)
     default: return []
     }
@@ -78,9 +85,18 @@ public enum FileOp: Equatable, Sendable {
     }
   }
 
-  /// Where the items this step moved to the Trash were.
-  public var trashedPaths: Set<String> {
-    Set(trashRecords.map(\.original.standardizedFileURL.path))
+  private var emptiedFolders: [EmptiedFolder] {
+    switch self {
+    case .emptiedFolders(let folders): return folders
+    case .composite(_, let parts): return parts.flatMap(\.emptiedFolders)
+    default: return []
+    }
+  }
+
+  /// Where the items were that this step moved to the Trash or removed.
+  public var removedPaths: Set<String> {
+    let removed = trashRecords.map(\.original) + emptiedFolders.map(\.url)
+    return Set(removed.map(\.standardizedFileURL.path))
   }
 
   /// The renames in this step, in order.
@@ -106,7 +122,10 @@ public enum FileOp: Equatable, Sendable {
         parent(record.from)
         parent(record.to)
       }
-    case .copy(let created), .create(_, let created): created.map(\.url).forEach(parent)
+    case .copy(let created), .create(_, let created), .remadeFolders(let created):
+      for record in created { parent(record.url) }
+    case .emptiedFolders(let folders):
+      for folder in folders { parent(folder.url) }
     case .permissions(_, let records):
       for record in records { parent(record.url) }
     case .customIcon(_, let url, _): parent(url)
@@ -238,6 +257,10 @@ public struct UndoStack: Sendable, Equatable {
       return .trash(try trashCreated(created, using: operations) { .create(title: title, $0) })
     case .move(let records):
       return try moveBack(records, using: operations)
+    case .emptiedFolders(let folders):
+      return try remake(folders)
+    case .remadeFolders(let made):
+      return try removeAgain(made, using: operations)
     case .permissions(let title, let records):
       return try restorePermissions(records, title: title, using: operations)
     case .defaultApp(let title, let type, let app):

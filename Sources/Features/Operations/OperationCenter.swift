@@ -254,6 +254,7 @@ final class OperationCenter {
     dirs.formUnion(record.moved.map { $0.from.deletingLastPathComponent() })
     dirs.formUnion(
       (record.trashed + record.trashedSources).map { $0.original.deletingLastPathComponent() })
+    dirs.formUnion(record.emptiedSources.map { $0.url.deletingLastPathComponent() })
     onDidChange?(dirs)
     if !record.failures.isEmpty || !plan.rejected.isEmpty {
       let report = Self.describe(rejected: plan.rejected + record.failures)

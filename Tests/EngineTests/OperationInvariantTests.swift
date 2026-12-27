@@ -186,7 +186,7 @@ final class OperationInvariantTests: XCTestCase {
       plan: plan, resolutions: [conflict.id: .merge], mergePolicy: .skip
     ) { _ in }
     let prefix = sandbox.root.standardizedFileURL.path
-    for url in record.moved.flatMap({ [$0.from, $0.to] }) + record.trashedSources.map(\.original) {
+    for url in record.moved.flatMap({ [$0.from, $0.to] }) + record.emptiedSources.map(\.url) {
       XCTAssertTrue(url.path.hasPrefix(prefix), "\(url.path) is not under \(prefix)")
     }
   }

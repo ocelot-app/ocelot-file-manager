@@ -33,7 +33,9 @@ public struct CompletedRecord: Sendable, Equatable {
   public private(set) var moved: [MoveRecord] = []
   /// Items trashed to make room (Replace).
   public private(set) var trashed: [TrashRecord] = []
-  /// Emptied source shells after a merge-move.
+  /// Source folders that a merge-move emptied and removed.
+  public private(set) var emptiedSources: [EmptiedFolder] = []
+  /// The ones that could not be made again, so they went to the Trash.
   public private(set) var trashedSources: [TrashRecord] = []
   public var skipped: [URL] = []
   public var failures: [Rejection] = []
@@ -52,6 +54,11 @@ public struct CompletedRecord: Sendable, Equatable {
     guard !records.isEmpty else { return }
     if emptiedSource { trashedSources += records } else { trashed += records }
     append(.trash(records))
+  }
+
+  mutating func didRemove(_ emptied: EmptiedFolder) {
+    emptiedSources.append(emptied)
+    append(.emptiedFolders([emptied]))
   }
 
   mutating func didMove(_ record: MoveRecord) {
@@ -97,6 +104,8 @@ public struct CompletedRecord: Sendable, Equatable {
       journal[journal.count - 1] = .trash(earlier + more)
     case (.move(let earlier)?, .move(let more)):
       journal[journal.count - 1] = .move(earlier + more)
+    case (.emptiedFolders(let earlier)?, .emptiedFolders(let more)):
+      journal[journal.count - 1] = .emptiedFolders(earlier + more)
     case (.copy(let earlier)?, .copy(let more)):
       journal[journal.count - 1] = .copy(created: earlier + more)
     default:

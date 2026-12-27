@@ -25,9 +25,9 @@ final class DataSafetyTests: XCTestCase {
 
   // MARK: Merge leaves skipped and failed items where they were
 
-  /// A merge-move empties the source and trashes the shell; a child that was
+  /// A merge-move empties the source and removes the shell; a child that was
   /// skipped (a clash, policy Skip) is still in that shell. Hidden names are
-  /// not an exception: a skipped `.gitignore` must not ride into the Trash.
+  /// not an exception: a skipped `.gitignore` must not go with it.
   func testMergeMoveKeepsTheSourceWhenASkippedHiddenFileRemains() async throws {
     let src = try sandbox.dir("src")
     let album = try sandbox.dir("Album", in: src)
@@ -40,12 +40,13 @@ final class DataSafetyTests: XCTestCase {
     let conflict = try XCTUnwrap(plan.conflicts.first)
     let record = try await run(plan, [conflict.id: .merge], mergePolicy: .skip)
     XCTAssertTrue(sandbox.exists(dest.appendingPathComponent("Album/photos")), "merged")
-    XCTAssertEqual(record.trashedSources, [], "a skipped item is still inside: no shell to trash")
+    XCTAssertEqual(record.emptiedSources, [], "a skipped item is still inside")
+    XCTAssertEqual(record.trashedSources, [])
     XCTAssertTrue(sandbox.exists(album.appendingPathComponent(".gitignore")), "skipped = untouched")
   }
 
-  /// `.DS_Store` alone is noise: the emptied shell goes to the Trash as before.
-  func testMergeMoveTrashesAShellThatHoldsOnlyDesktopServicesNoise() async throws {
+  /// `.DS_Store` alone is noise: the emptied shell is removed.
+  func testMergeMoveRemovesAShellThatHoldsOnlyDesktopServicesNoise() async throws {
     let src = try sandbox.dir("src")
     let album = try sandbox.dir("Album", in: src)
     try sandbox.file("photos", in: album)
@@ -56,7 +57,8 @@ final class DataSafetyTests: XCTestCase {
     let plan = scanner.scan(kind: .move, sources: [album], destination: dest)
     let conflict = try XCTUnwrap(plan.conflicts.first)
     let record = try await run(plan, [conflict.id: .merge], mergePolicy: .skip)
-    XCTAssertEqual(record.trashedSources.count, 1)
+    XCTAssertEqual(record.emptiedSources.count, 1)
+    XCTAssertEqual(record.trashedSources, [])
     XCTAssertFalse(sandbox.exists(album))
   }
 

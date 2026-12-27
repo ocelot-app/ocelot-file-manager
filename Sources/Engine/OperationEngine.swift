@@ -148,9 +148,9 @@ public struct OperationEngine: Sendable {
 
   /// Folder-into-folder: recurse, applying `policy` to inner file clashes.
   /// One child failing is recorded for that child; the others still transfer.
-  /// Move+merge empties the source folder and trashes the leftover shell —
+  /// Move+merge empties the source folder and removes the leftover shell —
   /// only when every child left it: a skipped or failed child stays where
-  /// the user expects it, not in the Trash inside the shell.
+  /// the user expects it.
   private func merge(
     _ source: URL, into destination: URL, policy: Resolution, state: inout RunState
   ) {
@@ -169,6 +169,10 @@ public struct OperationEngine: Sendable {
         state.record.cancelled = true
         return
       }
+      if isBookkeeping(child) {
+        state.advance()
+        continue
+      }
       do {
         try mergeChild(child, into: destination, policy: policy, state: &state)
       } catch {
@@ -180,12 +184,20 @@ public struct OperationEngine: Sendable {
       state.record.skipped.count + state.record.failures.count == leftBehindBefore
     else { return }
     do {
-      if try isEmptyShell(source) {
-        state.record.didTrash(try fileOperations.trash([source]), emptiedSource: true)
-      }
+      if try isEmptyShell(source) { try removeShell(source, state: &state) }
     } catch {
       state.fail(source, error)
     }
+  }
+
+  /// Removed outright: the user would not look for an empty folder in the
+  /// Trash. Only one that Undo could not make again as it was goes there.
+  private func removeShell(_ folder: URL, state: inout RunState) throws {
+    guard let emptied = EmptiedFolder(remembering: folder) else {
+      state.record.didTrash(try fileOperations.trash([folder]), emptiedSource: true)
+      return
+    }
+    if try fileOperations.remove(emptied) { state.record.didRemove(emptied) }
   }
 
   private func mergeChild(
@@ -242,6 +254,14 @@ public struct OperationEngine: Sendable {
   /// What the system leaves in a folder that is otherwise empty; nothing else
   /// (a skipped `.gitignore`, say) counts as nothing.
   static let shellNoise: Set<String> = [".DS_Store", ".localized", "Icon\r"]
+
+  /// A file that describes the folder it is in (its look, its icon), so a
+  /// merge neither brings it along nor asks about it: the folder that stays
+  /// keeps its own, and the emptied one does not stay because of it.
+  private func isBookkeeping(_ item: URL) -> Bool {
+    guard Self.shellNoise.contains(item.lastPathComponent) else { return false }
+    return FSIdentity.Fingerprint.of(item)?.isDirectory == false
+  }
 
   /// A merged-away source folder may still hold `.DS_Store` and the like;
   /// such a folder counts as empty: those files are bookkeeping, not content.

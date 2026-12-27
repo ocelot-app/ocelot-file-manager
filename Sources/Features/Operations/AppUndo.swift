@@ -74,8 +74,8 @@ final class AppUndo {
   /// Undoing a step takes away what it made, some of it without the Trash.
   private func noteRemovals(_ op: FileOp, inverse: FileOp, _ direction: Direction) {
     let returned = direction == .redo ? inverse.createdURLs : []
-    removedPaths.subtract(op.trashedPaths.union(returned.map(\.standardizedFileURL.path)))
-    removedPaths.formUnion(inverse.trashedPaths)
+    removedPaths.subtract(op.removedPaths.union(returned.map(\.standardizedFileURL.path)))
+    removedPaths.formUnion(inverse.removedPaths)
     if direction == .undo { noteRemoved(op.createdURLs) }
   }
 
