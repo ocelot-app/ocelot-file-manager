@@ -244,7 +244,15 @@ final class S3Client: Sendable {
       let collected = consume(page)
       pages += 1
       try Task.checkCancellation()
-      guard let next = page.nextToken else { return .last }
+      guard let next = page.nextToken else {
+        // The older form of the listing marks a page as cut and gives no
+        // token to go on with: what was read is a part of the folder, and
+        // a rename, a delete or a download would take it for the whole.
+        guard !page.isTruncated else {
+          throw RemoteError.malformedResponse("the listing of \(name) is cut short")
+        }
+        return .last
+      }
       guard next != token else { return .stuck }
       guard collected < Self.maxListedKeys, pages < maxPages else { return .capped }
       token = next

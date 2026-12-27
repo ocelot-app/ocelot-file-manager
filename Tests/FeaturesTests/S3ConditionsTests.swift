@@ -256,6 +256,36 @@ final class S3ConditionsTests: XCTestCase {
     XCTAssertTrue(writes.isEmpty, "not one object was deleted")
   }
 
+  /// A service that answers in the older form says "cut short" and names
+  /// no next page: the keys read are a part of the folder, never all of it.
+  func testAListingCutShortWithoutATokenIsNotTheFolder() async throws {
+    StubURLProtocol.install { request in
+      guard request.method == "GET" else { return StubURLProtocol.Reply(204) }
+      return StubURLProtocol.Reply(
+        200,
+        xml:
+          "<ListBucketResult><IsTruncated>true</IsTruncated><Contents><Key>Big/a</Key><Size>1</Size><ETag>\"ea\"</ETag></Contents></ListBucketResult>"
+      )
+    }
+    let folder = root.appendingPathComponent("Big", isDirectory: true)
+    do {
+      try await provider.deletePermanently([folder])
+      XCTFail("a part of the folder must not be deleted as the folder")
+    } catch RemoteError.malformedResponse {
+    }
+    do {
+      _ = try await provider.rename(folder, to: "Renamed")
+      XCTFail("a part of the folder must not be renamed as the folder")
+    } catch RemoteError.malformedResponse {
+    }
+    XCTAssertTrue(writes.isEmpty, "\(writes.map { "\($0.method) \($0.path)" })")
+    do {
+      _ = try await provider.list(folder, includeHidden: false)
+      XCTFail("a part of the folder must not be shown as the folder")
+    } catch RemoteError.malformedResponse {
+    }
+  }
+
   func testAListingThatNeverAdvancesIsNotActedOnEither() async throws {
     StubURLProtocol.install { request in
       guard request.method == "GET" else { return StubURLProtocol.Reply(200) }

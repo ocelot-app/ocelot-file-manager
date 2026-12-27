@@ -7,6 +7,8 @@ enum S3XML {
     var folders: [String] = []
     var objects: [S3Client.Object] = []
     var nextToken: String?
+    /// The service says that more keys follow this page.
+    var isTruncated = false
   }
 
   struct Failure: Equatable {
@@ -36,6 +38,8 @@ enum S3XML {
             }, etag: child.text(of: "ETag")))
       case "NextContinuationToken":
         page.nextToken = child.text
+      case "IsTruncated":
+        page.isTruncated = child.text.lowercased() == "true"
       default: break
       }
     }
