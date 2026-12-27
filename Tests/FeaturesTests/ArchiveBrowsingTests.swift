@@ -186,6 +186,47 @@ final class ArchiveBrowsingTests: XCTestCase {
         into: ArchiveURL.root(of: zip)), "nothing can be dropped INTO an archive")
   }
 
+  /// The drop is the copy the pointer shows, also within one disk: what is
+  /// dragged is the entry's extraction in the temporary folder, and Undo of
+  /// a move would put the user's file back there, out of sight.
+  func testADroppedEntryIsACopyAndUndoNeverTakesItToTheTemporaryFolder() async throws {
+    let target = try harness.dir("target")
+    let pane = await harness.pane(at: target)
+    let entry = ArchiveURL.url(archiveFile: zip, innerPath: "notes.md")
+    let landed = target.appendingPathComponent("notes.md")
+    func drop() async {
+      XCTAssertTrue(pane.handleDrop(DroppedItems(urls: [entry], isInternal: true), into: target))
+      let done = await waitUntil {
+        FileManager.default.fileExists(atPath: landed.path) && self.harness.undo.canUndo
+      }
+      XCTAssertTrue(done, pane.alertMessage ?? "")
+      XCTAssertEqual(harness.undo.stack.undoTitle, "Copy")
+    }
+    func trashed() -> [String] {
+      ((try? FileManager.default.contentsOfDirectory(atPath: harness.trash.path)) ?? [])
+        .filter { $0.hasSuffix(".md") }
+    }
+
+    await drop()
+    await harness.undo.undo()
+    XCTAssertFalse(FileManager.default.fileExists(atPath: landed.path))
+    XCTAssertEqual(trashed().count, 1, "Undo of a copy puts the copy in the Trash")
+
+    await drop()
+    let handle = try FileHandle(forWritingTo: landed)  // the user works in the file
+    try handle.seekToEnd()
+    try handle.write(contentsOf: Data(" MY WORK".utf8))
+    try handle.close()
+    await harness.undo.undo()
+    let texts = trashed().compactMap {
+      try? String(contentsOf: harness.trash.appendingPathComponent($0), encoding: .utf8)
+    }
+    XCTAssertEqual(texts.count, 2)
+    XCTAssertEqual(
+      texts.filter { $0.hasSuffix(" MY WORK") }.count, 1,
+      "the file the user worked in is in the Trash, where it can be found")
+  }
+
   func testAliasKeysMakeNothingOfAnEntry() async throws {
     let target = try harness.dir("target")
     let pane = await harness.pane(at: target)

@@ -260,7 +260,10 @@ extension PaneModel {
       createAliases(to: dropped.urls, in: destination)
       return true
     }
-    let mayMove = dropped.isInternal && !keys.isOptionDown
+    // An archive keeps its entries: what is dropped is their extraction in
+    // the temporary folder, and Undo of a move would put the user's file there.
+    let isFromArchive = dropped.urls.contains(where: ArchiveURL.isArchiveURL)
+    let mayMove = dropped.isInternal && !keys.isOptionDown && !isFromArchive
     Task { [weak self] in
       guard let self else { return }
       // Entries dragged out of an archive are extracted first, then copied like files.
