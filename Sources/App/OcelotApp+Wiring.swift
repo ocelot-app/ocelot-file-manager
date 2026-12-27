@@ -151,10 +151,14 @@ extension OcelotApp {
   @MainActor
   static func installQuitHook(
     session: SessionCoordinator, catalog: PluginCatalog, folderSizes: FolderSizeService,
-    folderViews: FolderViewSettings
+    folderViews: FolderViewSettings, archiveEdits: ArchiveEdits
   ) {
     OpenRequestDelegate.onTerminate = { [weak catalog] in
       session.save()
+      // An archive update that runs is cancelled and removes what it wrote:
+      // the old archive stays, and the next launch asks about the file again.
+      archiveEdits.retire()
+      await archiveEdits.idle()
       catalog?.shutdownAll()
       await folderSizes.flushNow()
       await folderViews.finishWrites()
@@ -212,6 +216,53 @@ extension OcelotApp {
 
   /// A save should be noticed while the user still looks at the app that made it.
   private static let serverFilesLatency: CFTimeInterval = 1
+
+  /// Files opened from archives in other apps: the folder of their copies
+  /// is watched, and looked at again whenever the app comes forward.
+  @MainActor
+  static func makeArchiveEdits(
+    session: SessionCoordinator, operations: OperationCenter, panes: PaneRegistry
+  ) -> ArchiveEdits {
+    let edits = ArchiveEdits(prompts: archiveEditPrompts())
+    edits.notify = { session.notify($0, level: .info) }
+    edits.archiveChanged = { [weak panes] archive in panes?.reloadLivePanes(inside: archive) }
+    edits.runVisibly = { [weak operations] title, work in
+      await operations?.runArchiveUpdate(title: title, work)
+    }
+    let events = FileSystemEvents(latency: serverFilesLatency) { [weak edits] _ in
+      Task { @MainActor in await edits?.check() }
+    }
+    edits.store.prepareRoot()
+    events.start(paths: [edits.store.root.path], since: nil, excluding: [])
+    edits.watch = events
+    NotificationCenter.default.addObserver(
+      forName: AppLifecycle.didBecomeActive, object: nil, queue: .main
+    ) { [weak edits] _ in
+      Task { @MainActor in await edits?.check() }
+    }
+    Task { await edits.start() }
+    return edits
+  }
+
+  @MainActor
+  private static func archiveEditPrompts() -> ArchiveEdits.Prompts {
+    ArchiveEdits.Prompts(
+      update: { question in
+        await ChoiceAlert.confirms(
+          title: question.title, message: question.message,
+          confirm: String(localized: "Update"), refuse: String(localized: "Don’t Update"))
+      },
+      save: { question in
+        await ChoiceAlert.confirms(
+          title: question.title, message: question.message,
+          confirm: String(localized: "Save"), refuse: String(localized: "Don’t Save"))
+      },
+      chooseFolder: { reason in
+        await PanelService.chooseFolder(
+          title: String(localized: "Save the Changed File"), prompt: String(localized: "Save"),
+          startingAt: nil, message: reason)
+      })
+  }
 
   @MainActor
   static func makeProviders(servers: RemoteServers) -> ProviderRegistry {

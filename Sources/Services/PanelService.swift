@@ -4,9 +4,13 @@ import AppKit
 @MainActor
 enum PanelService {
   /// Folder chooser (e.g. "Extract All…"). Nil when the user cancels.
-  static func chooseFolder(title: String, prompt: String, startingAt directory: URL?) async -> URL?
-  {
-    await choose(title: title, prompt: prompt, startingAt: directory, files: false)
+  /// `message` is shown in the panel: why a folder is asked for, when no
+  /// click of the user led here.
+  static func chooseFolder(
+    title: String, prompt: String, startingAt directory: URL?, message: String? = nil
+  ) async -> URL? {
+    await choose(
+      title: title, prompt: prompt, startingAt: directory, files: false, message: message)
   }
 
   /// File-or-folder chooser (e.g. a new original for an alias). Nil when the user cancels.
@@ -48,11 +52,12 @@ enum PanelService {
     return await run(panel) == .OK ? panel.url : nil
   }
 
-  private static func choose(title: String, prompt: String, startingAt directory: URL?, files: Bool)
-    async -> URL?
-  {
+  private static func choose(
+    title: String, prompt: String, startingAt directory: URL?, files: Bool, message: String? = nil
+  ) async -> URL? {
     let panel = NSOpenPanel()
     panel.title = title
+    if let message { panel.message = message }
     panel.prompt = prompt
     panel.canChooseDirectories = true
     panel.canChooseFiles = files

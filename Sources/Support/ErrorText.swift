@@ -8,6 +8,7 @@ enum ErrorText {
   static func message(for error: Error) -> String {
     if let archiveError = error as? ArchiveReadError { return message(for: archiveError) }
     if let shortfall = error as? SpaceShortfall { return shortfall.message }
+    if case .noSpace(let shortfall)? = error as? ArchiveUpdateError { return shortfall.message }
     if let fileError = error as? FileOperationError {
       switch fileError {
       case .partialTrash(_, let failed, let reason),

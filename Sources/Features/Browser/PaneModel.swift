@@ -57,6 +57,9 @@ final class PaneModel {
   /// Files opened from a server in another app (set by AppServices); without
   /// it Open hands out a plain download.
   @ObservationIgnored weak var remoteEdits: RemoteEdits?
+  /// Files opened from an archive in another app (set by AppServices);
+  /// without it Open hands out the extracted file, and a save is not seen.
+  @ObservationIgnored weak var archiveEdits: ArchiveEdits?
   /// Keeps folders on network volumes fresh, one watch per folder (shared by every pane).
   @ObservationIgnored var networkRefresher = NetworkRefresher.shared
   /// New ▸ Templates; tests hand in one on a temp folder.

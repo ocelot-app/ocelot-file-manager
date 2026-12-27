@@ -68,7 +68,7 @@ struct PaneView: View {
       } else if model.isInsideArchive {
         Label("Read-only archive", systemImage: "lock")
           .help(
-            "Contents of an archive: browse, preview, copy out, extract. Nothing inside can be changed."
+            "Contents of an archive: browse, preview, copy out, extract. A file you open and change in another app can go back into the archive."
           )
       }
       if model.isSlowVolume {

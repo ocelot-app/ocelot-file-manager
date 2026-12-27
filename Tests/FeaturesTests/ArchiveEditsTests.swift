@@ -1,0 +1,456 @@
+import XCTest
+
+/// Files opened from an archive and saved by another app: one question per
+/// file, the archive written only on the user's word, and the changed copy
+/// never dropped without an answer.
+@MainActor
+final class ArchiveEditsTests: XCTestCase {
+  /// What the user was asked, and what they answer.
+  @MainActor
+  final class User {
+    var updateQuestions: [ArchiveEdits.UpdateQuestion] = []
+    var saveQuestions: [ArchiveEdits.SaveQuestion] = []
+    var folderRequests: [String] = []
+    var updates = true
+    var saves = true
+    var folder: URL?
+  }
+
+  var harness: PaneHarness!
+  var store: ArchiveEditStore!
+  var user: User!
+  var edits: ArchiveEdits!
+  var pane: PaneModel!
+  var zip: URL!
+  var notices: [String] = []
+  var reloaded: [URL] = []
+
+  override func setUp() async throws {
+    harness = try PaneHarness()
+    let src = try harness.dir("src")
+    try Data("AAAAA".utf8).write(to: src.appendingPathComponent("a.txt"))
+    try Data("notes".utf8).write(to: src.appendingPathComponent("notes.md"))
+    try Data("deep".utf8).write(to: try harness.dir("sub", in: src).appendingPathComponent("c.txt"))
+    zip = try harness.zip(src, as: "x.zip")
+    store = ArchiveEditStore(root: harness.root.appendingPathComponent("ArchiveFiles"))
+    user = User()
+    edits = makeEdits()
+    pane = await harness.pane()
+    pane.archiveEdits = edits
+  }
+
+  override func tearDown() {
+    edits.retire()
+    harness.tearDown()
+  }
+
+  /// A fresh model on the same folder: what a relaunch finds.
+  private func makeEdits() -> ArchiveEdits {
+    let user: User = user
+    let edits = ArchiveEdits(
+      store: store,
+      prompts: ArchiveEdits.Prompts(
+        update: { question in
+          user.updateQuestions.append(question)
+          return user.updates
+        },
+        save: { question in
+          user.saveQuestions.append(question)
+          return user.saves
+        },
+        chooseFolder: { reason in
+          user.folderRequests.append(reason)
+          return user.folder
+        }))
+    edits.timing = .fast
+    edits.notify = { [weak self] in self?.notices.append($0) }
+    edits.archiveChanged = { [weak self] in self?.reloaded.append($0) }
+    return edits
+  }
+
+  /// What Open hands to another app.
+  private func open(_ innerPath: String, in archive: URL? = nil) async throws -> URL {
+    let entry = ArchiveURL.url(archiveFile: archive ?? zip, innerPath: innerPath)
+    let locals = try await pane.localURLs(for: [entry], editing: true, retry: {})
+    return try XCTUnwrap(locals?.first)
+  }
+
+  /// The other app saves, and the watch reports it.
+  private func save(_ text: String, into file: URL) async throws {
+    try Data(text.utf8).write(to: file, options: .atomic)
+    await edits.check()
+  }
+
+  private func content(of innerPath: String, in archive: URL? = nil) throws -> String? {
+    let file = archive ?? zip!
+    let reader = try ArchiveReaders.open(file).reader
+    let index = ArchiveIndex(rawEntries: try reader.readEntries())
+    guard let entry = index.entry(at: innerPath) else { return nil }
+    let out = harness.root.appendingPathComponent("read-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: out) }
+    try reader.extract(entry, to: out, password: nil, progress: { _ in })
+    return try String(contentsOf: out, encoding: .utf8)
+  }
+
+  private func waitForContent(_ text: String, of innerPath: String, in archive: URL? = nil) async
+    -> Bool
+  {
+    await waitUntil { (try? self.content(of: innerPath, in: archive)) == text }
+  }
+
+  /// Long enough for a question that must not come to have come.
+  private func quietTime() async {
+    try? await Task.sleep(for: .milliseconds(300))
+    await edits.check()
+    await edits.idle()
+  }
+
+  // MARK: The question
+
+  func testSavesInARowAskOnce() async throws {
+    let local = try await open("a.txt")
+    XCTAssertTrue(local.path.hasPrefix(store.root.path), "the copy lives in the store")
+    try await save("first", into: local)
+    try await save("second", into: local)
+    try await save("third save", into: local)
+    let updated = await waitForContent("third save", of: "a.txt")
+    XCTAssertTrue(updated)
+    await edits.idle()
+    XCTAssertEqual(
+      user.updateQuestions,
+      [ArchiveEdits.UpdateQuestion(name: "a.txt", archiveName: "x.zip", breaksSignature: false)])
+    XCTAssertEqual(try content(of: "notes.md"), "notes")
+    XCTAssertEqual(try content(of: "sub/c.txt"), "deep")
+    XCTAssertEqual(reloaded.map(\.path), [zip.path])
+    XCTAssertEqual(notices.count, 1)
+  }
+
+  func testLaterSavesGoInWithoutAQuestion() async throws {
+    let local = try await open("a.txt")
+    try await save("first save", into: local)
+    let first = await waitForContent("first save", of: "a.txt")
+    XCTAssertTrue(first)
+    await edits.idle()
+    try await save("second save", into: local)
+    let second = await waitForContent("second save", of: "a.txt")
+    XCTAssertTrue(second)
+    await edits.idle()
+    XCTAssertEqual(user.updateQuestions.count, 1)
+    XCTAssertEqual(notices.count, 2)
+    // Until Ocelot quits: the next launch asks again.
+    edits.retire()
+    edits = makeEdits()
+    await edits.start()
+    try await save("after a relaunch", into: local)
+    let third = await waitForContent("after a relaunch", of: "a.txt")
+    XCTAssertTrue(third)
+    XCTAssertEqual(user.updateQuestions.count, 2)
+  }
+
+  func testDontUpdateAsksNothingUntilOpenedAgain() async throws {
+    user.updates = false
+    let before = try Data(contentsOf: zip)
+    let local = try await open("a.txt")
+    try await save("edits to give up", into: local)
+    let asked = await waitUntil { self.user.updateQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    await edits.idle()
+    try await save("more of them", into: local)
+    await quietTime()
+    XCTAssertEqual(user.updateQuestions.count, 1)
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+    XCTAssertTrue(user.saveQuestions.isEmpty)
+    // Opened from the archive again: the archive's content, and a new question.
+    let again = try await open("a.txt")
+    XCTAssertEqual(try String(contentsOf: again, encoding: .utf8), "AAAAA")
+    user.updates = true
+    try await save("kept this time", into: again)
+    let updated = await waitForContent("kept this time", of: "a.txt")
+    XCTAssertTrue(updated)
+    XCTAssertEqual(user.updateQuestions.count, 2)
+  }
+
+  func testAChangeFoundAtLaunchIsAsked() async throws {
+    let local = try await open("a.txt")
+    // Saved while Ocelot was closed: nothing saw it.
+    edits.retire()
+    try Data("saved while closed".utf8).write(to: local)
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    edits = makeEdits()
+    await edits.start()
+    let updated = await waitForContent("saved while closed", of: "a.txt")
+    XCTAssertTrue(updated)
+    XCTAssertEqual(user.updateQuestions.count, 1)
+  }
+
+  func testOpeningAgainReusesTheCopy() async throws {
+    let first = try await open("a.txt")
+    let second = try await open("a.txt")
+    XCTAssertEqual(first, second)
+    XCTAssertEqual(store.records().count, 1)
+    // Changed, and nobody was asked yet: Open hands out the changed copy and asks.
+    try Data("unanswered".utf8).write(to: first)
+    let third = try await open("a.txt")
+    XCTAssertEqual(try String(contentsOf: third, encoding: .utf8), "unanswered")
+    let updated = await waitForContent("unanswered", of: "a.txt")
+    XCTAssertTrue(updated)
+    XCTAssertEqual(user.updateQuestions.count, 1)
+  }
+
+  // MARK: Several files
+
+  func testTwoFilesOfOneArchive() async throws {
+    let text = try await open("a.txt")
+    let notes = try await open("notes.md")
+    XCTAssertNotEqual(text.deletingLastPathComponent(), notes.deletingLastPathComponent())
+    try Data("new text".utf8).write(to: text)
+    try await save("new notes", into: notes)
+    let both = await waitUntil {
+      (try? self.content(of: "a.txt")) == "new text"
+        && (try? self.content(of: "notes.md")) == "new notes"
+    }
+    XCTAssertTrue(both)
+    await edits.idle()
+    XCTAssertEqual(Set(user.updateQuestions.map(\.name)), ["a.txt", "notes.md"])
+    XCTAssertEqual(try content(of: "sub/c.txt"), "deep")
+    XCTAssertTrue(user.saveQuestions.isEmpty)
+  }
+
+  func testTwoArchives() async throws {
+    let other = try harness.zip(harness.root.appendingPathComponent("src"), as: "other.zip")
+    let first = try await open("a.txt")
+    let second = try await open("a.txt", in: other)
+    XCTAssertNotEqual(first, second)
+    try Data("for x".utf8).write(to: first)
+    try await save("for other", into: second)
+    let one = await waitForContent("for x", of: "a.txt")
+    let two = await waitForContent("for other", of: "a.txt", in: other)
+    XCTAssertTrue(one && two)
+    XCTAssertEqual(Set(user.updateQuestions.map(\.archiveName)), ["x.zip", "other.zip"])
+  }
+
+  func testASaveDuringTheUpdateGoesInNext() async throws {
+    let local = try await open("a.txt")
+    let once = TestFlag()
+    edits.updater.afterBuild = {
+      // The app saves again while the archive is being written.
+      if once.set() { try? Data("saved meanwhile".utf8).write(to: local, options: .atomic) }
+    }
+    try await save("first", into: local)
+    let updated = await waitForContent("saved meanwhile", of: "a.txt")
+    XCTAssertTrue(updated)
+    XCTAssertEqual(user.updateQuestions.count, 1)
+  }
+
+  // MARK: What is not watched
+
+  func testOnlyFilesOpenedForEditingAreWatched() async throws {
+    let entry = ArchiveURL.url(archiveFile: zip, innerPath: "a.txt")
+    // Quick Look, Copy and drag take the extraction itself.
+    let looked = try await pane.localURLs(for: [entry], retry: {})
+    let extraction = try XCTUnwrap(looked?.first)
+    XCTAssertFalse(extraction.path.hasPrefix(store.root.path))
+    XCTAssertTrue(store.records().isEmpty)
+    try Data("EDIT!".utf8).write(to: extraction)
+    await quietTime()
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    // A folder opened from the archive is the extraction too.
+    let folder = ArchiveURL.url(archiveFile: zip, innerPath: "sub")
+    let opened = try await pane.localURLs(for: [folder], editing: true, retry: {})
+    XCTAssertFalse(try XCTUnwrap(opened?.first).path.hasPrefix(store.root.path))
+    XCTAssertTrue(store.records().isEmpty)
+  }
+
+  func testFilesBesideTheCopyStayOutOfTheArchive() async throws {
+    let before = try Data(contentsOf: zip)
+    let local = try await open("a.txt")
+    // A lock file and an export an app writes next to the document.
+    let folder = local.deletingLastPathComponent()
+    try Data("lock".utf8).write(to: folder.appendingPathComponent("~$a.txt"))
+    try Data("export".utf8).write(to: folder.appendingPathComponent("a.pdf"))
+    await quietTime()
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+  }
+
+  func testADeletedCopyAsksNothing() async throws {
+    let local = try await open("a.txt")
+    try FileManager.default.removeItem(at: local)
+    await quietTime()
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    XCTAssertEqual(try content(of: "a.txt"), "AAAAA")
+  }
+
+  // MARK: The archive cannot be updated
+
+  func testAnEncryptedArchiveOffersToSaveBeside() async throws {
+    let locked = try harness.zip(
+      harness.root.appendingPathComponent("src"), as: "locked.zip", password: "pw")
+    harness.archives.setPassword("pw", for: locked)
+    let before = try Data(contentsOf: locked)
+    // A file of that name is in the archive's folder already.
+    let taken = try harness.file("a.txt", bytes: 3)
+    let local = try await open("a.txt", in: locked)
+    try await save("my changes", into: local)
+    let saved = harness.root.appendingPathComponent("a 2.txt")
+    let done = await waitUntil { FileManager.default.fileExists(atPath: saved.path) }
+    XCTAssertTrue(done)
+    await edits.idle()
+    XCTAssertEqual(try String(contentsOf: saved, encoding: .utf8), "my changes")
+    XCTAssertEqual(try Data(contentsOf: taken), Data(repeating: 0x41, count: 3))
+    XCTAssertEqual(try Data(contentsOf: locked), before, "nothing unencrypted went in")
+    XCTAssertTrue(user.updateQuestions.isEmpty, "Update was never offered")
+    XCTAssertEqual(user.saveQuestions.count, 1)
+    XCTAssertEqual(
+      user.saveQuestions.first?.reason, ArchiveUpdateError.encrypted.errorDescription)
+    XCTAssertEqual(notices.count, 1)
+    // The save is settled: nothing more is asked about it.
+    await quietTime()
+    XCTAssertEqual(user.saveQuestions.count, 1)
+  }
+
+  func testCannotUpdateAndNotSaved() async throws {
+    user.saves = false
+    let locked = try harness.zip(
+      harness.root.appendingPathComponent("src"), as: "locked.zip", password: "pw")
+    harness.archives.setPassword("pw", for: locked)
+    let local = try await open("a.txt", in: locked)
+    try await save("given up", into: local)
+    let asked = await waitUntil { self.user.saveQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    await quietTime()
+    XCTAssertEqual(user.saveQuestions.count, 1)
+    XCTAssertFalse(
+      FileManager.default.fileExists(atPath: harness.root.appendingPathComponent("a.txt").path))
+    XCTAssertEqual(store.records().first?.declined, true)
+    // The copy itself is still there until the cleanup of a later launch.
+    XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "given up")
+  }
+
+  func testAChangedArchiveOffersToSave() async throws {
+    let local = try await open("a.txt")
+    // Somebody writes the archive again, with another a.txt.
+    let src = harness.root.appendingPathComponent("src")
+    try Data("somebody else's text".utf8).write(to: src.appendingPathComponent("a.txt"))
+    try FileManager.default.removeItem(at: zip)
+    _ = try harness.zip(src, as: "x.zip")
+    try await save("my changes", into: local)
+    let saved = harness.root.appendingPathComponent("a.txt")
+    let done = await waitUntil { FileManager.default.fileExists(atPath: saved.path) }
+    XCTAssertTrue(done)
+    XCTAssertEqual(
+      user.saveQuestions.first?.reason, ArchiveUpdateError.entryChanged.errorDescription)
+    XCTAssertEqual(try content(of: "a.txt"), "somebody else's text")
+    XCTAssertEqual(try String(contentsOf: saved, encoding: .utf8), "my changes")
+  }
+
+  func testSaveAsksForAFolderWhenTheArchivesFolderIsGone() async throws {
+    let box = try harness.dir("box")
+    let boxed = box.appendingPathComponent("x.zip")
+    try FileManager.default.moveItem(at: zip, to: boxed)
+    let local = try await open("a.txt", in: boxed)
+    try FileManager.default.removeItem(at: box)
+    // No folder chosen: the copy stays, and nothing was lost.
+    try await save("my changes", into: local)
+    let asked = await waitUntil { self.user.folderRequests.count == 1 }
+    XCTAssertTrue(asked)
+    await edits.idle()
+    XCTAssertEqual(
+      user.saveQuestions.first?.reason, ArchiveUpdateError.archiveMissing.errorDescription)
+    XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "my changes")
+    XCTAssertEqual(store.records().first?.declined, false)
+    await quietTime()
+    XCTAssertEqual(user.saveQuestions.count, 1, "not asked again before the next launch")
+    // The next launch asks again; this time a folder is chosen.
+    edits.retire()
+    edits = makeEdits()
+    user.folder = try harness.dir("elsewhere")
+    await edits.start()
+    let saved = harness.root.appendingPathComponent("elsewhere/a.txt")
+    let done = await waitUntil { FileManager.default.fileExists(atPath: saved.path) }
+    XCTAssertTrue(done)
+    XCTAssertEqual(try String(contentsOf: saved, encoding: .utf8), "my changes")
+    XCTAssertEqual(user.saveQuestions.count, 2)
+  }
+
+  func testAProbeThatHangsIsNotAvailable() async throws {
+    let local = try await open("a.txt")
+    let before = try Data(contentsOf: zip)
+    // The archive's volume does not answer.
+    edits.probe = { _ in Thread.sleep(forTimeInterval: 3) }
+    edits.probeTimeout = .milliseconds(50)
+    let started = ContinuousClock.now
+    try await save("my changes", into: local)
+    let asked = await waitUntil { self.user.saveQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    XCTAssertLessThan(
+      ContinuousClock.now - started, .seconds(2), "the question did not wait for it")
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+  }
+
+  // MARK: Signed archives
+
+  func testASignedJarIsNamedInTheQuestion() async throws {
+    let src = harness.root.appendingPathComponent("src")
+    let meta = try harness.dir("META-INF", in: src)
+    try Data("Signature-Version: 1.0\n".utf8).write(to: meta.appendingPathComponent("APP.SF"))
+    let jar = try harness.zip(src, as: "app.jar")
+    let local = try await open("a.txt", in: jar)
+    try await save("patched", into: local)
+    let updated = await waitForContent("patched", of: "a.txt", in: jar)
+    XCTAssertTrue(updated)
+    let question = try XCTUnwrap(user.updateQuestions.first)
+    XCTAssertTrue(question.breaksSignature)
+    XCTAssertTrue(question.message.contains("signature"))
+    let plain = ArchiveEdits.UpdateQuestion(name: "a", archiveName: "b", breaksSignature: false)
+    XCTAssertFalse(plain.message.contains("signature"))
+  }
+
+  // MARK: Stopping
+
+  func testRetireCancelsARunningUpdate() async throws {
+    let before = try Data(contentsOf: zip)
+    let local = try await open("a.txt")
+    let reached = TestFlag()
+    let release = DispatchSemaphore(value: 0)
+    edits.updater.afterBuild = {
+      _ = reached.set()
+      release.wait()
+    }
+    try await save("never lands", into: local)
+    let building = await waitUntil { reached.isSet }
+    XCTAssertTrue(building)
+    edits.retire()
+    release.signal()
+    await edits.idle()
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+    let names = try FileManager.default.contentsOfDirectory(atPath: harness.root.path)
+    XCTAssertEqual(names.filter { $0.hasPrefix(".ocelot-") }, [])
+    // The copy keeps the changes for the next launch.
+    XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "never lands")
+    XCTAssertEqual(store.records().first?.declined, false)
+  }
+}
+
+/// Set once from any thread.
+final class TestFlag: @unchecked Sendable {
+  private let lock = NSLock()
+  // Guarded by `lock`.
+  private var value = false
+
+  /// True for the caller that set it.
+  func set() -> Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    if value { return false }
+    value = true
+    return true
+  }
+
+  var isSet: Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    return value
+  }
+}

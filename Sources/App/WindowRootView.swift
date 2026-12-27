@@ -59,6 +59,7 @@ struct AppServices {
   let diskAccess: DiskAccessMonitor
   let welcome: WelcomeGate
   let remoteEdits: RemoteEdits
+  let archiveEdits: ArchiveEdits
 
   @MainActor
   func makePane(at url: URL) -> PaneModel {
@@ -67,6 +68,7 @@ struct AppServices {
     pane.folderSizes = folderSizes
     pane.folderViews = folderViews
     pane.remoteEdits = remoteEdits
+    pane.archiveEdits = archiveEdits
     panes.register(pane)
     return pane
   }

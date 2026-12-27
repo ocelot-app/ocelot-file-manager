@@ -21,6 +21,15 @@ final class PaneRegistry {
     entries.compactMap(\.pane).filter(\.isLive)
   }
 
+  /// Live panes anywhere inside `archive` read it again: nothing watches
+  /// an archive's contents, and the file was written anew.
+  func reloadLivePanes(inside archive: URL) {
+    for pane in livePanes
+    where ArchiveURL.location(of: pane.currentURL)?.archiveFile.path == archive.path {
+      pane.reload()
+    }
+  }
+
   /// Live panes showing one of `directories` reload now; background panes
   /// already reload on activation.
   func reloadLivePanes(showing directories: Set<URL>) {

@@ -47,8 +47,10 @@ struct OcelotApp: App {
       store: AutomationAccessStore(dataFolder: PersistenceService.dataFolderURL))
     AutomationEndpoint.shared.install(access: assistantAccess.store)  // the MCP helper's event
     TextEditingService.routeShortcutsToText()  // ⌘C and the rest reach text fields
+    let archiveEdits = Self.makeArchiveEdits(session: session, operations: operations, panes: panes)
     Self.installQuitHook(
-      session: session, catalog: catalog, folderSizes: folderSizes, folderViews: folderViews)
+      session: session, catalog: catalog, folderSizes: folderSizes, folderViews: folderViews,
+      archiveEdits: archiveEdits)
     // The Keychain may ask for the consent key: never on the main actor.
     Task {
       await catalog.loadConsentKey()
@@ -69,7 +71,8 @@ struct OcelotApp: App {
       session: session, plugins: catalog, folderSizes: folderSizes,
       folderViews: folderViews, servers: servers, assistantAccess: assistantAccess,
       diskAccess: diskAccess, welcome: WelcomeGate(access: diskAccess),
-      remoteEdits: Self.makeRemoteEdits(providers: providers, session: session, opener: opener))
+      remoteEdits: Self.makeRemoteEdits(providers: providers, session: session, opener: opener),
+      archiveEdits: archiveEdits)
     #if DEBUG
       Self.armDebugTools(registry: registry, panes: panes, catalog: catalog)
     #endif

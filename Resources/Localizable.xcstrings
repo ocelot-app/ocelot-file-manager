@@ -44000,204 +44000,204 @@
         }
       }
     },
-    "Contents of an archive: browse, preview, copy out, extract. Nothing inside can be changed.": {
+    "Contents of an archive: browse, preview, copy out, extract. A file you open and change in another app can go back into the archive.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "محتويات أرشيف: استعراض ومعاينة ونسخ واستخراج. لا يمكن تغيير أي شيء بداخله."
+            "value": "محتويات أرشيف: استعراض ومعاينة ونسخ واستخراج. يمكن إعادة ملف تفتحه وتغيّره في تطبيق آخر إلى الأرشيف."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Contingut d’un arxiu comprimit: pots explorar-lo, previsualitzar-lo, copiar-ne ítems a fora i extreure’l. No s’hi pot modificar res."
+            "value": "Contingut d’un arxiu comprimit: pots explorar-lo, previsualitzar-lo, copiar-ne ítems a fora i extreure’l. Un arxiu que obris i modifiquis en una altra app pot tornar a l’arxiu comprimit."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Obsah archivu: procházení, náhled, kopírování ven, rozbalení. Uvnitř nelze nic změnit."
+            "value": "Obsah archivu: procházení, náhled, kopírování ven, rozbalení. Soubor, který otevřete a změníte v jiné aplikaci, lze vrátit zpět do archivu."
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Indholdet af et komprimeret arkiv: gennemse, vis, kopier ud, udpak. Intet indeni kan ændres."
+            "value": "Indholdet af et komprimeret arkiv: gennemse, vis, kopier ud, udpak. Et arkiv, du åbner og ændrer i en anden app, kan lægges tilbage i det komprimerede arkiv."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Inhalt eines Archivs: durchsuchen, ansehen, herauskopieren, entpacken. Darin lässt sich nichts ändern."
+            "value": "Inhalt eines Archivs: durchsuchen, ansehen, herauskopieren, entpacken. Eine Datei, die du in einem anderen Programm öffnest und änderst, kann ins Archiv zurückgeschrieben werden."
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Περιεχόμενα αρχειοθήκης: περιήγηση, προεπισκόπηση, αντιγραφή, αποσυμπίεση. Τίποτα στο εσωτερικό δεν μπορεί να αλλάξει."
+            "value": "Περιεχόμενα αρχειοθήκης: περιήγηση, προεπισκόπηση, αντιγραφή, αποσυμπίεση. Ένα αρχείο που ανοίγετε και αλλάζετε σε άλλη εφαρμογή μπορεί να επιστρέψει στην αρχειοθήκη."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Contenido de un archivo comprimido: explorar, previsualizar, copiar fuera, extraer. No se puede cambiar nada de lo que hay dentro."
+            "value": "Contenido de un archivo comprimido: explorar, previsualizar, copiar fuera, extraer. Un archivo que abras y modifiques en otra aplicación puede volver al archivo comprimido."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Contenido de un archivo comprimido: explorar, previsualizar, copiar fuera, extraer. No se puede modificar nada de lo que hay adentro."
+            "value": "Contenido de un archivo comprimido: explorar, previsualizar, copiar fuera, extraer. Un archivo que abras y modifiques en otra aplicación puede volver al archivo comprimido."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arkiston sisältö: selaa, esikatsele, kopioi ulos, pura. Sisällä olevaa ei voi muuttaa."
+            "value": "Arkiston sisältö: selaa, esikatsele, kopioi ulos, pura. Tiedoston, jonka avaat ja muutat toisessa apissa, voi viedä takaisin arkistoon."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Contenu d’une archive : parcourir, prévisualiser, copier, extraire. Rien ne peut y être modifié."
+            "value": "Contenu d’une archive : parcourir, prévisualiser, copier, extraire. Un fichier ouvert et modifié dans une autre application peut être remis dans l’archive."
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "תוכן של ארכיון: עיון, תצוגה מקדימה, העתקה החוצה, חילוץ. לא ניתן לשנות דבר בתוכו."
+            "value": "תוכן של ארכיון: עיון, תצוגה מקדימה, העתקה החוצה, חילוץ. קובץ שנפתח ושונה ביישום אחר יכול לחזור אל הארכיון."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "आर्काइव का कॉन्टेंट : ब्राउज़ करें, प्रीव्यू देखें, बाहर कॉपी करें, एक्सट्रैक्ट करें। अंदर कुछ भी बदला नहीं जा सकता है।"
+            "value": "आर्काइव का कॉन्टेंट : ब्राउज़ करें, प्रीव्यू देखें, बाहर कॉपी करें, एक्सट्रैक्ट करें। जो फ़ाइल आप किसी दूसरे ऐप में खोलकर बदलते हैं, वह वापस आर्काइव में जा सकती है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sadržaj arhive: pregledavanje, pregled, kopiranje van, raspakiravanje. Ništa se unutra ne može promijeniti."
+            "value": "Sadržaj arhive: pregledavanje, pregled, kopiranje van, raspakiravanje. Datoteka koju otvorite i promijenite u drugoj aplikaciji može se vratiti u arhivu."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Archívum tartalma: böngészés, előnézet, kimásolás, kibontás. A benne lévő elemek nem módosíthatók."
+            "value": "Archívum tartalma: böngészés, előnézet, kimásolás, kibontás. A más alkalmazásban megnyitott és módosított fájl visszakerülhet az archívumba."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Konten arsip: telusuri, pratinjau, salin keluar, ekstrak. Tidak ada isi yang dapat diubah."
+            "value": "Konten arsip: telusuri, pratinjau, salin keluar, ekstrak. File yang Anda buka dan ubah di aplikasi lain dapat dimasukkan kembali ke arsip."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Contenuto di un archivio: sfoglia, visualizza, copia all’esterno, estrai. Nulla al suo interno può essere modificato."
+            "value": "Contenuto di un archivio: sfoglia, visualizza, copia all’esterno, estrai. Un file che apri e modifichi in un’altra applicazione può tornare nell’archivio."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "アーカイブの内容: 参照、プレビュー、外部へのコピー、展開ができます。アーカイブ内の項目は変更できません。"
+            "value": "アーカイブの内容: 参照、プレビュー、外部へのコピー、展開ができます。ほかのアプリケーションで開いて変更したファイルは、アーカイブに戻せます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "아카이브의 내용: 탐색, 미리보기, 복사, 압축 풀기가 가능합니다. 내부는 변경할 수 없습니다."
+            "value": "아카이브의 내용: 탐색, 미리보기, 복사, 압축 풀기가 가능합니다. 다른 응용 프로그램에서 열어 변경한 파일은 아카이브에 다시 넣을 수 있습니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Kandungan arkib: semak imbas, pratonton, salin keluar, ekstrak. Tiada apa-apa di dalamnya boleh diubah."
+            "value": "Kandungan arkib: semak imbas, pratonton, salin keluar, ekstrak. Fail yang anda buka dan ubah dalam aplikasi lain boleh dimasukkan semula ke dalam arkib."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Innholdet i et arkiv: bla gjennom, forhåndsvis, kopier ut, pakk ut. Ingenting inni kan endres."
+            "value": "Innholdet i et arkiv: bla gjennom, forhåndsvis, kopier ut, pakk ut. En fil du åpner og endrer i en annen app, kan legges tilbake i arkivet."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Inhoud van een archief: bladeren, voorvertonen, eruit kopiëren, uitpakken. Er kan niets in worden gewijzigd."
+            "value": "Inhoud van een archief: bladeren, voorvertonen, eruit kopiëren, uitpakken. Een bestand dat je in een andere app opent en wijzigt, kan terug in het archief worden gezet."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Zawartość archiwum: przeglądanie, podgląd, kopiowanie na zewnątrz, rozpakowywanie. Niczego w środku nie można zmienić."
+            "value": "Zawartość archiwum: przeglądanie, podgląd, kopiowanie na zewnątrz, rozpakowywanie. Plik otwarty i zmieniony w innej aplikacji może wrócić do archiwum."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conteúdo de um arquivo comprimido: navegar, visualizar, copiar para fora, extrair. Nada dentro dele pode ser alterado."
+            "value": "Conteúdo de um arquivo comprimido: navegar, visualizar, copiar para fora, extrair. Um arquivo que você abre e altera em outro aplicativo pode voltar para o arquivo comprimido."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conținutul unei arhive: explorați, previzualizați, copiați în afară, extrageți. Nimic din interior nu poate fi modificat."
+            "value": "Conținutul unei arhive: explorați, previzualizați, copiați în afară, extrageți. Un fișier pe care îl deschideți și îl modificați în altă aplicație poate fi pus înapoi în arhivă."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Содержимое архива: просмотр, предпросмотр, копирование, извлечение. Внутри ничего нельзя изменить."
+            "value": "Содержимое архива: просмотр, предпросмотр, копирование, извлечение. Файл, открытый и изменённый в другом приложении, можно вернуть в архив."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Obsah archívu: prehliadanie, náhľad, kopírovanie von, rozbalenie. Nič vo vnútri sa nedá zmeniť."
+            "value": "Obsah archívu: prehliadanie, náhľad, kopírovanie von, rozbalenie. Súbor, ktorý otvoríte a zmeníte v inej aplikácii, sa môže vrátiť späť do archívu."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Innehållet i ett arkiv: bläddra, förhandsvisa, kopiera ut, packa upp. Inget här inne kan ändras."
+            "value": "Innehållet i ett arkiv: bläddra, förhandsvisa, kopiera ut, packa upp. En fil som du öppnar och ändrar i en annan app kan läggas tillbaka i arkivet."
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "เนื้อหาของที่เก็บถาวร: เลือกดู แสดงตัวอย่าง คัดลอกออก แตกไฟล์ ไม่สามารถเปลี่ยนแปลงสิ่งใดภายในได้"
+            "value": "เนื้อหาของที่เก็บถาวร: เลือกดู แสดงตัวอย่าง คัดลอกออก แตกไฟล์ ไฟล์ที่คุณเปิดและเปลี่ยนแปลงในแอปอื่นสามารถกลับเข้าไปในที่เก็บถาวรได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bir arşivin içeriği: Göz atın, önizleyin, dışarı kopyalayın, ayıklayın. İçindeki hiçbir şey değiştirilemez."
+            "value": "Bir arşivin içeriği: Göz atın, önizleyin, dışarı kopyalayın, ayıklayın. Başka bir uygulamada açıp değiştirdiğiniz bir dosya arşive geri konabilir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Вміст архіву: перегляд, попередній перегляд, копіювання назовні, розпакування. Усередині нічого не можна змінити."
+            "value": "Вміст архіву: перегляд, попередній перегляд, копіювання назовні, розпакування. Файл, відкритий і змінений в іншій програмі, можна повернути в архів."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nội dung của tệp lưu trữ: duyệt, xem trước, sao chép ra ngoài, giải nén. Không thể thay đổi gì bên trong."
+            "value": "Nội dung của tệp lưu trữ: duyệt, xem trước, sao chép ra ngoài, giải nén. Tệp bạn mở và thay đổi trong ứng dụng khác có thể được đưa trở lại tệp lưu trữ."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "归档文件的内容：可浏览、预览、拷出、解压。其中的任何内容都无法更改。"
+            "value": "归档文件的内容：可浏览、预览、拷出、解压。在其他应用程序中打开并更改的文件可以放回归档文件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "封存檔的內容：可以瀏覽、預覽、拷貝出來、解壓縮。其中的任何內容都無法更改。"
+            "value": "封存檔的內容：可以瀏覽、預覽、拷貝出來、解壓縮。你在其他App中打開並更改的檔案可以放回封存檔。"
           }
         }
       }
@@ -57200,6 +57200,410 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "完成"
+          }
+        }
+      }
+    },
+    "Don’t Save": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عدم الحفظ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No desis"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neukládat"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gem ikke"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nicht sichern"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Να μη γίνει αποθήκευση"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No guardar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No guardar"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Älä tallenna"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ne pas enregistrer"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא לשמור"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "न सहेजें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nemoj spremiti"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mentés mellőzése"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jangan Simpan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non salvare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "저장하지 않음"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jangan Simpan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ikke arkiver"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bewaar niet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie zachowuj"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não Salvar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nu salvați"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не сохранять"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neukladať"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spara inte"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่บันทึก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaydetme"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не зберігати"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không Lưu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "不保存"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "不儲存"
+          }
+        }
+      }
+    },
+    "Don’t Update": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عدم التحديث"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No actualitzis"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neaktualizovat"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opdater ikke"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nicht aktualisieren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Να μη γίνει ενημέρωση"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No actualizar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No actualizar"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Älä päivitä"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ne pas mettre à jour"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא לעדכן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "अपडेट न करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nemoj ažurirati"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Frissítés mellőzése"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jangan Perbarui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non aggiornare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アップデートしない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "업데이트하지 않음"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jangan Kemas Kini"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ikke oppdater"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Werk niet bij"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie uaktualniaj"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não Atualizar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nu actualizați"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не обновлять"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neaktualizovať"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uppdatera inte"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่อัปเดต"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Güncelleme"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не оновлювати"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không cập nhật"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "不更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "不要更新"
           }
         }
       }
@@ -76810,6 +77214,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "圖像"
+          }
+        }
+      }
+    },
+    "If you do not update the archive, the changes will be lost.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إذا لم تقم بتحديث الأرشيف، فسيتم فقدان التغييرات."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si no actualitzes l’arxiu comprimit, els canvis es perdran."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pokud archiv neaktualizujete, změny budou ztraceny."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hvis du ikke opdaterer det komprimerede arkiv, går ændringerne tabt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wenn du das Archiv nicht aktualisierst, gehen die Änderungen verloren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Αν δεν ενημερώσετε την αρχειοθήκη, οι αλλαγές θα χαθούν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si no actualizas el archivo comprimido, se perderán los cambios."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si no actualizas el archivo comprimido, se perderán los cambios."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jos et päivitä arkistoa, muutokset menetetään."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si vous ne mettez pas à jour l’archive, les modifications seront perdues."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "אם הארכיון לא יעודכן, השינויים יאבדו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "यदि आप आर्काइव अपडेट नहीं करते हैं, तो परिवर्तन खो जाएँगे।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ako ne ažurirate arhivu, promjene će se izgubiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ha nem frissíti az archívumot, a módosítások el fognak veszni."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jika Anda tidak memperbarui arsip, perubahan akan hilang."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se non aggiorni l’archivio, le modifiche andranno perse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブをアップデートしないと、変更内容は失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브를 업데이트하지 않으면 변경 사항이 유실됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jika anda tidak mengemas kini arkib, perubahan akan hilang."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hvis du ikke oppdaterer arkivet, mister du endringene."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Als je het archief niet bijwerkt, gaan de wijzigingen verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jeśli nie uaktualnisz archiwum, zmiany zostaną utracone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se você não atualizar o arquivo comprimido, as alterações serão perdidas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dacă nu actualizați arhiva, modificările se vor pierde."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Если не обновить архив, изменения будут потеряны."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ak archív neaktualizujete, zmeny sa stratia."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Om du inte uppdaterar arkivet går ändringarna förlorade."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "หากคุณไม่อัปเดตที่เก็บถาวร การเปลี่ยนแปลงจะสูญหาย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşivi güncellemezseniz değişiklikler kaybolacaktır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Якщо не оновити архів, зміни буде втрачено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nếu bạn không cập nhật tệp lưu trữ, các thay đổi sẽ bị mất."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "如果不更新归档文件，更改将会丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "如果不更新封存檔，更改將會遺失。"
           }
         }
       }
@@ -102894,6 +103500,410 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ocelot無法讀取Finder的側邊欄列表：macOS將其設為私密。請在「設定 ▸ 取用權限與啟動」中授與完整磁碟取用權限，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Ocelot cannot write %@ archives.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يمكن لـ Ocelot كتابة أرشيفات %@."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no pot escriure arxius %@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nedokáže zapisovat archivy %@."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan ikke skrive %@-arkiver."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kann keine %@-Archive schreiben."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το Ocelot δεν μπορεί να γράψει αρχειοθήκες %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no puede escribir archivos %@."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no puede escribir archivos %@."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ei voi kirjoittaa %@-arkistoja."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ne peut pas écrire les archives %@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot אינו יכול לכתוב ארכיוני %@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot %@ आर्काइव नहीं लिख सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ne može zapisivati %@ arhive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az Ocelot nem tud %@-archívumokat írni."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tidak dapat menulis arsip %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot non può scrivere archivi %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelotは%@のアーカイブに書き込めません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot은 %@ 아카이브에 쓸 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tidak boleh menulis arkib %@."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan ikke skrive %@-arkiver."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan geen %@-archieven schrijven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nie zapisuje archiwów %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Ocelot não consegue gravar arquivos %@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nu poate scrie arhive %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot не может записывать архивы %@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nedokáže zapisovať archívy %@."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan inte skriva %@-arkiv."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ไม่สามารถเขียนที่เก็บถาวร %@ ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot %@ arşivlerine yazamaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot не може записувати архіви %@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot không thể ghi tệp lưu trữ %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot 无法写入 %@ 归档文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot無法寫入%@封存檔。"
+          }
+        }
+      }
+    },
+    "Ocelot cannot write an archive of this structure (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يمكن لـ Ocelot كتابة أرشيف بهذه البنية (%@)."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no pot escriure un arxiu comprimit amb aquesta estructura (%@)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nedokáže zapsat archiv s touto strukturou (%@)."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan ikke skrive et komprimeret arkiv med denne struktur (%@)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kann ein Archiv mit dieser Struktur nicht schreiben (%@)."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το Ocelot δεν μπορεί να γράψει αρχειοθήκη με αυτή τη δομή (%@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no puede escribir un archivo comprimido con esta estructura (%@)."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot no puede escribir un archivo comprimido con esta estructura (%@)."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ei voi kirjoittaa rakenteeltaan tällaista arkistoa (%@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ne peut pas écrire une archive de cette structure (%@)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot אינו יכול לכתוב ארכיון במבנה כזה (%@)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot इस संरचना का आर्काइव नहीं लिख सकता (%@)।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ne može zapisati arhivu ovakve strukture (%@)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az Ocelot nem tud ilyen szerkezetű archívumot írni (%@)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tidak dapat menulis arsip dengan struktur ini (%@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot non può scrivere un archivio con questa struttura (%@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelotはこの構造のアーカイブに書き込めません（%@）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot은 이 구조의 아카이브에 쓸 수 없습니다(%@)."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot tidak boleh menulis arkib dengan struktur ini (%@)."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan ikke skrive et arkiv med denne strukturen (%@)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan geen archief met deze structuur schrijven (%@)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nie zapisuje archiwów o takiej strukturze (%@)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O Ocelot não consegue gravar um arquivo comprimido com esta estrutura (%@)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nu poate scrie o arhivă cu această structură (%@)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot не может записать архив с такой структурой (%@)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot nedokáže zapísať archív s takouto štruktúrou (%@)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot kan inte skriva ett arkiv med den här strukturen (%@)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot ไม่สามารถเขียนที่เก็บถาวรที่มีโครงสร้างนี้ได้ (%@)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot bu yapıdaki bir arşive yazamaz (%@)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot не може записати архів із такою структурою (%@)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot không thể ghi tệp lưu trữ có cấu trúc này (%@)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot 无法写入此结构的归档文件（%@）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocelot無法寫入此結構的封存檔（%@）。"
           }
         }
       }
@@ -129784,6 +130794,410 @@
         }
       }
     },
+    "Save the Changed File": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "حفظ الملف المعدّل"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desa l’arxiu modificat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uložit změněný soubor"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gem det ændrede arkiv"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geänderte Datei sichern"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Αποθήκευση αλλαγμένου αρχείου"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardar el archivo modificado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardar el archivo modificado"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tallenna muutettu tiedosto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer le fichier modifié"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "שמירת הקובץ ששונה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "बदली हुई फ़ाइल सहेजें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spremi promijenjenu datoteku"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A módosított fájl mentése"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan File yang Diubah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salva il file modificato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "変更されたファイルを保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "변경된 파일 저장"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan Fail yang Diubah"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkiver den endrede filen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bewaar het gewijzigde bestand"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zachowaj zmieniony plik"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvar o Arquivo Alterado"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvați fișierul modificat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сохранить изменённый файл"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uložiť zmenený súbor"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spara den ändrade filen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "บันทึกไฟล์ที่เปลี่ยนแปลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Değişmiş Dosyayı Kaydedin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Зберегти змінений файл"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lưu tệp đã thay đổi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存已更改的文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "儲存已更改的檔案"
+          }
+        }
+      }
+    },
+    "Save the changed file in the archive’s folder? If you do not save it, the changes will be lost.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هل تريد حفظ الملف المعدّل في مجلد الأرشيف؟ إذا لم تقم بحفظه، فسيتم فقدان التغييرات."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vols desar l’arxiu modificat a la carpeta de l’arxiu comprimit? Si no el deses, els canvis es perdran."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uložit změněný soubor do složky s archivem? Pokud ho neuložíte, změny budou ztraceny."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vil du gemme det ændrede arkiv i mappen med det komprimerede arkiv? Hvis du ikke gemmer det, går ændringerne tabt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geänderte Datei im Ordner des Archivs sichern? Wenn du sie nicht sicherst, gehen die Änderungen verloren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Αποθήκευση του αλλαγμένου αρχείου στον φάκελο της αρχειοθήκης; Αν δεν το αποθηκεύσετε, οι αλλαγές θα χαθούν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Guardar el archivo modificado en la carpeta del archivo comprimido? Si no lo guardas, se perderán los cambios."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Guardar el archivo modificado en la carpeta del archivo comprimido? Si no lo guardas, se perderán los cambios."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tallennetaanko muutettu tiedosto arkiston kansioon? Jos et tallenna sitä, muutokset menetetään."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer le fichier modifié dans le dossier de l’archive ? Si vous ne l’enregistrez pas, les modifications seront perdues."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לשמור את הקובץ ששונה בתיקיה של הארכיון? אם הוא לא יישמר, השינויים יאבדו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "बदली हुई फ़ाइल आर्काइव के फ़ोल्डर में सहेजें? यदि आप इसे नहीं सहेजते हैं, तो परिवर्तन खो जाएँगे।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spremiti promijenjenu datoteku u mapu s arhivom? Ako je ne spremite, promjene će se izgubiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Menti a módosított fájlt az archívum mappájába? Ha nem menti, a módosítások el fognak veszni."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan file yang diubah di folder tempat arsip berada? Jika Anda tidak menyimpannya, perubahan akan hilang."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvare il file modificato nella cartella dell’archivio? Se non lo salvi, le modifiche andranno perse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "変更されたファイルをアーカイブのあるフォルダに保存しますか? 保存しないと、変更内容は失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "변경된 파일을 아카이브가 있는 폴더에 저장하시겠습니까? 저장하지 않으면 변경 사항이 유실됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan fail yang diubah dalam folder yang mengandungi arkib? Jika anda tidak menyimpannya, perubahan akan hilang."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vil du arkivere den endrede filen i arkivets mappe? Hvis du ikke arkiverer den, mister du endringene."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het gewijzigde bestand bewaren in de map van het archief? Als je het niet bewaart, gaan de wijzigingen verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zachować zmieniony plik w folderze zawierającym archiwum? Jeśli go nie zachowasz, zmiany zostaną utracone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvar o arquivo alterado na pasta do arquivo comprimido? Se você não salvar, as alterações serão perdidas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvați fișierul modificat în dosarul arhivei? Dacă nu îl salvați, modificările se vor pierde."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сохранить изменённый файл в папке с архивом? Если его не сохранить, изменения будут потеряны."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uložiť zmenený súbor do priečinka s archívom? Ak ho neuložíte, zmeny sa stratia."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vill du spara den ändrade filen i arkivets mapp? Om du inte sparar den går ändringarna förlorade."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "บันทึกไฟล์ที่เปลี่ยนแปลงในโฟลเดอร์ของที่เก็บถาวรหรือไม่ หากคุณไม่บันทึก การเปลี่ยนแปลงจะสูญหาย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Değişmiş dosya arşivin bulunduğu klasöre kaydedilsin mi? Kaydetmezseniz değişiklikler kaybolacaktır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Зберегти змінений файл у папці з архівом? Якщо його не зберегти, зміни буде втрачено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lưu tệp đã thay đổi vào thư mục chứa tệp lưu trữ? Nếu bạn không lưu, các thay đổi sẽ bị mất."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "要将已更改的文件保存到归档文件所在的文件夹吗？如果不保存，更改将会丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "要將已更改的檔案儲存在封存檔所在的檔案夾嗎？如果不儲存，更改將會遺失。"
+          }
+        }
+      }
+    },
     "Saved on this Mac, not uploaded yet.": {
       "localizations": {
         "ar": {
@@ -147568,6 +148982,410 @@
         }
       }
     },
+    "The archive is no longer available.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يعد الأرشيف متاحًا."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu comprimit ja no està disponible."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiv již není k dispozici."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det komprimerede arkiv er ikke længere tilgængeligt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Archiv ist nicht mehr verfügbar."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η αρχειοθήκη δεν είναι πλέον διαθέσιμη."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido ya no está disponible."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido ya no está disponible."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkisto ei ole enää käytettävissä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archive n’est plus disponible."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הארכיון כבר אינו זמין."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव अब उपलब्ध नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva više nije dostupna."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívum már nem érhető el."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arsip sudah tidak tersedia."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archivio non è più disponibile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブは利用できなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브를 더 이상 사용할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkib tidak lagi tersedia."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet er ikke lenger tilgjengelig."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het archief is niet meer beschikbaar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiwum nie jest już dostępne."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O arquivo comprimido não está mais disponível."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva nu mai este disponibilă."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архив больше недоступен."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archív už nie je k dispozícii."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet är inte längre tillgängligt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ที่เก็บถาวรไม่มีให้ใช้งานแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşiv artık kullanılamıyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архів більше не доступний."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tệp lưu trữ không còn khả dụng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档文件已不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔已無法使用。"
+          }
+        }
+      }
+    },
+    "The archive is protected with a password.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأرشيف محمي بكلمة سر."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu comprimit està protegit amb contrasenya."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiv je chráněn heslem."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det komprimerede arkiv er beskyttet med en adgangskode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Archiv ist mit einem Passwort geschützt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η αρχειοθήκη προστατεύεται με συνθηματικό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido está protegido con contraseña."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido está protegido con contraseña."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkisto on suojattu salasanalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archive est protégée par un mot de passe."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הארכיון מוגן בסיסמה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव पासवर्ड से सुरक्षित है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva je zaštićena lozinkom."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívum jelszóval védett."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arsip dilindungi dengan kata sandi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archivio è protetto da password."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブはパスワードで保護されています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브가 암호로 보호되어 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkib dilindungi dengan kata laluan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet er beskyttet med passord."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het archief is beveiligd met een wachtwoord."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiwum jest chronione hasłem."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O arquivo comprimido está protegido por senha."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva este protejată cu parolă."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архив защищён паролем."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archív je chránený heslom."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet är skyddat med ett lösenord."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ที่เก็บถาวรได้รับการป้องกันด้วยรหัสผ่าน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşiv parola ile korunuyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архів захищено паролем."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tệp lưu trữ được bảo vệ bằng mật khẩu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档受密码保护。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔受密碼保護。"
+          }
+        }
+      }
+    },
     "The archive is protected with a password: “%@”.": {
       "localizations": {
         "ar": {
@@ -147766,6 +149584,410 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "封存檔受密碼保護：「%@」。"
+          }
+        }
+      }
+    },
+    "The archive is read-only.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأرشيف للقراءة فقط."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu comprimit és només de lectura."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiv je pouze pro čtení."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det komprimerede arkiv er skrivebeskyttet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Archiv ist schreibgeschützt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η αρχειοθήκη είναι μόνο για ανάγνωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido es de solo lectura."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido es de sólo lectura."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkistoa voi vain lukea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archive est en lecture seule."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הארכיון הוא לקריאה בלבד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव रीड ओनली है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva je samo za čitanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívum csak olvasható."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arsip bersifat hanya baca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archivio è di sola lettura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブは読み出し専用です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브는 읽기 전용입니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkib adalah baca sahaja."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet kan bare leses."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het archief is alleen-lezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiwum jest tylko do odczytu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O arquivo comprimido é somente leitura."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva este doar pentru citire."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архив доступен только для чтения."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archív je iba na čítanie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet är skrivskyddat."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ที่เก็บถาวรเป็นแบบอ่านได้อย่างเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşiv salt okunur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архів доступний лише для читання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tệp lưu trữ là chỉ đọc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档文件是只读的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔為唯讀。"
+          }
+        }
+      }
+    },
+    "The archive is signed: after the update its signature is no longer valid.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأرشيف موقّع: بعد التحديث لن يكون توقيعه صالحًا."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu comprimit està signat: després de l’actualització, la signatura ja no serà vàlida."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiv je podepsaný: po aktualizaci už jeho podpis nebude platný."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det komprimerede arkiv er signeret: efter opdateringen er signaturen ikke længere gyldig."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Archiv ist signiert: Nach der Aktualisierung ist seine Signatur nicht mehr gültig."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η αρχειοθήκη είναι υπογεγραμμένη: μετά την ενημέρωση, η υπογραφή της δεν θα είναι πλέον έγκυρη."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido está firmado: después de la actualización, su firma dejará de ser válida."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido está firmado: después de la actualización, su firma dejará de ser válida."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkisto on allekirjoitettu: päivityksen jälkeen sen allekirjoitus ei ole enää kelvollinen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archive est signée : après la mise à jour, sa signature ne sera plus valide."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הארכיון חתום: לאחר העדכון החתימה שלו כבר לא תהיה תקפה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव साइन किया गया है : अपडेट के बाद इसका हस्ताक्षर मान्य नहीं रहेगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva je potpisana: nakon ažuriranja njezin potpis više neće biti valjan."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívum alá van írva: a frissítés után az aláírása már nem lesz érvényes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arsip ditandatangani: setelah diperbarui, tanda tangannya tidak lagi valid."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archivio è firmato: dopo l’aggiornamento la sua firma non sarà più valida."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブは署名されています: アップデートすると署名が無効になります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브가 서명되어 있습니다. 업데이트하면 서명이 더 이상 유효하지 않게 됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkib ditandatangani: selepas kemas kini, tandatangannya tidak lagi sah."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet er signert: etter oppdateringen er signaturen ikke lenger gyldig."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het archief is ondertekend: na het bijwerken is de handtekening niet meer geldig."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiwum jest podpisane: po uaktualnieniu jego podpis nie będzie już ważny."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O arquivo comprimido está assinado: após a atualização, a assinatura dele não será mais válida."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva este semnată: după actualizare, semnătura ei nu mai este validă."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архив подписан: после обновления его подпись станет недействительной."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archív je podpísaný: po aktualizácii už jeho podpis nebude platný."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet är signerat: efter uppdateringen är signaturen inte längre giltig."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ที่เก็บถาวรมีการลงชื่อไว้: หลังจากอัปเดต ลายเซ็นของที่เก็บถาวรจะใช้ไม่ได้อีกต่อไป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşiv imzalı: Güncellemeden sonra imzası artık geçerli olmayacak."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архів підписано: після оновлення його підпис стане недійсним."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tệp lưu trữ đã được ký: sau khi cập nhật, chữ ký của tệp sẽ không còn hợp lệ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档文件已签名：更新后其签名将不再有效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔已簽署：更新後其簽名將不再有效。"
           }
         }
       }
@@ -148376,6 +150598,410 @@
         }
       }
     },
+    "The archive was changed after the file was opened.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم تغيير الأرشيف بعد فتح الملف."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu comprimit s’ha modificat després d’obrir-ne l’arxiu."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiv se po otevření souboru změnil."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det komprimerede arkiv blev ændret, efter at arkivet blev åbnet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Archiv wurde geändert, nachdem die Datei geöffnet wurde."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η αρχειοθήκη άλλαξε αφού ανοίχτηκε το αρχείο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido se modificó después de abrir el archivo."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo comprimido se modificó después de abrir el archivo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkistoa muutettiin sen jälkeen, kun tiedosto avattiin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archive a été modifiée après l’ouverture du fichier."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הארכיון שונה לאחר שהקובץ נפתח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "फ़ाइल खोलने के बाद आर्काइव बदल दिया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva je promijenjena nakon otvaranja datoteke."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívum megváltozott a fájl megnyitása után."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arsip diubah setelah file dibuka."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’archivio è stato modificato dopo l’apertura del file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルを開いたあとにアーカイブが変更されました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "파일을 연 후 아카이브가 변경되었습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkib telah diubah selepas fail dibuka."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet ble endret etter at filen ble åpnet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het archief is gewijzigd nadat het bestand was geopend."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archiwum zostało zmienione po otwarciu pliku."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O arquivo comprimido foi alterado depois que o arquivo foi aberto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arhiva a fost modificată după deschiderea fișierului."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архив изменился после открытия файла."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Archív sa zmenil po otvorení súboru."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivet ändrades efter att filen öppnades."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ที่เก็บถาวรถูกเปลี่ยนแปลงหลังจากเปิดไฟล์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosya açıldıktan sonra arşiv değiştirildi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Архів змінився після відкриття файлу."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tệp lưu trữ đã bị thay đổi sau khi tệp được mở."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "文件打开后，归档文件已被更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔在檔案打開後被更改。"
+          }
+        }
+      }
+    },
+    "The archive’s folder is read-only.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مجلد الأرشيف للقراءة فقط."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta de l’arxiu comprimit és només de lectura."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Složka s archivem je pouze pro čtení."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mappen med det komprimerede arkiv er skrivebeskyttet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Ordner des Archivs ist schreibgeschützt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο φάκελος της αρχειοθήκης είναι μόνο για ανάγνωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta del archivo comprimido es de solo lectura."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La carpeta del archivo comprimido es de sólo lectura."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkiston kansiota voi vain lukea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le dossier de l’archive est en lecture seule."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "התיקיה של הארכיון היא לקריאה בלבד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव का फ़ोल्डर रीड ओनली है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mapa s arhivom samo je za čitanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívum mappája csak olvasható."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder tempat arsip berada bersifat hanya baca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La cartella dell’archivio è di sola lettura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブのあるフォルダは読み出し専用です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브가 있는 폴더는 읽기 전용입니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder yang mengandungi arkib adalah baca sahaja."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivets mappe kan bare leses."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De map van het archief is alleen-lezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder zawierający archiwum jest tylko do odczytu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A pasta do arquivo comprimido é somente leitura."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosarul arhivei este doar pentru citire."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Папка с архивом доступна только для чтения."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Priečinok s archívom je iba na čítanie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkivets mapp är skrivskyddad."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "โฟลเดอร์ของที่เก็บถาวรเป็นแบบอ่านได้อย่างเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşivin bulunduğu klasör salt okunur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Папка з архівом доступна лише для читання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thư mục chứa tệp lưu trữ là chỉ đọc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档文件所在的文件夹是只读的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔所在的檔案夾為唯讀。"
+          }
+        }
+      }
+    },
     "The arriving item gets a number: “name 2”": {
       "localizations": {
         "ar": {
@@ -148574,6 +151200,214 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "傳入的項目會加上編號：「名稱 2」"
+          }
+        }
+      }
+    },
+    "The changed file was saved as “%@” in “%@”.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم حفظ الملف المعدّل باسم \"%1$@\" في \"%2$@\"."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu modificat s’ha desat com a “%1$@” a la carpeta “%2$@”."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Změněný soubor byl uložen jako „%1$@“ do složky „%2$@“."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det ændrede arkiv blev gemt som “%1$@” i “%2$@”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die geänderte Datei wurde als „%1$@“ in „%2$@“ gesichert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το αλλαγμένο αρχείο αποθηκεύτηκε ως «%1$@» στον φάκελο «%2$@»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The changed file was saved as “%1$@” in “%2$@”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo modificado se ha guardado como “%1$@” en “%2$@”."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo modificado se guardó como “%1$@” en “%2$@”."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muutettu tiedosto tallennettiin nimellä ”%1$@” kansioon ”%2$@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le fichier modifié a été enregistré sous le nom « %1$@ » dans « %2$@ »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הקובץ ששונה נשמר בשם ״%1$@״ ב-״%2$@״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "बदली हुई फ़ाइल “%2$@” में “%1$@” के रूप में सहेजी गई।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Promijenjena datoteka spremljena je kao “%1$@” u mapu “%2$@”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A módosított fájl „%1$@” néven lett mentve ide: „%2$@”."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "File yang diubah disimpan sebagai “%1$@” di “%2$@”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il file modificato è stato salvato come “%1$@” in “%2$@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "変更されたファイルを“%2$@”に“%1$@”として保存しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "변경된 파일을 “%2$@”에 “%1$@”(으)로 저장했습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fail yang diubah telah disimpan sebagai “%1$@” dalam “%2$@”."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Den endrede filen ble arkivert som «%1$@» i «%2$@»."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het gewijzigde bestand is bewaard als '%1$@' in '%2$@'."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zmieniony plik zachowano jako „%1$@” w „%2$@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O arquivo alterado foi salvo como “%1$@” em “%2$@”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fișierul modificat a fost salvat ca „%1$@” în „%2$@”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Изменённый файл сохранён как «%1$@» в «%2$@»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zmenený súbor bol uložený ako „%1$@“ v priečinku „%2$@“."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Den ändrade filen sparades som ”%1$@” i ”%2$@”."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "บันทึกไฟล์ที่เปลี่ยนแปลงเป็น “%1$@” ใน “%2$@” แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Değişmiş dosya, “%2$@” içine “%1$@” olarak kaydedildi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Змінений файл збережено як «%1$@» в «%2$@»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tệp đã thay đổi được lưu dưới tên “%1$@” trong “%2$@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已更改的文件已作为“%1$@”保存到“%2$@”中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已更改的檔案已在「%2$@」中儲存為「%1$@」。"
           }
         }
       }
@@ -155446,6 +158280,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "名稱或密碼錯誤。"
+          }
+        }
+      }
+    },
+    "The new archive did not pass its check (%@), so the old one was kept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يجتز الأرشيف الجديد الفحص (%@)، لذلك تم الاحتفاظ بالأرشيف القديم."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu comprimit nou no ha superat la comprovació (%@), així que s’ha conservat l’antic."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nový archiv neprošel kontrolou (%@), a proto byl ponechán původní."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det nye komprimerede arkiv bestod ikke kontrollen (%@), så det gamle blev bevaret."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das neue Archiv hat die Prüfung nicht bestanden (%@), daher wurde das alte beibehalten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η νέα αρχειοθήκη δεν πέρασε τον έλεγχο (%@), γι’ αυτό διατηρήθηκε η παλιά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El nuevo archivo comprimido no ha superado la verificación (%@), así que se ha conservado el anterior."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El nuevo archivo comprimido no pasó la verificación (%@), por lo que se conservó el anterior."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uusi arkisto ei läpäissyt tarkistusta (%@), joten vanha säilytettiin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La vérification de la nouvelle archive a échoué (%@) ; l’ancienne a donc été conservée."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הארכיון החדש לא עבר את הבדיקה (%@), ולכן הארכיון הישן נשמר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "नया आर्काइव जाँच में पास नहीं हुआ (%@), इसलिए पुराना आर्काइव रखा गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nova arhiva nije prošla provjeru (%@) pa je zadržana stara."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az új archívum nem ment át az ellenőrzésen (%@), ezért a régi megmaradt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arsip baru tidak lolos pemeriksaan (%@), sehingga arsip lama dipertahankan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il nuovo archivio non ha superato la verifica (%@), quindi è stato conservato quello precedente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新しいアーカイブの検証に失敗したため（%@）、元のアーカイブをそのまま残しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "새로운 아카이브가 검증을 통과하지 못해(%@) 이전 아카이브를 유지했습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkib baharu tidak lulus semakan (%@), jadi arkib lama dikekalkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det nye arkivet besto ikke kontrollen (%@), så det gamle ble beholdt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het nieuwe archief is niet door de controle gekomen (%@), dus is het oude behouden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nowe archiwum nie przeszło kontroli (%@), więc pozostawiono stare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O novo arquivo comprimido falhou na verificação (%@), por isso o antigo foi mantido."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noua arhivă nu a trecut verificarea (%@), așa că a fost păstrată cea veche."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Новый архив не прошёл проверку (%@), поэтому оставлен старый."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nový archív neprešiel kontrolou (%@), preto zostal zachovaný starý."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det nya arkivet klarade inte kontrollen (%@), så det gamla behölls."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ที่เก็บถาวรใหม่ไม่ผ่านการตรวจสอบ (%@) จึงเก็บที่เก็บถาวรเดิมไว้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yeni arşiv denetimden geçemedi (%@), bu yüzden eskisi yerinde bırakıldı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Новий архів не пройшов перевірку (%@), тому залишено старий."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tệp lưu trữ mới không vượt qua bước kiểm tra (%@), nên tệp cũ đã được giữ lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新归档文件未通过验证（%@），因此保留了旧归档文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新的封存檔未通過檢查（%@），因此保留了舊的封存檔。"
           }
         }
       }
@@ -164146,6 +167182,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "系統沒有回應。"
+          }
+        }
+      }
+    },
+    "The system’s archiver failed: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "فشلت أداة الأرشفة في النظام: %@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’eina de compressió del sistema ha fallat: %@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systémový archivační nástroj selhal: %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systemets komprimeringsværktøj slog fejl: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fehler im Archivprogramm des Systems: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το εργαλείο αρχειοθέτησης του συστήματος απέτυχε: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La herramienta de compresión del sistema ha fallado: %@"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La herramienta de compresión del sistema falló: %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Järjestelmän arkistotyökalu epäonnistui: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’outil d’archivage du système a échoué : %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "כלי הארכיון של המערכת נכשל: %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "सिस्टम का आर्काइव टूल विफल रहा : %@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alat sustava za arhiviranje nije uspio: %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A rendszer archiváló segédprogramja hibát jelzett: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alat pengarsipan sistem gagal: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Errore dello strumento di archiviazione di sistema: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "システムのアーカイブツールでエラーが発生しました: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "시스템의 아카이브 도구에서 오류가 발생했습니다: %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alat pengarkiban sistem gagal: %@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systemets arkivverktøy feilet: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fout in het archiveringsprogramma van het systeem: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systemowe narzędzie archiwizujące zgłosiło błąd: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A ferramenta de compactação do sistema falhou: %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Utilitarul de arhivare al sistemului a eșuat: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ошибка системного архиватора: %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systémový archivátor zlyhal: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Systemets arkivverktyg misslyckades: %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "เครื่องมือเก็บถาวรของระบบทำงานไม่สำเร็จ: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sistemin arşiv aracı başarısız oldu: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Помилка системного архіватора: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Công cụ lưu trữ của hệ thống gặp lỗi: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "系统的归档工具出错：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "系統的封存工具程式執行失敗：%@"
           }
         }
       }
@@ -175878,6 +179116,208 @@
         }
       }
     },
+    "Update": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تحديث"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualitza"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizovat"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opdater"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisieren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ενημέρωση"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizar"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Päivitä"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre à jour"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "עדכון"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "अपडेट करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ažuriraj"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Frissítés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Perbarui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiorna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アップデート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "업데이트"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kemas Kini"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oppdater"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Werk bij"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uaktualnij"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualizar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizați"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Обновить"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizovať"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uppdatera"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "อัปเดต"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Güncelle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оновити"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cập nhật"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "更新"
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "ar": {
@@ -176076,6 +179516,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "更新項目"
+          }
+        }
+      }
+    },
+    "Updating “%@”": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يجري تحديث \"%@\""
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualitzant “%@”"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizace „%@“"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Opdaterer “%@”"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ wird aktualisiert"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ενημέρωση του «%@»"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizando “%@”"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizando “%@”"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Päivitetään ”%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mise à jour de « %@ »"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "מעדכן את ״%@״"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” अपडेट हो रहा है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ažuriranje arhive “%@”"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” frissítése"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Memperbarui “%@”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiornamento di “%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”をアップデート中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” 업데이트 중"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mengemas Kini “%@”"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oppdaterer «%@»"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%@' bijwerken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uaktualnianie „%@”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualizando “%@”"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se actualizează „%@”"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Обновление «%@»"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizujem „%@“"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uppdaterar ”%@”"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "กำลังอัปเดต “%@”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” güncelleniyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оновлення «%@»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Đang cập nhật “%@”"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在更新“%@”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在更新「%@」"
           }
         }
       }
@@ -193084,6 +196726,214 @@
         }
       }
     },
+    "“%@” could not be saved in “%@”. Choose another folder.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعذر حفظ \"%1$@\" في \"%2$@\". اختر مجلدًا آخر."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No s’ha pogut desar “%1$@” a la carpeta “%2$@”. Selecciona una altra carpeta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Soubor „%1$@“ nelze uložit do složky „%2$@“. Vyberte jinou složku."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” kunne ikke gemmes i “%2$@”. Vælg en anden mappe."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ konnte nicht in „%2$@“ gesichert werden. Wähle einen anderen Ordner aus."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν ήταν δυνατή η αποθήκευση του «%1$@» στον φάκελο «%2$@». Επιλέξτε άλλον φάκελο."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” could not be saved in “%2$@”. Choose another folder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se ha podido guardar “%1$@” en “%2$@”. Selecciona otra carpeta."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudo guardar “%1$@” en “%2$@”. Selecciona otra carpeta."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tiedostoa ”%1$@” ei voitu tallentaa kansioon ”%2$@”. Valitse toinen kansio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %1$@ » n’a pas pu être enregistré dans « %2$@ ». Choisissez un autre dossier."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן היה לשמור את ״%1$@״ ב-״%2$@״. יש לבחור תיקיה אחרת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” को “%2$@” में सहेजा नहीं जा सका। कोई दूसरा फ़ोल्डर चुनें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datoteka “%1$@” nije se mogla spremiti u mapu “%2$@”. Odaberite drugu mapu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%1$@” nem menthető ide: „%2$@”. Válasszon másik mappát."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” tidak dapat disimpan di “%2$@”. Pilih folder lain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossibile salvare “%1$@” in “%2$@”. Scegli un’altra cartella."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”を“%2$@”に保存できませんでした。別のフォルダを選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”을(를) “%2$@”에 저장할 수 없습니다. 다른 폴더를 선택하십시오."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fail “%1$@” tidak dapat disimpan dalam “%2$@”. Pilih folder lain."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» kunne ikke arkiveres i «%2$@». Velg en annen mappe."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%1$@' kon niet worden bewaard in '%2$@'. Kies een andere map."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można zachować „%1$@” w „%2$@”. Wybierz inny folder."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível salvar “%1$@” em “%2$@”. Escolha outra pasta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fișierul „%1$@” nu a putut fi salvat în „%2$@”. Selectați alt dosar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не удалось сохранить «%1$@» в «%2$@». Выберите другую папку."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Súbor „%1$@“ sa nepodarilo uložiť do priečinka „%2$@“. Vyberte iný priečinok."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” kunde inte sparas i ”%2$@”. Välj en annan mapp."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถบันทึก “%1$@” ใน “%2$@” ได้ ให้เลือกโฟลเดอร์อื่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”, “%2$@” içine kaydedilemedi. Başka bir klasör seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не вдалося зберегти «%1$@» в «%2$@». Виберіть іншу папку."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể lưu “%1$@” vào “%2$@”. Hãy chọn thư mục khác."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法将“%1$@”保存到“%2$@”。请选取其他文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法將「%1$@」儲存在「%2$@」中。請選擇其他檔案夾。"
+          }
+        }
+      }
+    },
     "“%@” did not accept the user name or password. Change the password from the server’s menu in the sidebar.": {
       "localizations": {
         "ar": {
@@ -198162,6 +202012,422 @@
         }
       }
     },
+    "“%@” was changed, but “%@” cannot be updated.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم تغيير \"%1$@\"، لكن لا يمكن تحديث \"%2$@\"."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu “%1$@” s’ha modificat, però “%2$@” no es pot actualitzar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Soubor „%1$@“ se změnil, ale archiv „%2$@“ nelze aktualizovat."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” er blevet ændret, men “%2$@” kan ikke opdateres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ wurde geändert, aber „%2$@“ kann nicht aktualisiert werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το αρχείο «%1$@» άλλαξε, αλλά η αρχειοθήκη «%2$@» δεν μπορεί να ενημερωθεί."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” was changed, but “%2$@” cannot be updated."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se ha modificado, pero “%2$@” no se puede actualizar."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se modificó, pero “%2$@” no se puede actualizar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tiedostoa ”%1$@” on muutettu, mutta arkistoa ”%2$@” ei voi päivittää."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %1$@ » a été modifié, mais il est impossible de mettre à jour « %2$@ »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%1$@״ שונה, אך לא ניתן לעדכן את ״%2$@״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” बदल दिया गया, लेकिन “%2$@” को अपडेट नहीं किया जा सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datoteka “%1$@” promijenjena je, ali arhiva “%2$@” ne može se ažurirati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%1$@” megváltozott, de a(z) „%2$@” nem frissíthető."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” diubah, tetapi “%2$@” tidak dapat diperbarui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” è stato modificato, ma non è possibile aggiornare “%2$@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”が変更されましたが、“%2$@”をアップデートできません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”이(가) 변경되었지만 “%2$@”을(를) 업데이트할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fail “%1$@” telah diubah, tetapi “%2$@” tidak boleh dikemas kini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» er endret, men «%2$@» kan ikke oppdateres."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%1$@' is gewijzigd, maar '%2$@' kan niet worden bijgewerkt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plik „%1$@” został zmieniony, ale nie można uaktualnić „%2$@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” foi alterado, mas não é possível atualizar “%2$@”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fișierul „%1$@” a fost modificat, dar arhiva „%2$@” nu poate fi actualizată."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» изменён, но обновить «%2$@» нельзя."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Súbor „%1$@“ sa zmenil, ale archív „%2$@“ nie je možné aktualizovať."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” har ändrats, men ”%2$@” kan inte uppdateras."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” ถูกเปลี่ยนแปลง แต่ไม่สามารถอัปเดต “%2$@” ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” değiştirildi ancak “%2$@” güncellenemiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» змінено, але оновити «%2$@» неможливо."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” đã bị thay đổi, nhưng không thể cập nhật “%2$@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”已更改，但无法更新“%2$@”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%1$@」已更改，但無法更新「%2$@」。"
+          }
+        }
+      }
+    },
+    "“%@” was changed. Update it in “%@”?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم تغيير \"%1$@\". هل تريد تحديثه في \"%2$@\"؟"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu “%1$@” s’ha modificat. Vols actualitzar-lo a “%2$@”?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Soubor „%1$@“ se změnil. Aktualizovat ho v archivu „%2$@“?"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” er blevet ændret. Vil du opdatere det i “%2$@”?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ wurde geändert. In „%2$@“ aktualisieren?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το αρχείο «%1$@» άλλαξε. Να ενημερωθεί στην αρχειοθήκη «%2$@»;"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” was changed. Update it in “%2$@”?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se ha modificado. ¿Actualizarlo en “%2$@”?"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se modificó. ¿Actualizarlo en “%2$@”?"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tiedostoa ”%1$@” on muutettu. Päivitetäänkö se arkistoon ”%2$@”?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %1$@ » a été modifié. Le mettre à jour dans « %2$@ » ?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%1$@״ שונה. לעדכן אותו ב-״%2$@״?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” बदल दिया गया। इसे “%2$@” में अपडेट करें?"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datoteka “%1$@” promijenjena je. Ažurirati je u arhivi “%2$@”?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%1$@” megváltozott. Frissíti itt: „%2$@”?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” diubah. Perbarui di “%2$@”?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” è stato modificato. Aggiornarlo in “%2$@”?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”が変更されました。“%2$@”内のファイルをアップデートしますか?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”이(가) 변경되었습니다. “%2$@”에서 업데이트하시겠습니까?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fail “%1$@” telah diubah. Kemas kini dalam “%2$@”?"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» er endret. Vil du oppdatere filen i «%2$@»?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%1$@' is gewijzigd. Bijwerken in '%2$@'?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plik „%1$@” został zmieniony. Uaktualnić go w „%2$@”?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” foi alterado. Atualizá-lo em “%2$@”?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fișierul „%1$@” a fost modificat. Îl actualizați în „%2$@”?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» изменён. Обновить его в «%2$@»?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Súbor „%1$@“ sa zmenil. Aktualizovať ho v archíve „%2$@“?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” har ändrats. Vill du uppdatera filen i ”%2$@”?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” ถูกเปลี่ยนแปลง อัปเดตใน “%2$@” หรือไม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” değiştirildi. “%2$@” içinde güncellensin mi?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» змінено. Оновити його в «%2$@»?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” đã bị thay đổi. Cập nhật tệp này trong “%2$@”?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”已更改。要在“%2$@”中更新它吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%1$@」已更改。要在「%2$@」中更新它嗎？"
+          }
+        }
+      }
+    },
     "“%@” was copied as “%@”: on a Mac its name and “%@” are one name.": {
       "localizations": {
         "ar": {
@@ -198984,6 +203250,214 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "已移除「%1$@」，但其密碼仍保留在鑰匙圈中：%2$@"
+          }
+        }
+      }
+    },
+    "“%@” was updated in “%@”.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم تحديث \"%1$@\" في \"%2$@\"."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu “%1$@” s’ha actualitzat a l’arxiu comprimit “%2$@”."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Soubor „%1$@“ byl v archivu „%2$@“ aktualizován."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” blev opdateret i “%2$@”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ wurde in „%2$@“ aktualisiert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το «%1$@» ενημερώθηκε στην αρχειοθήκη «%2$@»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” was updated in “%2$@”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se ha actualizado en “%2$@”."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se actualizó en “%2$@”."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” päivitettiin arkistoon ”%2$@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %1$@ » a été mis à jour dans « %2$@ »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%1$@״ עודכן ב-״%2$@״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” को “%2$@” में अपडेट किया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datoteka “%1$@” ažurirana je u arhivi “%2$@”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%1$@” frissítve lett itt: „%2$@”."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” diperbarui di “%2$@”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” è stato aggiornato in “%2$@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%2$@”内の“%1$@”をアップデートしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%2$@”에서 “%1$@”을(를) 업데이트했습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fail “%1$@” telah dikemas kini dalam “%2$@”."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» ble oppdatert i «%2$@»."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%1$@' is bijgewerkt in '%2$@'."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uaktualniono „%1$@” w „%2$@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” foi atualizado em “%2$@”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fișierul „%1$@” a fost actualizat în „%2$@”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» обновлён в «%2$@»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Súbor „%1$@“ bol aktualizovaný v archíve „%2$@“."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” uppdaterades i ”%2$@”."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "อัปเดต “%1$@” ใน “%2$@” แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”, “%2$@” içinde güncellendi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» оновлено в «%2$@»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” đã được cập nhật trong “%2$@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”已在“%2$@”中更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%1$@」已在「%2$@」中更新。"
           }
         }
       }

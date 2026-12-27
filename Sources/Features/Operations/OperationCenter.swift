@@ -354,7 +354,16 @@ final class OperationCenter {
     _ work:
       @escaping @Sendable (_ report: @escaping @Sendable (Int, String) -> Void) async throws -> T
   ) async -> T? {
-    let title = String(localized: resource)
+    await runJob(named: String(localized: resource), total: total, work)
+  }
+
+  /// The same for a title that names something (an archive): the caller
+  /// built it, already in the user's language.
+  func runJob<T: Sendable>(
+    named title: String, total: Int,
+    _ work:
+      @escaping @Sendable (_ report: @escaping @Sendable (Int, String) -> Void) async throws -> T
+  ) async -> T? {
     guard enterExclusive(title) else { return nil }
     defer { leave(releasing: []) }
     runGeneration &+= 1

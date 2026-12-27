@@ -2,18 +2,80 @@
 
 ## Archives open as folders
 
-A double-click on an archive opens it as a read-only folder: zip, jar, war,
+A double-click on an archive opens it as a folder: zip, jar, war,
 tar and its compressed forms (tgz, tar.gz, tbz, tbz2, tar.bz2, txz,
 tar.xz), 7z, rar, cpio, xar and iso. Inside, the path bar, tabs, Quick Look, Open,
 Copy, drag-out and name search work as in any folder; the sidebar tree
 shows archives among the folders when Settings ▸ General ▸ "Show archives
 as folders in the sidebar tree" is on. Open on a file inside an archive
-extracts a copy to a temporary folder and opens that.
+extracts a copy and opens that.
 
 Properties name an archive by its format ("Archive (ZIP)", "Archive
-(TAR.GZ)") and, inside one, say "read-only". Nothing can be changed inside
-an archive: New, Rename, Move to Trash and Paste are unavailable there, and plugin
-commands are disabled unless the plugin says it handles archives.
+(TAR.GZ)") and, inside one, say "read-only". Ocelot itself changes nothing
+inside an archive: New, Rename, Move to Trash and Paste are unavailable
+there, and plugin commands are disabled unless the plugin says it handles
+archives. The one change it makes is to put back a file that you opened
+and changed (below).
+
+## A file you open and change
+
+Open on a file inside an archive gives the other app a copy. When you
+save the copy, Ocelot asks one time: "“contract.docx” was changed. Update
+it in “documents.zip”?"
+
+- **Update** writes the file into the archive. Later saves of that file go
+  into the archive without a question until you quit Ocelot. The update
+  shows in the operations list and can be cancelled.
+- **Don't Update** leaves the archive as it is. Ocelot does not ask about
+  this file again until you open it from the archive again; the next Open
+  gives a fresh copy.
+
+Ocelot asks when the file is quiet for two seconds, so an app that saves
+several times makes one question. If you do not answer, or you save while
+Ocelot is not open, the question comes at the next launch. A changed file
+that waits for your answer is never deleted and never goes to the Trash;
+it is kept in Ocelot's own data folder, which macOS does not clear.
+
+How the archive is written:
+
+- Ocelot builds the new archive in a hidden folder beside the old one,
+  checks it, and then puts it in the old one's place in one step. The
+  check reads the new archive, makes sure that every other item is there
+  and did not change, and compares the new item with your file. If
+  something fails, or you cancel, the old archive stays as it was.
+- The update needs free space for a second copy of the archive.
+- zip, jar, war and tar with its compressed forms: every other item is
+  copied as it is, byte for byte.
+- 7z and cpio: the system's archiver writes the whole archive again.
+  Ocelot then compares the content, name, kind, size, date, permissions
+  and owner of each item with the old archive.
+- The archive keeps its tags, permissions and creation date; its
+  modification date becomes the time of the update.
+- A file that the app makes beside your file (a lock file, a backup, an
+  export) does not go into the archive.
+- Only a file opened with Open is watched. A copy made for Quick Look,
+  Copy or a drag is not.
+
+When the archive cannot be updated, Ocelot says why and offers to save the
+changed file in the archive's folder. The saved file gets a name that
+replaces nothing ("contract 2.docx" when "contract.docx" is there). If
+that folder cannot be written, Ocelot asks for another one. This happens
+for:
+
+- rar, iso and xar archives, and cpio archives in the binary form or with
+  checksums;
+- an archive protected by a password (Ocelot never writes an unencrypted
+  file into an encrypted archive);
+- a read-only or locked archive, a read-only folder, not enough free
+  space;
+- an archive that was moved, renamed or deleted, or in which another app
+  changed this item after you opened it;
+- an archive that holds two items with the same name, a zip in several
+  parts or one with data after its end, a tar item stored as a sparse
+  file, a cpio item with more than one name.
+
+A signed jar is updated, and the question says that the signature is no
+longer valid after the update.
 
 ## Extracting
 
@@ -22,7 +84,8 @@ itself; "Extract All…" asks for a folder first. Both show progress with
 Cancel and are one Undo step. They write straight into the new folder, so
 extracting onto another disk needs room only there. Dragging or copying
 items out of an archive, Quick Look and Open extract just those items into
-a temporary folder on the startup disk. Copying a folder out of a 7z or rar
+a temporary folder on the startup disk; Ocelot removes what nobody changed
+after a day. Copying a folder out of a 7z or rar
 archive extracts it in one pass.
 
 Every extraction checks the free space first and refuses what does not

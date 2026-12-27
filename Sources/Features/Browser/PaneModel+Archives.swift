@@ -68,7 +68,8 @@ extension PaneModel {
   /// entries, a download for items on a server. Nil when a password prompt
   /// was shown — `retry` runs the whole action again once the user typed one.
   /// `editing`: the files go to another app that may save them, so a file
-  /// from a server comes from `RemoteEdits`, which keeps what is saved.
+  /// from a server comes from `RemoteEdits` and a file from an archive from
+  /// `ArchiveEdits`, which keep what is saved.
   func localURLs(for urls: [URL], editing: Bool = false, retry: @escaping () -> Void) async throws
     -> [URL]?
   {
@@ -96,7 +97,11 @@ extension PaneModel {
       do {
         let extracted = try await provider.materialize(
           archived, progress: report, keptEdits: reportKeptEdits())
-        for (url, local) in zip(archived, extracted) { replacements[url] = local }
+        let handedOut =
+          editing
+          ? try await editableCopies(of: archived, extracted: extracted, provider: provider)
+          : extracted
+        for (url, local) in zip(archived, handedOut) { replacements[url] = local }
       } catch FileSystemError.passwordRequired(let path) {
         passwordPrompt = PasswordPrompt(archive: URL(fileURLWithPath: path), retry: retry)
         return nil
@@ -116,6 +121,29 @@ extension PaneModel {
       }
     }
     return LocalFiles(urls: urls.map { replacements[$0] ?? $0 }, renamed: renamed)
+  }
+
+  /// The files another app may save: each archive file's copy that
+  /// `ArchiveEdits` watches, in place of the extraction (which Quick Look,
+  /// Copy and drag go on using). Folders stay as extracted.
+  private func editableCopies(
+    of archived: [URL], extracted: [URL], provider: ArchiveProvider
+  ) async throws -> [URL] {
+    guard let edits = archiveEdits else { return extracted }
+    var copies: [URL] = []
+    for (url, local) in zip(archived, extracted) {
+      guard let location = ArchiveURL.location(of: url),
+        let entry = try await provider.open(location.archiveFile).index.entry(
+          at: location.innerPath),
+        !entry.isDirectory
+      else {
+        copies.append(local)
+        continue
+      }
+      copies.append(
+        try await edits.localCopy(of: entry, in: location.archiveFile, extracted: local))
+    }
+    return copies
   }
 
   /// A file opened from an archive and saved by an app is not the archive's
