@@ -310,17 +310,22 @@ final class ZipUpdaterTests: XCTestCase {
     let outcome = try ZipUpdater().rewrite(
       archive, replacing: try ArchiveProbe.entry("a.txt", in: archive), with: changed,
       modified: stamp, to: new, progress: { _ in })
-    var bytes = try Data(contentsOf: new)
-    let record = try XCTUnwrap(bytes.ranges(of: Data([0x50, 0x4B, 1, 2])).last).lowerBound
-    bytes[record + 36] ^= 1  // internal attributes: no reader shows them
-    try bytes.write(to: new)
-    XCTAssertThrowsError(
-      try ZipUpdater.check(
-        new, against: archive, outcome: outcome, file: changed, scratch: sandbox.root,
-        progress: { _ in })
-    ) { error in
-      XCTAssertEqual(
-        error as? ArchiveUpdateError, .checkFailed("directory record 1 differs"))
+    let good = try Data(contentsOf: new)
+    let records = good.ranges(of: Data([0x50, 0x4B, 1, 2])).map(\.lowerBound)
+    XCTAssertEqual(records.count, 2)
+    // Internal attributes, which no reader shows.
+    for (index, record) in records.enumerated() {
+      var bytes = good
+      bytes[record + 36] ^= 1
+      try bytes.write(to: new)
+      XCTAssertThrowsError(
+        try ZipUpdater.check(
+          new, against: archive, outcome: outcome, file: changed, scratch: sandbox.root,
+          progress: { _ in })
+      ) { error in
+        XCTAssertEqual(
+          error as? ArchiveUpdateError, .checkFailed("directory record \(index) differs"))
+      }
     }
   }
 

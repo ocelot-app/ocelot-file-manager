@@ -268,6 +268,37 @@ final class TarUpdaterTests: XCTestCase {
     XCTAssertNotNil(try Data(contentsOf: archive).range(of: Data("the last header".utf8)))
   }
 
+  /// One 512-byte header of `type` before `records`, padded with `filler`.
+  private func extraHeader(_ type: Character, _ records: Data, filler: UInt8 = 0) -> Data {
+    var header = [UInt8](repeating: 0, count: 512)
+    header.replaceSubrange(0..<5, with: Array("extra".utf8))
+    header.replaceSubrange(257..<262, with: Array("ustar".utf8))
+    header[156] = type.asciiValue ?? 0
+    let padding = (512 - records.count % 512) % 512
+    return TarHeaderPatch.apply(to: Data(header), size: Int64(records.count), time: 0) + records
+      + Data(repeating: filler, count: padding)
+  }
+
+  func testPaddingThatIsNotZerosStays() throws {
+    let plain = try sandbox.tarArchive(
+      "plain.tar", of: try sandbox.tree(files), options: ["--format=ustar"])
+    let archive = sandbox.root.appendingPathComponent("padded.tar")
+    let header = extraHeader("x", TarPax.record("comment", "kept"), filler: 0x55)
+    try (header + (try Data(contentsOf: plain))).write(to: archive)
+    try sandbox.assertUpdates(archive, "a.txt", with: .random(3_000, seed: 4))
+    XCTAssertEqual(try Data(contentsOf: archive).prefix(header.count), header)
+  }
+
+  func testARowOfHeadersWithoutAnEntryIsRefused() throws {
+    let plain = try sandbox.tarArchive(
+      "plain.tar", of: try sandbox.tree(files), options: ["--format=ustar"])
+    let archive = sandbox.root.appendingPathComponent("many.tar")
+    let header = extraHeader("g", TarPax.record("comment", "again"))
+    let row = (0..<100).reduce(into: Data()) { data, _ in data.append(header) }
+    try (row + (try Data(contentsOf: plain))).write(to: archive)
+    try sandbox.assertRefuses(archive, "a.txt", .unsupported("too many tar header records"))
+  }
+
   func testRecordsThatAreNotWellFormed() throws {
     // A length that ends inside its own field, one past every number, none.
     for text in ["1 path=zz\n", "9223372036854775807 path=zz\n", "0 a=b\n", " a=b\n", "-5 a=b\n"] {

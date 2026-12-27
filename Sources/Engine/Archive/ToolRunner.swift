@@ -139,6 +139,8 @@ struct ToolRunner {
       switch chunks.next(until: min(deadline, nextWatch)) {
       case .data(let data):
         if !stopped, !sink(data) { stop() }
+        // Output that never ends must not outrun the time limit.
+        if DispatchTime.now() >= deadline { return true }
       case .end:
         return false
       case .timedOut:

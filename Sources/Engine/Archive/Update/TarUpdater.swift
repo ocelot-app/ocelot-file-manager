@@ -66,6 +66,9 @@ struct TarUpdater {
       sawHeader = true
       if Meta.types.contains(header.typeFlag) {
         pending.append(try Meta(header: header, block: block, from: &source))
+        guard pending.count <= maxPendingHeaders else {
+          throw ArchiveUpdateError.unsupported("too many tar header records")
+        }
         continue
       }
       let described = Described(header: header, block: block, meta: pending)
@@ -90,6 +93,11 @@ struct TarUpdater {
     return outcome
   }
 
+  /// Headers held in memory for the entry they stand before. Tools write
+  /// four at most; each may be `TarReader.maxPaxRecord` long, so a crafted
+  /// row of them must not fill the memory.
+  private static let maxPendingHeaders = 32
+
   // MARK: Entries
 
   /// A header that describes the entry after it (a long name, extended
@@ -101,6 +109,8 @@ struct TarUpdater {
     let block: Data
     /// The header's data, without the padding to a whole block.
     let payload: Data
+    /// With the padding as it is: not every tool fills it with zeros.
+    let padded: Data
 
     init(header: TarHeader, block: Data, from source: inout any ByteSource) throws {
       // The reader holds a name or an extended header to this size; a
@@ -114,9 +124,10 @@ struct TarUpdater {
       type = header.typeFlag
       self.block = block
       payload = data.prefix(Int(header.size))
+      self.padded = data
     }
 
-    var bytes: Data { block + payload + Data(count: Int(TarUpdater.padding(Int64(payload.count)))) }
+    var bytes: Data { block + padded }
   }
 
   /// One entry as the reader lists it: the path and size that its headers
@@ -148,7 +159,7 @@ struct TarUpdater {
       paddedSize = TarReader.isPlausibleSize(size) ? TarUpdater.padded(size) : 0
     }
 
-    var metaBytes: Data { meta.reduce(Data()) { $0 + $1.bytes } }
+    var metaBytes: Data { meta.reduce(into: Data()) { $0.append($1.bytes) } }
 
     var isRegularFile: Bool {
       header.typeFlag == "0" || header.typeFlag == "\0" || header.typeFlag == "7"

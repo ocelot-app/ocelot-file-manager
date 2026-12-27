@@ -19,7 +19,7 @@ public final class ArchiveIndexCache: @unchecked Sendable {
     /// goes by the offsets of its listing: in an archive written anew they
     /// lead to other entries' bytes, which a tar has no checksum to tell.
     func checkIsSameFile() throws {
-      guard (try? ArchiveIndexCache.key(for: FSAccess.uncached(archiveFile))) == key else {
+      guard (try? ArchiveIndexCache.key(for: archiveFile)) == key else {
         throw ArchiveUpdateError.archiveChangedMeanwhile
       }
     }
@@ -71,22 +71,21 @@ public final class ArchiveIndexCache: @unchecked Sendable {
     lock.unlock()
   }
 
-  /// `path|mtime|size` — the same identity the thumbnail cache uses.
+  /// `path|mtime|size`, all of the file the path leads to. A link's own
+  /// date and size stay the same when the archive behind it is written
+  /// anew, and the old listing would lead to other entries' bytes.
   public static func key(for archiveFile: URL) throws -> String {
-    let values = try archiveFile.resourceValues(forKeys: [
-      .contentModificationDateKey, .fileSizeKey, .isDirectoryKey,
-    ])
-    guard values.isDirectory != true else {
-      throw ArchiveReadError.corrupt("a folder is not an archive")
+    var status = stat()
+    guard stat(archiveFile.path, &status) == 0 else {
+      throw FileCopier.posixError(errno, archiveFile)
     }
     // A pipe named like an archive would be opened to read its first bytes,
-    // and that waits for a writer. `stat` follows a link to the archive.
-    var status = stat()
-    guard stat(archiveFile.path, &status) == 0, (status.st_mode & S_IFMT) == S_IFREG else {
+    // and that waits for a writer.
+    guard (status.st_mode & S_IFMT) == S_IFREG else {
       throw ArchiveReadError.corrupt("not a file")
     }
-    return
-      "\(archiveFile.path)|\(values.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(values.fileSize ?? 0)"
+    let modified = status.st_mtimespec
+    return "\(archiveFile.path)|\(modified.tv_sec).\(modified.tv_nsec)|\(status.st_size)"
   }
 }
 

@@ -428,6 +428,37 @@ final class ArchiveUpdaterTests: XCTestCase {
     }
   }
 
+  // MARK: Listings kept in memory
+
+  /// A link's own date and size do not change with the archive behind it.
+  /// An old listing would hand out bytes from the middle of the archive, and
+  /// saving them would put them in the place of the entry.
+  func testAnArchiveBehindALinkIsListedAgainAfterAnUpdate() throws {
+    let files: [String: Data] = [
+      "a.txt": .text("a"), "b.txt": .text("bb"),
+      "c.txt": .text(String(repeating: "c", count: 3_000)),
+      "d.txt": .text("dddd"),
+    ]
+    let tree = try sandbox.tree(files, named: "linked")
+    for (suffix, options) in [("tar", []), ("tar.gz", ["-z"])] {
+      let real = try sandbox.tarArchive("real.\(suffix)", of: tree, options: options)
+      let link = sandbox.root.appendingPathComponent("link.\(suffix)")
+      try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+      let cache = ArchiveIndexCache(capacity: 4)
+      let before = try cache.open(link)
+      _ = try ArchiveUpdater().update(
+        .init(
+          archive: link, entryPath: "a.txt", expected: try mark("a.txt", in: real),
+          file: try sandbox.changedFile(.random(5_000, seed: 9))))
+      XCTAssertThrowsError(try before.checkIsSameFile(), suffix)
+      let after = try cache.open(link)
+      let entry = try XCTUnwrap(after.index.entry(at: "c.txt"))
+      let out = sandbox.root.appendingPathComponent("c-\(suffix)")
+      try after.reader.extract(entry, to: out, password: nil, progress: { _ in })
+      XCTAssertEqual(try Data(contentsOf: out), files["c.txt"], suffix)
+    }
+  }
+
   // MARK: Saving beside the archive
 
   func testSaveCopyNeverReplaces() throws {

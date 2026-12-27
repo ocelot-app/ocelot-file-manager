@@ -182,8 +182,9 @@ public struct ArchiveUpdater: Sendable {
     let folder = plan.archive.deletingLastPathComponent()
     let fileSize = (FSIdentity.Fingerprint.of(request.file)?.size).map { max($0, 0) } ?? 0
     let changed = SpaceNeed(bytes: fileSize, items: 1)
-    // A zip's new entry is extracted once more for the check.
-    let need = plan.need + changed + (plan.format == .zip ? changed : SpaceNeed(bytes: 0, items: 0))
+    // It is written twice but for a plain tar: a zip's new entry is
+    // extracted for the check, and a compressed tar is built unpacked first.
+    let need = plan.need + changed + (plan.format == .tar ? SpaceNeed() : changed)
     if let shortfall = SpaceCheck.shortfall(of: need, onVolumeOf: folder, space: space) {
       throw ArchiveUpdateError.noSpace(shortfall)
     }

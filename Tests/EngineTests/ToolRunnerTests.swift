@@ -71,6 +71,17 @@ final class ToolRunnerTests: XCTestCase {
     XCTAssertLessThan(Date().timeIntervalSince(started), 6)
   }
 
+  func testOutputThatNeverEndsDoesNotOutrunTheDeadline() throws {
+    let started = Date()
+    // A sink slower than the tool: something is always waiting to be read.
+    let result = try ToolRunner.run("/usr/bin/yes", arguments: [], timeout: 0.5) { _ in
+      Thread.sleep(forTimeInterval: 0.01)
+      return true
+    }
+    XCTAssertTrue(result.timedOut)
+    XCTAssertLessThan(Date().timeIntervalSince(started), 6)
+  }
+
   func testStderrAndTheExitStatusAreReported() throws {
     let result = try ToolRunner.run(
       "/bin/ls", arguments: [sandbox.root.appendingPathComponent("missing").path], timeout: 10

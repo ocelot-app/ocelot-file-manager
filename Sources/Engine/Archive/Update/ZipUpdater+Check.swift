@@ -88,7 +88,7 @@ extension ZipUpdater {
         Field.versionNeeded..<Field.flags, Field.extraLength..<(Field.extraLength + 2),
         Field.localOffset..<Field.headerSize,
       ]
-      if isTarget { free.append(Field.flags..<Field.extraLength) }
+      if isTarget { free += [Field.flags..<Field.method, Field.time..<Field.extraLength] }
       guard record.name == old[index].name, record.comment == old[index].comment,
         blanked(record.header, free) == blanked(old[index].header, free),
         isTarget || otherFields(record) == otherFields(old[index])
