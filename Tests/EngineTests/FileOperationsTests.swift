@@ -187,6 +187,17 @@ final class FileOperationsTests: XCTestCase {
     XCTAssertThrowsError(try ops.createFolder(in: sandbox.root, name: "a/b"))
   }
 
+  /// A list may name a folder and an item inside it (search results): the
+  /// item goes with the folder, and the rest of the list goes too.
+  func testDeletePermanentlyOfAFolderAndAnItemInsideItTakesTheWholeList() throws {
+    let folder = try sandbox.dir("Reports")
+    let inside = try sandbox.file("draft.txt", in: folder)
+    let other = try sandbox.file("other.txt")
+    try ops.deletePermanently([folder, inside, other, other])
+    XCTAssertFalse(sandbox.exists(folder))
+    XCTAssertFalse(sandbox.exists(other))
+  }
+
   func testDeletePermanentlyAndMoveItemKeepBoth() throws {
     let a = try sandbox.file("a.txt", bytes: 1)
     try ops.deletePermanently([a])

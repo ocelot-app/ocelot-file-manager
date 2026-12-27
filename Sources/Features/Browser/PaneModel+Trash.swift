@@ -83,9 +83,7 @@ extension PaneModel {
     let title = String(localized: "Move to Trash")
     Task {
       // Locked items refuse the Trash: unlock them first (undo re-locks) or leave them out.
-      // Search results can select a folder and an item inside it: the folder
-      // takes the item along; a second pass would only find it gone.
-      let outermost = FSIdentity.outermost(selected.map(\.url))
+      let outermost = Self.outermost(selected).map(\.url)
       guard let (urls, unlock) = await unlockingIfNeeded(outermost, title: title), !urls.isEmpty
       else { return }
       let kept = Set(urls)
@@ -133,6 +131,13 @@ extension PaneModel {
         await self.didRemove(targets, fromTree: fromTree)
       }
     }
+  }
+
+  /// Search results can select a folder and an item inside it: the folder
+  /// takes the item along, and a second pass would only find it gone.
+  private static func outermost(_ items: [FileItem]) -> [FileItem] {
+    let kept = Set(FSIdentity.outermost(items.map(\.url)))
+    return items.filter { kept.contains($0.url) }
   }
 
   /// True, with the reason in the alert, when `items` hold a folder the
@@ -228,8 +233,11 @@ extension PaneModel {
   /// Shows the question and fingerprints the items it shows: the answer
   /// may come minutes later, and deletes only those same items.
   private func askToDeletePermanently(
-    _ targets: [FileItem], message: String, fromTree: Bool = false
+    _ selected: [FileItem], message: String, fromTree: Bool = false
   ) {
+    // The question counts what is deleted by name: an item inside a folder
+    // of the same selection goes with that folder.
+    let targets = Self.outermost(selected)
     let urls = targets.map(\.url)
     pendingFromTree = fromTree
     pendingDeleteCheck = Task.detached(priority: .userInitiated) { DeletionCheck.taking(urls) }

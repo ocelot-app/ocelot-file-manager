@@ -27,6 +27,28 @@ final class PermanentDeleteTests: XCTestCase {
     XCTAssertNil(pane.alertMessage)
   }
 
+  /// Search results can hold a folder and a file inside it. The question
+  /// counts what goes by name, and every selected item is deleted.
+  func testAFolderAndAFileInsideItAmongSearchResultsAllGoWithNoError() async throws {
+    let folder = try harness.dir("Reports 2025")
+    let inside = try harness.file("report-draft.txt", in: folder)
+    let other = try harness.file("zz report other.txt")
+    let pane = await harness.pane()
+    pane.searchText = "report"
+    let found = await waitUntil { pane.showsSearchResults && pane.items.count == 3 }
+    XCTAssertTrue(found, "\(pane.items.map(\.name))")
+    pane.selection = Set(pane.items.map(\.id))
+    pane.requestPermanentDelete()
+    XCTAssertEqual(
+      Set(pane.pendingPermanentDelete?.map(\.name) ?? []), ["Reports 2025", "zz report other.txt"],
+      "the file inside goes with its folder")
+    pane.confirmPermanentDelete()
+    let gone = await waitUntil { !self.exists(folder) && !self.exists(other) && !pane.isMutating }
+    XCTAssertTrue(gone)
+    XCTAssertFalse(exists(inside))
+    XCTAssertNil(pane.alertMessage)
+  }
+
   /// Minutes may pass before the answer: another app may put a new file
   /// under the old name meanwhile, and that file is not deleted.
   func testAnItemReplacedWhileTheQuestionWasOpenIsNotDeleted() async throws {

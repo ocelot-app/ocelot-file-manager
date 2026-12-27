@@ -275,7 +275,9 @@ public struct FileOperations: Sendable {
   public func deletePermanently(_ urls: [URL]) throws {
     try EssentialFolders.refuse(urls)
     try DeletionPreflight.check(urls)
-    for url in urls { try fm.removeItem(at: url) }
+    // A folder takes along an item of the list that lies inside it: a
+    // second pass over that item would only find it gone and stop the rest.
+    for url in FSIdentity.outermost(urls) { try fm.removeItem(at: url) }
   }
 
   // MARK: Create / move
