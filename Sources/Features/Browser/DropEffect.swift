@@ -77,6 +77,14 @@ extension PaneModel {
       of: origin, into: destination, keys: input(), sameVolume: sameVolume)
   }
 
+  /// Where a drop on the listing itself, beside its rows, goes: the folder
+  /// shown. Nil where the listing is not one folder: an archive is
+  /// read-only, and search results lie in many folders, so a result dropped
+  /// among them would leave its own folder for one that no row names.
+  var listingDropDestination: URL? {
+    isInsideArchive || showsSearchResults ? nil : currentURL
+  }
+
   /// False while a drop would find no room: the line of waiting operations is
   /// full, an Undo runs, or a transfer with a server needs the slot for itself.
   func takesDrop(into destination: URL, fromServer: Bool) -> Bool {

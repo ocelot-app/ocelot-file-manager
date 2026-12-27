@@ -199,6 +199,70 @@ final class DropEffectTests: XCTestCase {
     }
   }
 
+  // MARK: Search results on screen
+
+  func testTheListingTakesADropOnlyWhileItIsOneFolder() async throws {
+    try harness.file("a.txt")
+    let pane = await harness.pane()
+    XCTAssertEqual(pane.listingDropDestination, pane.currentURL)
+    pane.searchText = "a"
+    XCTAssertNil(pane.listingDropDestination, "results lie in many folders")
+    pane.searchText = "  "
+    XCTAssertEqual(pane.listingDropDestination, pane.currentURL, "no search without text")
+  }
+
+  /// A result let go among the results stays in its own folder. The real
+  /// pane is hosted in each view, and it gets a drag made up by the test.
+  func testADropAmongSearchResultsIsRefusedInEveryView() async throws {
+    let sub = try harness.dir("sub")
+    let hit = try harness.file("hit.txt", in: sub)
+    let pane = await harness.pane()
+    pane.dropVolumes = DropVolumes { _, _ in true }
+    let registry = CommandRegistry()
+    registry.registerBuiltins(undo: harness.undo, windowOpener: WindowOpener())
+    let size = NSSize(width: 600, height: 400)
+    let host = NSHostingView(
+      rootView: PaneView(model: pane)
+        .environment(registry).environment(ProExtensions())
+        .defaultAppStorage(harness.settings)
+        .frame(width: size.width, height: size.height))
+    let window = hostOffScreen(host, size: size, styleMask: [.titled])
+    self.window = window
+    let point = NSPoint(x: 300, y: 150)  // below the rows, above the status bar
+    let info = MadeUpDrag(window: window, pasteboard: board, location: point, mask: Self.everything)
+    startDrag(of: hit)
+
+    let views: [(name: String, mode: ViewMode, grouping: ResultGrouping)] = [
+      ("list", .list, .none), ("icons", .gridMedium, .none), ("gallery", .gallery, .none),
+      ("grouped results", .list, .folder),
+    ]
+    for view in views {
+      pane.searchText = ""
+      pane.viewMode = view.mode
+      pane.resultGrouping = view.grouping
+      let taken = await waitUntil(.seconds(3)) {
+        self.hover(over: host, at: point, mask: Self.everything) == .move
+      }
+      XCTAssertTrue(taken, "\(view.name): the folder itself takes the drop")
+
+      pane.searchText = "hit"
+      let found = await waitUntil { pane.items.map(\.name) == ["hit.txt"] }
+      XCTAssertTrue(found, view.name)
+      let refused = await waitUntil(.seconds(3)) {
+        self.hover(over: host, at: point, mask: Self.everything) == []
+      }
+      XCTAssertTrue(refused, "\(view.name): the results take no drop")
+      for target in Self.targets(under: point, in: host) {
+        _ = target.draggingEntered(info)
+        XCTAssertFalse(target.performDragOperation(info), view.name)
+      }
+    }
+    try await Task.sleep(for: .milliseconds(300))  // proving that nothing moves
+    XCTAssertTrue(FileManager.default.fileExists(atPath: hit.path), "the result is in its folder")
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: harness.root.path), ["sub"])
+    XCTAssertFalse(harness.undo.canUndo)
+  }
+
   /// The keys change while the pointer rests: the highlight goes with the
   /// refusal and comes back with the promise, and a refused drop does nothing.
   func testTheHighlightFollowsTheKeysAndARefusedDropMakesNothing() async throws {

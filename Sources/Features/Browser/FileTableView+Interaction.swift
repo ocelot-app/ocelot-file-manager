@@ -179,7 +179,8 @@ extension FileTableView.Coordinator {
       return dropOperation(info, into: folder)  // onto a folder row
     }
     tableView.setDropRow(-1, dropOperation: .on)  // whole table = current folder
-    return dropOperation(info, into: model.currentURL)
+    guard let folder = model.listingDropDestination else { return [] }
+    return dropOperation(info, into: folder)
   }
 
   private func dropOperation(_ info: NSDraggingInfo, into folder: URL) -> NSDragOperation {
@@ -192,7 +193,7 @@ extension FileTableView.Coordinator {
     dropOperation: NSTableView.DropOperation
   ) -> Bool {
     let onRow = (row >= 0 && row < items.count) ? PaneModel.dropDestination(for: items[row]) : nil
-    let destination = onRow ?? model.currentURL
+    guard let destination = onRow ?? model.listingDropDestination else { return false }
     let pasteboard = info.draggingPasteboard
     var dropped = DroppedItems()
     if let internalURLs = DragDrop.ownURLs(on: pasteboard) {
