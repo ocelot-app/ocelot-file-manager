@@ -13,6 +13,10 @@ struct FakeCodeSignature: CodeSignatureChecking {
   func check(appAt app: URL, bundleID: String, teamID: String?) throws {
     guard teamID == downloadedTeam else { throw UpdateError.codeSignatureInvalid }
   }
+
+  func requirement(bundleID: String, teamID: String?) -> String? {
+    "\(bundleID) by \(teamID ?? "nobody")"
+  }
 }
 
 /// An installed app, the site it updates from (the URL stub) and a folder
@@ -26,7 +30,7 @@ final class UpdateWorld {
   var acceptsUnsignedBuilds = false
   var systemVersion = "15.0"
   /// Stands in for the password dialog: a test never asks for a real one.
-  var exchangeAsAdministrator: @Sendable (URL, URL, AppVersion) throws -> Void = { _, _, _ in
+  var exchangeAsAdministrator: @Sendable (AdministratorExchange.Request) throws -> Void = { _ in
     throw UpdateError.installFailed("a test asked for an administrator")
   }
 
@@ -138,11 +142,7 @@ func assertUpdateError<T>(
 /// What the stand-in for the password dialog was asked to do, and what it
 /// answers: the swap done, or the dialog cancelled.
 struct FakeAdministrator: Sendable {
-  struct Request: Equatable {
-    let installed: URL
-    let new: URL
-    let version: String
-  }
+  typealias Request = AdministratorExchange.Request
 
   private struct State {
     var requests: [Request] = []
@@ -157,14 +157,11 @@ struct FakeAdministrator: Sendable {
   func setCancels(_ cancels: Bool) { state.withLock { $0.cancels = cancels } }
 
   /// What `UpdateWorld.exchangeAsAdministrator` takes.
-  var standIn: @Sendable (URL, URL, AppVersion) throws -> Void {
-    { [self] installed, new, version in
-      try exchange(installed: installed, new: new, version: version)
-    }
+  var standIn: @Sendable (Request) throws -> Void {
+    { [self] request in try exchange(request) }
   }
 
-  func exchange(installed: URL, new: URL, version: AppVersion) throws {
-    let request = Request(installed: installed, new: new, version: version.description)
+  func exchange(_ request: Request) throws {
     let cancels = state.withLock { current in
       current.requests.append(request)
       return current.cancels

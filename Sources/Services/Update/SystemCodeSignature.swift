@@ -25,7 +25,7 @@ struct SystemCodeSignature: CodeSignatureChecking {
 
   func check(appAt app: URL, bundleID: String, teamID: String?) throws {
     guard let code = staticCode(at: app),
-      let requirement = Self.requirement(bundleID: bundleID, teamID: teamID)
+      let requirement = compiledRequirement(bundleID: bundleID, teamID: teamID)
     else { throw UpdateError.codeSignatureInvalid }
     var failure: Unmanaged<CFError>?
     let status = SecStaticCodeCheckValidityWithErrors(
@@ -46,16 +46,21 @@ struct SystemCodeSignature: CodeSignatureChecking {
   /// With a team: Apple's Developer ID chain, that developer, and a
   /// notarization ticket. Without one: only the bundle id, for development
   /// builds, which carry no certificate at all.
-  static func requirement(bundleID: String, teamID: String?) -> SecRequirement? {
-    guard isIdentifier(bundleID) else { return nil }
+  func requirement(bundleID: String, teamID: String?) -> String? {
+    guard Self.isIdentifier(bundleID) else { return nil }
     var text = "identifier \"\(bundleID)\""
     if let teamID {
-      guard isTeamID(teamID) else { return nil }
+      guard Self.isTeamID(teamID) else { return nil }
       text =
         "anchor apple generic and \(text) and certificate leaf[subject.OU] = \"\(teamID)\""
         + " and certificate 1[field.1.2.840.113635.100.6.2.6] exists"
         + " and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and notarized"
     }
+    return text
+  }
+
+  private func compiledRequirement(bundleID: String, teamID: String?) -> SecRequirement? {
+    guard let text = requirement(bundleID: bundleID, teamID: teamID) else { return nil }
     var requirement: SecRequirement?
     guard SecRequirementCreateWithString(text as CFString, [], &requirement) == errSecSuccess
     else { return nil }

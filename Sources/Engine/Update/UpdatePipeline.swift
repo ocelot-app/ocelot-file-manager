@@ -9,6 +9,9 @@ public protocol CodeSignatureChecking: Sendable {
   /// Throws unless the app's signature is valid and names `bundleID`. With a
   /// team: signed by that developer and notarized. Without: any valid signature.
   func check(appAt app: URL, bundleID: String, teamID: String?) throws
+  /// What `check` asks of the signature, as text for a check in another
+  /// process; nil when the ids cannot be ones.
+  func requirement(bundleID: String, teamID: String?) -> String?
 }
 
 /// What one build of the app needs to know to update itself.
@@ -33,11 +36,9 @@ public struct UpdateConfiguration: Sendable {
   }
   /// Swaps the installed app for the new one with an administrator's
   /// password (`AdministratorExchange`); tests put a stand-in here.
-  public var exchangeAsAdministrator:
-    @Sendable (_ installed: URL, _ new: URL, AppVersion) throws ->
-      Void = { installed, new, version in
-        try AdministratorExchange.exchange(installed: installed, with: new, version: version)
-      }
+  public var exchangeAsAdministrator: @Sendable (AdministratorExchange.Request) throws -> Void = {
+    try AdministratorExchange.exchange($0)
+  }
 
   public init(
     feedURL: URL, urlPolicy: UpdateURLPolicy, bundleID: String, channel: String,
@@ -157,12 +158,20 @@ public struct UpdatePipeline: Sendable {
 
   /// Moves the prepared app into place. Its signature is checked once more
   /// first: the folder it waited in is the user's, and time has passed.
-  /// Blocks while macOS asks for an administrator's password, when it must.
+  /// Blocks while macOS asks for an administrator's password, when it must;
+  /// root then checks the app again, since that takes as long as the user does.
   public func install(_ staged: StagedUpdate) throws {
     try verify(staged.app, announcedBy: staged.feed)
     let installed = configuration.installedApp
     if needsAdministrator {
-      try configuration.exchangeAsAdministrator(installed, staged.app, staged.feed.version)
+      guard
+        let requirement = codeSignature.requirement(
+          bundleID: configuration.bundleID, teamID: developerTeam)
+      else { throw UpdateError.codeSignatureInvalid }
+      try configuration.exchangeAsAdministrator(
+        .init(
+          installed: installed, new: staged.app, version: staged.feed.version,
+          requirement: requirement))
     } else {
       try UpdatePackage.exchange(installed: installed, with: staged.app)
     }

@@ -208,7 +208,11 @@ final class UpdatePipelineTests: XCTestCase {
     try pipeline.install(staged)
     XCTAssertEqual(
       administrator.requests,
-      [.init(installed: world.installedApp, new: staged.app, version: "2.0")])
+      [
+        .init(
+          installed: world.installedApp, new: staged.app, version: feed.version,
+          requirement: "\(UpdateFixtures.bundleID) by TEAM123456")
+      ], "root checks the app again, against the developer of the running one")
   }
 
   func testAnAppChangedWhileItWaitedNeverReachesTheAdministrator() async throws {

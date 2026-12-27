@@ -380,4 +380,7 @@ private struct DeveloperClaim: CodeSignatureChecking {
   func check(appAt app: URL, bundleID: String, teamID: String?) throws {
     try SystemCodeSignature().check(appAt: app, bundleID: bundleID, teamID: teamID)
   }
+  func requirement(bundleID: String, teamID: String?) -> String? {
+    SystemCodeSignature().requirement(bundleID: bundleID, teamID: teamID)
+  }
 }

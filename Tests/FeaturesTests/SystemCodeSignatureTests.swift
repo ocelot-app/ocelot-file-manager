@@ -64,11 +64,14 @@ final class SystemCodeSignatureTests: XCTestCase {
       try signature.check(appAt: missing, bundleID: UpdateFixtures.bundleID, teamID: nil))
   }
 
-  func testTheDeveloperRequirementIsOneTheSystemUnderstands() {
-    XCTAssertNotNil(
-      SystemCodeSignature.requirement(bundleID: "app.getocelot.OcelotFM", teamID: "ABCDE12345"))
-    XCTAssertNotNil(
-      SystemCodeSignature.requirement(bundleID: "app.getocelot.OcelotFM", teamID: nil))
+  func testTheDeveloperRequirementIsOneTheSystemUnderstands() throws {
+    for team in ["ABCDE12345", nil] {
+      let text = try XCTUnwrap(
+        signature.requirement(bundleID: "app.getocelot.OcelotFM", teamID: team))
+      var requirement: SecRequirement?
+      XCTAssertEqual(
+        SecRequirementCreateWithString(text as CFString, [], &requirement), errSecSuccess, text)
+    }
   }
 
   func testTextThatWouldChangeTheRequirementNeverReachesIt() {
@@ -77,10 +80,10 @@ final class SystemCodeSignatureTests: XCTestCase {
     ]
     for team in hostileTeams {
       XCTAssertNil(
-        SystemCodeSignature.requirement(bundleID: "app.getocelot.OcelotFM", teamID: team), team)
+        signature.requirement(bundleID: "app.getocelot.OcelotFM", teamID: team), team)
     }
     for bundleID in ["", "a\" or identifier \"b", "app getocelot", "app/getocelot"] {
-      XCTAssertNil(SystemCodeSignature.requirement(bundleID: bundleID, teamID: nil), bundleID)
+      XCTAssertNil(signature.requirement(bundleID: bundleID, teamID: nil), bundleID)
     }
   }
 }

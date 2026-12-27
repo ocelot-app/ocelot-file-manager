@@ -152,7 +152,8 @@ this account may not write to.
      is back and nothing changed.
   3. Install and Relaunch again, give the password → the app quits and opens again.
   4. Ocelot ▸ About Ocelot        → version $NEW_VERSION.
-  5. ls -la $ROOT/installed → only the app, no .ocelot-previous folder.
+  5. ls -la $ROOT/installed → only the app, its owner still $(id -un),
+     no .ocelot-previous folder.
 Quit it when done; the next run removes $ROOT.
 STEPS
   exit 0
