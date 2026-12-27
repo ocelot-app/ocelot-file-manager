@@ -9,16 +9,22 @@ extension SidebarModel {
     return current(TreeSubject(item: item, entry: url, role: role))
   }
 
-  func subject(for node: TreeNode, role: TreeSubject.Role) -> TreeSubject {
-    guard let item = node.item else { return subject(at: node.url, name: node.name, role: role) }
-    return current(TreeSubject(item: item, entry: node.url, role: role))
+  /// `tree`: the root of the branch that the row is in.
+  func subject(for node: TreeNode, in tree: TreeNode.ID, role: TreeSubject.Role) -> TreeSubject {
+    var row =
+      node.item.map { current(TreeSubject(item: $0, entry: node.url, role: role)) }
+      ?? subject(at: node.url, name: node.name, role: role)
+    row.tree = tree
+    return row
   }
 
   /// `subject` with what was last read of its item.
   func current(_ subject: TreeSubject) -> TreeSubject {
     guard let known = rowFacts[subject.item.id] else { return subject }
-    return TreeSubject(
+    var read = TreeSubject(
       item: known.item, entry: subject.entry, role: subject.role, facts: known.facts)
+    read.tree = subject.tree
+    return read
   }
 
   /// The pointer reached a row: its menu may open next. A folder macOS asks

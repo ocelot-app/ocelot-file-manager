@@ -94,7 +94,11 @@ struct TreeRowView: View {
   var tint: SidebarTint = .home
   var detail: AnyView? = nil
   var accessory: AnyView? = nil
+  /// The root this row is under; nil for the root itself.
+  var root: TreeNode.ID? = nil
   @Environment(\.sidebarListSize) private var size
+
+  private var tree: TreeNode.ID { root ?? node.id }
 
   var body: some View {
     if node.isLeaf {
@@ -103,7 +107,7 @@ struct TreeRowView: View {
       DisclosureGroup(isExpanded: Binding(get: { node.isExpanded }, set: node.setExpanded)) {
         if let children = node.children {
           ForEach(children) { child in
-            TreeRowView(node: child, pane: pane, sidebar: sidebar)
+            TreeRowView(node: child, pane: pane, sidebar: sidebar, root: tree)
           }
         } else if node.isLoading {
           ProgressView().controlSize(.small)
@@ -116,13 +120,15 @@ struct TreeRowView: View {
 
   /// Only a root has a symbol of its own: Home, a disk, a cloud folder.
   private var subject: TreeSubject {
-    sidebar.subject(for: node, role: symbol == nil ? .item : .system)
+    sidebar.subject(for: node, in: tree, role: symbol == nil ? .item : .system)
   }
 
   /// The name, or the field to change it in. The row is always "selected" for
   /// the field: the menu renames a row without choosing it.
   @ViewBuilder private var name: some View {
-    if let renaming = sidebar.renaming, renaming.item.id == node.id, symbol == nil {
+    if let renaming = sidebar.renaming, renaming.item.id == node.id, renaming.tree == tree,
+      symbol == nil
+    {
       RenameField(
         original: renaming.item.name, isDirectory: renaming.item.isDirectory, itemSelected: true,
         onCommit: { typed in

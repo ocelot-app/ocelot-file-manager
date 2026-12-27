@@ -83,7 +83,7 @@ final class TreeRenameFieldTests: XCTestCase {
   /// Opens the field on Work and types `text` over the name.
   private func type(_ text: String) async throws -> NSTextView {
     let node = try XCTUnwrap(root.children?.first { $0.name == "Work" })
-    sidebar.beginRename(sidebar.subject(for: node, role: .item), pane: pane)
+    sidebar.beginRename(sidebar.subject(for: node, in: root.id, role: .item), pane: pane)
     await expect { self.editor?.string == "Work" }
     try await Task.sleep(for: Timing.selectStemDelay * 3)  // the field selects its name last
     let editor = try XCTUnwrap(editor)
@@ -127,6 +127,46 @@ final class TreeRenameFieldTests: XCTestCase {
     XCTAssertEqual(try names(), ["Added", "Work"])
     XCTAssertEqual(sidebar.renaming?.item.name, "Work")
     XCTAssertEqual(editor?.string, "Half", "the field still holds the keyboard and the text")
+  }
+
+  /// Home and the startup disk both reach a folder: it has a row under each.
+  func testOnlyTheRowThatWasAskedShowsTheField() async throws {
+    let above = TreeNode(
+      url: harness.root, loader: TreeLoader(registry: harness.providers),
+      pool: TreeWatcherPool(capacity: 8))
+    above.isExpanded = true
+    let places = await above.loadedChildren()
+    let parent = try XCTUnwrap(places.first { $0.name == "place" })
+    parent.isExpanded = true
+    let folders = await parent.loadedChildren()
+    let twin = try XCTUnwrap(folders.first { $0.name == "Work" })
+    defer { above.isExpanded = false }
+    let node = try XCTUnwrap(root.children?.first { $0.name == "Work" })
+    XCTAssertEqual(node.id, twin.id, "one folder in two rows")
+    window?.contentView = nil  // its list draws the same rows, the field too
+    window?.close()
+    let list = List {
+      TreeRowView(node: root, pane: pane, sidebar: sidebar, symbol: "house")
+      TreeRowView(node: above, pane: pane, sidebar: sidebar, symbol: "internaldrive")
+    }
+    .defaultAppStorage(harness.settings)
+    .frame(width: size.width, height: size.height)
+    window = hostOffScreen(NSHostingView(rootView: list), size: size, styleMask: [.titled])
+
+    for (row, tree) in [(node, root.id), (twin, above.id)] {
+      sidebar.beginRename(sidebar.subject(for: row, in: tree, role: .item), pane: pane)
+      await expect { self.editor?.string == "Work" }
+      try await Task.sleep(for: .milliseconds(150))  // proving no second field comes
+      XCTAssertEqual(fields(in: window?.contentView).count, 1, "in the branch of \(tree)")
+      sidebar.endRename()
+      await expect { self.fields(in: self.window?.contentView).isEmpty }
+    }
+  }
+
+  private func fields(in view: NSView?) -> [NSTextField] {
+    guard let view else { return [] }
+    let own = (view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []
+    return own + view.subviews.flatMap { fields(in: $0) }
   }
 
   func testAFoldedParentCancelsTheRename() async throws {

@@ -50,6 +50,10 @@ struct TreeSubject: Equatable, Sendable {
     var tags: [String]?
   }
 
+  /// The root whose branch the row is in, for a row of the tree: Home and
+  /// the startup disk both reach the same folders, and a name is typed in one row.
+  var tree: TreeNode.ID?
+
   init(item: FileItem, entry: URL, role: Role, facts: Facts? = nil) {
     self.item = item
     self.entry = entry
