@@ -65,13 +65,15 @@ struct OcelotApp: App {
     CloudDrive.listsAppFolders = AppSettings.cloudAppFolders
     let servers = Self.makeServers(session: session, undo: undo)
     let providers = Self.makeProviders(servers: servers)
+    let remoteEdits = Self.makeRemoteEdits(providers: providers, session: session, opener: opener)
+    Self.installQuitQuestions(operations: operations, edits: remoteEdits, opener: opener)
     services = AppServices(
       providers: providers,
       undo: undo, operations: operations, panes: panes, windowOpener: opener,
       session: session, plugins: catalog, folderSizes: folderSizes,
       folderViews: folderViews, servers: servers, assistantAccess: assistantAccess,
       diskAccess: diskAccess, welcome: WelcomeGate(access: diskAccess),
-      remoteEdits: Self.makeRemoteEdits(providers: providers, session: session, opener: opener),
+      remoteEdits: remoteEdits,
       archiveEdits: archiveEdits)
     #if DEBUG
       Self.armDebugTools(registry: registry, panes: panes, catalog: catalog)

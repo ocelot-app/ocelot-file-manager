@@ -205,16 +205,24 @@ extension OcelotApp {
     ) { [weak edits] _ in
       Task { @MainActor in await edits?.check() }
     }
-    OpenRequestDelegate.confirmQuit = { [weak edits, weak opener] in
-      guard let warning = edits?.quitWarning else { return true }
-      let quits = QuitConfirmation.quitsAnyway(
-        title: String(localized: "Quit before the changes are uploaded?"), message: warning,
-        stay: String(localized: "Review Changes…"), quit: String(localized: "Quit Anyway"))
-      if !quits { opener?.showServerChanges() }
-      return quits
-    }
     Task { await edits.start() }
     return edits
+  }
+
+  /// Quit asks about work it would cut short before anything is closed.
+  @MainActor
+  static func installQuitQuestions(
+    operations: OperationCenter, edits: RemoteEdits, opener: WindowOpener
+  ) {
+    OpenRequestDelegate.confirmQuit = { [weak operations, weak edits, weak opener] in
+      let questions = QuitQuestions.pending(
+        operations: operations, edits: edits, showServerChanges: { opener?.showServerChanges() })
+      return QuitQuestions.quits(questions) { question in
+        QuitConfirmation.quitsAnyway(
+          title: question.title, message: question.message, stay: question.stay,
+          quit: String(localized: "Quit Anyway"))
+      }
+    }
   }
 
   /// A save should be noticed while the user still looks at the app that made it.

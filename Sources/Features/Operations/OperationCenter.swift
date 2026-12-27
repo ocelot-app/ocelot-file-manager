@@ -101,6 +101,17 @@ final class OperationCenter {
     undo.runTransfer = { [weak self] title, work in await self?.runUndoTransfer(title, work) }
   }
 
+  /// What quitting now would cut short, nil when nothing runs: the process
+  /// ends within seconds, so a copy stops with a part of its items in
+  /// place, and nothing says later that the result is not whole.
+  var quitWarning: String? {
+    guard isRunning || undo.isReplaying else { return nil }
+    return String(
+      localized:
+        "A file operation is still running. If you quit now, it stops, and its result stays incomplete. Operations that wait in line do not start."
+    )
+  }
+
   var progressText: String {
     guard isRunning else { return "" }
     if progress.total == 0 {

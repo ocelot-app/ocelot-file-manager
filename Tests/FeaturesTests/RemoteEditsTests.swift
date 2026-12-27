@@ -427,6 +427,45 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertEqual(text(at: local), "hello")
   }
 
+  /// Quit asks about a running operation first, then about the changes;
+  /// the first answer "stay" ends the quit and nothing more is asked.
+  func testQuitAsksEachQuestionUntilOneKeepsTheAppOpen() async throws {
+    try await openAndSave("my edit")
+    let operations = harness.operations
+    var reviews = 0
+    func pending() -> [QuitQuestions.Question] {
+      QuitQuestions.pending(operations: operations, edits: edits) { reviews += 1 }
+    }
+    XCTAssertEqual(pending().map(\.title), ["Quit before the changes are uploaded?"])
+    operations.isRunning = true
+    defer { operations.isRunning = false }
+    let both = pending()
+    XCTAssertEqual(
+      both.map(\.title),
+      ["Quit before the operation finishes?", "Quit before the changes are uploaded?"])
+
+    var asked = 0
+    let staysAtOnce = QuitQuestions.quits(both) { _ in
+      asked += 1
+      return false
+    }
+    XCTAssertFalse(staysAtOnce)
+    XCTAssertEqual(asked, 1, "the changes are not asked about")
+    XCTAssertEqual(reviews, 0)
+
+    asked = 0
+    let staysForTheChanges = QuitQuestions.quits(both) { _ in
+      asked += 1
+      return asked == 1
+    }
+    XCTAssertFalse(staysForTheChanges)
+    XCTAssertEqual(asked, 2)
+    XCTAssertEqual(reviews, 1, "staying for the changes shows them")
+
+    XCTAssertTrue(QuitQuestions.quits(both) { _ in true })
+    XCTAssertTrue(QuitQuestions.quits([]) { _ in false }, "nothing to ask, nothing in the way")
+  }
+
   func testQuittingWarnsOnlyWhileChangesAreNotOnTheServer() async throws {
     XCTAssertNil(edits.quitWarning)
     try await openAndSave("my edit")

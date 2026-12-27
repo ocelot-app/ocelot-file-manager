@@ -16914,6 +16914,208 @@
         }
       }
     },
+    "A file operation is still running. If you quit now, it stops, and its result stays incomplete. Operations that wait in line do not start.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا تزال عملية ملفات قيد التشغيل. إذا أنهيت التطبيق الآن فستتوقف، وتبقى نتيجتها غير مكتملة. العمليات التي تنتظر دورها لن تبدأ."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encara hi ha una operació amb arxius en curs. Si surts ara, s’aturarà i el resultat quedarà incomplet. Les operacions en espera no començaran."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stále probíhá operace se soubory. Pokud aplikaci teď ukončíte, operace se zastaví a její výsledek zůstane neúplný. Operace čekající na řadu se nespustí."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En arkivhandling kører stadig. Hvis du slutter nu, stopper den, og resultatet forbliver ufuldstændigt. Handlinger, der venter, starter ikke."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Dateivorgang läuft noch. Wenn du jetzt beendest, wird er abgebrochen, und sein Ergebnis bleibt unvollständig. Wartende Vorgänge starten nicht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Μια λειτουργία αρχείων εκτελείται ακόμη. Αν τερματίσετε τώρα, θα σταματήσει και το αποτέλεσμά της θα μείνει ελλιπές. Οι λειτουργίες που περιμένουν δεν θα ξεκινήσουν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Una operación con archivos sigue en curso. Si sales ahora, se detendrá y su resultado quedará incompleto. Las operaciones en espera no se iniciarán."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Una operación con archivos sigue en curso. Si sales ahora, se detendrá y su resultado quedará incompleto. Las operaciones en espera no se iniciarán."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tiedostotoiminto on yhä käynnissä. Jos lopetat nyt, se keskeytyy ja sen tulos jää vajaaksi. Odottavat toiminnot eivät käynnisty."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une opération sur des fichiers est toujours en cours. Si vous quittez maintenant, elle s’arrête et son résultat reste incomplet. Les opérations en attente ne démarrent pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "פעולת קבצים עדיין מתבצעת. אם היישום יסתיים עכשיו, הפעולה תיעצר והתוצאה שלה תישאר חלקית. פעולות שממתינות בתור לא יתחילו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "एक फ़ाइल ऑपरेशन अभी भी चल रहा है। यदि आप अभी बंद करते हैं, तो यह रुक जाएगा और इसका परिणाम अधूरा रहेगा। प्रतीक्षा कर रहे ऑपरेशन शुरू नहीं होंगे।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Postupak s datotekama još je u tijeku. Ako sada zatvorite aplikaciju, postupak će se zaustaviti, a njegov rezultat ostat će nepotpun. Postupci koji čekaju neće se pokrenuti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Egy fájlművelet még fut. Ha most kilép, a művelet leáll, és az eredménye hiányos marad. A várakozó műveletek nem indulnak el."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Operasi file masih berjalan. Jika Anda menutup app sekarang, operasi berhenti dan hasilnya tetap tidak lengkap. Operasi yang menunggu tidak akan dimulai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un’operazione sui file è ancora in corso. Se esci ora, si interrompe e il risultato resta incompleto. Le operazioni in attesa non vengono avviate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイル操作がまだ実行中です。今終了すると操作は中断され、結果は不完全なままになります。待機中の操作は開始されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "파일 작업이 아직 실행 중입니다. 지금 종료하면 작업이 중단되고 결과가 불완전한 상태로 남습니다. 대기 중인 작업은 시작되지 않습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Operasi fail masih berjalan. Jika anda keluar sekarang, operasi berhenti dan hasilnya kekal tidak lengkap. Operasi yang menunggu tidak akan dimulakan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En filhandling pågår fortsatt. Hvis du avslutter nå, stopper den, og resultatet blir ufullstendig. Handlinger som venter, starter ikke."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Er loopt nog een bewerking met bestanden. Als je nu stopt, wordt die afgebroken en blijft het resultaat onvolledig. Wachtende bewerkingen starten niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Operacja na plikach jeszcze trwa. Jeśli zakończysz teraz, zostanie przerwana, a jej wynik pozostanie niepełny. Operacje czekające w kolejce się nie rozpoczną."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uma operação com arquivos ainda está em andamento. Se você encerrar agora, ela será interrompida e o resultado ficará incompleto. As operações na fila não serão iniciadas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O operațiune cu fișiere este încă în curs. Dacă închideți aplicația acum, operațiunea se oprește, iar rezultatul rămâne incomplet. Operațiunile în așteptare nu vor porni."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Операция с файлами ещё идёт. Если завершить сейчас, она прервётся, а её результат останется неполным. Операции в очереди не начнутся."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stále prebieha operácia so súbormi. Ak aplikáciu teraz ukončíte, operácia sa zastaví a jej výsledok zostane neúplný. Operácie čakajúce v poradí sa nespustia."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En filåtgärd pågår fortfarande. Om du avslutar nu stoppas den, och resultatet blir ofullständigt. Åtgärder som väntar startar inte."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "การดำเนินการกับไฟล์ยังทำงานอยู่ หากคุณออกตอนนี้ การดำเนินการจะหยุดและผลลัพธ์จะไม่สมบูรณ์ การดำเนินการที่รออยู่จะไม่เริ่ม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bir dosya işlemi hâlâ sürüyor. Şimdi çıkarsanız işlem durur ve sonucu eksik kalır. Bekleyen işlemler başlamaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Операція з файлами ще триває. Якщо завершити зараз, вона перерветься, а її результат залишиться неповним. Операції в черзі не розпочнуться."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Một thao tác với tệp vẫn đang chạy. Nếu bạn thoát bây giờ, thao tác sẽ dừng và kết quả sẽ không đầy đủ. Các thao tác đang chờ sẽ không bắt đầu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "一项文件操作仍在运行。如果现在退出，操作将停止，其结果将不完整。等待中的操作不会开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "一項檔案操作仍在執行中。如果現在結束，操作將會停止，其結果將不完整。等待中的操作不會開始。"
+          }
+        }
+      }
+    },
     "A folder on a server: listed every few seconds, files are downloaded when opened. Deleting is permanent.": {
       "localizations": {
         "ar": {
@@ -118060,6 +118262,208 @@
         }
       }
     },
+    "Quit before the operation finishes?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هل تريد الإنهاء قبل انتهاء العملية؟"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vols sortir abans que acabi l’operació?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ukončit před dokončením operace?"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vil du slutte, før handlingen er færdig?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beenden, bevor der Vorgang fertig ist?"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Τερματισμός πριν ολοκληρωθεί η λειτουργία;"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Salir antes de que termine la operación?"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Salir antes de que termine la operación?"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lopetetaanko ennen kuin toiminto on valmis?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quitter avant la fin de l’opération ?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לסיים לפני שהפעולה תסתיים?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ऑपरेशन पूरा होने से पहले बंद करें?"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zatvoriti prije završetka postupka?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kilép, mielőtt a művelet befejeződne?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tutup sebelum operasi selesai?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uscire prima che l’operazione finisca?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "操作が終わる前に終了しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "작업이 끝나기 전에 종료하겠습니까?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keluar sebelum operasi selesai?"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vil du avslutte før handlingen er ferdig?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stoppen voordat de bewerking klaar is?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zakończyć przed końcem operacji?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encerrar antes de a operação terminar?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Închideți aplicația înainte de terminarea operațiunii?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Завершить до окончания операции?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ukončiť pred dokončením operácie?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vill du avsluta innan åtgärden är klar?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ออกก่อนที่การดำเนินการจะเสร็จสิ้นหรือไม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İşlem bitmeden çıkılsın mı?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Завершити до закінчення операції?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thoát trước khi thao tác kết thúc?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "要在操作完成之前退出吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "要在操作完成之前結束嗎？"
+          }
+        }
+      }
+    },
     "Read & Write": {
       "localizations": {
         "ar": {
@@ -203854,214 +204258,6 @@
         }
       }
     },
-    "“%@” was removed, but its password stays in the Keychain: %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "تمت إزالة \"%1$@\"، لكن كلمة السر الخاصة به بقيت في سلسلة المفاتيح: %2$@"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "S’ha eliminat “%1$@”, però la contrasenya continua al clauer: %2$@"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Server „%1$@“ byl odstraněn, ale jeho heslo zůstává v klíčence: %2$@"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” blev fjernet, men dets adgangskode bliver i nøgleringen: %2$@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "„%1$@“ wurde entfernt, aber sein Passwort bleibt im Schlüsselbund: %2$@"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ο διακομιστής «%1$@» αφαιρέθηκε, αλλά το συνθηματικό του παραμένει στην Κλειδοθήκη: %2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "“%1$@” was removed, but its password stays in the Keychain: %2$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” se ha eliminado, pero su contraseña sigue en el llavero: %2$@"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” se eliminó, pero su contraseña sigue en el llavero: %2$@"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "”%1$@” poistettiin, mutta sen salasana jää avainnippuun: %2$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "« %1$@ » a été supprimé, mais son mot de passe reste dans le trousseau : %2$@"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "״%1$@״ הוסר, אך הסיסמה שלו נשארת במחזיק המפתחות: %2$@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” हटा दिया गया, लेकिन इसका पासवर्ड कीचेन में बना हुआ है : %2$@"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Poslužitelj “%1$@” je uklonjen, ali njegova lozinka ostaje u privjesku ključeva: %2$@"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "A(z) „%1$@” el lett távolítva, de a jelszava a kulcskarikában marad: %2$@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” dihapus, tetapi kata sandinya tetap ada di Rantai Kunci: %2$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” è stato rimosso, ma la sua password resta nel Portachiavi: %2$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@”は削除されましたが、パスワードがキーチェーンに残っています: %2$@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@”을(를) 제거했지만 암호는 키체인에 남아 있습니다: %2$@"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” telah dikeluarkan, tetapi kata laluannya kekal dalam Rantai Kunci: %2$@"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%1$@» ble fjernet, men passordet ligger fortsatt i nøkkelringen: %2$@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "'%1$@' is verwijderd, maar het wachtwoord ervan blijft in de sleutelhanger: %2$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Usunięto „%1$@”, ale jego hasło pozostaje w pęku kluczy: %2$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” foi removido, mas a senha dele continua no Chaveiro: %2$@"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Serverul „%1$@” a fost eliminat, dar parola sa rămâne în portchei: %2$@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%1$@» удалён, но его пароль остался в связке ключей: %2$@"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Server „%1$@“ bol odstránený, ale jeho heslo zostáva v kľúčenke: %2$@"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "”%1$@” togs bort, men dess lösenord finns kvar i nyckelringen: %2$@"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "เอา “%1$@” ออกแล้ว แต่รหัสผ่านยังคงอยู่ในพวงกุญแจ: %2$@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” kaldırıldı, ancak parolası Anahtar Zinciri’nde kalıyor: %2$@"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%1$@» вилучено, але її пароль залишився у звʼязці ключів: %2$@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Đã xóa “%1$@”, nhưng mật khẩu vẫn còn trong Chuỗi khóa: %2$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@”已移除，但其密码仍保留在钥匙串中：%2$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "已移除「%1$@」，但其密碼仍保留在鑰匙圈中：%2$@"
-          }
-        }
-      }
-    },
     "“%@” was not updated in “%@”: %@": {
       "localizations": {
         "ar": {
@@ -204266,6 +204462,214 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "「%1$@」未在「%2$@」中更新：%3$@"
+          }
+        }
+      }
+    },
+    "“%@” was removed, but its password stays in the Keychain: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تمت إزالة \"%1$@\"، لكن كلمة السر الخاصة به بقيت في سلسلة المفاتيح: %2$@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "S’ha eliminat “%1$@”, però la contrasenya continua al clauer: %2$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server „%1$@“ byl odstraněn, ale jeho heslo zůstává v klíčence: %2$@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” blev fjernet, men dets adgangskode bliver i nøgleringen: %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ wurde entfernt, aber sein Passwort bleibt im Schlüsselbund: %2$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο διακομιστής «%1$@» αφαιρέθηκε, αλλά το συνθηματικό του παραμένει στην Κλειδοθήκη: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” was removed, but its password stays in the Keychain: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se ha eliminado, pero su contraseña sigue en el llavero: %2$@"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” se eliminó, pero su contraseña sigue en el llavero: %2$@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” poistettiin, mutta sen salasana jää avainnippuun: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %1$@ » a été supprimé, mais son mot de passe reste dans le trousseau : %2$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%1$@״ הוסר, אך הסיסמה שלו נשארת במחזיק המפתחות: %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” हटा दिया गया, लेकिन इसका पासवर्ड कीचेन में बना हुआ है : %2$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Poslužitelj “%1$@” je uklonjen, ali njegova lozinka ostaje u privjesku ključeva: %2$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%1$@” el lett távolítva, de a jelszava a kulcskarikában marad: %2$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” dihapus, tetapi kata sandinya tetap ada di Rantai Kunci: %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” è stato rimosso, ma la sua password resta nel Portachiavi: %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”は削除されましたが、パスワードがキーチェーンに残っています: %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”을(를) 제거했지만 암호는 키체인에 남아 있습니다: %2$@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” telah dikeluarkan, tetapi kata laluannya kekal dalam Rantai Kunci: %2$@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» ble fjernet, men passordet ligger fortsatt i nøkkelringen: %2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%1$@' is verwijderd, maar het wachtwoord ervan blijft in de sleutelhanger: %2$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Usunięto „%1$@”, ale jego hasło pozostaje w pęku kluczy: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” foi removido, mas a senha dele continua no Chaveiro: %2$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serverul „%1$@” a fost eliminat, dar parola sa rămâne în portchei: %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» удалён, но его пароль остался в связке ключей: %2$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server „%1$@“ bol odstránený, ale jeho heslo zostáva v kľúčenke: %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” togs bort, men dess lösenord finns kvar i nyckelringen: %2$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "เอา “%1$@” ออกแล้ว แต่รหัสผ่านยังคงอยู่ในพวงกุญแจ: %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” kaldırıldı, ancak parolası Anahtar Zinciri’nde kalıyor: %2$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» вилучено, але її пароль залишився у звʼязці ключів: %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Đã xóa “%1$@”, nhưng mật khẩu vẫn còn trong Chuỗi khóa: %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”已移除，但其密码仍保留在钥匙串中：%2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已移除「%1$@」，但其密碼仍保留在鑰匙圈中：%2$@"
           }
         }
       }

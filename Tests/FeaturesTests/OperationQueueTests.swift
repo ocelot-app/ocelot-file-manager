@@ -40,6 +40,21 @@ final class OperationQueueTests: XCTestCase {
     FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path)
   }
 
+  /// Quit asks only while an operation holds the slot: the process ends
+  /// within seconds and would leave a part of the items under their names.
+  func testQuittingWarnsOnlyWhileAnOperationRuns() async throws {
+    XCTAssertNil(center.quitWarning)
+    XCTAssertTrue(QuitQuestions.pending(operations: center, edits: nil) {}.isEmpty)
+    let held = try await holdTheSlot()
+    XCTAssertNotNil(center.quitWarning)
+    let questions = QuitQuestions.pending(operations: center, edits: nil) {}
+    XCTAssertEqual(questions.map(\.title), ["Quit before the operation finishes?"])
+    XCTAssertEqual(questions.first?.message, center.quitWarning)
+    proceed()
+    _ = await held.value
+    XCTAssertNil(center.quitWarning, "nothing runs, nothing is asked")
+  }
+
   func testACopyAskedForDuringAnotherWaitsThenRuns() async throws {
     let held = try await holdTheSlot()
     let later = try harness.file("later.txt")
