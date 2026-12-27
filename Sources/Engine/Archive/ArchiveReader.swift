@@ -97,7 +97,13 @@ struct ExtractionSink {
     let fm = FileManager.default
     try fm.createDirectory(
       at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-    if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
+    // A file from an earlier run is written anew. A folder is never removed
+    // to make room for a file: it can hold files that were extracted before.
+    let existing = try? fm.attributesOfItem(atPath: destination.path)[.type] as? FileAttributeType
+    if existing == .typeDirectory {
+      throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: destination.path])
+    }
+    if existing != nil { try fm.removeItem(at: destination) }
     guard fm.createFile(atPath: destination.path, contents: nil) else {
       throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: destination.path])
     }

@@ -626,6 +626,30 @@ final class ArchiveTests: XCTestCase {
       try ArchiveMaterializer.checkNamesAreDistinctOnDisk([entry("a.txt"), entry("b/a.txt")]))
   }
 
+  /// One name on the disk cannot be a file and a folder: the file would
+  /// take the place of the folder and of all that was extracted into it.
+  func testAFileNamedAsAFolderIsRefused() throws {
+    func entry(_ path: String, folder: Bool = false) -> ArchiveEntry {
+      ArchiveEntry(
+        path: path, isDirectory: folder, size: 1, modified: nil, locator: .tar(dataOffset: 0))
+    }
+    let check = ArchiveMaterializer.checkNamesAreDistinctOnDisk
+    XCTAssertThrowsError(try check([entry("Docs/guide.txt"), entry("docs")], []))
+    XCTAssertThrowsError(try check([entry("docs"), entry("docs/guide.txt")], []), "the same case")
+    XCTAssertThrowsError(
+      try check([entry("a/B/c/d.txt"), entry("A/b")], []), "a folder in the middle")
+    XCTAssertThrowsError(
+      try check([entry("docs")], [entry("Docs", folder: true)]), "a folder the archive lists, empty"
+    )
+    XCTAssertThrowsError(
+      try check([entry("top")], [entry("Top/inner", folder: true)]), "the parent of a listed folder"
+    )
+    XCTAssertNoThrow(
+      try check([entry("Docs/a.txt"), entry("docs/b.txt"), entry("docs.txt")], []),
+      "two spellings of one folder only share the folder")
+    XCTAssertNoThrow(try check([entry("a/docs"), entry("b/Docs/x.txt")], []), "other parents")
+  }
+
   func testMtreeSizesAndTimesAreTheToolsClaim() {
     let listing = Data(
       """

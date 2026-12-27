@@ -15,7 +15,7 @@ extension ArchiveMaterializer {
     let entries = opened.index.entries
     let files = entries.filter { !$0.isDirectory }
     let folders = entries.filter(\.isDirectory)
-    try Self.checkNamesAreDistinctOnDisk(files)
+    try Self.checkNamesAreDistinctOnDisk(files, folders: folders)
     let total = ArchiveEntry.totalFileSize(of: files)
     var done: Int64 = 0
     progress(0, total)

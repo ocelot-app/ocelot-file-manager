@@ -165,13 +165,51 @@ public struct ArchiveMaterializer: Sendable {
   /// the volume does not, so one would overwrite the other and `isFresh`
   /// could then serve the wrong entry's bytes. Such a pair is refused with
   /// both names. The paths are distinct strings here (`seen` in the caller).
-  static func checkNamesAreDistinctOnDisk(_ files: [ArchiveEntry]) throws {
-    guard let clash = FileNameKey.firstClash(in: files.map(\.path)) else { return }
-    throw ArchiveReadError.unsupportedEntry(
+  /// A file that has the name of a folder (`docs` beside `Docs/guide.txt`)
+  /// is such a pair too: one name on the disk cannot be both.
+  static func checkNamesAreDistinctOnDisk(_ files: [ArchiveEntry], folders: [ArchiveEntry] = [])
+    throws
+  {
+    if let clash = FileNameKey.firstClash(in: files.map(\.path)) {
+      throw sameOnDisk(clash.second, clash.first)
+    }
+    if let clash = firstFileNamedAsAFolder(files, folders: folders) {
+      throw sameOnDisk(clash.file, clash.folder)
+    }
+  }
+
+  private static func sameOnDisk(_ one: String, _ other: String) -> ArchiveReadError {
+    .unsupportedEntry(
       String(
         localized:
-          "“\(NameDirection.isolated(clash.second))” and “\(NameDirection.isolated(clash.first))” would be the same file on this disk; extract one at a time."
+          "“\(NameDirection.isolated(one))” and “\(NameDirection.isolated(other))” would be the same file on this disk; extract one at a time."
       ))
+  }
+
+  /// The folders are the ones the archive lists and every folder a file or
+  /// a listed folder lies in.
+  private static func firstFileNamedAsAFolder(_ files: [ArchiveEntry], folders: [ArchiveEntry])
+    -> (file: String, folder: String)?
+  {
+    var folderByKey: [String: String] = [:]
+    /// Stops at a folder that is noted: its parents were noted with it.
+    func note(_ folder: String) {
+      var path = folder
+      while !path.isEmpty, path != "/" {
+        let key = FileNameKey.key(path, caseSensitive: false)
+        guard folderByKey[key] == nil else { return }
+        folderByKey[key] = path
+        path = (path as NSString).deletingLastPathComponent
+      }
+    }
+    for folder in folders { note(folder.path) }
+    for file in files { note((file.path as NSString).deletingLastPathComponent) }
+    for file in files {
+      if let folder = folderByKey[FileNameKey.key(file.path, caseSensitive: false)] {
+        return (file.path, folder)
+      }
+    }
+    return nil
   }
 
   enum State: Equatable {
