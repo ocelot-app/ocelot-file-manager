@@ -7,7 +7,7 @@ extension PaneModel {
   // MARK: Rename
 
   func beginRename() {
-    guard !isMutating, hasInlineRenameField, selectedItems.count == 1,
+    guard !isMutating, renamesAndDeletesItems, hasInlineRenameField, selectedItems.count == 1,
       let item = selectedItems.first, !refusesEssential([item])
     else { return }
     becomeActive()

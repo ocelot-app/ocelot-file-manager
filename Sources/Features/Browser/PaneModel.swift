@@ -385,6 +385,11 @@ final class PaneModel {
   /// `renamingID` set with nothing to end it — and `isEditingText` would
   /// disable Delete, Return and the arrows until the window closed.
   var hasInlineRenameField: Bool { !showsGroupedResults }
+  /// Rename and delete are offered where the items lie in a folder that
+  /// takes changes: on a disk or on a server. An archive is read-only, and a
+  /// server's list of shares is not a folder. The menus, the keys and the
+  /// slow second click on a name all go by this one rule.
+  var renamesAndDeletesItems: Bool { !isInsideArchive && !isNetworkServerView }
   var canGoBack: Bool { history.canGoBack }
   var canGoForward: Bool { history.canGoForward }
   var canGoUp: Bool { parentURL != nil }

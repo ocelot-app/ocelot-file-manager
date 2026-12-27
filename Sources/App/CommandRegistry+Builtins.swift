@@ -51,6 +51,10 @@ extension CommandRegistry {
     !$0.isInsideArchive && !$0.isRemote && !$0.isNetworkServerView
   }
   private static let onDisk: SelectionPredicate = { pane, _ in placeOnDisk(pane) }
+  /// Rename and delete also work on a server (`PaneModel.renamesAndDeletesItems`).
+  private static let whereItemsChange: SelectionPredicate = { pane, _ in
+    pane.renamesAndDeletesItems
+  }
   private static let readyOnDisk: PanePredicate = { ready($0) && placeOnDisk($0) }
   private static let selectedArchives: SelectionPredicate = { pane, items in
     !pane.isInsideArchive && !items.isEmpty && items.allSatisfy(\.isArchive)
@@ -134,11 +138,13 @@ extension CommandRegistry {
   /// Rename comes first in the group with Move to Trash: the item it
   /// changes stays, so the one that removes it is at the group's end.
   private func registerRename() {
-    // One item gets the inline field, several the Batch Rename sheet.
+    // One item gets the inline field, several the Batch Rename sheet,
+    // which renames files on a disk only.
     register(
       Self.contextMenu(.rename, "Rename", .destructive, Rule.atLeastOne),
       applicable: { pane, items in
-        Self.placeOnDisk(pane) && (items.count > 1 || pane.hasInlineRenameField)
+        items.count > 1
+          ? Self.placeOnDisk(pane) : pane.renamesAndDeletesItems && pane.hasInlineRenameField
       },
       // A right-click outside the selection renames that one item: the
       // pane's selection is only the subject when it holds several.
@@ -391,15 +397,16 @@ extension CommandRegistry {
 
   /// Move to Trash (Shift makes it Delete Permanently: the menu builder swaps them).
   /// The title names where the items go, so no one reads "Delete" as gone.
+  /// A server has no Trash: there the question says that the items go at once.
   private func registerDestructive() {
     register(
       Self.contextMenu(.moveToTrash, "Move to Trash", .destructive, Rule.atLeastOne),
-      applicable: Self.onDisk,
+      applicable: Self.whereItemsChange,
       enabled: Self.ready
     ) { _, pane in pane.requestTrash() }
     register(
       Self.menuBar(.deletePermanently, "Delete Permanently…", Rule.atLeastOne),
-      applicable: Self.onDisk,
+      applicable: Self.whereItemsChange,
       enabled: Self.ready
     ) { _, pane in
       pane.requestPermanentDelete()

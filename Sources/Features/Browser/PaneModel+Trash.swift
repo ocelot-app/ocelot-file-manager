@@ -9,7 +9,12 @@ extension PaneModel {
   /// to Trash" do not ask: their target was chosen already.
   func requestTrash() {
     let targets = selectedItems
-    guard !targets.isEmpty, !refusesEssential(targets) else { return }
+    guard renamesAndDeletesItems, !targets.isEmpty, !refusesEssential(targets) else { return }
+    // A server has no Trash: one question, which says so, not two.
+    guard !isRemote else {
+      askToDeletePermanently(targets, message: Self.deletedImmediately(targets.count))
+      return
+    }
     if asksBeforeTrash() {
       ask(toTrash: targets, fromTree: false)
     } else {
@@ -219,7 +224,7 @@ extension PaneModel {
   /// Shift+Delete / "Delete Permanently…": asks first, then `confirmPermanentDelete`.
   func requestPermanentDelete() {
     let targets = selectedItems
-    guard !targets.isEmpty, !refusesEssential(targets) else { return }
+    guard renamesAndDeletesItems, !targets.isEmpty, !refusesEssential(targets) else { return }
     askToDeletePermanently(targets, message: String(localized: "This cannot be undone."))
   }
 
