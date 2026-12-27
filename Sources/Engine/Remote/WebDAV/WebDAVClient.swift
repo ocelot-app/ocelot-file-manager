@@ -172,6 +172,16 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
     }
   }
 
+  /// For DELETE, MOVE and COPY: on a folder the server answers 207 when it
+  /// could not change a member, so the request did only a part of its work.
+  private func checkWhole(_ response: Response, _ url: URL) throws {
+    try check(response, url)
+    guard response.status == 207,
+      let failure = try WebDAVMultistatus.firstFailure(in: response.body)
+    else { return }
+    throw RemoteError.server(status: failure.status, message: "\(failure.name): not changed")
+  }
+
   /// A short reason from an error body, when the server sent text.
   static func message(in body: Data) -> String {
     guard !body.isEmpty, body.count <= 4_096, let text = String(data: body, encoding: .utf8) else {
@@ -291,18 +301,18 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
   func move(_ url: URL, to destination: URL) async throws {
     let response = try await request(
       "MOVE", url, headers: ["Destination": destination.absoluteString, "Overwrite": "F"])
-    try check(response, destination)
+    try checkWhole(response, destination)
   }
 
   func copy(_ url: URL, to destination: URL) async throws {
     let response = try await request(
       "COPY", url, headers: ["Destination": destination.absoluteString, "Overwrite": "F"])
-    try check(response, destination)
+    try checkWhole(response, destination)
   }
 
   func delete(_ url: URL) async throws {
     let response = try await request("DELETE", url)
-    try check(response, url)
+    try checkWhole(response, url)
   }
 
   /// For comparing paths only: "/a/b/" and "/a/b" are one path, and

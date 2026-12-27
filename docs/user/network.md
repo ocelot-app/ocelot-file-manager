@@ -79,6 +79,10 @@ items, so a server that never ends its listing cannot fill the disk.
 
 A server has no Trash: Delete asks and is permanent.
 
+If a server could change only a part of a folder (a member is locked, for
+example), the rename, move, copy or delete is reported as failed, with the
+name of the first member that was left.
+
 A folder on a server that holds two names that look the same says so in a
 warning above the tabs, since one of them would hide the other on your disk.
 

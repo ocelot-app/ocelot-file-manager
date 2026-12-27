@@ -210,6 +210,61 @@ final class WebDAVTests: XCTestCase {
     }
   }
 
+  /// A folder whose member the server could not change answers 207 with
+  /// that member's status: the request did a part of its work, not all.
+  func testA207AnswerToAFolderChangeIsAFailureThatNamesTheMember() async throws {
+    let partial =
+      "<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/dav/files/me/Photos/a%20b.jpg</d:href><d:status>HTTP/1.1 423 Locked</d:status></d:response></d:multistatus>"
+    let changes: Set<String> = ["DELETE", "MOVE", "COPY"]
+    StubURLProtocol.install { request in
+      changes.contains(request.method)
+        ? StubURLProtocol.Reply(207, xml: partial) : WebDAVTests.listingHandler(request)
+    }
+    let folder = root.appendingPathComponent("Photos", isDirectory: true)
+    let expected = RemoteError.server(status: 423, message: "a b.jpg: not changed")
+    func assertFails(_ what: String, _ change: () async throws -> Void) async {
+      do {
+        try await change()
+        XCTFail("\(what): a part of the folder was taken for all of it")
+      } catch {
+        XCTAssertEqual(error as? RemoteError, expected, what)
+      }
+    }
+    await assertFails("delete") { try await self.provider.deletePermanently([folder]) }
+    await assertFails("rename") { _ = try await self.provider.rename(folder, to: "Pictures") }
+    await assertFails("move") {
+      _ = try await self.provider.move(
+        [self.root.appendingPathComponent("Café notes.txt")], into: folder)
+    }
+    await assertFails("copy") {
+      _ = try await self.provider.copy(
+        [self.root.appendingPathComponent("Café notes.txt")], into: folder)
+    }
+  }
+
+  func testA207AnswerIsReadByItsStatuses() throws {
+    func failure(_ responses: String) throws -> WebDAVMultistatus.MemberFailure? {
+      try WebDAVMultistatus.firstFailure(
+        in: Data("<D:multistatus xmlns:D=\"DAV:\">\(responses)</D:multistatus>".utf8))
+    }
+    let done =
+      "<D:response><D:href>/a/one</D:href><D:status>HTTP/1.1 204 No Content</D:status></D:response>"
+    let refused =
+      "<D:response><D:href>/a/two/</D:href><D:status>HTTP/1.1 403 Forbidden</D:status></D:response>"
+    XCTAssertNil(try failure(done), "every status is a success: the request was done")
+    XCTAssertEqual(
+      try failure(done + refused), WebDAVMultistatus.MemberFailure(name: "two", status: 403))
+    XCTAssertEqual(
+      try failure("<D:response><D:href>/a/x</D:href><D:status>nonsense</D:status></D:response>"),
+      WebDAVMultistatus.MemberFailure(name: "x", status: 0),
+      "a status that cannot be read is no success")
+    XCTAssertThrowsError(try failure("<D:response><D:href>/a/x</D:href></D:response>")) {
+      XCTAssertEqual(
+        $0 as? RemoteError, RemoteError.malformedResponse("a 207 without a status"))
+    }
+    XCTAssertThrowsError(try WebDAVMultistatus.firstFailure(in: Data("<D:multistatus".utf8)))
+  }
+
   func testDownloadLandsInTheCacheAndUploadWalksAFolder() async throws {
     StubURLProtocol.install { request in
       request.method == "GET"

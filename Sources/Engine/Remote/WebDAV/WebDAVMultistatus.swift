@@ -34,6 +34,42 @@ enum WebDAVMultistatus {
       quota: WebDAVClient.Quota(available: delegate.quotaAvailable, used: delegate.quotaUsed))
   }
 
+  /// A member that a DELETE, MOVE or COPY of a folder left as it was.
+  struct MemberFailure: Equatable {
+    let name: String
+    let status: Int
+  }
+
+  /// The first member with a status that is no success in the 207 answer to
+  /// a DELETE, MOVE or COPY; nil when every status is a success. Such an
+  /// answer means that the request did a part of its work (RFC 4918, 9.6.1).
+  static func firstFailure(in data: Data) throws -> MemberFailure? {
+    let parser = XMLParser(data: data)
+    parser.shouldResolveExternalEntities = false
+    let delegate = FailureDelegate()
+    parser.delegate = delegate
+    guard parser.parse() || delegate.failure != nil else {
+      throw RemoteError.malformedResponse(parser.parserError?.localizedDescription ?? "invalid XML")
+    }
+    if let failure = delegate.failure { return failure }
+    // With no status to read, nothing says that the request was done.
+    guard delegate.sawStatus else { throw RemoteError.malformedResponse("a 207 without a status") }
+    return nil
+  }
+
+  /// The code of a status line ("HTTP/1.1 423 Locked").
+  static func statusCode(in line: String) -> Int? {
+    let parts = line.split(separator: " ")
+    return parts.count >= 2 ? Int(parts[1]) : nil
+  }
+
+  /// The last segment of an href, decoded one time.
+  static func name(ofHref href: String) -> String {
+    var path = URL(string: href)?.path ?? href.removingPercentEncoding ?? href
+    if path.count > 1, path.hasSuffix("/") { path.removeLast() }
+    return (path as NSString).lastPathComponent
+  }
+
   static func date(from text: String) -> Date? {
     rfc1123.date(from: text) ?? iso8601.date(from: text)
   }
@@ -149,10 +185,7 @@ enum WebDAVMultistatus {
       guard !href.isEmpty else { return }
       // Decoded one time only: `URL.path` has done it, and a second pass
       // would turn the name "100%25.txt" into the name of another file.
-      let decodedPath = URL(string: href)?.path ?? href.removingPercentEncoding ?? href
-      var trimmed = decodedPath
-      if trimmed.count > 1, trimmed.hasSuffix("/") { trimmed.removeLast() }
-      let name = (trimmed as NSString).lastPathComponent
+      let name = WebDAVMultistatus.name(ofHref: href)
       entries.append(
         WebDAVClient.Entry(
           href: href, name: name, isCollection: adopted.isCollection,
@@ -166,6 +199,60 @@ enum WebDAVMultistatus {
         stoppedAtLimit = true
         parser.abortParsing()
       }
+    }
+  }
+
+  /// Reads each `response` of a 207 answer up to the first status that is
+  /// no success, and stops there.
+  private final class FailureDelegate: NSObject, XMLParserDelegate {
+    var failure: MemberFailure?
+    var sawStatus = false
+
+    private var href = ""
+    private var statuses: [Int] = []
+    private var text = ""
+
+    private func local(_ qualified: String) -> String {
+      qualified.split(separator: ":").last.map(String.init)?.lowercased() ?? qualified.lowercased()
+    }
+
+    func parser(
+      _ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?,
+      qualifiedName: String?, attributes: [String: String] = [:]
+    ) {
+      text = ""
+      if local(elementName) == "response" {
+        href = ""
+        statuses = []
+      }
+    }
+
+    func parser(_ parser: XMLParser, foundCharacters string: String) {
+      let room = WebDAVMultistatus.maxTextLength - text.count
+      guard room > 0 else { return }
+      text += string.prefix(room)
+    }
+
+    func parser(
+      _ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?,
+      qualifiedName: String?
+    ) {
+      let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      text = ""
+      switch local(elementName) {
+      case "href": if href.isEmpty { href = value }
+      // A status that cannot be read is no success.
+      case "status": statuses.append(WebDAVMultistatus.statusCode(in: value) ?? 0)
+      case "response": finishResponse(parser)
+      default: break
+      }
+    }
+
+    private func finishResponse(_ parser: XMLParser) {
+      if !statuses.isEmpty { sawStatus = true }
+      guard let status = statuses.first(where: { !(200..<300).contains($0) }) else { return }
+      failure = MemberFailure(name: WebDAVMultistatus.name(ofHref: href), status: status)
+      parser.abortParsing()
     }
   }
 }
