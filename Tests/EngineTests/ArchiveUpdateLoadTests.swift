@@ -1,6 +1,6 @@
 import XCTest
 
-/// An archive larger than 4 GB: offsets that only ZIP64 fields hold are
+/// Large archives. One is larger than 4 GB: offsets that only ZIP64 fields hold are
 /// real here, not reached by a lowered limit. Writes about 13 GB into the
 /// temporary folder and removes it.
 final class ArchiveUpdateLoadTests: XCTestCase {
@@ -43,6 +43,36 @@ final class ArchiveUpdateLoadTests: XCTestCase {
     XCTAssertEqual(
       listed.split(separator: "\n").map(String.init).sorted(),
       ["a-first.txt", "big.bin", "z-last.txt"])
+  }
+
+  /// An update reads and writes in pieces: what it holds in memory must not
+  /// grow with the archive.
+  func testMemoryDoesNotGrowWithTheArchive() throws {
+    let tree = try sandbox.tree(["a.txt": .text("small\n")])
+    let big = tree.appendingPathComponent("big.bin")
+    try runTool("/bin/dd", ["if=/dev/urandom", "of=\(big.path)", "bs=1m", "count=150"])
+    let zip = try sandbox.zipArchive("big.zip", of: tree, options: ["-0"])
+    let tar = try sandbox.tarArchive("big.tar", of: tree, options: ["--format=pax"])
+    let gzip = try sandbox.tarArchive("big.tar.gz", of: tree, options: ["-z"])
+    let bzip2 = try sandbox.tarArchive("big.tar.bz2", of: tree, options: ["-j"])
+    for archive in [zip, tar, gzip, bzip2] {
+      let before = try peakFootprint()
+      try update(archive, "a.txt", with: .text("changed\n"))
+      XCTAssertLessThan(
+        try peakFootprint() - before, 60 << 20, archive.lastPathComponent)
+    }
+  }
+
+  /// The most memory this process has used so far.
+  private func peakFootprint() throws -> Int64 {
+    var usage = rusage_info_v4()
+    let status = withUnsafeMutablePointer(to: &usage) { pointer in
+      pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
+        proc_pid_rusage(getpid(), RUSAGE_INFO_V4, $0)
+      }
+    }
+    XCTAssertEqual(status, 0)
+    return Int64(usage.ri_lifetime_max_phys_footprint)
   }
 
   private func offset(of path: String, in archive: URL) throws -> UInt64 {

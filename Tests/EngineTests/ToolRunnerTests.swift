@@ -21,6 +21,20 @@ final class ToolRunnerTests: XCTestCase {
     XCTAssertEqual(received, bytes, "every byte, in order, through several chunks")
   }
 
+  /// More than the queue holds, taken slowly at first: the tool waits, and
+  /// nothing is lost.
+  func testASinkSlowerThanTheToolGetsEverything() throws {
+    let size = 24 << 20
+    var received = 0
+    let result = try ToolRunner.run("/usr/bin/head", arguments: ["-c", "\(size)", "/dev/zero"]) {
+      if received == 0 { Thread.sleep(forTimeInterval: 0.3) }
+      received += $0.count
+      return true
+    }
+    XCTAssertEqual(result.status, 0)
+    XCTAssertEqual(received, size)
+  }
+
   func testASinkThatSaysStopEndsTheChildEarly() throws {
     var received = 0
     let started = Date()

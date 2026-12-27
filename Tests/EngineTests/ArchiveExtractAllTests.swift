@@ -70,11 +70,11 @@ final class ArchiveExtractAllTests: XCTestCase {
     let zip = sandbox.root.appendingPathComponent("stored.zip")
     try Data("SECOND-ENTRY-BYTES".utf8).write(to: tree.appendingPathComponent("second.txt"))
     try runTool("/usr/bin/zip", ["-q", "-0", "-r", zip.path, "."], cwd: tree)
-    let opened = try ArchiveIndexCache(capacity: 1).open(zip)
     var bytes = try Data(contentsOf: zip)
     let spoiled = try XCTUnwrap(bytes.range(of: Data("SECOND-ENTRY-BYTES".utf8)))
     bytes.replaceSubrange(spoiled, with: Data("XXXXXXXXXXXXXXXXXX".utf8))
     try bytes.write(to: zip)
+    let opened = try ArchiveIndexCache(capacity: 1).open(zip)
 
     let folder = try sandbox.dir("out")
     XCTAssertThrowsError(

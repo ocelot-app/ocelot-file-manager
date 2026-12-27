@@ -115,10 +115,14 @@ struct ZipLayout {
       entryCount: UInt64(count16), directorySize: UInt64(size32),
       directoryOffset: UInt64(offset32), directoryEnd: endAt, wideEnd: nil,
       comment: try cursor.bytes(commentLength))
-    let needsWide = count16 == Field.wide16 || size32 == Field.wide32 || offset32 == Field.wide32
-    let hasLocator = hasWideLocator(before: found, in: tail)
-    guard needsWide || hasLocator else { return end }
-    guard hasLocator else { throw ArchiveUpdateError.unsupported("ZIP64 locator missing") }
+    // A count at its limit is no sign of ZIP64: an archive may hold exactly
+    // 65 535 entries, and reading the directory proves the number.
+    guard hasWideLocator(before: found, in: tail) else {
+      guard size32 != Field.wide32, offset32 != Field.wide32 else {
+        throw ArchiveUpdateError.unsupported("ZIP64 locator missing")
+      }
+      return end
+    }
     try readWideEnd(handle, tail: tail, endRecordIndex: found, endAt: endAt, into: &end)
     return end
   }

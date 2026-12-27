@@ -89,29 +89,22 @@ public struct ArchiveProvider: FileSystemProvider {
     keptEdits: @escaping @Sendable ([URL]) -> Void = { _ in }
   ) async throws -> [URL] {
     guard let first = urls.first else { return [] }
-    let location = try Self.location(first)
-    let archive = location.archiveFile
-    let entries: [ArchiveEntry] = try urls.map { url in
-      let loc = try Self.location(url)
-      guard loc.archiveFile.standardizedFileURL == archive.standardizedFileURL else {
+    let archive = try Self.location(first).archiveFile
+    let locations = try urls.map { url in
+      let location = try Self.location(url)
+      guard location.archiveFile.standardizedFileURL == archive.standardizedFileURL else {
         throw FileSystemError.unsupported(
           String(localized: "Items from different archives cannot be extracted together."))
       }
-      return loc
-    }.map { loc -> ArchiveEntry in
-      let opened = try cache.open(archive)
-      if loc.isRoot {
-        return ArchiveEntry(
-          path: "", isDirectory: true, size: 0, modified: nil, locator: .tar(dataOffset: 0))
-      }
-      guard let entry = opened.index.entry(at: loc.innerPath) else {
-        throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: loc.innerPath])
-      }
-      return entry
+      return location
     }
     let password = passwords.password(for: archive)
     return try await Self.offMain {
+      // The entries come from the listing they are extracted with: the
+      // archive may be written anew at any moment, and offsets of another
+      // listing lead to other bytes.
       let opened = try cache.open(archive)
+      let entries = try locations.map { try Self.entry(at: $0, in: opened) }
       var kept: [URL] = []
       defer { if !kept.isEmpty { keptEdits(kept) } }
       return try Self.reportingPasswords(of: archive) {
@@ -120,6 +113,19 @@ public struct ArchiveProvider: FileSystemProvider {
           keptEdit: { kept.append($0) })
       }
     }
+  }
+
+  private static func entry(
+    at location: ArchiveURL.Location, in opened: ArchiveIndexCache.Opened
+  ) throws -> ArchiveEntry {
+    if location.isRoot {
+      return ArchiveEntry(
+        path: "", isDirectory: true, size: 0, modified: nil, locator: .tar(dataOffset: 0))
+    }
+    guard let entry = opened.index.entry(at: location.innerPath) else {
+      throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: location.innerPath])
+    }
+    return entry
   }
 
   /// The whole archive into `folder`, a new empty folder on any disk

@@ -112,7 +112,9 @@ extension ZipReader {
       case .zip(_, let method, let flags, let crc, let declaredCompressed, let dosTime) =
         entry.locator
     else { return entry }
-    let room = regionEnd > offset + localHeaderSize ? regionEnd - offset - localHeaderSize : 0
+    // By subtraction: the offset is the archive's word and can be any number.
+    let region = regionEnd > offset ? regionEnd - offset : 0
+    let room = region > localHeaderSize ? region - localHeaderSize : 0
     let compressed = largest(declaredCompressed, notAbove: room)
     var size = UInt64(max(entry.size, 0))
     if !entry.isEncrypted, method == Method.stored.rawValue {

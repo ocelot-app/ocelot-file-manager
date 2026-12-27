@@ -307,24 +307,125 @@ final class ArchiveUpdaterTests: XCTestCase {
     XCTAssertEqual(try ArchiveFormat.detect(fileURL: archive), .tar)
   }
 
-  func testASignedJarIsNamedInTheQuestion() throws {
+  func testASignedJarIsRefused() throws {
     var signed = files
     signed["META-INF/MANIFEST.MF"] = .text("Manifest-Version: 1.0\n")
     signed["META-INF/SIGNER.SF"] = .text("Signature-Version: 1.0\n")
     signed["META-INF/SIGNER.RSA"] = .random(64, seed: 7)
     let jar = try zip("app.jar", files: signed)
+    try sandbox.assertRefuses(jar, "a.txt", .signed)
+    // Without a signature a jar is a zip like any other.
+    signed["META-INF/SIGNER.SF"] = nil
+    signed["META-INF/SIGNER.RSA"] = nil
+    try sandbox.assertUpdates(
+      try zip("plain.jar", files: signed), "a.txt", with: .text("patched"))
+  }
+
+  // MARK: What the archive holds already
+
+  func testAnEntryThatHoldsTheFileAlready() throws {
+    let same = try sandbox.changedFile(try XCTUnwrap(files["a.txt"]), named: "same")
+    let sameSize = try sandbox.changedFile(.text("other fil\n\n"), named: "same-size")
     let updater = ArchiveUpdater()
-    XCTAssertTrue(
-      try updater.readiness(
-        archive: jar, entryPath: "a.txt", expected: try mark("a.txt", in: jar)
-      ).breaksSignature)
-    // It is still updated when the user says so.
-    try sandbox.assertUpdates(jar, "a.txt", with: .text("patched"))
-    let plain = try zip()
-    XCTAssertFalse(
-      try updater.readiness(
-        archive: plain, entryPath: "a.txt", expected: try mark("a.txt", in: plain)
-      ).breaksSignature)
+    let tar = try sandbox.tarArchive(
+      "docs.tar.gz", of: try sandbox.tree(files, named: "src-tar"), options: ["-z"])
+    for archive in [try zip(), tar] {
+      XCTAssertEqual(
+        try updater.entryHolding(same, archive: archive, entryPath: "a.txt"),
+        try mark("a.txt", in: archive))
+      XCTAssertNil(try updater.entryHolding(sameSize, archive: archive, entryPath: "a.txt"))
+      XCTAssertNil(try updater.entryHolding(same, archive: archive, entryPath: "c.bin"))
+      XCTAssertNil(try updater.entryHolding(same, archive: archive, entryPath: "gone"))
+    }
+    let gone = sandbox.root.appendingPathComponent("gone.zip")
+    XCTAssertNil(try updater.entryHolding(same, archive: gone, entryPath: "a.txt"))
+  }
+
+  /// A zip's local time gives another date in another time zone; the entry
+  /// is the same one.
+  func testAnotherTimeZoneIsNoOtherEntry() throws {
+    let archive = try zip()
+    let now = try mark("a.txt", in: archive)
+    let elsewhere = ArchiveEntryMark(
+      size: now.size, modified: now.modified.map { $0 + 7_200 }, crc32: now.crc32)
+    XCTAssertTrue(now.isSameEntry(as: elsewhere))
+    let changed = try sandbox.changedFile(.text("x"))
+    _ = try ArchiveUpdater().update(
+      .init(archive: archive, entryPath: "a.txt", expected: elsewhere, file: changed))
+    // A tar has no checksum, and its dates have no zone: there the date counts.
+    let dated = ArchiveEntryMark(size: 1, modified: 5, crc32: nil)
+    XCTAssertFalse(dated.isSameEntry(as: ArchiveEntryMark(size: 1, modified: 6, crc32: nil)))
+  }
+
+  // MARK: Permissions and room
+
+  /// An access list that forbids removal: the old file could not be
+  /// replaced, and a copy of it with the same list could not be removed.
+  func testAnArchiveThatMayNotBeRemovedIsRefused() throws {
+    let archive = try zip()
+    try runTool("/bin/chmod", ["+a", "everyone deny delete", archive.path])
+    defer { _ = try? runTool("/bin/chmod", ["-N", archive.path]) }
+    let folder = archive.deletingLastPathComponent()
+    // The folder's owner may remove what is in it unless its list says no too.
+    try runTool("/bin/chmod", ["+a", "everyone deny delete_child", folder.path])
+    defer { _ = try? runTool("/bin/chmod", ["-N", folder.path]) }
+    try sandbox.assertRefuses(archive, "a.txt", .readOnlyArchive)
+  }
+
+  func testAFailedUpdateRemovesACopyWithAnAccessList() throws {
+    let archive = try zip()
+    try runTool("/bin/chmod", ["+a", "everyone deny delete", archive.path])
+    defer { _ = try? runTool("/bin/chmod", ["-N", archive.path]) }
+    var updater = ArchiveUpdater()
+    updater.afterBuild = { try? Data("somebody saved it".utf8).write(to: archive) }
+    let changed = try sandbox.changedFile(.text("x"))
+    let known = try mark("a.txt", in: archive)
+    _ = try? updater.update(
+      .init(archive: archive, entryPath: "a.txt", expected: known, file: changed))
+    XCTAssertEqual(sandbox.leftovers(beside: archive), [])
+  }
+
+  func testAPrivateArchiveStaysPrivateWhileItIsBuilt() throws {
+    let archive = try zip()
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: archive.path)
+    let folder = archive.deletingLastPathComponent()
+    let modes = Collected<Int>()
+    var updater = ArchiveUpdater()
+    updater.afterBuild = {
+      let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+      for name in names where StagingLedger.isStagingName(name) {
+        let facts = try? FileManager.default.attributesOfItem(
+          atPath: folder.appendingPathComponent(name).path)
+        modes.add(facts?[.posixPermissions] as? Int ?? -1)
+      }
+    }
+    try sandbox.assertUpdates(archive, "a.txt", with: .text("secret"), updater: updater)
+    XCTAssertEqual(modes.values, [0o700])
+    let facts = try FileManager.default.attributesOfItem(atPath: archive.path)
+    XCTAssertEqual(facts[.posixPermissions] as? Int, 0o600)
+  }
+
+  /// A small compressed tar can hold a very large stream, and the stream
+  /// is written out before it is compressed again.
+  func testACompressedTarAsksForItsUnpackedSize() throws {
+    let zeros = Data(count: 8 << 20)
+    let tree = try sandbox.tree(["a.txt": .text("a"), "zeros": zeros], named: "zeros")
+    for (suffix, option, streams) in [("tar.gz", "-z", 1), ("tar.bz2", "-j", 2)] {
+      let archive = try sandbox.tarArchive("zeros.\(suffix)", of: tree, options: [option])
+      let little = VolumeSpace(available: { _ in 1 << 20 }, clones: { _ in false })
+      let changed = try sandbox.changedFile(.text("x"))
+      XCTAssertThrowsError(
+        try ArchiveUpdater(space: little).update(
+          .init(
+            archive: archive, entryPath: "a.txt", expected: try mark("a.txt", in: archive),
+            file: changed))
+      ) { error in
+        guard case .noSpace(let shortfall) = error as? ArchiveUpdateError else {
+          return XCTFail("\(error)")
+        }
+        XCTAssertGreaterThanOrEqual(shortfall.needed, Int64(zeros.count * streams), suffix)
+      }
+    }
   }
 
   // MARK: Saving beside the archive
@@ -343,5 +444,24 @@ final class ArchiveUpdaterTests: XCTestCase {
     XCTAssertThrowsError(
       try ArchiveUpdater.saveCopy(
         of: changed, named: "report.txt", in: folder.appendingPathComponent("gone")))
+  }
+}
+
+/// Values noted from a closure that may run on any thread.
+final class Collected<Value: Sendable>: @unchecked Sendable {
+  private let lock = NSLock()
+  // Guarded by `lock`.
+  private var stored: [Value] = []
+
+  func add(_ value: Value) {
+    lock.lock()
+    defer { lock.unlock() }
+    stored.append(value)
+  }
+
+  var values: [Value] {
+    lock.lock()
+    defer { lock.unlock() }
+    return stored
   }
 }

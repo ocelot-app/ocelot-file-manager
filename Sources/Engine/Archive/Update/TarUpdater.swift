@@ -53,6 +53,8 @@ struct TarUpdater {
       let block = try source.read(Self.block)
       if block.isEmpty || block.allSatisfy({ $0 == 0 }) {
         guard found else { throw ArchiveUpdateError.entryChanged }
+        // Headers for an entry that never came (a global one may stand last).
+        for item in pending { try out.write(item.bytes) }
         outcome.suffixLength = out.position - outcome.prefixLength - outcome.newEntryLength
         try writeTail(first: block, from: &source, to: &out, outcome: &outcome)
         break
@@ -169,7 +171,7 @@ struct TarUpdater {
         try out.write(item.bytes)
         continue
       }
-      let records = TarPax.updated(item.payload, size: size, modified: modified)
+      let records = try TarPax.updated(item.payload, size: size, modified: modified)
       guard !records.isEmpty else { continue }  // it only said the old size or date
       try out.write(TarHeaderPatch.apply(to: item.block, size: Int64(records.count), time: nil))
       try out.write(records + Data(count: Int(padding(Int64(records.count)))))
@@ -177,7 +179,7 @@ struct TarUpdater {
     let seconds = Int64(modified.timeIntervalSince1970.rounded(.down))
     try out.write(TarHeaderPatch.apply(to: entry.block, size: size, time: seconds))
     var written: Int64 = 0
-    while let data = try input.read(upToCount: copyChunk), !data.isEmpty {
+    while let data = try input.readPiece(copyChunk) {
       try Task.checkCancellation()
       try out.write(data)
       written += Int64(data.count)
@@ -325,23 +327,21 @@ enum TarPax {
   /// The header's records for an entry whose content changed: `size` goes
   /// (the main header says it, or it is written again when the header's
   /// field cannot hold it), `mtime` takes the new date, the rest stays.
-  static func updated(_ payload: Data, size: Int64, modified: Date) -> Data {
+  static func updated(_ payload: Data, size: Int64, modified: Date) throws -> Data {
     var out = Data()
-    var index = payload.startIndex
-    while index < payload.endIndex {
-      guard let space = payload[index...].firstIndex(of: UInt8(ascii: " ")),
-        let length = Int(String(decoding: payload[index..<space], as: UTF8.self)),
-        length > 0, index + length <= payload.endIndex
-      else { break }
-      let record = payload[index..<(index + length)]
-      index += length
-      let body = record[(space + 1)...]
-      if body.starts(with: Data("size=".utf8)) { continue }
-      if body.starts(with: Data("mtime=".utf8)) {
+    var understood = 0
+    for record in TarReader.paxRecords(payload) {
+      understood += record.bytes.count
+      if record.body.starts(with: "size=".utf8) { continue }
+      if record.body.starts(with: "mtime=".utf8) {
         out.append(Self.record("mtime", time(modified)))
       } else {
-        out.append(record)
+        out.append(contentsOf: record.bytes)
       }
+    }
+    // What cannot be read cannot be carried over in its new place either.
+    guard understood == payload.count else {
+      throw ArchiveUpdateError.unsupported("damaged extended header")
     }
     if size > TarUpdater.maxOctal { out.append(record("size", String(size))) }
     return out

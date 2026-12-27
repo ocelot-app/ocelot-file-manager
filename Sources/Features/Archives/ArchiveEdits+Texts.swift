@@ -14,6 +14,13 @@ extension ArchiveEdits {
     )
   }
 
+  static func notUpdatedText(_ record: Record, because error: Error) -> String {
+    String(
+      localized:
+        "“\(NameDirection.isolated(record.name))” was not updated in “\(NameDirection.isolated(record.archiveFile.lastPathComponent))”: \(ErrorText.message(for: error))"
+    )
+  }
+
   static func savedText(_ saved: URL) -> String {
     String(
       localized:
@@ -38,11 +45,7 @@ extension ArchiveEdits.UpdateQuestion {
   }
 
   var message: String {
-    let loss = String(localized: "If you do not update the archive, the changes will be lost.")
-    guard breaksSignature else { return loss }
-    let signature = String(
-      localized: "The archive is signed: after the update its signature is no longer valid.")
-    return loss + "\n\n" + signature
+    String(localized: "If you do not update the archive, the changes will be lost.")
   }
 }
 

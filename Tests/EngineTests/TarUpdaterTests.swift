@@ -194,19 +194,91 @@ final class TarUpdaterTests: XCTestCase {
     try sandbox.assertRefuses(archive, "holes.db", .unsupported("not a plain file entry"))
   }
 
-  func testAnExtendedHeaderKeepsItsOtherRecords() {
+  func testAnExtendedHeaderKeepsItsOtherRecords() throws {
     let old =
       TarPax.record("path", "ñ.txt") + TarPax.record("size", "5") + TarPax.record("mtime", "1.5")
       + TarPax.record("SCHILY.xattr.user.note", "kept")
-    let new = TarPax.updated(old, size: 9, modified: Date(timeIntervalSince1970: 1_700_000_000.25))
+    let new = try TarPax.updated(
+      old, size: 9, modified: Date(timeIntervalSince1970: 1_700_000_000.25))
     XCTAssertEqual(
       TarReader.parsePax(new),
       ["path": "ñ.txt", "mtime": "1700000000.25", "SCHILY.xattr.user.note": "kept"])
     // A size the header's field cannot hold is said here.
-    let huge = TarPax.updated(
+    let huge = try TarPax.updated(
       old, size: TarUpdater.maxOctal + 1, modified: Date(timeIntervalSince1970: 2))
     XCTAssertEqual(TarReader.parsePax(huge)["size"], "8589934592")
     XCTAssertEqual(TarReader.parsePax(huge)["mtime"], "2")
+  }
+
+  /// The second stream's entries must not go: to a decoder that stops at
+  /// the first end, such an archive looks whole.
+  func testAnArchiveOfSeveralCompressedStreams() throws {
+    let plain = try sandbox.tarArchive(
+      "plain.tar", of: try sandbox.tree(files), options: ["--format=pax"])
+    let bytes = try Data(contentsOf: plain)
+    let archive = sandbox.root.appendingPathComponent("joined.tar.gz")
+    var joined = Data()
+    for (number, part) in [bytes.prefix(3_000), bytes.dropFirst(3_000)].enumerated() {
+      let file = sandbox.root.appendingPathComponent("part-\(number)")
+      try part.write(to: file)
+      try runTool("/usr/bin/gzip", [file.path])
+      joined += try Data(contentsOf: file.appendingPathExtension("gz"))
+    }
+    try joined.write(to: archive)
+    XCTAssertNotNil(try ArchiveProbe.index(of: archive).entry(at: "z-last.txt"))
+    try sandbox.assertUpdates(archive, "a.txt", with: .text("changed"))
+  }
+
+  /// A damaged stream is not written again as if it were whole.
+  func testADamagedCompressedStreamIsRefused() throws {
+    let tree = try sandbox.tree(files)
+    for (suffix, option) in [("tar.gz", "-z"), ("tar.xz", "-J"), ("tar.bz2", "-j")] {
+      let archive = try sandbox.tarArchive("more.\(suffix)", of: tree, options: [option])
+      let handle = try FileHandle(forWritingTo: archive)
+      try handle.seekToEnd()
+      try handle.write(contentsOf: Data("not a part of it".utf8))
+      try handle.close()
+      let before = try Data(contentsOf: archive)
+      let mark = ArchiveEntryMark(try ArchiveProbe.entry("a.txt", in: archive))
+      let changed = try sandbox.changedFile(.text("x"))
+      XCTAssertThrowsError(
+        try ArchiveUpdater().update(
+          .init(archive: archive, entryPath: "a.txt", expected: mark, file: changed)), suffix)
+      XCTAssertEqual(try Data(contentsOf: archive), before, suffix)
+      XCTAssertEqual(sandbox.leftovers(beside: archive), [], suffix)
+    }
+  }
+
+  /// A header that stands last, with no entry after it, is carried over.
+  func testHeadersBeforeTheEndMarkStay() throws {
+    let tight = try sandbox.tarArchive(
+      "tight.tar", of: try sandbox.tree(files), options: ["--format=ustar", "-b", "1"])
+    var header = [UInt8](repeating: 0, count: 512)
+    header.replaceSubrange(0..<6, with: Array("global".utf8))
+    header.replaceSubrange(257..<262, with: Array("ustar".utf8))
+    header[156] = UInt8(ascii: "g")
+    let records = TarPax.record("comment", "the last header")
+    let last =
+      TarHeaderPatch.apply(to: Data(header), size: Int64(records.count), time: 0) + records
+      + Data(count: 512 - records.count)
+    let archive = sandbox.root.appendingPathComponent("global.tar")
+    try (Data(try Data(contentsOf: tight).dropLast(1_024)) + last + Data(count: 1_024)).write(
+      to: archive)
+    try sandbox.assertUpdates(archive, "a.txt", with: .random(3_000, seed: 4))
+    XCTAssertNotNil(try Data(contentsOf: archive).range(of: Data("the last header".utf8)))
+  }
+
+  func testRecordsThatAreNotWellFormed() throws {
+    // A length that ends inside its own field, one past every number, none.
+    for text in ["1 path=zz\n", "9223372036854775807 path=zz\n", "0 a=b\n", " a=b\n", "-5 a=b\n"] {
+      XCTAssertEqual(TarReader.parsePax(Data(text.utf8)), [:], text)
+      XCTAssertThrowsError(try TarPax.updated(Data(text.utf8), size: 1, modified: Date()), text)
+      let good = TarPax.record("path", "a")
+      XCTAssertEqual(TarReader.parsePax(good + Data(text.utf8)), ["path": "a"], text)
+    }
+    // Read from the middle of a larger buffer, as a slice.
+    let sliced = (Data("junk".utf8) + TarPax.record("path", "ñ")).dropFirst(4)
+    XCTAssertEqual(TarReader.parsePax(sliced), ["path": "ñ"])
   }
 
   func testAHeaderTakesASizePastEightGigabytes() throws {

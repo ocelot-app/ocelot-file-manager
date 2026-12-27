@@ -19,6 +19,7 @@ extension ArchiveMaterializer {
     let total = ArchiveEntry.totalFileSize(of: files)
     var done: Int64 = 0
     progress(0, total)
+    try opened.checkIsSameFile()
     do {
       for entry in folders {
         try FileManager.default.createDirectory(
@@ -31,6 +32,7 @@ extension ArchiveMaterializer {
           done += bytes
           progress(done, total)
         })
+      try opened.checkIsSameFile()  // written anew while it was read
       try applyOrigin(files: files, folders: folders, under: folder, archive: opened.archiveFile)
     } catch {
       Self.removeExtracted(entries, from: folder)

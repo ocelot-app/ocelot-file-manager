@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 /// Files opened from an archive and saved by another app: one question per
@@ -11,8 +12,10 @@ final class ArchiveEditsTests: XCTestCase {
     var updateQuestions: [ArchiveEdits.UpdateQuestion] = []
     var saveQuestions: [ArchiveEdits.SaveQuestion] = []
     var folderRequests: [String] = []
-    var updates = true
-    var saves = true
+    var updates = ChoiceAlert.Answer.confirmed
+    var saves = ChoiceAlert.Answer.confirmed
+    /// Runs while the question about an update is open.
+    var whileAsked: (() async -> Void)?
     var folder: URL?
   }
 
@@ -52,6 +55,7 @@ final class ArchiveEditsTests: XCTestCase {
       prompts: ArchiveEdits.Prompts(
         update: { question in
           user.updateQuestions.append(question)
+          await user.whileAsked?()
           return user.updates
         },
         save: { question in
@@ -118,7 +122,7 @@ final class ArchiveEditsTests: XCTestCase {
     await edits.idle()
     XCTAssertEqual(
       user.updateQuestions,
-      [ArchiveEdits.UpdateQuestion(name: "a.txt", archiveName: "x.zip", breaksSignature: false)])
+      [ArchiveEdits.UpdateQuestion(name: "a.txt", archiveName: "x.zip")])
     XCTAssertEqual(try content(of: "notes.md"), "notes")
     XCTAssertEqual(try content(of: "sub/c.txt"), "deep")
     XCTAssertEqual(reloaded.map(\.path), [zip.path])
@@ -148,7 +152,7 @@ final class ArchiveEditsTests: XCTestCase {
   }
 
   func testDontUpdateAsksNothingUntilOpenedAgain() async throws {
-    user.updates = false
+    user.updates = .refused
     let before = try Data(contentsOf: zip)
     let local = try await open("a.txt")
     try await save("edits to give up", into: local)
@@ -163,7 +167,7 @@ final class ArchiveEditsTests: XCTestCase {
     // Opened from the archive again: the archive's content, and a new question.
     let again = try await open("a.txt")
     XCTAssertEqual(try String(contentsOf: again, encoding: .utf8), "AAAAA")
-    user.updates = true
+    user.updates = .confirmed
     try await save("kept this time", into: again)
     let updated = await waitForContent("kept this time", of: "a.txt")
     XCTAssertTrue(updated)
@@ -310,7 +314,7 @@ final class ArchiveEditsTests: XCTestCase {
   }
 
   func testCannotUpdateAndNotSaved() async throws {
-    user.saves = false
+    user.saves = .refused
     let locked = try harness.zip(
       harness.root.appendingPathComponent("src"), as: "locked.zip", password: "pw")
     harness.archives.setPassword("pw", for: locked)
@@ -391,20 +395,134 @@ final class ArchiveEditsTests: XCTestCase {
 
   // MARK: Signed archives
 
-  func testASignedJarIsNamedInTheQuestion() async throws {
+  func testASignedJarOffersToSaveBeside() async throws {
     let src = harness.root.appendingPathComponent("src")
     let meta = try harness.dir("META-INF", in: src)
     try Data("Signature-Version: 1.0\n".utf8).write(to: meta.appendingPathComponent("APP.SF"))
     let jar = try harness.zip(src, as: "app.jar")
+    let before = try Data(contentsOf: jar)
     let local = try await open("a.txt", in: jar)
     try await save("patched", into: local)
-    let updated = await waitForContent("patched", of: "a.txt", in: jar)
+    let saved = harness.root.appendingPathComponent("a.txt")
+    let done = await waitUntil { FileManager.default.fileExists(atPath: saved.path) }
+    XCTAssertTrue(done)
+    await edits.idle()
+    XCTAssertEqual(try String(contentsOf: saved, encoding: .utf8), "patched")
+    XCTAssertEqual(try Data(contentsOf: jar), before)
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    XCTAssertEqual(
+      user.saveQuestions.map(\.reason), [ArchiveUpdateError.signed.errorDescription])
+  }
+
+  // MARK: No answer
+
+  /// The window under the question closed, or Ocelot quit: that is not
+  /// "Don't Update", and the changes are still owed a question.
+  func testAQuestionWithoutAnAnswerIsAskedAgain() async throws {
+    user.updates = .none
+    let before = try Data(contentsOf: zip)
+    let local = try await open("a.txt")
+    try await save("no answer yet", into: local)
+    let asked = await waitUntil { self.user.updateQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    await quietTime()
+    XCTAssertEqual(user.updateQuestions.count, 1, "not again and again")
+    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+    // The next save asks; so does the next launch.
+    try await save("no answer to this either", into: local)
+    let again = await waitUntil { self.user.updateQuestions.count == 2 }
+    XCTAssertTrue(again)
+    await edits.idle()
+    edits.retire()
+    edits = makeEdits()
+    user.updates = .confirmed
+    await edits.start()
+    let updated = await waitForContent("no answer to this either", of: "a.txt")
     XCTAssertTrue(updated)
-    let question = try XCTUnwrap(user.updateQuestions.first)
-    XCTAssertTrue(question.breaksSignature)
-    XCTAssertTrue(question.message.contains("signature"))
-    let plain = ArchiveEdits.UpdateQuestion(name: "a", archiveName: "b", breaksSignature: false)
-    XCTAssertFalse(plain.message.contains("signature"))
+  }
+
+  func testASaveQuestionWithoutAnAnswerKeepsTheChanges() async throws {
+    user.saves = .none
+    let locked = try harness.zip(
+      harness.root.appendingPathComponent("src"), as: "locked.zip", password: "pw")
+    harness.archives.setPassword("pw", for: locked)
+    let local = try await open("a.txt", in: locked)
+    try await save("my changes", into: local)
+    let asked = await waitUntil { self.user.saveQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    await quietTime()
+    XCTAssertEqual(user.saveQuestions.count, 1)
+    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertTrue(user.folderRequests.isEmpty)
+  }
+
+  func testOnlyTheSecondButtonRefuses() {
+    XCTAssertEqual(ChoiceAlert.answer(for: .alertFirstButtonReturn), .confirmed)
+    XCTAssertEqual(ChoiceAlert.answer(for: .alertSecondButtonReturn), .refused)
+    for response: NSApplication.ModalResponse in [.abort, .stop, .cancel, .continue] {
+      XCTAssertEqual(ChoiceAlert.answer(for: response), ChoiceAlert.Answer.none)
+    }
+  }
+
+  // MARK: Nothing to ask
+
+  /// An app may write a file it did not change.
+  func testASaveWithoutAChangeAsksNothing() async throws {
+    let before = try Data(contentsOf: zip)
+    let local = try await open("a.txt")
+    try await save("AAAAA", into: local)
+    let settled = await waitUntil {
+      self.store.records().first.map { self.store.state(of: $0) } == .unchanged
+    }
+    XCTAssertTrue(settled)
+    await quietTime()
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    XCTAssertTrue(user.saveQuestions.isEmpty)
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+  }
+
+  /// Ocelot ended after the archive was written and before that was noted:
+  /// the record still names the old entry.
+  func testAnUpdateThatWasNotNotedIsNotAskedAbout() async throws {
+    let local = try await open("a.txt")
+    let record = try XCTUnwrap(store.records().first)
+    edits.retire()
+    try Data("already in".utf8).write(to: local)
+    _ = try ArchiveUpdater().update(
+      .init(archive: zip, entryPath: "a.txt", expected: record.entry, file: local))
+    edits = makeEdits()
+    await edits.start()
+    await quietTime()
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+    XCTAssertTrue(user.saveQuestions.isEmpty)
+    // The next real change goes in: the record names the new entry.
+    try await save("one more", into: local)
+    let updated = await waitForContent("one more", of: "a.txt")
+    XCTAssertTrue(updated)
+    XCTAssertTrue(user.saveQuestions.isEmpty)
+  }
+
+  func testAnArchiveOnADiskThatIsNotConnected() async throws {
+    let absent = "/Volumes/\(UUID().uuidString)/x.zip"
+    XCTAssertTrue(ArchiveEdits.isOnAbsentDisk(absent))
+    XCTAssertFalse(ArchiveEdits.isOnAbsentDisk(zip.path))
+    XCTAssertFalse(ArchiveEdits.isOnAbsentDisk("/Volumes"))
+    let entry = ArchiveEntry(
+      path: "a.txt", isDirectory: false, size: 1, modified: Date(), locator: .tar(dataOffset: 0))
+    let copy = try store.adopt(
+      try harness.file("taken-out.txt"), archive: URL(fileURLWithPath: absent), entry: entry)
+    try Data("changed long ago".utf8).write(to: copy.file)
+    edits.retire()
+    edits = makeEdits()
+    await edits.start()
+    await quietTime()
+    XCTAssertTrue(user.saveQuestions.isEmpty, "the disk may come back")
+    XCTAssertEqual(try String(contentsOf: copy.file, encoding: .utf8), "changed long ago")
+    // Saved while the disk is away: now there is something to say.
+    try await save("changed again", into: copy.file)
+    let asked = await waitUntil { self.user.saveQuestions.count == 1 }
+    XCTAssertTrue(asked)
   }
 
   // MARK: Stopping
@@ -430,6 +548,94 @@ final class ArchiveEditsTests: XCTestCase {
     // The copy keeps the changes for the next launch.
     XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "never lands")
     XCTAssertEqual(store.records().first?.declined, false)
+  }
+
+  /// Quitting with the question open: a click that comes after it changes nothing.
+  func testAnAnswerAfterRetireStartsNothing() async throws {
+    let before = try Data(contentsOf: zip)
+    user.whileAsked = { [weak self] in self?.edits.retire() }
+    let local = try await open("a.txt")
+    try await save("too late", into: local)
+    let asked = await waitUntil { self.user.updateQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    await edits.idle()
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+    XCTAssertEqual(store.records().first?.declined, false)
+  }
+
+  /// Quitting must not wait for a question nobody answers.
+  func testUpdateEndedDoesNotWaitForAQuestion() async throws {
+    let answer = TestFlag()
+    user.whileAsked = {
+      while !answer.isSet { try? await Task.sleep(for: .milliseconds(5)) }
+    }
+    let local = try await open("a.txt")
+    try await save("unanswered", into: local)
+    let asked = await waitUntil { self.user.updateQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    edits.retire()
+    let started = ContinuousClock.now
+    await edits.updateEnded()
+    XCTAssertLessThan(ContinuousClock.now - started, .seconds(1))
+    _ = answer.set()
+    await edits.idle()
+  }
+
+  // MARK: Through the operation centre, as the app runs it
+
+  private func runVisibly() {
+    edits.runVisibly = { [harness] title, work in
+      await harness?.operations.runArchiveUpdate(title: title, work)
+    }
+  }
+
+  func testRetireCancelsAnUpdateTheUserSees() async throws {
+    runVisibly()
+    let before = try Data(contentsOf: zip)
+    let local = try await open("a.txt")
+    let reached = TestFlag()
+    let release = DispatchSemaphore(value: 0)
+    edits.updater.afterBuild = {
+      _ = reached.set()
+      release.wait()
+    }
+    try await save("never lands", into: local)
+    let building = await waitUntil { reached.isSet }
+    XCTAssertTrue(building)
+    edits.retire()
+    release.signal()
+    await edits.updateEnded()
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+    let names = try FileManager.default.contentsOfDirectory(atPath: harness.root.path)
+    XCTAssertEqual(names.filter { $0.hasPrefix(".ocelot-") }, [])
+    await edits.idle()
+    XCTAssertFalse(harness.operations.isRunning)
+  }
+
+  func testAnUpdateWaitsForARunningOperation() async throws {
+    runVisibly()
+    let before = try Data(contentsOf: zip)
+    // A copy held on its conflict sheet has the slot.
+    let file = try harness.file("held.txt")
+    let destination = try harness.dir("held")
+    try harness.file("held.txt", in: destination, bytes: 9)
+    let center = harness.operations
+    let held = Task { await center.run(kind: .copy, sources: [file], destination: destination) }
+    let holding = await waitUntil { center.pending != nil }
+    XCTAssertTrue(holding)
+    let local = try await open("a.txt")
+    try await save("after the copy", into: local)
+    let asked = await waitUntil { self.user.updateQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    try? await Task.sleep(for: .milliseconds(400))
+    XCTAssertEqual(try Data(contentsOf: zip), before)
+    center.pending?.decide(.proceed(resolutions: [:], mergePolicy: .skip))
+    center.pending = nil
+    _ = await held.value
+    let updated = await waitForContent("after the copy", of: "a.txt")
+    XCTAssertTrue(updated)
+    XCTAssertEqual(user.updateQuestions.count, 1)
+    XCTAssertTrue(user.saveQuestions.isEmpty)
   }
 }
 

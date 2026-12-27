@@ -11,11 +11,12 @@ extension OperationCenter {
   func runArchiveUpdate(title: String, _ work: @escaping ArchiveEdits.Work) async
     -> Result<ArchiveEntryMark, Error>?
   {
-    while isRunning {
+    while isRunning || undo.isReplaying {
       try? await Task.sleep(for: Self.slotPoll)
       if Task.isCancelled { return nil }
     }
-    return await runJob(named: title, total: 0) { report in
+    guard !Task.isCancelled else { return nil }
+    return await runJob(named: title, total: 0, stopsWithCaller: true) { report in
       do {
         return .success(
           try work { fraction in

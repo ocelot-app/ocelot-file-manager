@@ -42,6 +42,24 @@ final class ArchiveMaterializerTests: XCTestCase {
     try FileManager.default.attributesOfItem(atPath: url.path)[.systemFileNumber] as? Int
   }
 
+  /// Another archive at the same path: the old listing's offsets lead to
+  /// other bytes there, so nothing is taken out by them.
+  func testAnArchiveReplacedAfterItWasListedIsNotRead() throws {
+    let zip = try zip()
+    let opened = try ArchiveIndexCache(capacity: 1).open(zip)
+    let entry = try XCTUnwrap(opened.index.entry(at: "notes.txt"))
+    try (Data(count: 10) + Data(contentsOf: zip)).write(to: zip, options: .atomic)
+    let materializer = ArchiveMaterializer(root: out)
+    XCTAssertThrowsError(try materializer.materialize([entry], from: opened, password: nil)) {
+      XCTAssertEqual($0 as? ArchiveUpdateError, .archiveChangedMeanwhile)
+    }
+    let folder = try sandbox.dir("all")
+    XCTAssertThrowsError(try materializer.extractAll(from: opened, into: folder, password: nil)) {
+      XCTAssertEqual($0 as? ArchiveUpdateError, .archiveChangedMeanwhile)
+    }
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+  }
+
   func testAnExtractedFileHasItsEntrysDateAndIsReused() throws {
     let zip = try zip()
     var kept: [URL] = []

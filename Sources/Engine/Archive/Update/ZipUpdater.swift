@@ -48,8 +48,8 @@ struct ZipUpdater {
     let target = try Self.target(for: entry, in: layout)
     let order = try Self.fileOrder(of: layout)
     let oldRegions = Self.oldRegions(of: layout, order: order)
-    let local = try Self.localHeader(
-      of: layout.records[target], in: source, region: oldRegions[target])
+    let localExtra = try Self.checkedExtra(
+      of: target, in: layout, regions: oldRegions, source: source)
 
     guard FileManager.default.createFile(atPath: new.path, contents: nil) else {
       throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: new.path])
@@ -67,7 +67,7 @@ struct ZipUpdater {
       let start = output.position
       if index == target {
         written = try writeEntry(
-          layout.records[index], localExtra: local.extra, from: file, modified: modified,
+          layout.records[index], localExtra: localExtra, from: file, modified: modified,
           to: &output, progress: progress)
       } else {
         try output.copy(
@@ -139,36 +139,6 @@ struct ZipUpdater {
       regions[index] = start..<end
     }
     return regions
-  }
-
-  /// The local header of the entry to replace must be the directory's
-  /// entry (same name bytes) and its data must fit before the next entry.
-  private static func localHeader(
-    of record: ZipLayout.Record, in source: FileHandle, region: Range<UInt64>
-  ) throws -> (extra: Data, length: UInt64) {
-    try source.seek(toOffset: region.lowerBound)
-    let fixedSize = Int(ZipReader.localHeaderSize)
-    guard let fixed = try source.read(upToCount: fixedSize), fixed.count == fixedSize else {
-      throw ArchiveReadError.truncated
-    }
-    var cursor = ByteCursor(fixed)
-    guard try cursor.u32() == ZipReader.Signature.localFileHeader else {
-      throw ArchiveReadError.corrupt("bad local header")
-    }
-    _ = try cursor.bytes(22)
-    let nameLength = Int(try cursor.u16())
-    let extraLength = Int(try cursor.u16())
-    guard let rest = try source.read(upToCount: nameLength + extraLength),
-      rest.count == nameLength + extraLength
-    else { throw ArchiveReadError.truncated }
-    guard rest.prefix(nameLength) == record.name else {
-      throw ArchiveReadError.corrupt("local header names another entry")
-    }
-    let length = UInt64(fixedSize + nameLength + extraLength)
-    guard record.compressedSize <= region.byteCount,
-      length <= region.byteCount - record.compressedSize
-    else { throw ArchiveUpdateError.unsupported("entries overlap") }
-    return (Data(rest.suffix(extraLength)), length)
   }
 
   // MARK: The new entry
@@ -249,7 +219,7 @@ struct ZipUpdater {
     var size: UInt64 = 0
     func nextChunk() throws -> Data? {
       try Task.checkCancellation()
-      guard let data = try input.read(upToCount: chunk), !data.isEmpty else { return nil }
+      guard let data = try input.readPiece(chunk) else { return nil }
       checksum.update(data)
       size += UInt64(data.count)
       progress(Int64(data.count))

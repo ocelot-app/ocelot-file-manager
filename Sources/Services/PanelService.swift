@@ -68,9 +68,14 @@ enum PanelService {
     return await run(panel) == .OK ? panel.url : nil
   }
 
-  /// A sheet on the key window, or a modal panel when there is none.
+  /// A sheet on the key window or, with another app in front, on the front
+  /// file window; without any, a window of its own. Never `runModal`: the
+  /// loop it starts inside a task keeps every other main-actor task waiting.
   private static func run(_ panel: NSOpenPanel) async -> NSApplication.ModalResponse {
-    guard let window = NSApp.keyWindow else { return panel.runModal() }
+    panel.preventsApplicationTerminationWhenModal = false
+    guard let window = NSApp.keyWindow ?? WindowService.frontFileWindow else {
+      return await panel.begin()
+    }
     return await withCheckedContinuation { continuation in
       panel.beginSheetModal(for: window) { response in continuation.resume(returning: response) }
     }

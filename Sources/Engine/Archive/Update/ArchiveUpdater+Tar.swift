@@ -51,9 +51,9 @@ extension ArchiveUpdater {
   private static func source(of archive: URL, format: ArchiveFormat) throws -> any ByteSource {
     switch format {
     case .tarGzip:
-      return try DecompressingByteSource(url: archive, algorithm: .zlib, skippingGzipHeader: true)
+      return try DecompressingByteSource(url: archive, container: .gzip, strict: true)
     case .tarXz:
-      return try DecompressingByteSource(url: archive, algorithm: .lzma, skippingGzipHeader: false)
+      return try DecompressingByteSource(url: archive, container: .xz, strict: true)
     case .zip, .tar, .tarBzip2, .sevenZip, .rar, .other:
       return try FileByteSource(url: archive)
     }

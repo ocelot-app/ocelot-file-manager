@@ -220,7 +220,50 @@ final class ArchiveEditStoreTests: XCTestCase {
     }
   }
 
+  /// The user locks the file they edit; a copy of it is locked as well.
+  func testALockedCopyIsReadAgainAndAgain() throws {
+    let opened = try open("a.txt")
+    defer { lchflags(opened.file.path, 0) }
+    for text in ["first", "the second save"] {
+      lchflags(opened.file.path, 0)
+      try save(text, into: opened.file)
+      XCTAssertEqual(lchflags(opened.file.path, UInt32(UF_IMMUTABLE)), 0)
+      let snapshot = try store.snapshot(of: opened.record)
+      XCTAssertEqual(try Data(contentsOf: snapshot.file), Data(text.utf8))
+    }
+    // One is still there when the app ends: the next launch removes it.
+    store.sweep()
+    let names = try FileManager.default.contentsOfDirectory(atPath: store.root.path)
+    XCTAssertEqual(names.filter { $0.hasSuffix(".update") }, [])
+    XCTAssertEqual(try Data(contentsOf: opened.file), Data("the second save".utf8))
+  }
+
+  /// An answer to a question about an earlier copy says nothing of this one.
+  func testAnOldAnswerLeavesANewRecordAlone() throws {
+    let old = try open("a.txt").record
+    let entry = entry("a.txt", size: 9)
+    let new = try store.adopt(
+      try extracted("new entry", for: entry), archive: archive, entry: entry, now: Date() + 60)
+    XCTAssertNotEqual(old, new.record)
+    try store.decline(old)
+    try store.settle(old, at: old.baseline, entry: nil)
+    XCTAssertEqual(store.record(forKey: old.key), new.record)
+  }
+
   // MARK: The launch cleanup
+
+  /// Written by another version, perhaps: its file may be someone's work.
+  func testSweepKeepsARecordItCannotReadWhileItsFileIsThere() throws {
+    let opened = try open("a.txt")
+    let record = store.root.appendingPathComponent(opened.record.key).appendingPathExtension("json")
+    try Data(#"{"from": "another version"}"#.utf8).write(to: record)
+    store.sweep(now: Date() + 90 * day)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: record.path))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: opened.file.path))
+    try FileManager.default.removeItem(at: opened.file)
+    store.sweep()
+    XCTAssertFalse(FileManager.default.fileExists(atPath: record.path))
+  }
 
   private let day: TimeInterval = 24 * 60 * 60
 

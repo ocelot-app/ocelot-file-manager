@@ -2,9 +2,8 @@ import CommonCrypto
 import Foundation
 
 /// The system tools an update runs, each confined (`ArchiveToolSandbox`):
-/// `bzip2` to read a bzip2 stream, and `tar` to compress a finished tar and
-/// to write 7z, cpio and xar archives. Every run stops when the task is
-/// cancelled, and none may write outside the update's own hidden folder.
+/// `bzip2` to read a bzip2 stream, and `tar` to compress a finished tar.
+/// Every run stops when the task is cancelled, and none may write outside the update's own hidden folder.
 enum ArchiveUpdateTools {
   static let tar = ProcessArchiveReader.tool
   static let bzip2 = "/usr/bin/bzip2"
@@ -69,15 +68,22 @@ enum ArchiveUpdateTools {
     return Data(bytes)
   }
 
+  /// What `bzip2` says of bytes after the last stream; it leaves them out
+  /// and reports success.
+  private static let ignoredRest = "trailing garbage"
+
   private static func streamBzip2(_ archive: URL, to sink: (Data) -> Bool) throws {
     guard FileManager.default.isExecutableFile(atPath: bzip2) else {
       throw ArchiveUpdateError.toolFailed("\(bzip2) is missing")
     }
     let command = try ArchiveToolSandbox.command(bzip2, arguments: ["-dc", archive.path])
-    try check(
-      ToolRunner.run(
-        command.executable, arguments: command.arguments, timeout: timeout,
-        shouldStop: { Task.isCancelled }, sink: sink))
+    let result = try ToolRunner.run(
+      command.executable, arguments: command.arguments, timeout: timeout,
+      shouldStop: { Task.isCancelled }, sink: sink)
+    try check(result)
+    guard !result.stderr.contains(ignoredRest) else {
+      throw ArchiveUpdateError.unsupported("data after the end of the compressed stream")
+    }
   }
 
   /// A run that was stopped for the task's cancellation is a cancellation.

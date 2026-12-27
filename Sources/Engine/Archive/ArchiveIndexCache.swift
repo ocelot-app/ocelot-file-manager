@@ -14,6 +14,15 @@ public final class ArchiveIndexCache: @unchecked Sendable {
     public let index: ArchiveIndex
     public let key: String
     let reader: any ArchiveReader
+
+    /// Throws when the file is no longer the one that was opened. A reader
+    /// goes by the offsets of its listing: in an archive written anew they
+    /// lead to other entries' bytes, which a tar has no checksum to tell.
+    func checkIsSameFile() throws {
+      guard (try? ArchiveIndexCache.key(for: FSAccess.uncached(archiveFile))) == key else {
+        throw ArchiveUpdateError.archiveChangedMeanwhile
+      }
+    }
   }
 
   private let lock = NSLock()

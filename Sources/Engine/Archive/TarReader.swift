@@ -1,7 +1,6 @@
-import Compression
 import Foundation
 
-/// ustar / GNU / pax tar, plain or wrapped in gzip (`.zlib`) or xz (`.lzma`).
+/// ustar / GNU / pax tar, plain or wrapped in gzip or xz.
 /// A compressed tar has no table of contents: listing streams the whole
 /// archive once (headers read, data skipped), and extraction streams again up
 /// to the wanted offsets — so several entries are extracted in ONE pass.
@@ -35,9 +34,9 @@ struct TarReader: ArchiveReader {
   private func openSource() throws -> any ByteSource {
     switch format {
     case .tarGzip:
-      return try DecompressingByteSource(url: fileURL, algorithm: .zlib, skippingGzipHeader: true)
+      return try DecompressingByteSource(url: fileURL, container: .gzip)
     case .tarXz:
-      return try DecompressingByteSource(url: fileURL, algorithm: .lzma, skippingGzipHeader: false)
+      return try DecompressingByteSource(url: fileURL, container: .xz)
     default: return try FileByteSource(url: fileURL)
     }
   }
@@ -146,22 +145,37 @@ struct TarReader: ArchiveReader {
   /// whole record, so the parse runs on bytes (names are UTF-8, often non-ASCII).
   static func parsePax(_ data: Data) -> [String: String] {
     var result: [String: String] = [:]
-    let bytes = [UInt8](data)
-    var index = 0
-    while index < bytes.count {
-      guard let space = bytes[index...].firstIndex(of: UInt8(ascii: " ")),
-        let length = Int(String(decoding: bytes[index..<space], as: UTF8.self)),
-        length > 0, index + length <= bytes.count
-      else { break }
-      let record = bytes[(space + 1)..<(index + length)]
-      index += length
-      guard let equals = record.firstIndex(of: UInt8(ascii: "=")) else { continue }
-      let key = String(decoding: record[record.startIndex..<equals], as: UTF8.self)
-      var valueBytes = record[(equals + 1)...]
-      if valueBytes.last == UInt8(ascii: "\n") { valueBytes = valueBytes.dropLast() }
-      result[key] = String(decoding: valueBytes, as: UTF8.self)
+    for record in paxRecords(data) {
+      guard let equals = record.body.firstIndex(of: UInt8(ascii: "=")) else { continue }
+      let key = String(decoding: record.body[..<equals], as: UTF8.self)
+      var value = record.body[(equals + 1)...]
+      if value.last == UInt8(ascii: "\n") { value = value.dropLast() }
+      result[key] = String(decoding: value, as: UTF8.self)
     }
     return result
+  }
+
+  /// One record: all its bytes, and the part after the length.
+  struct PaxRecord {
+    let bytes: ArraySlice<UInt8>
+    let body: ArraySlice<UInt8>
+  }
+
+  /// The records up to the first one that is not well formed. The length is
+  /// the archive's word: it is compared without adding to it, and a record
+  /// must reach past its own length field.
+  static func paxRecords(_ data: Data) -> [PaxRecord] {
+    var records: [PaxRecord] = []
+    var rest = [UInt8](data)[...]
+    while let space = rest.firstIndex(of: UInt8(ascii: " ")),
+      let length = Int(String(decoding: rest[..<space], as: UTF8.self)),
+      length > space - rest.startIndex, length <= rest.count
+    {
+      let bytes = rest.prefix(length)
+      records.append(PaxRecord(bytes: bytes, body: bytes[(space + 1)...]))
+      rest = rest.dropFirst(length)
+    }
+    return records
   }
 
   // MARK: Extraction

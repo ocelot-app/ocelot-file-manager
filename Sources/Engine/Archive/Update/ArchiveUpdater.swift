@@ -27,19 +27,13 @@ public struct ArchiveUpdater: Sendable {
     }
   }
 
-  /// What is known about an archive before anything is written.
-  public struct Readiness: Sendable, Equatable {
-    /// The archive carries a signature the update makes invalid (a signed jar).
-    public var breaksSignature = false
-  }
-
   struct Plan {
     let archive: URL
     let format: ArchiveFormat
     let entry: ArchiveEntry
-    let toolKind: ToolArchiveUpdater.Kind?
     let fingerprint: FSIdentity.Fingerprint
-    var readiness = Readiness()
+    /// What the update writes into the archive's folder, the changed file aside.
+    let need: SpaceNeed
   }
 
   let space: VolumeSpace
@@ -54,10 +48,32 @@ public struct ArchiveUpdater: Sendable {
 
   /// Throws the reason when the archive cannot be updated with this entry.
   /// Reads the archive's listing; writes nothing.
-  public func readiness(archive: URL, entryPath: String, expected: ArchiveEntryMark) throws
-    -> Readiness
+  public func checkIsUpdatable(archive: URL, entryPath: String, expected: ArchiveEntryMark) throws {
+    _ = try plan(archive: archive, entryPath: entryPath, expected: expected)
+  }
+
+  /// The entry when it already holds exactly the bytes of `file`: an app
+  /// may save a file without a change, and an update may have ended before
+  /// it was noted. Nil also when the archive or the entry cannot be read;
+  /// the update then says why.
+  public func entryHolding(_ file: URL, archive: URL, entryPath: String) throws
+    -> ArchiveEntryMark?
   {
-    try plan(archive: archive, entryPath: entryPath, expected: expected).readiness
+    guard let opened = try? ArchiveReaders.open(Self.realFile(archive)),
+      let raw = try? opened.reader.readEntries(),
+      let entry = ArchiveIndex(rawEntries: raw).entry(at: entryPath),
+      !entry.isDirectory, !entry.isEncrypted, entry.size == FSIdentity.Fingerprint.of(file)?.size
+    else { return nil }
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "OcelotFM-compare-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let extracted = folder.appendingPathComponent("entry")
+    guard
+      (try? opened.reader.extract(entry, to: extracted, password: nil, progress: { _ in })) != nil,
+      (try? FileComparison.sameBytes(extracted, file)) == true
+    else { return nil }
+    return ArchiveEntryMark(entry)
   }
 
   func plan(archive: URL, entryPath: String, expected: ArchiveEntryMark) throws -> Plan {
@@ -65,35 +81,40 @@ public struct ArchiveUpdater: Sendable {
     guard let fingerprint = FSIdentity.Fingerprint.of(real), !fingerprint.isDirectory else {
       throw ArchiveUpdateError.archiveMissing
     }
-    guard access(real.path, W_OK) == 0, !FileCopier.isLocked(real) else {
-      throw ArchiveUpdateError.readOnlyArchive
-    }
     guard access(real.deletingLastPathComponent().path, W_OK) == 0 else {
       throw ArchiveUpdateError.readOnlyFolder
     }
+    // An access list can forbid the removal of a file that may be written,
+    // and the last step takes the old file's place.
+    guard access(real.path, W_OK) == 0, access(real.path, _DELETE_OK) == 0,
+      !FileCopier.isLocked(real)
+    else {
+      throw ArchiveUpdateError.readOnlyArchive
+    }
     let format: ArchiveFormat
-    let toolKind: ToolArchiveUpdater.Kind?
     let index: ArchiveIndex
     do {
       let opened = try ArchiveReaders.open(real)
       format = opened.format
-      // A format nothing here writes is said first: it is the reason that stays true.
-      toolKind = try Self.toolKind(for: format, archive: real)
+      // Said first: it is the reason that stays true.
+      try Self.checkIsWritable(format, name: real.lastPathComponent)
       index = ArchiveIndex(rawEntries: try opened.reader.readEntries())
     } catch ArchiveReadError.encryptedUnsupported {
       throw ArchiveUpdateError.encrypted
+    } catch ArchiveReadError.timedOut {
+      throw ArchiveUpdateError.toolFailed("timed out")
     } catch is ArchiveReadError {
       // It no longer reads as the archive the file came from.
       throw ArchiveUpdateError.entryChanged
     }
     guard let entry = index.entry(at: entryPath), !entry.isDirectory,
-      ArchiveEntryMark(entry) == expected
+      ArchiveEntryMark(entry).isSameEntry(as: expected)
     else { throw ArchiveUpdateError.entryChanged }
     guard !index.hasEncryptedEntries else { throw ArchiveUpdateError.encrypted }
-    var plan = Plan(
-      archive: real, format: format, entry: entry, toolKind: toolKind, fingerprint: fingerprint)
-    plan.readiness.breaksSignature = format == .zip && Self.hasJarSignature(index)
-    return plan
+    guard format != .zip || !Self.hasJarSignature(index) else { throw ArchiveUpdateError.signed }
+    return Plan(
+      archive: real, format: format, entry: entry, fingerprint: fingerprint,
+      need: Self.need(format: format, archiveSize: fingerprint.size, index: index))
   }
 
   /// The archive itself, with every link on the way followed: the new file
@@ -106,14 +127,36 @@ public struct ArchiveUpdater: Sendable {
     return URL(fileURLWithPath: String(cString: resolved))
   }
 
-  private static func toolKind(for format: ArchiveFormat, archive: URL) throws
-    -> ToolArchiveUpdater.Kind?
-  {
+  /// Only formats whose other entries can be copied as they are. The
+  /// system's tool can write 7z and cpio too, but it writes every entry
+  /// anew and changes names on the way (an accented letter in another form,
+  /// a leading "/" or "C:" gone), and its own listing does not show that.
+  private static func checkIsWritable(_ format: ArchiveFormat, name: String) throws {
     switch format {
-    case .zip, .tar, .tarGzip, .tarXz, .tarBzip2: return nil
+    case .zip, .tar, .tarGzip, .tarXz, .tarBzip2: return
     case .rar: throw ArchiveUpdateError.formatNotWritable("RAR")
-    case .sevenZip, .other: return try ToolArchiveUpdater.kind(of: archive)
+    case .sevenZip: throw ArchiveUpdateError.formatNotWritable("7-Zip")
+    case .other:
+      throw ArchiveUpdateError.formatNotWritable(ArchiveFormat.displayName(forName: name))
     }
+  }
+
+  /// The new archive, and for a compressed tar the unpacked stream it is
+  /// made from (bzip2 needs the old stream unpacked as well): a small
+  /// archive can hold a very large stream.
+  private static func need(format: ArchiveFormat, archiveSize: Int64, index: ArchiveIndex)
+    -> SpaceNeed
+  {
+    let archive = SpaceNeed(bytes: archiveSize, items: 1)
+    let streams: Int
+    switch format {
+    case .tarGzip, .tarXz: streams = 1
+    case .tarBzip2: streams = 2
+    case .zip, .tar, .sevenZip, .rar, .other: return archive
+    }
+    let files = SpaceNeed(
+      bytes: ArchiveEntry.totalFileSize(of: index.entries), items: index.entries.count)
+    return (0..<streams).reduce(archive) { total, _ in total + files }
   }
 
   /// A signature file of a signed jar: `META-INF/<name>.SF`.
@@ -138,19 +181,24 @@ public struct ArchiveUpdater: Sendable {
       archive: request.archive, entryPath: request.entryPath, expected: request.expected)
     let folder = plan.archive.deletingLastPathComponent()
     let fileSize = (FSIdentity.Fingerprint.of(request.file)?.size).map { max($0, 0) } ?? 0
-    let need =
-      SpaceNeed(bytes: plan.fingerprint.size, items: 1) + SpaceNeed(bytes: fileSize, items: 1)
+    let changed = SpaceNeed(bytes: fileSize, items: 1)
+    // A zip's new entry is extracted once more for the check.
+    let need = plan.need + changed + (plan.format == .zip ? changed : SpaceNeed(bytes: 0, items: 0))
     if let shortfall = SpaceCheck.shortfall(of: need, onVolumeOf: folder, space: space) {
       throw ArchiveUpdateError.noSpace(shortfall)
     }
     let staging = folder.appendingPathComponent(StagingLedger.stagingName(), isDirectory: true)
     let note = StagingLedger.note(staging)
     defer {
-      try? FileManager.default.removeItem(at: staging)
+      Self.remove(staging)
       note.close()
     }
     do {
-      try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
+      try FileManager.default.createDirectory(
+        at: staging, withIntermediateDirectories: false,
+        // The new archive gets the old one's permissions at the end: until
+        // then nobody else may look into a private one.
+        attributes: [.posixPermissions: 0o700])
     } catch {
       throw ArchiveUpdateError.readOnlyFolder
     }
@@ -165,10 +213,12 @@ public struct ArchiveUpdater: Sendable {
     }
     afterBuild()
     try Task.checkCancellation()
+    try Self.carryAttributes(from: plan.archive, to: new)
+    try Self.flush(new)
+    // Last, so that nothing slow stands between the look and the swap.
     guard plan.fingerprint.stillMatches(plan.archive) else {
       throw ArchiveUpdateError.archiveChangedMeanwhile
     }
-    try Self.carryAttributes(from: plan.archive, to: new)
     guard rename(new.path, plan.archive.path) == 0 else {
       throw FileCopier.posixError(errno, plan.archive)
     }
@@ -176,20 +226,35 @@ public struct ArchiveUpdater: Sendable {
     return mark
   }
 
+  /// The new archive takes the place of the only copy of everything in it:
+  /// after a power cut the name must never lead to a file whose bytes were
+  /// still on their way to the disk.
+  private static func flush(_ file: URL) throws {
+    let descriptor = open(file.path, O_RDONLY)
+    guard descriptor >= 0 else { throw FileCopier.posixError(errno, file) }
+    defer { close(descriptor) }
+    // Servers and some disks do not know the full flush.
+    guard fcntl(descriptor, F_FULLFSYNC) == 0 || fsync(descriptor) == 0 else {
+      throw FileCopier.posixError(errno, file)
+    }
+  }
+
+  /// An access list copied from the old archive can forbid the removal of
+  /// the new one when the swap did not happen.
+  private static func remove(_ staging: URL) {
+    let new = staging.appendingPathComponent(newArchiveName)
+    if FSIdentity.exists(new), let empty = acl_init(1) {
+      acl_set_file(new.path, ACL_TYPE_EXTENDED, empty)
+      acl_free(UnsafeMutableRawPointer(empty))
+      chflags(new.path, 0)
+    }
+    try? FileManager.default.removeItem(at: staging)
+  }
+
   private func build(
     _ new: URL, plan: Plan, file: URL, staging: URL, meter: ProgressMeter
   ) throws -> ArchiveEntryMark {
     let modified = FSIdentity.Fingerprint.of(file)?.modified ?? Date()
-    if let kind = plan.toolKind {
-      guard case .tool(let rawName) = plan.entry.locator else {
-        throw ArchiveUpdateError.entryChanged
-      }
-      let before = try ToolArchiveUpdater.rewrite(
-        plan.archive, kind: kind, replacing: rawName, with: file, modified: modified, to: new,
-        in: staging)
-      try ToolArchiveUpdater.check(new, against: before, replacing: rawName, file: file)
-      return try Self.markAsListed(plan.entry.path, in: new)
-    }
     guard plan.format == .zip else {
       return try rewriteTar(
         new, plan: plan, file: file, modified: modified, staging: staging, meter: meter)

@@ -97,6 +97,7 @@ public struct ArchiveMaterializer: Sendable {
     try checkSpace(for: SpaceNeed(bytes: total, items: missing.count))
     var done: Int64 = 0
     progress(0, total)
+    if !missing.isEmpty { try opened.checkIsSameFile() }
     try noteRun(of: missing, in: opened)
     do {
       try opened.reader.extract(
@@ -105,6 +106,8 @@ public struct ArchiveMaterializer: Sendable {
           done += bytes
           progress(done, total)
         })
+      // Written anew while it was read.
+      if !missing.isEmpty { try opened.checkIsSameFile() }
       try applyOrigin(
         files: missing, folders: entries.filter(\.isDirectory), under: folder(for: opened),
         archive: opened.archiveFile)

@@ -18,7 +18,7 @@ final class ArchiveUpdateFuzzTests: XCTestCase {
   private enum Kind: CaseIterable {
     case zip, zipStored, zipWithDescriptors, zipByDitto
     case tarUstar, tarPax, tarGnu, tarGzip, tarXz, tarBzip2
-    case sevenZip, cpioPortable, cpioNew
+    case tarGzipJoined, tarXzJoined
 
     /// With an extension: `zip` adds its own to a name that has none.
     var name: String { "archive-\(self).packed" }
@@ -38,10 +38,29 @@ final class ArchiveUpdateFuzzTests: XCTestCase {
       case .tarGzip: return try tar(tree, sandbox, ["-z"])
       case .tarXz: return try tar(tree, sandbox, ["-J"])
       case .tarBzip2: return try tar(tree, sandbox, ["-j"])
-      case .sevenZip: return try tar(tree, sandbox, ["--format=7zip"])
-      case .cpioPortable: return try tar(tree, sandbox, ["--format=odc"])
-      case .cpioNew: return try tar(tree, sandbox, ["--format=newc"])
+      case .tarGzipJoined: return try joined(tree, sandbox, ["-z"])
+      case .tarXzJoined: return try joined(tree, sandbox, ["-J"])
       }
+    }
+
+    /// The tar cut in two in the middle of an entry, each part compressed
+    /// by itself: such a file is one archive.
+    private func joined(_ tree: URL, _ sandbox: Sandbox, _ options: [String]) throws -> URL {
+      let plain = try Data(contentsOf: try tar(tree, sandbox, ["--format=pax"]))
+      let archive = sandbox.root.appendingPathComponent(name)
+      var file = Data()
+      for (number, part) in [plain.prefix(777), plain.dropFirst(777)].enumerated() {
+        let raw = sandbox.root.appendingPathComponent("part-\(number)")
+        try part.write(to: raw)
+        let packed = sandbox.root.appendingPathComponent("packed-\(number)")
+        try runTool(
+          "/usr/bin/tar",
+          ["-c", "--format=raw"] + options + ["-f", packed.path, raw.lastPathComponent],
+          cwd: sandbox.root)
+        file += try Data(contentsOf: packed)
+      }
+      try file.write(to: archive)
+      return archive
     }
 
     private func tar(_ tree: URL, _ sandbox: Sandbox, _ options: [String]) throws -> URL {
@@ -95,7 +114,7 @@ final class ArchiveUpdateFuzzTests: XCTestCase {
   func testRandomUpdatesKeepEveryOtherEntry() throws {
     let environment = ProcessInfo.processInfo.environment
     let first = environment["FUZZ_FIRST"].flatMap { UInt64($0) } ?? 1
-    let count = environment["FUZZ_SEEDS"].flatMap { UInt64($0) } ?? 26
+    let count = environment["FUZZ_SEEDS"].flatMap { UInt64($0) } ?? 24
     for seed in first..<(first + count) {
       try runCase(seed: seed)
       sandbox.tearDown()
@@ -105,7 +124,7 @@ final class ArchiveUpdateFuzzTests: XCTestCase {
 
   private func runCase(seed: UInt64) throws {
     var generator = FixtureGenerator(seed: seed)
-    // Every kind comes up in any 13 seeds in a row.
+    // Every kind comes up in any 12 seeds in a row.
     let kind = Kind.allCases[Int(seed % UInt64(Kind.allCases.count))]
     let files = randomTree(&generator)
     let archive = try kind.make(of: try sandbox.tree(files), in: sandbox)

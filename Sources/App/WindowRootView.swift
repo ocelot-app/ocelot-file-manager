@@ -99,6 +99,7 @@ struct WindowRootView: View {
           .background(
             HostWindowReader { [weak window] host in
               guard let window else { return }
+              WindowService.noteFileWindow(host)
               window.closeHostWindow = { [weak host] in host?.performClose(nil) }
               window.focusHostWindow = { [weak host] in host?.makeKeyAndOrderFront(nil) }
               // Weak: the window holds the observer, the observer must not hold the window.

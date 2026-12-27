@@ -149790,204 +149790,204 @@
         }
       }
     },
-    "The archive is signed: after the update its signature is no longer valid.": {
+    "The archive is signed, and an update would make its signature invalid.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "الأرشيف موقّع: بعد التحديث لن يكون توقيعه صالحًا."
+            "value": "الأرشيف موقّع، والتحديث سيجعل توقيعه غير صالح."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "L’arxiu comprimit està signat: després de l’actualització, la signatura ja no serà vàlida."
+            "value": "L’arxiu comprimit està signat i una actualització n’invalidaria la signatura."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Archiv je podepsaný: po aktualizaci už jeho podpis nebude platný."
+            "value": "Archiv je podepsaný a aktualizace by jeho podpis zneplatnila."
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Det komprimerede arkiv er signeret: efter opdateringen er signaturen ikke længere gyldig."
+            "value": "Det komprimerede arkiv er signeret, og en opdatering ville gøre signaturen ugyldig."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Das Archiv ist signiert: Nach der Aktualisierung ist seine Signatur nicht mehr gültig."
+            "value": "Das Archiv ist signiert, und eine Aktualisierung würde seine Signatur ungültig machen."
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Η αρχειοθήκη είναι υπογεγραμμένη: μετά την ενημέρωση, η υπογραφή της δεν θα είναι πλέον έγκυρη."
+            "value": "Η αρχειοθήκη είναι υπογεγραμμένη και μια ενημέρωση θα καθιστούσε την υπογραφή της μη έγκυρη."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El archivo comprimido está firmado: después de la actualización, su firma dejará de ser válida."
+            "value": "El archivo comprimido está firmado y una actualización invalidaría su firma."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El archivo comprimido está firmado: después de la actualización, su firma dejará de ser válida."
+            "value": "El archivo comprimido está firmado y una actualización invalidaría su firma."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arkisto on allekirjoitettu: päivityksen jälkeen sen allekirjoitus ei ole enää kelvollinen."
+            "value": "Arkisto on allekirjoitettu, ja päivitys tekisi sen allekirjoituksesta virheellisen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "L’archive est signée : après la mise à jour, sa signature ne sera plus valide."
+            "value": "L’archive est signée et une mise à jour rendrait sa signature non valide."
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "הארכיון חתום: לאחר העדכון החתימה שלו כבר לא תהיה תקפה."
+            "value": "הארכיון חתום, ועדכון יהפוך את החתימה שלו ללא תקפה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "आर्काइव साइन किया गया है : अपडेट के बाद इसका हस्ताक्षर मान्य नहीं रहेगा।"
+            "value": "आर्काइव साइन किया गया है और अपडेट करने से इसका हस्ताक्षर अमान्य हो जाएगा।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arhiva je potpisana: nakon ažuriranja njezin potpis više neće biti valjan."
+            "value": "Arhiva je potpisana i ažuriranje bi njezin potpis učinilo nevaljanim."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Az archívum alá van írva: a frissítés után az aláírása már nem lesz érvényes."
+            "value": "Az archívum alá van írva, és egy frissítés érvénytelenné tenné az aláírását."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arsip ditandatangani: setelah diperbarui, tanda tangannya tidak lagi valid."
+            "value": "Arsip ditandatangani, dan pembaruan akan membuat tanda tangannya tidak valid."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "L’archivio è firmato: dopo l’aggiornamento la sua firma non sarà più valida."
+            "value": "L’archivio è firmato e un aggiornamento ne renderebbe non valida la firma."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "アーカイブは署名されています: アップデートすると署名が無効になります。"
+            "value": "アーカイブは署名されており、アップデートすると署名が無効になります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "아카이브가 서명되어 있습니다. 업데이트하면 서명이 더 이상 유효하지 않게 됩니다."
+            "value": "아카이브가 서명되어 있으며, 업데이트하면 서명이 유효하지 않게 됩니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arkib ditandatangani: selepas kemas kini, tandatangannya tidak lagi sah."
+            "value": "Arkib ditandatangani dan kemas kini akan menjadikan tandatangannya tidak sah."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arkivet er signert: etter oppdateringen er signaturen ikke lenger gyldig."
+            "value": "Arkivet er signert, og en oppdatering ville gjøre signaturen ugyldig."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Het archief is ondertekend: na het bijwerken is de handtekening niet meer geldig."
+            "value": "Het archief is ondertekend en door het bij te werken zou de handtekening ongeldig worden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Archiwum jest podpisane: po uaktualnieniu jego podpis nie będzie już ważny."
+            "value": "Archiwum jest podpisane, a uaktualnienie unieważniłoby jego podpis."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "O arquivo comprimido está assinado: após a atualização, a assinatura dele não será mais válida."
+            "value": "O arquivo comprimido está assinado, e uma atualização tornaria a assinatura inválida."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arhiva este semnată: după actualizare, semnătura ei nu mai este validă."
+            "value": "Arhiva este semnată, iar o actualizare i-ar invalida semnătura."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Архив подписан: после обновления его подпись станет недействительной."
+            "value": "Архив подписан, и после обновления подпись стала бы недействительной."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Archív je podpísaný: po aktualizácii už jeho podpis nebude platný."
+            "value": "Archív je podpísaný a aktualizácia by jeho podpis zneplatnila."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arkivet är signerat: efter uppdateringen är signaturen inte längre giltig."
+            "value": "Arkivet är signerat och en uppdatering skulle göra signaturen ogiltig."
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ที่เก็บถาวรมีการลงชื่อไว้: หลังจากอัปเดต ลายเซ็นของที่เก็บถาวรจะใช้ไม่ได้อีกต่อไป"
+            "value": "ที่เก็บถาวรมีการลงชื่อไว้ และการอัปเดตจะทำให้ลายเซ็นใช้ไม่ได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Arşiv imzalı: Güncellemeden sonra imzası artık geçerli olmayacak."
+            "value": "Arşiv imzalı ve bir güncelleme imzasını geçersiz kılar."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Архів підписано: після оновлення його підпис стане недійсним."
+            "value": "Архів підписано, і після оновлення підпис став би недійсним."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tệp lưu trữ đã được ký: sau khi cập nhật, chữ ký của tệp sẽ không còn hợp lệ."
+            "value": "Tệp lưu trữ đã được ký và việc cập nhật sẽ làm chữ ký của tệp không còn hợp lệ."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "归档文件已签名：更新后其签名将不再有效。"
+            "value": "归档文件已签名，更新会使其签名失效。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "封存檔已簽署：更新後其簽名將不再有效。"
+            "value": "封存檔已簽署，更新會使其簽名失效。"
           }
         }
       }
@@ -203250,6 +203250,214 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "已移除「%1$@」，但其密碼仍保留在鑰匙圈中：%2$@"
+          }
+        }
+      }
+    },
+    "“%@” was not updated in “%@”: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم تحديث \"%1$@\" في \"%2$@\": %3$@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’arxiu “%1$@” no s’ha actualitzat a l’arxiu comprimit “%2$@”: %3$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Soubor „%1$@“ nebyl v archivu „%2$@“ aktualizován: %3$@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” blev ikke opdateret i “%2$@”: %3$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ wurde in „%2$@“ nicht aktualisiert: %3$@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το «%1$@» δεν ενημερώθηκε στην αρχειοθήκη «%2$@»: %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” was not updated in “%2$@”: %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” no se ha actualizado en “%2$@”: %3$@"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” no se actualizó en “%2$@”: %3$@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tiedostoa ”%1$@” ei päivitetty arkistoon ”%2$@”: %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %1$@ » n’a pas été mis à jour dans « %2$@ » : %3$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%1$@״ לא עודכן ב-״%2$@״: %3$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” को “%2$@” में अपडेट नहीं किया गया : %3$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datoteka “%1$@” nije ažurirana u arhivi “%2$@”: %3$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%1$@” nem lett frissítve itt: „%2$@”: %3$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” tidak diperbarui di “%2$@”: %3$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” non è stato aggiornato in “%2$@”: %3$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%2$@”内の“%1$@”はアップデートされませんでした: %3$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%2$@”에서 “%1$@”을(를) 업데이트하지 못했습니다: %3$@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fail “%1$@” tidak dikemas kini dalam “%2$@”: %3$@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» ble ikke oppdatert i «%2$@»: %3$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%1$@' is niet bijgewerkt in '%2$@': %3$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie uaktualniono „%1$@” w „%2$@”: %3$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” não foi atualizado em “%2$@”: %3$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fișierul „%1$@” nu a fost actualizat în „%2$@”: %3$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» не обновлён в «%2$@»: %3$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Súbor „%1$@“ nebol aktualizovaný v archíve „%2$@“: %3$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” uppdaterades inte i ”%2$@”: %3$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่ได้อัปเดต “%1$@” ใน “%2$@”: %3$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”, “%2$@” içinde güncellenmedi: %3$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» не оновлено в «%2$@»: %3$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” chưa được cập nhật trong “%2$@”: %3$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”未在“%2$@”中更新：%3$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%1$@」未在「%2$@」中更新：%3$@"
           }
         }
       }

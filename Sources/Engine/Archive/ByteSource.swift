@@ -1,4 +1,3 @@
-import Compression
 import Foundation
 
 /// Sequential bytes for the tar reader: a plain file or a decompressing stream
@@ -19,7 +18,7 @@ struct FileByteSource: ByteSource {
   }
 
   mutating func read(_ count: Int) throws -> Data {
-    let data = try handle.read(upToCount: count) ?? Data()
+    let data = try handle.readPiece(count) ?? Data()
     position += UInt64(data.count)
     return data
   }
@@ -30,37 +29,28 @@ struct FileByteSource: ByteSource {
   }
 }
 
-/// Decompresses on the fly through Apple's `Compression`. `.zlib` is raw
-/// deflate, so a gzip member's header and trailer are stripped first; `.lzma`
-/// understands the xz container as is.
+/// The content of a gzip or xz file as it is decompressed.
 struct DecompressingByteSource: ByteSource {
-  static let chunk = 64 * 1_024
+  static let chunk = CompressedStream.chunk
 
-  private let handle: FileHandle
-  private var filter: InputFilter<Data>?
+  private let stream: CompressedStream
+  /// Decompressed; `buffer[handedOut...]` is not read yet.
   private var buffer = Data()
+  private var handedOut = 0
   private var exhausted = false
   private(set) var position: UInt64 = 0
 
-  init(url: URL, algorithm: Algorithm, skippingGzipHeader: Bool) throws {
-    handle = try FileHandle(forReadingFrom: url)
-    if skippingGzipHeader {
-      let head = try handle.read(upToCount: 64 * 1_024) ?? Data()
-      let headerLength = try Self.gzipHeaderLength(head)
-      try handle.seek(toOffset: UInt64(headerLength))
-    }
-    let source = handle
-    filter = try InputFilter(.decompress, using: algorithm) { (length: Int) -> Data? in
-      try source.read(upToCount: length)
-    }
+  /// `strict`: see `CompressedStream`.
+  init(url: URL, container: CompressedStream.Container, strict: Bool = false) throws {
+    stream = try CompressedStream(url: url, container: container, strict: strict)
   }
 
   mutating func read(_ count: Int) throws -> Data {
     try fill(upTo: count)
-    let taken = buffer.prefix(count)
-    buffer.removeFirst(taken.count)
+    let taken = Data(buffer[handedOut..<min(buffer.count, handedOut + count)])
+    handedOut += taken.count
     position += UInt64(taken.count)
-    return Data(taken)
+    return taken
   }
 
   mutating func skip(_ count: Int) throws {
@@ -73,40 +63,17 @@ struct DecompressingByteSource: ByteSource {
   }
 
   private mutating func fill(upTo count: Int) throws {
+    guard buffer.count - handedOut < count, !exhausted else { return }
+    // A new value, not `removeFirst`: a slice keeps the bytes before it, and
+    // the whole stream would stay in memory.
+    buffer = Data(buffer[handedOut...])
+    handedOut = 0
     while buffer.count < count, !exhausted {
-      guard let piece = try filter?.readData(ofLength: Self.chunk), !piece.isEmpty else {
+      guard let piece = try stream.next() else {
         exhausted = true
         break
       }
       buffer.append(piece)
     }
-  }
-
-  /// RFC 1952: 10 fixed bytes, then optional extra, name, comment, header CRC.
-  static func gzipHeaderLength(_ head: Data) throws -> Int {
-    guard head.count >= 10, head[0] == 0x1F, head[1] == 0x8B else {
-      throw ArchiveReadError.corrupt("not a gzip stream")
-    }
-    let flags = head[3]
-    var offset = 10
-    func require(_ n: Int) throws {
-      if offset + n > head.count { throw ArchiveReadError.truncated }
-    }
-    if flags & 0x04 != 0 {
-      try require(2)
-      let extraLength = Int(head[offset]) | Int(head[offset + 1]) << 8
-      offset += 2 + extraLength
-    }
-    for flag: UInt8 in [0x08, 0x10] where flags & flag != 0 {  // zero-terminated name, comment
-      while true {
-        try require(1)
-        let byte = head[offset]
-        offset += 1
-        if byte == 0 { break }
-      }
-    }
-    if flags & 0x02 != 0 { offset += 2 }
-    try require(0)
-    return offset
   }
 }

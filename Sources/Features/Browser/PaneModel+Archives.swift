@@ -95,11 +95,13 @@ extension PaneModel {
     if !archived.isEmpty, let provider = archiveProvider {
       let report = beginLocalCopyProgress(.extracting)
       do {
+        let before = editing ? try await entries(of: archived, provider: provider) : []
         let extracted = try await provider.materialize(
           archived, progress: report, keptEdits: reportKeptEdits())
         let handedOut =
           editing
-          ? try await editableCopies(of: archived, extracted: extracted, provider: provider)
+          ? try await editableCopies(
+            of: archived, entries: before, extracted: extracted, provider: provider)
           : extracted
         for (url, local) in zip(archived, handedOut) { replacements[url] = local }
       } catch FileSystemError.passwordRequired(let path) {
@@ -126,17 +128,18 @@ extension PaneModel {
   /// The files another app may save: each archive file's copy that
   /// `ArchiveEdits` watches, in place of the extraction (which Quick Look,
   /// Copy and drag go on using). Folders stay as extracted.
+  /// `entries` were listed before the extraction: when the listing says the
+  /// same after it, the extracted file is that entry's content.
   private func editableCopies(
-    of archived: [URL], extracted: [URL], provider: ArchiveProvider
+    of archived: [URL], entries: [ArchiveEntry?], extracted: [URL], provider: ArchiveProvider
   ) async throws -> [URL] {
     guard let edits = archiveEdits else { return extracted }
+    guard try await self.entries(of: archived, provider: provider) == entries else {
+      throw ArchiveUpdateError.archiveChangedMeanwhile
+    }
     var copies: [URL] = []
-    for (url, local) in zip(archived, extracted) {
-      guard let location = ArchiveURL.location(of: url),
-        let entry = try await provider.open(location.archiveFile).index.entry(
-          at: location.innerPath),
-        !entry.isDirectory
-      else {
+    for ((url, entry), local) in zip(zip(archived, entries), extracted) {
+      guard let location = ArchiveURL.location(of: url), let entry, !entry.isDirectory else {
         copies.append(local)
         continue
       }
@@ -144,6 +147,21 @@ extension PaneModel {
         try await edits.localCopy(of: entry, in: location.archiveFile, extracted: local))
     }
     return copies
+  }
+
+  private func entries(of archived: [URL], provider: ArchiveProvider) async throws
+    -> [ArchiveEntry?]
+  {
+    var entries: [ArchiveEntry?] = []
+    for url in archived {
+      guard let location = ArchiveURL.location(of: url) else {
+        entries.append(nil)
+        continue
+      }
+      let index = try await provider.open(location.archiveFile).index
+      entries.append(index.entry(at: location.innerPath))
+    }
+    return entries
   }
 
   /// A file opened from an archive and saved by an app is not the archive's

@@ -358,9 +358,10 @@ final class OperationCenter {
   }
 
   /// The same for a title that names something (an archive): the caller
-  /// built it, already in the user's language.
+  /// built it, already in the user's language. `stopsWithCaller`: the job
+  /// ends when the task that waits for it is cancelled, as it does by Cancel.
   func runJob<T: Sendable>(
-    named title: String, total: Int,
+    named title: String, total: Int, stopsWithCaller: Bool = false,
     _ work:
       @escaping @Sendable (_ report: @escaping @Sendable (Int, String) -> Void) async throws -> T
   ) async -> T? {
@@ -384,7 +385,11 @@ final class OperationCenter {
     cancelRunning = { job.cancel() }
     defer { cancelRunning = nil }
     do {
-      return try await job.value
+      return try await withTaskCancellationHandler {
+        try await job.value
+      } onCancel: {
+        if stopsWithCaller { job.cancel() }
+      }
     } catch is CancellationError {
       return nil  // the user pressed Cancel: nothing to report
     } catch {

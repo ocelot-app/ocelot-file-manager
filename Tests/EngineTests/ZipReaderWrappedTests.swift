@@ -50,6 +50,26 @@ final class ZipReaderWrappedTests: XCTestCase {
       + le32(offset) + le16(0)
   }
 
+  /// The 64-bit offset is the archive's word: one near the largest number
+  /// must not trap where the header's length is added to it.
+  func testAnOffsetNearTheLargestNumberIsNotATrap() throws {
+    let name = "a.txt"
+    var record = centralHeader(Stored(name: name, crc: 0, size: 5, offset: 0xFFFF_FFFF))
+    let field = le16(1) + le16(8) + withUnsafeBytes(of: (UInt64.max - 4).littleEndian) { Data($0) }
+    record.replaceSubrange(30..<32, with: le16(UInt64(field.count)))
+    record += field
+    let archive = folder.appendingPathComponent("hostile.zip")
+    FileManager.default.createFile(atPath: archive.path, contents: nil)
+    let handle = try FileHandle(forWritingTo: archive)
+    let directoryAt = UInt64(1 << 32) + 1_000
+    try handle.seek(toOffset: directoryAt)
+    try handle.write(
+      contentsOf: record + endRecord(count: 1, size: UInt64(record.count), offset: directoryAt))
+    try handle.close()
+    // Listed or refused, but it comes back.
+    _ = try? ZipReader(fileURL: archive).readEntries()
+  }
+
   // MARK: The extraction sink
 
   func testTheSinkAcceptsTheDeclaredSizePlusWholeWrapsAndNothingElse() throws {

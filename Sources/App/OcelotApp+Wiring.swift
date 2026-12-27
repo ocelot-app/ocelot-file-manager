@@ -158,7 +158,7 @@ extension OcelotApp {
       // An archive update that runs is cancelled and removes what it wrote:
       // the old archive stays, and the next launch asks about the file again.
       archiveEdits.retire()
-      await archiveEdits.idle()
+      await archiveEdits.updateEnded()
       catalog?.shutdownAll()
       await folderSizes.flushNow()
       await folderViews.finishWrites()
@@ -248,12 +248,12 @@ extension OcelotApp {
   private static func archiveEditPrompts() -> ArchiveEdits.Prompts {
     ArchiveEdits.Prompts(
       update: { question in
-        await ChoiceAlert.confirms(
+        await ChoiceAlert.ask(
           title: question.title, message: question.message,
           confirm: String(localized: "Update"), refuse: String(localized: "Don’t Update"))
       },
       save: { question in
-        await ChoiceAlert.confirms(
+        await ChoiceAlert.ask(
           title: question.title, message: question.message,
           confirm: String(localized: "Save"), refuse: String(localized: "Don’t Save"))
       },

@@ -75,6 +75,7 @@ struct ToolRunner {
     let timedOut = deliver(chunks, to: sink, until: deadline, shouldStop: shouldStop) {
       process.terminate()
     }
+    chunks.abandon()
     if timedOut || finished.wait(timeout: deadline) == .timedOut {
       stop(process, finished: finished)
     }
@@ -109,7 +110,9 @@ struct ToolRunner {
   private static func startReading(_ reader: FileHandle, into chunks: ChunkQueue) {
     Thread.detachNewThread {
       while true {
-        let data = reader.availableData
+        // This thread has no pool of its own: without one every chunk would
+        // stay in memory until the tool ends.
+        let data = autoreleasepool { reader.availableData }
         if data.isEmpty {
           chunks.end()
           return
@@ -159,6 +162,8 @@ struct ToolRunner {
   }
 
   /// stdout chunks from the reader thread, in order, then one end marker.
+  /// A full queue holds the reader, and with it the tool: a sink slower than
+  /// the tool must not collect the whole output in memory.
   private final class ChunkQueue: @unchecked Sendable {
     enum Next {
       case data(Data)
@@ -167,14 +172,36 @@ struct ToolRunner {
     private let lock = NSLock()
     /// Counts what can be taken: every chunk plus the end marker.
     private let available = DispatchSemaphore(value: 0)
+    /// Counts the free places. A pipe gives at most 64 KB at a time.
+    private let room = DispatchSemaphore(value: 0)
+    private static let capacity = 128
     // Guarded by `lock`. `next` returns `.end` only once `chunks` is empty.
     private var chunks: [Data] = []
+    private var isAbandoned = false
+
+    init() {
+      // Signalled up from zero: a semaphore may not end below its first value.
+      for _ in 0..<Self.capacity { room.signal() }
+    }
 
     func push(_ data: Data) {
+      room.wait()
       lock.lock()
-      chunks.append(data)
-      lock.unlock()
-      available.signal()
+      defer { lock.unlock() }
+      if isAbandoned {
+        room.signal()  // nobody makes room any more: the next push must not wait
+      } else {
+        chunks.append(data)
+        available.signal()
+      }
+    }
+
+    /// Nobody takes chunks any more; the reader drains the pipe to its end.
+    func abandon() {
+      lock.lock()
+      defer { lock.unlock() }
+      isAbandoned = true
+      room.signal()
     }
 
     func end() { available.signal() }
@@ -184,6 +211,7 @@ struct ToolRunner {
       lock.lock()
       defer { lock.unlock() }
       guard !chunks.isEmpty else { return .end }
+      room.signal()
       return .data(chunks.removeFirst())
     }
   }

@@ -19,6 +19,7 @@ extension TarUpdater {
     if outcome.tailIsCopied {
       try compareToEnd(&old, &fresh)
     } else {
+      try expectZerosToEnd(&old)
       try expectZerosToEnd(&fresh)
     }
     guard fresh.position == outcome.length else {
@@ -55,9 +56,9 @@ extension TarUpdater {
     }
   }
 
-  private static func expectZerosToEnd(_ new: inout any ByteSource) throws {
+  private static func expectZerosToEnd(_ stream: inout any ByteSource) throws {
     while true {
-      let data = try new.read(copyChunk)
+      let data = try stream.read(copyChunk)
       if data.isEmpty { return }
       guard data.allSatisfy({ $0 == 0 }) else {
         throw ArchiveUpdateError.checkFailed("end of the archive")
@@ -94,7 +95,7 @@ extension TarUpdater {
       while left > 0 {
         try Task.checkCancellation()
         let count = Int(min(left, Int64(copyChunk)))
-        guard try new.read(count) == (try input.read(upToCount: count) ?? Data()) else {
+        guard try new.read(count) == (try input.readPiece(count) ?? Data()) else {
           throw ArchiveUpdateError.checkFailed("new entry's content")
         }
         left -= Int64(count)

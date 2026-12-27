@@ -15,7 +15,14 @@ extension ZipUpdater {
     guard oldEntries.count == newEntries.count, oldEntries.count == outcome.layout.records.count
     else { throw ArchiveUpdateError.checkFailed("entry count") }
     var offsets = [UInt64](repeating: 0, count: oldEntries.count)
-    for region in outcome.regions { offsets[region.index] = region.newOffset }
+    for region in outcome.regions {
+      offsets[region.index] = region.newOffset
+      // The reader found the old entry by itself: a wrong offset in the
+      // writer would otherwise be compared with itself.
+      guard case .zip(region.oldOffset, _, _, _, _, _) = oldEntries[region.index].locator else {
+        throw ArchiveUpdateError.checkFailed("entry \(region.index) read elsewhere")
+      }
+    }
     for index in oldEntries.indices where index != outcome.target {
       guard newEntries[index] == moved(oldEntries[index], to: offsets[index]) else {
         throw ArchiveUpdateError.checkFailed("entry \(index) differs")
@@ -64,6 +71,41 @@ extension ZipUpdater {
     guard newLayout.comment == outcome.layout.comment else {
       throw ArchiveUpdateError.checkFailed("archive comment")
     }
+    try compareRecords(newLayout.records, with: outcome)
+  }
+
+  /// The parts of the directory the reader does not show: comments, extra
+  /// fields, versions and attributes.
+  private static func compareRecords(_ records: [ZipLayout.Record], with outcome: Outcome) throws {
+    typealias Field = ZipLayout.Field
+    let old = outcome.layout.records
+    guard records.count == old.count else { throw ArchiveUpdateError.checkFailed("entry count") }
+    for (index, record) in records.enumerated() {
+      let isTarget = index == outcome.target
+      // What an update may change: where the entry is, how that is written,
+      // and for the replaced entry its numbers.
+      var free = [
+        Field.versionNeeded..<Field.flags, Field.extraLength..<(Field.extraLength + 2),
+        Field.localOffset..<Field.headerSize,
+      ]
+      if isTarget { free.append(Field.flags..<Field.extraLength) }
+      guard record.name == old[index].name, record.comment == old[index].comment,
+        blanked(record.header, free) == blanked(old[index].header, free),
+        isTarget || otherFields(record) == otherFields(old[index])
+      else { throw ArchiveUpdateError.checkFailed("directory record \(index) differs") }
+    }
+  }
+
+  private static func blanked(_ header: Data, _ ranges: [Range<Int>]) -> [UInt8] {
+    var bytes = [UInt8](header)
+    for range in ranges {
+      for position in range { bytes[position] = 0 }
+    }
+    return bytes
+  }
+
+  private static func otherFields(_ record: ZipLayout.Record) -> [ZipExtra.Field] {
+    ZipExtra(record.extra).fields.filter { $0.id != ZipLayout.Field.zip64ExtraID }
   }
 
   private static func compare(
@@ -114,8 +156,8 @@ enum FileComparison {
     defer { try? other.close() }
     while true {
       try Task.checkCancellation()
-      let expected = try one.read(upToCount: chunk) ?? Data()
-      let found = try other.read(upToCount: chunk) ?? Data()
+      let expected = try one.readPiece(chunk) ?? Data()
+      let found = try other.readPiece(chunk) ?? Data()
       guard expected == found else { return false }
       if expected.isEmpty { return true }
     }

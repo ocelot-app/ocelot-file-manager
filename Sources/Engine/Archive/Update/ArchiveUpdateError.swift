@@ -10,6 +10,9 @@ public enum ArchiveUpdateError: Error, Equatable, Sendable {
   case readOnlyFolder
   /// An entry of the archive is encrypted: a plain file is never added to it.
   case encrypted
+  /// A signed jar: any change makes its signature invalid, and Java then
+  /// refuses the archive.
+  case signed
   /// No safe writer for this format; the value is the format's short name.
   case formatNotWritable(String)
   /// The entry in the archive is not the one the file was extracted from.
@@ -17,7 +20,6 @@ public enum ArchiveUpdateError: Error, Equatable, Sendable {
   /// The archive was written by someone else while the new one was built.
   case archiveChangedMeanwhile
   case duplicateName
-  case hardLink
   /// A structure the writer does not keep; the value names it (in English, for a report).
   case unsupported(String)
   case noSpace(SpaceShortfall)
@@ -33,12 +35,14 @@ extension ArchiveUpdateError: LocalizedError {
     case .readOnlyArchive: return String(localized: "The archive is read-only.")
     case .readOnlyFolder: return String(localized: "The archive’s folder is read-only.")
     case .encrypted: return String(localized: "The archive is protected with a password.")
+    case .signed:
+      return String(
+        localized: "The archive is signed, and an update would make its signature invalid.")
     case .formatNotWritable(let format):
       return String(localized: "Ocelot cannot write \(format) archives.")
     case .entryChanged, .archiveChangedMeanwhile:
       return String(localized: "The archive was changed after the file was opened.")
     case .duplicateName: return Self.structure("two items with one name")
-    case .hardLink: return Self.structure("a file with more than one name")
     case .unsupported(let detail): return Self.structure(detail)
     // Worded where the sizes are formatted (`ErrorText`), with the disk and both sizes.
     case .noSpace: return nil
@@ -78,5 +82,12 @@ public struct ArchiveEntryMark: Codable, Equatable, Sendable {
     var crc: UInt32?
     if case .zip(_, _, _, let value, _, _) = entry.locator { crc = value }
     self.init(size: entry.size, modified: entry.modified?.timeIntervalSince1970, crc32: crc)
+  }
+
+  /// A zip holds local times without a zone: the date it gives moves when
+  /// the Mac's time zone does, so with a checksum the date is left out.
+  public func isSameEntry(as other: ArchiveEntryMark) -> Bool {
+    guard size == other.size, crc32 == other.crc32 else { return false }
+    return crc32 != nil || modified == other.modified
   }
 }

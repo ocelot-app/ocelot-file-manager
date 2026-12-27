@@ -19,6 +19,12 @@ extension ArchiveUpdater {
       // Without the mark, what is extracted later would open unchecked.
       try QuarantineMark.put(mark, on: new)
     }
+    // A private archive must not become readable for others by the update.
+    let mode = before.flatMap { _ in Self.permissions(of: old) }
+    if let mode, Self.permissions(of: new) != mode { chmod(new.path, mode) }
+    guard Self.permissions(of: new) == mode else {
+      throw ArchiveUpdateError.checkFailed("permissions")
+    }
     let created = (try? old.resourceValues(forKeys: [.creationDateKey]))?.creationDate
     var values = URLResourceValues()
     values.creationDate = created
@@ -33,5 +39,10 @@ extension ArchiveUpdater {
     values = URLResourceValues()
     values.contentModificationDate = was.addingTimeInterval(coarsestDateStep)
     try? target.setResourceValues(values)
+  }
+
+  private static func permissions(of url: URL) -> mode_t? {
+    var status = stat()
+    return lstat(url.path, &status) == 0 ? status.st_mode & 0o7777 : nil
   }
 }

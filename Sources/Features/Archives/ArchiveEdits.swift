@@ -16,8 +16,6 @@ final class ArchiveEdits {
   struct UpdateQuestion: Equatable {
     let name: String
     let archiveName: String
-    /// The archive is signed, and the update makes the signature invalid.
-    let breaksSignature: Bool
   }
 
   struct SaveQuestion: Equatable {
@@ -27,11 +25,11 @@ final class ArchiveEdits {
     let reason: String
   }
 
-  /// How the user is asked. Each returns false for the answer that gives
-  /// the changes up.
+  /// How the user is asked. Only `.refused` gives the changes up; without
+  /// an answer the copy stays, and the next save or launch asks again.
   struct Prompts {
-    var update: @MainActor (UpdateQuestion) async -> Bool
-    var save: @MainActor (SaveQuestion) async -> Bool
+    var update: @MainActor (UpdateQuestion) async -> ChoiceAlert.Answer
+    var save: @MainActor (SaveQuestion) async -> ChoiceAlert.Answer
     /// Another folder for the changed file; the text says why one is needed.
     var chooseFolder: @MainActor (String) async -> URL?
   }
@@ -76,12 +74,15 @@ final class ArchiveEdits {
   /// Saves left as they are for now (an update cancelled, no folder
   /// chosen): the copy stays, and the next save or the next launch asks.
   var leftForLater: [String: Stamp] = [:]
-  /// Questions and updates run one at a time, in the order the saves were seen.
+  /// Questions and updates run one at a time, in the order the saves were
+  /// seen: the last in line, and by copy every one that has not ended.
   private var line: Task<Void, Never>?
-  private var jobs: [String: Task<ArchiveEntryMark, Error>] = [:]
+  private var inLine: [String: Task<Void, Never>] = [:]
+  /// An archive is being written: quitting waits for its end.
+  var isUpdating = false
   private var recheck: Task<Void, Never>?
   /// After `retire` nothing new is asked or started.
-  private var isRetired = false
+  private(set) var isRetired = false
   /// The launch cleanup. An open waits for it: it would take the snapshot
   /// of an update that began meanwhile for a leftover.
   private var cleanup: Task<Void, Never>?
@@ -95,7 +96,30 @@ final class ArchiveEdits {
   /// the app was not running (or never answered about) are asked about.
   func start() async {
     await cleanedUp()
+    await leaveThoseOnAbsentDisks()
     await check(settled: true)
+  }
+
+  /// A disk that is not connected at launch will probably be back, so its
+  /// files are not asked about: the only answers would be another place or
+  /// no changes at all. The next save, or the next launch, asks.
+  private func leaveThoseOnAbsentDisks() async {
+    let store = store
+    let absent = await Self.offMain {
+      store.records().filter { Self.isOnAbsentDisk($0.archive) }.map { ($0, store.state(of: $0)) }
+    }
+    for (record, state) in absent {
+      if case .changed(let stamp?) = state { leftForLater[record.key] = stamp }
+    }
+  }
+
+  /// `/Volumes/<disk>/…` with no such disk. Looks at `/Volumes` only, which
+  /// always answers.
+  nonisolated static func isOnAbsentDisk(_ archive: String) -> Bool {
+    let parts = archive.split(separator: "/", maxSplits: 2)
+    guard parts.count == 3, parts[0] == "Volumes" else { return false }
+    let disks = try? FileManager.default.contentsOfDirectory(atPath: "/Volumes")
+    return !(disks ?? []).contains(String(parts[1]))
   }
 
   private func cleanedUp() async {
@@ -110,8 +134,19 @@ final class ArchiveEdits {
     isRetired = true
     recheck?.cancel()
     recheck = nil
-    line?.cancel()
-    for job in jobs.values { job.cancel() }
+    for waiting in inLine.values { waiting.cancel() }
+  }
+
+  /// How often `updateEnded` looks: quitting should not wait longer than it must.
+  private static let endPoll: Duration = .milliseconds(20)
+
+  /// For quitting, after `retire`: the archive that is being written is left
+  /// alone and what was built beside it is removed. An open question is not
+  /// waited for.
+  func updateEnded() async {
+    while isUpdating {
+      do { try await Task.sleep(for: Self.endPoll) } catch { return }
+    }
   }
 
   /// Every question asked and every update started so far has ended.
@@ -186,28 +221,33 @@ final class ArchiveEdits {
     busy.insert(key)
     sightings[key] = nil
     let previous = line
-    line = Task { [weak self] in
+    let task = Task { [weak self] in
       await previous?.value
-      guard !Task.isCancelled else { return }
-      await self?.resolve(key)
+      if !Task.isCancelled { await self?.resolve(key) }
       self?.busy.remove(key)
+      self?.inLine[key] = nil
       // A save that landed meanwhile is seen now.
       await self?.check()
     }
+    inLine[key] = task
+    line = task
   }
 
   // MARK: The update's task
 
   /// Nil when the update was cancelled.
-  func run(_ key: String, title: String, _ work: @escaping Work) async
+  func run(title: String, _ work: @escaping Work) async
     -> Result<ArchiveEntryMark, Error>?
   {
     if let runVisibly { return await runVisibly(title, work) }
     let job = Task.detached(priority: .userInitiated) { try work { _ in } }
-    jobs[key] = job
-    defer { jobs[key] = nil }
     do {
-      return .success(try await job.value)
+      return .success(
+        try await withTaskCancellationHandler {
+          try await job.value
+        } onCancel: {
+          job.cancel()
+        })
     } catch is CancellationError {
       return nil
     } catch {

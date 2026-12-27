@@ -177,14 +177,14 @@ struct ArchiveEditStore: Sendable {
       switch state(of: known) {
       case .changed where !known.declined:
         return Adoption(file: target, record: known, holdsChanges: true)
-      case .unchanged where known.entry == mark && !known.differsFromEntry:
+      case .unchanged where known.entry.isSameEntry(as: mark) && !known.differsFromEntry:
         var reopened = known
         reopened.opened = now
         reopened.declined = false
         try save(reopened)
         return Adoption(file: target, record: reopened, holdsChanges: false)
       case .changed, .unchanged, .missing:
-        try? fm.removeItem(at: target)
+        Self.removeLocked(target)
       }
     } else if FSIdentity.exists(target) {
       try keepUnknown(target, unlessSameAs: extracted)
@@ -207,11 +207,12 @@ struct ArchiveEditStore: Sendable {
   private func keepUnknown(_ target: URL, unlessSameAs extracted: URL) throws {
     let fm = FileManager.default
     if (try? FileComparison.sameBytes(target, extracted)) == true {
-      try fm.removeItem(at: target)
+      Self.removeLocked(target)
       return
     }
     let folder = target.deletingLastPathComponent()
     let free = KeepBothNamer.uniqueURL(for: target, in: folder) { FSIdentity.exists($0) }
+    lchflags(target.path, 0)  // a locked file cannot be renamed
     try fm.moveItem(at: target, to: free)
   }
 
@@ -228,32 +229,57 @@ struct ArchiveEditStore: Sendable {
       throw Failure.notAFile(record.name)
     }
     let folder = snapshotFolder(forKey: record.key)
-    try? fm.removeItem(at: folder)
+    removeSnapshot(of: record)
     try fm.createDirectory(at: folder, withIntermediateDirectories: true)
     let copy = folder.appendingPathComponent(record.name)
     do {
       try fm.copyItem(at: source, to: copy)
     } catch {
-      try? fm.removeItem(at: folder)
+      removeSnapshot(of: record)
+      // Saved or replaced by the app at that moment: not a failure.
+      if RemoteEditStore.stamp(of: source) != before { throw Failure.stillChanging(record.name) }
       throw error
     }
     // A save that landed during the copy, or a link swapped in for the file.
     guard RemoteEditStore.stamp(of: source) == before,
       RemoteEditStore.stamp(of: copy)?.size == before.size
     else {
-      try? fm.removeItem(at: folder)
+      removeSnapshot(of: record)
       throw Failure.stillChanging(record.name)
     }
     return (copy, before)
   }
 
   func removeSnapshot(of record: Record) {
-    try? FileManager.default.removeItem(at: snapshotFolder(forKey: record.key))
+    Self.removeSnapshot(at: snapshotFolder(forKey: record.key))
+  }
+
+  private static func removeSnapshot(at folder: URL) {
+    for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] {
+      removeLocked(folder.appendingPathComponent(name))
+    }
+    try? FileManager.default.removeItem(at: folder)
+  }
+
+  /// The user can lock the file they edit (and a copy of it is locked too):
+  /// a lock protects the content, which is not what is given up here.
+  private static func removeLocked(_ file: URL) {
+    lchflags(file.path, 0)
+    unlink(file.path)
+  }
+
+  /// The record as it is now, when it is still the one `record` was read
+  /// from. A question can stay open for hours: the file may have been
+  /// opened from the archive anew meanwhile, and the old answer says
+  /// nothing about that copy.
+  private func isCurrent(_ record: Record) -> Bool {
+    self.record(forKey: record.key) == record
   }
 
   /// The save with `stamp` is in the archive as `entry`, or safe in a file
   /// of its own (`entry` nil): the copy counts as unchanged from here.
   func settle(_ record: Record, at stamp: Stamp, entry: ArchiveEntryMark?) throws {
+    guard isCurrent(record) else { return }
     var settled = record
     settled.baseline = stamp
     if let entry { settled.entry = entry }
@@ -263,6 +289,7 @@ struct ArchiveEditStore: Sendable {
 
   /// The user chose not to keep the changes.
   func decline(_ record: Record) throws {
+    guard isCurrent(record) else { return }
     var declined = record
     declined.declined = true
     try save(declined)
@@ -318,11 +345,18 @@ struct ArchiveEditStore: Sendable {
       let key = entry.deletingPathExtension().lastPathComponent
       switch entry.pathExtension {
       // No update runs at launch: a snapshot here was left by a run that ended.
-      case Self.snapshotExtension: try? fm.removeItem(at: entry)
-      case Self.recordExtension: if !kept.contains(key) { try? fm.removeItem(at: entry) }
+      case Self.snapshotExtension: Self.removeSnapshot(at: entry)
+      // A record this version cannot read may still stand for someone's file.
+      case Self.recordExtension:
+        if !kept.contains(key), !holdsFiles(key) { try? fm.removeItem(at: entry) }
       default: break
       }
     }
+  }
+
+  private func holdsFiles(_ key: String) -> Bool {
+    let names = try? FileManager.default.contentsOfDirectory(atPath: folder(forKey: key).path)
+    return names?.contains { $0 != Self.folderViewFile } ?? false
   }
 
   /// The record goes, and the folder when nothing but the system's own

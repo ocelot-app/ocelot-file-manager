@@ -43,12 +43,10 @@ How the archive is written:
   check reads the new archive, makes sure that every other item is there
   and did not change, and compares the new item with your file. If
   something fails, or you cancel, the old archive stays as it was.
-- The update needs free space for a second copy of the archive.
+- The update needs free space for a second copy of the archive, and for
+  tar.gz, tar.xz and tar.bz2 also for its unpacked content.
 - zip, jar, war and tar with its compressed forms: every other item is
   copied as it is, byte for byte.
-- 7z and cpio: the system's archiver writes the whole archive again.
-  Ocelot then compares the content, name, kind, size, date, permissions
-  and owner of each item with the old archive.
 - The archive keeps its tags, permissions and creation date; its
   modification date becomes the time of the update.
 - A file that the app makes beside your file (a lock file, a backup, an
@@ -62,8 +60,9 @@ replaces nothing ("contract 2.docx" when "contract.docx" is there). If
 that folder cannot be written, Ocelot asks for another one. This happens
 for:
 
-- rar, iso and xar archives, and cpio archives in the binary form or with
-  checksums;
+- 7z, rar, cpio, xar and iso archives;
+- a signed jar: an update would make its signature invalid. A jar without
+  a signature is updated;
 - an archive protected by a password (Ocelot never writes an unencrypted
   file into an encrypted archive);
 - a read-only or locked archive, a read-only folder, not enough free
@@ -71,11 +70,8 @@ for:
 - an archive that was moved, renamed or deleted, or in which another app
   changed this item after you opened it;
 - an archive that holds two items with the same name, a zip in several
-  parts or one with data after its end, a tar item stored as a sparse
-  file, a cpio item with more than one name.
-
-A signed jar is updated, and the question says that the signature is no
-longer valid after the update.
+  parts or one with data after its end, a damaged tar.gz, tar.xz or
+  tar.bz2, a tar item stored as a sparse file.
 
 ## Extracting
 

@@ -40,6 +40,17 @@ struct ByteCursor {
   }
 }
 
+extension FileHandle {
+  /// The next bytes; nil at the end of the file. For loops over a whole
+  /// file: `read` leaves its buffers to the autorelease pool, and a
+  /// synchronous loop never gets to empty that, so the memory in use would
+  /// grow with the file.
+  func readPiece(_ count: Int) throws -> Data? {
+    let data = try autoreleasepool { try read(upToCount: count) }
+    return data?.isEmpty == false ? data : nil
+  }
+}
+
 /// Reads a byte range of a file in chunks; `next()` returns nil at the end of the range.
 struct BoundedReader {
   static let chunk = 64 * 1_024
@@ -62,7 +73,7 @@ struct BoundedReader {
     guard position < end else { return nil }
     let count = Int(min(UInt64(maximum), end - position))
     try handle.seek(toOffset: position)
-    guard let data = try handle.read(upToCount: count), !data.isEmpty else {
+    guard let data = try handle.readPiece(count) else {
       throw ArchiveReadError.truncated
     }
     position += UInt64(data.count)

@@ -230,6 +230,100 @@ final class ZipUpdaterTests: XCTestCase {
     XCTAssertTrue(try ArchiveProbe.entry("run.sh", in: new).isExecutable)
   }
 
+  /// The first entry's data holds another entry's whole record: cut there,
+  /// the first entry would lose the rest of its data.
+  func testOverlappingEntriesAreRefused() throws {
+    let inner = Data("b.txt".utf8)
+    let content = Data.text("inner")
+    var record = Data()
+    record.appendLE(UInt32(0x0403_4B50))
+    for value in [20, 0, 0, 0, 0x5821] as [UInt16] { record.appendLE(value) }
+    record.appendLE(CRC32.checksum(content))
+    for _ in 0..<2 { record.appendLE(UInt32(content.count)) }
+    record.appendLE(UInt16(inner.count))
+    record.appendLE(UInt16(0))
+    record += inner + content
+    let outer = Data.text("before") + record + Data.text("after")
+    let archive = try sandbox.craftRawZip(
+      "overlap.zip",
+      entries: [
+        (Data("a.bin".utf8), outer, 0), (inner, content, 0), (Data("c".utf8), .text("c"), 0),
+      ])
+    // The directory's second record is led to the one inside the first entry.
+    var bytes = try Data(contentsOf: archive)
+    let inside = UInt32(30 + 5 + 6)
+    let second = try XCTUnwrap(bytes.ranges(of: inner).last).lowerBound - 4
+    bytes.putLE(inside, at: second)
+    try bytes.write(to: archive)
+    XCTAssertEqual(
+      try ArchiveProbe.contents(of: archive, scratch: sandbox.root),
+      ["a.bin": outer, "b.txt": content, "c": .text("c")])
+    for path in ["a.bin", "b.txt", "c"] {
+      assertRefused(archive, path, .unsupported("entries overlap"))
+    }
+  }
+
+  /// What follows the replaced entry's data and is no part of it.
+  func testDataBetweenEntriesIsNotDropped() throws {
+    func archive(_ name: String, gap: Data) throws -> URL {
+      let url = try sandbox.craftRawZip(
+        name, entries: [(Data("a.txt".utf8), .text("aaa"), 0), (Data("z.txt".utf8), .text("z"), 0)])
+      var bytes = try Data(contentsOf: url)
+      let directory = try XCTUnwrap(bytes.range(of: Data([0x50, 0x4B, 1, 2]))).lowerBound
+      bytes.insert(contentsOf: gap, at: directory)
+      bytes.putLE(UInt32(directory + gap.count), at: bytes.count - 6)
+      try bytes.write(to: url)
+      return url
+    }
+    let signed = try archive("signed.zip", gap: .text("a signing block"))
+    assertRefused(signed, "z.txt", .unsupported("data between entries"))
+    // Beside another entry it is copied with it.
+    let new = try update(signed, "a.txt", with: .text("new"))
+    XCTAssertNotNil(try Data(contentsOf: new).range(of: Data("a signing block".utf8)))
+    try update(try archive("padded.zip", gap: Data(count: 4_000)), "z.txt", with: .text("new"))
+  }
+
+  /// The most entries an archive holds without ZIP64. Its count looks like
+  /// the mark for ZIP64, and there is none.
+  func testAsManyEntriesAsFitWithoutZip64() throws {
+    let entries = (0..<65_535).map { (name: Data("\($0)".utf8), data: Data(), flags: UInt16(0)) }
+    let archive = try sandbox.craftRawZip("full.zip", entries: entries)
+    XCTAssertEqual(try ZipReader(fileURL: archive).readEntries().count, 65_535)
+    let new = sandbox.root.appendingPathComponent("new.zip")
+    let changed = try sandbox.changedFile(.text("content"))
+    let outcome = try ZipUpdater().rewrite(
+      archive, replacing: try ArchiveProbe.entry("777", in: archive), with: changed,
+      modified: stamp, to: new, progress: { _ in })
+    try ZipUpdater.check(
+      new, against: archive, outcome: outcome, file: changed, scratch: sandbox.root,
+      progress: { _ in })
+    XCTAssertEqual(try ZipReader(fileURL: new).readEntries().count, 65_535)
+  }
+
+  /// A comment or an attribute of another entry is compared too.
+  func testACheckFindsAChangedDirectoryRecord() throws {
+    let archive = try sandbox.craftRawZip(
+      "flip.zip",
+      entries: [(Data("a.txt".utf8), .text("a"), 0), (Data("b.txt".utf8), .text("b"), 0)])
+    let changed = try sandbox.changedFile(.text("new"))
+    let new = sandbox.root.appendingPathComponent("new.zip")
+    let outcome = try ZipUpdater().rewrite(
+      archive, replacing: try ArchiveProbe.entry("a.txt", in: archive), with: changed,
+      modified: stamp, to: new, progress: { _ in })
+    var bytes = try Data(contentsOf: new)
+    let record = try XCTUnwrap(bytes.ranges(of: Data([0x50, 0x4B, 1, 2])).last).lowerBound
+    bytes[record + 36] ^= 1  // internal attributes: no reader shows them
+    try bytes.write(to: new)
+    XCTAssertThrowsError(
+      try ZipUpdater.check(
+        new, against: archive, outcome: outcome, file: changed, scratch: sandbox.root,
+        progress: { _ in })
+    ) { error in
+      XCTAssertEqual(
+        error as? ArchiveUpdateError, .checkFailed("directory record 1 differs"))
+    }
+  }
+
   func testACheckFindsAChangedByte() throws {
     let archive = try sandbox.zipArchive("flip.zip", of: try sandbox.tree(files))
     let changed = try sandbox.changedFile(.text("new"))

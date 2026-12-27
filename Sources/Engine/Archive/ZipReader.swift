@@ -108,9 +108,13 @@ struct ZipReader: ArchiveReader {
     var entryCount = UInt64(try cursor.u16())
     var size = UInt64(try cursor.u32())
     var offset = UInt64(try cursor.u32())
-    let needsZip64 = entryCount == 0xFFFF || size == 0xFFFF_FFFF || offset == 0xFFFF_FFFF
-    if needsZip64 {
-      (entryCount, size, offset) = try readZip64Directory(handle, tail: tail, eocd: eocd)
+    let isAtLimit = entryCount == 0xFFFF || size == 0xFFFF_FFFF || offset == 0xFFFF_FFFF
+    // Without a ZIP64 locator the values are what they say: an archive may
+    // hold exactly 65 535 entries.
+    let locator =
+      isAtLimit ? Self.lastOccurrence(of: Signature.zip64Locator, in: tail.prefix(eocd)) : nil
+    if let locator {
+      (entryCount, size, offset) = try readZip64Directory(handle, tail: tail, locator: locator)
     } else {
       offset = Self.recoveredDirectoryOffset(
         declared: offset, size: size, endRecordAt: fileSize - tailLength + UInt64(eocd))
@@ -122,19 +126,14 @@ struct ZipReader: ArchiveReader {
     // since `offset + size` can wrap on a hostile 64-bit offset.
     guard offset <= fileSize, size <= fileSize - offset else { throw ArchiveReadError.truncated }
     return CentralDirectory(
-      offset: offset, size: size, entryCount: Int(entryCount), isZip64: needsZip64)
+      offset: offset, size: size, entryCount: Int(entryCount), isZip64: locator != nil)
   }
 
   /// The 64-bit entry count, size and offset, from the record the ZIP64
   /// locator (just before the end record) points to.
-  private func readZip64Directory(_ handle: FileHandle, tail: Data, eocd: Int) throws -> (
+  private func readZip64Directory(_ handle: FileHandle, tail: Data, locator: Int) throws -> (
     entryCount: UInt64, size: UInt64, offset: UInt64
   ) {
-    guard eocd >= 20,
-      let locator = Self.lastOccurrence(of: Signature.zip64Locator, in: tail.prefix(eocd))
-    else {
-      throw ArchiveReadError.corrupt("ZIP64 locator missing")
-    }
     var locatorCursor = ByteCursor(tail, at: locator + 8)
     let zip64Offset = try locatorCursor.u64()
     guard zip64Offset < fileSize else { throw ArchiveReadError.truncated }
