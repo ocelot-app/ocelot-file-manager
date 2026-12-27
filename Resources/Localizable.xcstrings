@@ -35314,6 +35314,208 @@
         }
       }
     },
+    "Changed files from archives on “%@” wait until that disk is connected.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الملفات المعدّلة من الأرشيفات الموجودة على \"%@\" تنتظر توصيل هذا القرص."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Els fitxers modificats dels arxius comprimits de “%@” esperen que es connecti aquest disc."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Změněné soubory z archivů na disku „%@“ čekají na připojení tohoto disku."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ændrede filer fra arkiver på “%@” venter, til disken tilsluttes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geänderte Dateien aus Archiven auf „%@“ warten, bis dieses Volume verbunden ist."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Τα αλλαγμένα αρχεία από αρχειοθήκες στον δίσκο «%@» περιμένουν τη σύνδεση του δίσκου."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los archivos modificados de los archivos comprimidos de “%@” esperan a que se conecte ese disco."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los archivos modificados de los archivos comprimidos de “%@” esperan a que se conecte ese disco."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Levyn ”%@” arkistojen muutetut tiedostot odottavat, että levy liitetään."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les fichiers modifiés issus des archives de « %@ » attendent la connexion de ce disque."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "קבצים ששונו מתוך ארכיונים בכונן ״%@״ ממתינים לחיבור הכונן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” पर मौजूद आर्काइव की बदली गई फ़ाइलें उस डिस्क के कनेक्ट होने की प्रतीक्षा कर रही हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Promijenjene datoteke iz arhiva na disku “%@” čekaju da se taj disk priključi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” lemezen lévő archívumok módosított fájljai a lemez csatlakoztatására várnak."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "File yang diubah dari arsip di “%@” menunggu hingga disk tersebut terhubung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "I file modificati degli archivi su “%@” attendono che il disco venga collegato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”にあるアーカイブの変更されたファイルは、ディスクが接続されるまで待機しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”에 있는 아카이브의 변경된 파일이 해당 디스크가 연결되기를 기다리고 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fail yang diubah daripada arkib pada “%@” menunggu sehingga cakera itu disambungkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Endrede filer fra arkiver på «%@» venter til disken kobles til."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gewijzigde bestanden uit archieven op '%@' wachten tot die schijf is aangesloten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zmienione pliki z archiwów na dysku „%@” czekają na podłączenie tego dysku."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arquivos alterados de arquivos comprimidos em “%@” aguardam a conexão desse disco."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fișierele modificate din arhivele de pe „%@” așteaptă conectarea acelui disc."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Изменённые файлы из архивов на диске «%@» ждут, когда этот диск будет подключён."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zmenené súbory z archívov na disku „%@“ čakajú na pripojenie tohto disku."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ändrade filer från arkiv på ”%@” väntar tills skivan ansluts."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไฟล์ที่เปลี่ยนแปลงจากที่เก็บถาวรบน “%@” กำลังรอให้เชื่อมต่อดิสก์นั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” diskindeki arşivlerden değiştirilen dosyalar o diskin bağlanmasını bekliyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Змінені файли з архівів на диску «%@» чекають, доки цей диск буде під’єднано."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Các tệp đã thay đổi từ tệp lưu trữ trên “%@” đang chờ ổ đĩa đó được kết nối."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”上归档文件中已更改的文件正在等待该磁盘连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」上封存檔中已更動的檔案正在等待該磁碟連接。"
+          }
+        }
+      }
+    },
     "Changes apply to newly opened panes and tabs.": {
       "localizations": {
         "ar": {

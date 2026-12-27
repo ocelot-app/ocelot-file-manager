@@ -76,8 +76,8 @@ enum PanelService {
     guard let window = NSApp.keyWindow ?? WindowService.frontFileWindow else {
       return await panel.begin()
     }
-    return await withCheckedContinuation { continuation in
-      panel.beginSheetModal(for: window) { response in continuation.resume(returning: response) }
+    return await SheetAnswer.wait(on: window) { ended in
+      panel.beginSheetModal(for: window, completionHandler: ended)
     }
   }
 }

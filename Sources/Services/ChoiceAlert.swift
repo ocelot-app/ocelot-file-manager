@@ -24,7 +24,7 @@ enum ChoiceAlert {
     while WindowService.frontFileWindow == nil {
       do { try await Task.sleep(for: windowPoll) } catch { return .none }
     }
-    guard let window = WindowService.frontFileWindow else { return .none }
+    guard !Task.isCancelled, let window = WindowService.frontFileWindow else { return .none }
     let alert = NSAlert()
     alert.messageText = title
     alert.informativeText = message
@@ -32,27 +32,10 @@ enum ChoiceAlert {
     alert.addButton(withTitle: refuse).keyEquivalent = ""
     // AppKit refuses to quit under a sheet otherwise.
     alert.window.preventsApplicationTerminationWhenModal = false
-    return await answer(to: alert, on: window)
-  }
-
-  /// A window closed by the app takes its sheet along without a word to the
-  /// sheet's handler, so the closing itself ends the wait.
-  @MainActor
-  private static func answer(to alert: NSAlert, on window: NSWindow) async -> Answer {
-    let gate = OneShotGate()
-    var closing: NSObjectProtocol?
-    let answer: Answer = await withCheckedContinuation { continuation in
-      closing = NotificationCenter.default.addObserver(
-        forName: NSWindow.willCloseNotification, object: window, queue: .main
-      ) { _ in
-        if gate.claim() { continuation.resume(returning: .none) }
-      }
-      alert.beginSheetModal(for: window) { response in
-        if gate.claim() { continuation.resume(returning: Self.answer(for: response)) }
-      }
+    let response = await SheetAnswer.wait(on: window) { ended in
+      alert.beginSheetModal(for: window, completionHandler: ended)
     }
-    if let closing { NotificationCenter.default.removeObserver(closing) }
-    return answer
+    return answer(for: response)
   }
 
   /// Only a click on the second button refuses; an aborted sheet is no answer.

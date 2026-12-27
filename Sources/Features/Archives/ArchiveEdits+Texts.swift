@@ -28,6 +28,13 @@ extension ArchiveEdits {
     )
   }
 
+  static func waitingForDiskText(_ disk: String) -> String {
+    String(
+      localized:
+        "Changed files from archives on “\(NameDirection.isolated(disk))” wait until that disk is connected."
+    )
+  }
+
   static func chooseFolderText(_ record: Record, failed folder: URL) -> String {
     String(
       localized:

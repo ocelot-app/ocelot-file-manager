@@ -275,6 +275,25 @@ final class AppLayerTests: XCTestCase {
       OpenRequestDelegate().applicationShouldTerminate(NSApplication.shared), .terminateNow)
   }
 
+  /// Quitting closes open sheets before it is known whether the app stays:
+  /// whoever asked has to hear that it does.
+  func testAQuitTheUserTookBackIsReported() {
+    var stayed = 0
+    var worked = false
+    OpenRequestDelegate.confirmQuit = { false }
+    OpenRequestDelegate.onQuitCancelled = { stayed += 1 }
+    OpenRequestDelegate.onTerminate = { worked = true }
+    defer {
+      OpenRequestDelegate.confirmQuit = nil
+      OpenRequestDelegate.onQuitCancelled = nil
+      OpenRequestDelegate.onTerminate = nil
+    }
+    let delegate = OpenRequestDelegate()
+    XCTAssertEqual(delegate.applicationShouldTerminate(NSApplication.shared), .terminateCancel)
+    XCTAssertEqual(stayed, 1)
+    XCTAssertFalse(worked)
+  }
+
   func testWillTerminateSavesTheSessionBeforeTheNotificationReturns() throws {
     let persistence = try harness.makePersistence()
     let coordinator = SessionCoordinator(persistence: persistence)

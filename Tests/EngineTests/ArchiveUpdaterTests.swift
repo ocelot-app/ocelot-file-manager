@@ -433,10 +433,10 @@ final class ArchiveUpdaterTests: XCTestCase {
   func testSaveCopyNeverReplaces() throws {
     let folder = try sandbox.dir("beside")
     let changed = try sandbox.changedFile(.text("changed"))
-    let first = try ArchiveUpdater.saveCopy(of: changed, named: "report.txt", in: folder)
+    let first = try ArchiveUpdater.saveCopy(of: changed, named: "report.txt", in: folder).file
     XCTAssertEqual(first.lastPathComponent, "report.txt")
     try Data("the user's own file".utf8).write(to: first)
-    let second = try ArchiveUpdater.saveCopy(of: changed, named: "report.txt", in: folder)
+    let second = try ArchiveUpdater.saveCopy(of: changed, named: "report.txt", in: folder).file
     XCTAssertEqual(second.lastPathComponent, "report 2.txt")
     XCTAssertEqual(try Data(contentsOf: first), Data("the user's own file".utf8))
     XCTAssertEqual(try Data(contentsOf: second), Data("changed".utf8))
@@ -444,6 +444,33 @@ final class ArchiveUpdaterTests: XCTestCase {
     XCTAssertThrowsError(
       try ArchiveUpdater.saveCopy(
         of: changed, named: "report.txt", in: folder.appendingPathComponent("gone")))
+    XCTAssertEqual(
+      try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(),
+      ["report 2.txt", "report.txt"], "nothing half made is left")
+  }
+
+  func testALaterSaveTakesThePlaceOfTheFileMadeBefore() throws {
+    let folder = try sandbox.dir("beside")
+    let changed = try sandbox.changedFile(.text("first"))
+    let saved = try ArchiveUpdater.saveCopy(of: changed, named: "report.txt", in: folder)
+    let tag = Data("a tag".utf8)
+    let name = "app.getocelot.test"
+    XCTAssertEqual(
+      tag.withUnsafeBytes { setxattr(saved.file.path, name, $0.baseAddress, tag.count, 0, 0) }, 0)
+    try Data("second".utf8).write(to: changed)
+    // A locked file gives a locked copy, which cannot be renamed as it is.
+    XCTAssertEqual(lchflags(changed.path, UInt32(UF_IMMUTABLE)), 0)
+    defer { lchflags(changed.path, 0) }
+    let again = try XCTUnwrap(try ArchiveUpdater.replace(saved, with: changed))
+    XCTAssertEqual(again.file, saved.file)
+    XCTAssertEqual(try Data(contentsOf: again.file), Data("second".utf8))
+    XCTAssertEqual(getxattr(again.file.path, name, nil, 0, 0, 0), tag.count)
+    // The user worked in it: not ours to replace any more.
+    try Data("the user's own text".utf8).write(to: again.file)
+    XCTAssertNil(try ArchiveUpdater.replace(again, with: changed))
+    XCTAssertEqual(try Data(contentsOf: again.file), Data("the user's own text".utf8))
+    XCTAssertEqual(
+      try FileManager.default.contentsOfDirectory(atPath: folder.path), ["report.txt"])
   }
 }
 

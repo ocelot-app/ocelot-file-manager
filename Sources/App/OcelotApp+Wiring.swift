@@ -158,11 +158,14 @@ extension OcelotApp {
       // An archive update that runs is cancelled and removes what it wrote:
       // the old archive stays, and the next launch asks about the file again.
       archiveEdits.retire()
-      await archiveEdits.updateEnded()
       catalog?.shutdownAll()
       await folderSizes.flushNow()
       await folderViews.finishWrites()
+      // Last: it can take all the time there is, and it has been winding
+      // down since `retire`.
+      await archiveEdits.writingEnded()
     }
+    OpenRequestDelegate.onQuitCancelled = { Task { await archiveEdits.quitCancelled() } }
   }
 
   /// Remote servers (WebDAV, S3): saved in the user's database, secrets in the Keychain.
@@ -239,6 +242,11 @@ extension OcelotApp {
       forName: AppLifecycle.didBecomeActive, object: nil, queue: .main
     ) { [weak edits] _ in
       Task { @MainActor in await edits?.check() }
+    }
+    NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.didMountNotification, object: nil, queue: .main
+    ) { [weak edits] _ in
+      Task { @MainActor in await edits?.diskConnected() }
     }
     Task { await edits.start() }
     return edits

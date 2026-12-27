@@ -44,6 +44,9 @@ final class ArchiveEdits {
   /// How long the archive's volume may take to answer before the archive
   /// counts as not available.
   var probeTimeout = NetworkIO.statTimeout
+  /// The same for reading the archive through: a big one on a slow share
+  /// takes minutes, one that stopped answering never ends.
+  var readTimeout: Duration = .seconds(10 * 60)
   /// One cheap look at the archive; throws when it is not there. Replaced in tests.
   var probe: @Sendable (URL) throws -> Void = { archive in
     guard FSIdentity.exists(archive) else { throw ArchiveUpdateError.archiveMissing }
@@ -74,12 +77,21 @@ final class ArchiveEdits {
   /// Saves left as they are for now (an update cancelled, no folder
   /// chosen): the copy stays, and the next save or the next launch asks.
   var leftForLater: [String: Stamp] = [:]
-  /// Questions and updates run one at a time, in the order the saves were
-  /// seen: the last in line, and by copy every one that has not ended.
-  private var line: Task<Void, Never>?
-  private var inLine: [String: Task<Void, Never>] = [:]
-  /// An archive is being written: quitting waits for its end.
-  var isUpdating = false
+  /// Those of them whose question went away without an answer.
+  var unanswered: Set<String> = []
+  /// Those of them whose archive is on a disk that was not connected at launch.
+  private var waitingForDisk: [String: String] = [:]
+  /// Files saved outside their archives since launch: a later save of the
+  /// same copy goes into the same file.
+  var savedOutside: [String: ArchiveUpdater.SavedCopy] = [:]
+  /// Each copy is worked on in a task of its own, so an archive that is
+  /// slow to answer holds up nothing else. Questions come one at a time,
+  /// and so do the updates; an open question does not hold an update.
+  let questions = Turns()
+  let updates = Turns()
+  private var running: [UUID: Task<Void, Never>] = [:]
+  /// Files being written: quitting waits for their end.
+  var writing = 0
   private var recheck: Task<Void, Never>?
   /// After `retire` nothing new is asked or started.
   private(set) var isRetired = false
@@ -106,20 +118,54 @@ final class ArchiveEdits {
   private func leaveThoseOnAbsentDisks() async {
     let store = store
     let absent = await Self.offMain {
-      store.records().filter { Self.isOnAbsentDisk($0.archive) }.map { ($0, store.state(of: $0)) }
+      store.records().filter { !$0.declined && Self.isOnAbsentDisk($0.archive) }
+        .map { ($0, store.state(of: $0)) }
     }
     for (record, state) in absent {
-      if case .changed(let stamp?) = state { leftForLater[record.key] = stamp }
+      guard case .changed(let stamp?) = state else { continue }
+      leftForLater[record.key] = stamp
+      waitingForDisk[record.key] = record.archive
     }
+    // The disk may never come back under that name: the user should know
+    // that there is something to bring it back for.
+    for disk in Set(waitingForDisk.values.compactMap(Self.diskName(of:))).sorted() {
+      notify?(Self.waitingForDiskText(disk))
+    }
+  }
+
+  /// A disk was connected: what waited for it is asked about now.
+  func diskConnected() async {
+    let back = waitingForDisk.filter { !Self.isOnAbsentDisk($0.value) }.map(\.key)
+    guard !back.isEmpty else { return }
+    for key in back {
+      waitingForDisk[key] = nil
+      leftForLater[key] = nil
+    }
+    await check(settled: true)
+  }
+
+  /// The user chose to stay after all. Quitting has closed the open
+  /// question, and the answer is still owed. The closed sheet reports a
+  /// moment after the choice, hence the wait.
+  func quitCancelled() async {
+    do { try await Task.sleep(for: timing.settle) } catch { return }
+    for key in unanswered { leftForLater[key] = nil }
+    unanswered = []
+    await check(settled: true)
   }
 
   /// `/Volumes/<disk>/…` with no such disk. Looks at `/Volumes` only, which
   /// always answers.
   nonisolated static func isOnAbsentDisk(_ archive: String) -> Bool {
-    let parts = archive.split(separator: "/", maxSplits: 2)
-    guard parts.count == 3, parts[0] == "Volumes" else { return false }
+    guard let disk = diskName(of: archive) else { return false }
     let disks = try? FileManager.default.contentsOfDirectory(atPath: "/Volumes")
-    return !(disks ?? []).contains(String(parts[1]))
+    return !(disks ?? []).contains(disk)
+  }
+
+  nonisolated static func diskName(of archive: String) -> String? {
+    let parts = archive.split(separator: "/", maxSplits: 2)
+    guard parts.count == 3, parts[0] == "Volumes" else { return nil }
+    return String(parts[1])
   }
 
   private func cleanedUp() async {
@@ -134,27 +180,25 @@ final class ArchiveEdits {
     isRetired = true
     recheck?.cancel()
     recheck = nil
-    for waiting in inLine.values { waiting.cancel() }
+    for task in running.values { task.cancel() }
   }
 
   /// How often `updateEnded` looks: quitting should not wait longer than it must.
   private static let endPoll: Duration = .milliseconds(20)
 
   /// For quitting, after `retire`: the archive that is being written is left
-  /// alone and what was built beside it is removed. An open question is not
+  /// alone and what was built beside it is removed; a file being saved
+  /// outside its archive is whole or not there. An open question is not
   /// waited for.
-  func updateEnded() async {
-    while isUpdating {
+  func writingEnded() async {
+    while writing > 0 {
       do { try await Task.sleep(for: Self.endPoll) } catch { return }
     }
   }
 
   /// Every question asked and every update started so far has ended.
   func idle() async {
-    while let waited = line {
-      await waited.value
-      if line == waited { line = nil }
-    }
+    while let task = running.values.first { await task.value }
   }
 
   // MARK: Opening
@@ -168,7 +212,11 @@ final class ArchiveEdits {
     let adoption = try await Self.offMain {
       try store.adopt(extracted, archive: archive, entry: entry)
     }
-    leftForLater[adoption.record.key] = nil
+    let key = adoption.record.key
+    leftForLater[key] = nil
+    // A fresh copy is the start of other work: it must not replace a file
+    // that holds the earlier one.
+    if !adoption.holdsChanges { savedOutside[key] = nil }
     if adoption.holdsChanges { Task { await self.check(settled: true) } }
     return adoption.file
   }
@@ -220,17 +268,14 @@ final class ArchiveEdits {
   private func enqueue(_ key: String) {
     busy.insert(key)
     sightings[key] = nil
-    let previous = line
-    let task = Task { [weak self] in
-      await previous?.value
-      if !Task.isCancelled { await self?.resolve(key) }
+    let id = UUID()
+    running[id] = Task { [weak self] in
+      await self?.resolve(key)
       self?.busy.remove(key)
-      self?.inLine[key] = nil
       // A save that landed meanwhile is seen now.
       await self?.check()
+      self?.running[id] = nil
     }
-    inLine[key] = task
-    line = task
   }
 
   // MARK: The update's task

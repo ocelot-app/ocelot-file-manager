@@ -303,31 +303,6 @@ public struct ArchiveUpdater: Sendable {
         volumeName: (try? folder.resourceValues(forKeys: [.volumeNameKey]))?.volumeName,
         needed: need.onDisk, available: SpaceCheck.available(at: folder) ?? 0))
   }
-
-  // MARK: Saving beside
-
-  /// Copies the changed file into `folder` under the entry's name, or the
-  /// next free "name 2" when that is taken; never over an existing item.
-  public static func saveCopy(of file: URL, named name: String, in folder: URL) throws -> URL {
-    let wanted = folder.appendingPathComponent(name)
-    var skipped = Set<String>()
-    for _ in 0..<maxNameAttempts {
-      let target = KeepBothNamer.uniqueURL(for: wanted, in: folder, isDirectory: false) {
-        skipped.contains($0.lastPathComponent) || FSIdentity.exists($0)
-      }
-      do {
-        // Refuses a name that was taken meanwhile.
-        try FileManager.default.copyItem(at: file, to: target)
-        return target
-      } catch CocoaError.fileWriteFileExists {
-        skipped.insert(target.lastPathComponent)
-      }
-    }
-    throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: wanted.path])
-  }
-
-  /// Each attempt lost a race for a name; this many in a row is not a race.
-  private static let maxNameAttempts = 100
 }
 
 /// Adds up the bytes the writers report and tells the part done.

@@ -91,10 +91,15 @@ final class OpenRequestDelegate: NSObject, NSApplicationDelegate {
   /// Asked first: false keeps the app running (the user chose to look at
   /// what quitting would leave undone). Installed by OcelotApp.
   @MainActor static var confirmQuit: (() -> Bool)?
+  /// The user chose to stay. By then AppKit has closed the sheets that were open.
+  @MainActor static var onQuitCancelled: (() -> Void)?
 
   @MainActor
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-    if let confirm = Self.confirmQuit, !confirm() { return .terminateCancel }
+    if let confirm = Self.confirmQuit, !confirm() {
+      Self.onQuitCancelled?()
+      return .terminateCancel
+    }
     guard let work = Self.onTerminate else { return .terminateNow }
     let replied = OneShotGate()
     let reply = replyToTermination
