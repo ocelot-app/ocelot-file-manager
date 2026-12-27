@@ -47,6 +47,10 @@ final class TextEditingServiceTests: XCTestCase {
       ("a", 0x00, .command, .selectAll),
       ("z", 0x06, .command, .undo),
       ("Z", 0x06, [.command, .shift], .redo),
+      ("y", 0x10, .command, .redo),
+      ("н", 0x10, .command, .redo),  // Cyrillic en on the Y key
+      ("z", 0x10, .command, .undo),  // German Z on the US Y key
+      ("Y", 0x10, [.command, .shift], nil),
       ("с", 0x08, .command, .copy),  // Cyrillic es on the C key: by position
       ("c", 0x22, .command, .copy),  // Dvorak's C sits elsewhere: by the letter typed
       ("j", 0x08, .command, nil),  // Dvorak's J on the US C key is not Copy
@@ -87,6 +91,14 @@ final class TextEditingServiceTests: XCTestCase {
     let plain = try editing(NSTextField(), text: "name")
     plain.selectedRange = NSRange(location: 0, length: 4)
     XCTAssertTrue(TextEditingService.allows(.copy, plain))
+  }
+
+  /// A menu command of the files has this key too: the text must take it first.
+  func testCommandYInATextNeverRepeatsAFileStep() throws {
+    let redo = try key("y", keyCode: 0x10)
+    XCTAssertNotNil(TextEditingService.handle(redo, in: window), "no text: the files' Redo")
+    _ = try editing(NSSearchField(), text: "report")
+    XCTAssertNil(TextEditingService.handle(redo, in: window))
   }
 
   func testUndoWhileEditingNeverReachesTheFiles() throws {

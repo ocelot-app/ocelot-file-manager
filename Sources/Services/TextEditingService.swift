@@ -68,7 +68,8 @@ enum TextEditingService {
     }
   }
 
-  /// The editing shortcut an event stands for: ⌘X, ⌘C, ⌘V, ⌘A, ⌘Z, ⇧⌘Z.
+  /// The editing shortcut an event stands for: ⌘X, ⌘C, ⌘V, ⌘A, ⌘Z, ⇧⌘Z
+  /// and ⌘Y, which redoes like ⇧⌘Z.
   static func action(for event: NSEvent) -> Action? {
     guard event.type == .keyDown, let key = shortcutLetter(of: event) else { return nil }
     let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
@@ -80,6 +81,7 @@ enum TextEditingService {
     case "v": return .paste
     case "a": return .selectAll
     case "z": return .undo
+    case "y": return .redo
     default: return nil
     }
   }
@@ -96,8 +98,8 @@ enum TextEditingService {
     return lettersByKeyCode[event.keyCode]
   }
 
-  /// The US-layout key codes of the letters above (kVK_ANSI_A, _Z, _X, _C, _V).
+  /// The US-layout key codes of the letters above (kVK_ANSI_A, _Z, _X, _C, _V, _Y).
   private static let lettersByKeyCode: [UInt16: String] = [
-    0x00: "a", 0x06: "z", 0x07: "x", 0x08: "c", 0x09: "v",
+    0x00: "a", 0x06: "z", 0x07: "x", 0x08: "c", 0x09: "v", 0x10: "y",
   ]
 }
