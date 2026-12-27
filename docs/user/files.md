@@ -24,8 +24,11 @@ the other N" answers the rest at once. Return keeps both (for folders:
 merges) and never replaces. Stop cancels the whole operation before anything
 is touched.
 
-Replace moves the existing item to the Trash first, then puts the new one in
-its place, so Undo can bring the old one back. If the item at that path
+Replace moves the old item to the Trash, and Undo brings it back; the sheet
+says so above the buttons. The new item is copied whole first, so a copy that
+fails or is cancelled leaves the old one in its place. On a disk without a
+Trash the sheet does not say it: Ocelot asks before it deletes the old item
+permanently. If the item at that path
 changed while the question was on screen (swapped, rewritten, removed), it
 is left alone and reported.
 

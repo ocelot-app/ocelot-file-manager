@@ -62,6 +62,12 @@ final class ConflictWalkthrough {
     return conflict.existingHoldsSource ? all.filter { $0 != .replace } : all
   }
 
+  /// Whether the sheet says that Replace moves the old item to the Trash: not
+  /// where Replace is not offered, nor where there is no Trash to find it in.
+  static func saysReplacedGoToTrash(_ conflict: Conflict, in plan: OperationPlan) -> Bool {
+    plan.replacedGoToTrash && choices(for: conflict).contains(.replace)
+  }
+
   /// Return never destroys anything: two folders merge (nothing inside is
   /// overwritten unless asked), two files are both kept.
   static func defaultChoice(for conflict: Conflict) -> Resolution {

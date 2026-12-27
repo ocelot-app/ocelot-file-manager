@@ -7,6 +7,18 @@ final class ConflictScannerTests: XCTestCase {
   override func setUpWithError() throws { sandbox = try Sandbox() }
   override func tearDown() { sandbox.tearDown() }
 
+  func testThePlanKnowsWhetherAReplacedItemHasATrashToGoTo() throws {
+    let dest = try sandbox.dir("dest")
+    let clash = try sandbox.file("clash.txt", bytes: 2)
+    let old = try sandbox.file("clash.txt", bytes: 9, in: dest)
+    XCTAssertTrue(
+      scanner.scan(kind: .copy, sources: [clash], destination: dest).replacedGoToTrash)
+
+    FileOperations.trashLocation = .folderRefusing(sandbox.trash, refused: [old.path])
+    XCTAssertFalse(
+      scanner.scan(kind: .copy, sources: [clash], destination: dest).replacedGoToTrash)
+  }
+
   func testStepsConflictsAndRejections() throws {
     let dest = try sandbox.dir("dest")
     let free = try sandbox.file("free.txt", bytes: 1)

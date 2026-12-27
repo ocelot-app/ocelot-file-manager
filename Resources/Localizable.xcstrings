@@ -124330,6 +124330,208 @@
         }
       }
     },
+    "Replace moves the old item to the Trash. Undo brings it back.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ينقل «استبدال» العنصر القديم إلى سلة المهملات، ويعيده «تراجع»."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“Substitueix” mou l’ítem antic a la paperera. “Desfés” el recupera."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Volba Přepsat přesune starou položku do koše. Odvoláním akce se vrátí."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Erstat flytter det gamle emne til papirkurven. Fortryd henter det tilbage."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„Ersetzen“ bewegt das alte Objekt in den Papierkorb. „Widerrufen“ bringt es zurück."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η Αντικατάσταση μετακινεί το παλιό στοιχείο στον Κάδο. Η Αναίρεση το επαναφέρει."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reemplazar traslada el ítem antiguo a la papelera. Deshacer lo recupera."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reemplazar traslada el elemento anterior al basurero. Deshacer lo recupera."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Korvaa siirtää vanhan kohteen roskakoriin. Peruminen palauttaa sen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« Remplacer » place l’ancien élément dans la corbeille. « Annuler » le rétablit."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״החלפה״ מעבירה את הפריט הישן לפח. ביטול הפעולה מחזיר אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“बदलें” पुराने आइटम को रद्दी में ले जाता है। “पहले जैसा करें” उसे वापस ले आता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zamijeni premješta staru stavku u Smeće. Poništi je vraća."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A Csere a régi elemet a Kukába helyezi. A Visszavonás visszahozza."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ganti memindahkan item lama ke Tong Sampah. Urung akan mengembalikannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sostituisci sposta il vecchio elemento nel Cestino. Annulla lo riporta indietro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“置き換える”を選ぶと、元の項目はゴミ箱に入ります。取り消すと元に戻ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‘대치’를 선택하면 이전 항목이 휴지통으로 이동합니다. 실행 취소하면 되돌아옵니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ganti memindahkan item lama ke Sampah. Buat Asal mengembalikannya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Erstatt flytter det gamle objektet til papirkurven. Angre henter det tilbake."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'Vervang' verplaatst het oude onderdeel naar de prullenmand. 'Herstel' zet het terug."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zastąp przenosi starą rzecz do Kosza. Cofnij przywraca ją."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Substituir move o item antigo para o Lixo. Desfazer o traz de volta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Înlocuiți mută articolul vechi în coș. Comanda Infirmați îl readuce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "При замене старый объект переместится в Корзину. «Отменить» вернёт его."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voľba Nahradiť presunie starú položku do koša. Odvolať ju vráti späť."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ersätt flyttar det gamla objektet till papperskorgen. Ångra tar tillbaka det."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "แทนที่จะย้ายรายการเดิมไปยังถังขยะ เลิกทำจะนำกลับมา"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Değiştir, eski öğeyi Çöp Sepeti’ne taşır. Geri Al onu geri getirir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Після заміни старий елемент потрапить у Смітник. «Відмінити» поверне його."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thay thế sẽ chuyển mục cũ vào Thùng rác. Hoàn tác sẽ đưa mục trở lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“替换”会将旧项目移到废纸篓。“撤销”可将其恢复。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「取代」會將舊項目丟到垃圾桶。「還原」可將其放回。"
+          }
+        }
+      }
+    },
     "Replace with": {
       "localizations": {
         "ar": {

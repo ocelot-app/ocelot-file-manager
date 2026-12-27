@@ -97,6 +97,20 @@ final class ConflictWalkthroughTests: XCTestCase {
       ).larger)
   }
 
+  func testTheSheetSaysWhereTheReplacedItemGoesOnlyWhenItGoesToTheTrash() {
+    let file = conflict("a.txt")
+    var holdsSource = conflict("D", folders: true)
+    holdsSource.existingHoldsSource = true
+    var plan = OperationPlan(
+      kind: .copy, destination: URL(fileURLWithPath: "/dst"), steps: [],
+      conflicts: [file, holdsSource], rejected: [], totalItems: 2)
+    XCTAssertTrue(ConflictWalkthrough.saysReplacedGoToTrash(file, in: plan))
+    XCTAssertFalse(
+      ConflictWalkthrough.saysReplacedGoToTrash(holdsSource, in: plan), "Replace is not offered")
+    plan.replacedGoToTrash = false
+    XCTAssertFalse(ConflictWalkthrough.saysReplacedGoToTrash(file, in: plan))
+  }
+
   /// Rendered for real (off-screen window): the sheet lays out, and "Do the
   /// same for the other N" (an AppKit checkbox) appears only while clashes
   /// remain. SwiftUI's push buttons are not NSButtons and an off-screen test

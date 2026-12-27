@@ -89,6 +89,9 @@ public struct OperationPlan: Sendable {
   /// plan built without a scan. The run puts nothing into another folder
   /// that took its path meanwhile (`OperationEngine.destinationHolds`).
   public var destinationIdentity: FSIdentity.FolderIdentity? = nil
+  /// False when the destination is known to have no Trash: a Replace there
+  /// asks again before it deletes the old item for good.
+  public var replacedGoToTrash = true
 
   public var isEmpty: Bool { steps.isEmpty && conflicts.isEmpty }
 
@@ -174,10 +177,15 @@ public struct ConflictScanner: Sendable {
       }
     }
 
-    return OperationPlan(
+    var plan = OperationPlan(
       kind: kind, destination: destination,
       steps: steps, conflicts: conflicts, rejected: rejected, totalItems: total,
       footprints: footprints, destinationIdentity: destinationIdentity)
+    // All of them lie in one folder, so one lookup answers for each.
+    if let first = conflicts.first {
+      plan.replacedGoToTrash = FileOperations.hasTrash(for: first.destination)
+    }
+    return plan
   }
 
   /// The source already IS the item at its target (it lies in the destination,

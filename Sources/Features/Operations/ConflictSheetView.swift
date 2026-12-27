@@ -45,6 +45,11 @@ struct ConflictSheetView: View {
           )
           .toggleStyle(.checkbox)
         }
+        if ConflictWalkthrough.saysReplacedGoToTrash(conflict, in: plan) {
+          Text("Replace moves the old item to the Trash. Undo brings it back.")
+            .font(.callout).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
         buttons(conflict)
       }
     }
