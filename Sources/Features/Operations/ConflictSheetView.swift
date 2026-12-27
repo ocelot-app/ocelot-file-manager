@@ -32,11 +32,9 @@ struct ConflictSheetView: View {
             side: .incoming, comparison: ConflictWalkthrough.comparison(conflict))
         }
         if conflict.existingHoldsSource {
-          Label(
-            "The “\(NameDirection.isolated(conflict.name))” already there holds the item being transferred, so it can’t be replaced.",
-            systemImage: "info.circle"
-          )
-          .font(.callout).foregroundStyle(.secondary)
+          Label(noReplaceReason(conflict), systemImage: "info.circle")
+            .font(.callout).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
         }
         if conflict.bothDirectories { mergePolicyPicker }
         if walkthrough.remaining > 0 {
@@ -89,11 +87,21 @@ struct ConflictSheetView: View {
       : String(localized: "Being moved from “\(NameDirection.isolated(from))”")
   }
 
+  /// Why there is no Replace: the Trash would take the arriving item along.
+  private func noReplaceReason(_ conflict: Conflict) -> String {
+    let name = NameDirection.isolated(conflict.name)
+    return plan.kind == .copy
+      ? String(localized: "“\(name)” can’t be replaced: the item being copied is inside it.")
+      : String(localized: "“\(name)” can’t be replaced: the item being moved is inside it.")
+  }
+
+  /// Only Merge asks this; worded unlike the buttons, which are about the
+  /// two folders as a whole.
   private var mergePolicyPicker: some View {
-    Picker("Files inside that exist in both folders:", selection: $walkthrough.mergePolicy) {
-      Text("Keep both").tag(Resolution.keepBoth)
-      Text("Replace").tag(Resolution.replace)
-      Text("Skip").tag(Resolution.skip)
+    Picker("When merging, files with the same name:", selection: $walkthrough.mergePolicy) {
+      Text("Keep both files").tag(Resolution.keepBoth)
+      Text("Replace the old one").tag(Resolution.replace)
+      Text("Keep the old one").tag(Resolution.skip)
     }
     .fixedSize()
     .help(

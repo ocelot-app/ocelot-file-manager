@@ -128,6 +128,27 @@ final class ArchiveBrowsingTests: XCTestCase {
       PaneModel.extractionFolderName(for: URL(fileURLWithPath: "/a/photos.zip")), "photos")
   }
 
+  /// The folder was made for the archive's files; without them there is
+  /// nothing the user would want to find, here or in the Trash.
+  func testAFailedExtractHereLeavesNoFolder() async throws {
+    let source = try harness.dir("bad-src")
+    try harness.file("a.txt", in: source, bytes: 5)
+    let bad = try harness.zip(source, as: "bad.zip")
+    var bytes = try Data(contentsOf: bad)
+    // The checksum in the directory: the listing reads, the content does not match it.
+    let record = try XCTUnwrap(bytes.range(of: Data([0x50, 0x4B, 1, 2]), options: .backwards))
+    bytes[record.lowerBound + 16] ^= 0xFF
+    try bytes.write(to: bad)
+    let pane = await harness.pane()
+    pane.selection = [bad.path]
+    pane.extractSelectionHere()
+    let failed = await waitUntil { pane.alertMessage != nil && !pane.isMutating }
+    XCTAssertTrue(failed)
+    XCTAssertFalse(
+      FileManager.default.fileExists(atPath: harness.root.appendingPathComponent("bad").path))
+    XCTAssertFalse(harness.undo.canUndo)
+  }
+
   /// Opened from the archive and saved by an app (same size): Extract Here
   /// still gives the archive's bytes. It writes straight into its folder,
   /// so the edited copy is neither used nor moved.

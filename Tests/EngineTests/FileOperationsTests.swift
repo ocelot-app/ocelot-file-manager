@@ -18,6 +18,26 @@ final class FileOperationsTests: XCTestCase {
     XCTAssertTrue(sandbox.exists(b))
   }
 
+  func testRemoveEmptyFolderNeverTakesContent() throws {
+    let empty = try sandbox.dir("empty")
+    try Data("view".utf8).write(to: empty.appendingPathComponent(".DS_Store"))
+    XCTAssertTrue(FileOperations.removeEmptyFolder(empty))
+    XCTAssertFalse(sandbox.exists(empty))
+    // One hidden file is content, and then the system's own file stays too.
+    let used = try sandbox.dir("used")
+    for name in [".DS_Store", ".gitignore"] {
+      try Data("x".utf8).write(to: used.appendingPathComponent(name))
+    }
+    XCTAssertFalse(FileOperations.removeEmptyFolder(used))
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: used.path).count, 2)
+    // A link to an empty folder is not that folder.
+    let target = try sandbox.dir("target")
+    let link = sandbox.root.appendingPathComponent("link")
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+    XCTAssertFalse(FileOperations.removeEmptyFolder(link))
+    XCTAssertTrue(sandbox.exists(link) && sandbox.exists(target))
+  }
+
   func testRenameRefusesExistingDestination() throws {
     let a = try sandbox.file("a.txt")
     let b = try sandbox.file("b.txt")

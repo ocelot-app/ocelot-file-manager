@@ -201,18 +201,10 @@ struct CopiedEntries {
       leftovers.fail(code, entry.url)
       return
     }
-    if removeShellNoise(in: entry.url), rmdir(entry.url.path) == 0 { return }
+    if FileOperations.removeEmptyFolder(entry.url) { return }
     // Held by an entry kept above, or by one that appeared: a failure
     // already explains the first, so only the second counts as a change.
     if leftovers.failure == nil { leftovers.changed = true }
-  }
-
-  /// True when the folder held nothing but `shellNoise` and that is gone now.
-  private static func removeShellNoise(in folder: URL) -> Bool {
-    guard let names = try? FileManager.default.contentsOfDirectory(atPath: folder.path),
-      names.allSatisfy(OperationEngine.shellNoise.contains)
-    else { return false }
-    return names.allSatisfy { name in unlink(folder.appendingPathComponent(name).path) == 0 }
   }
 }
 

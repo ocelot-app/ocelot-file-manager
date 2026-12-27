@@ -329,7 +329,8 @@ extension PaneModel {
 
   /// Extraction goes straight into a fresh "<name>" folder, which is one
   /// Undo step once it is complete. A run that fails leaves nothing: the
-  /// provider removes what it wrote, and the empty folder goes to the Trash.
+  /// provider removes what it wrote, and the empty folder is removed too. The
+  /// user did not make it and would not know it in the Trash.
   private func extractOne(
     _ archive: URL, into destination: URL, provider: ArchiveProvider,
     whenMade: ((CreatedRecord) async -> Void)?
@@ -342,7 +343,8 @@ extension PaneModel {
     do {
       try await provider.extractAll(archive, into: folder, progress: report)
     } catch {
-      _ = try? await local.trash([folder])
+      let isRemoved = await Task.detached { FileOperations.removeEmptyFolder(folder) }.value
+      if !isRemoved { _ = try? await local.trash([folder]) }
       guard case FileSystemError.passwordRequired(let path) = error else { throw error }
       passwordPrompt = PasswordPrompt(archive: URL(fileURLWithPath: path)) { [weak self] in
         self?.extract([archive], into: destination, whenMade: whenMade)

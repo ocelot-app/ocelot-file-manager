@@ -67516,208 +67516,6 @@
         }
       }
     },
-    "Files inside that exist in both folders:": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "الملفات الموجودة بالداخل في كلا المجلدين:"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Arxius de dins que existeixen a totes dues carpetes:"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Soubory uvnitř, které existují v obou složkách:"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Arkiver indeni, der findes i begge mapper:"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Darin enthaltene Dateien, die in beiden Ordnern vorkommen:"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Αρχεία στο εσωτερικό που υπάρχουν και στους δύο φακέλους:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Archivos contenidos que existen en ambas carpetas:"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Archivos que existen en ambas carpetas:"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Sisällä olevat tiedostot, jotka ovat molemmissa kansioissa:"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Fichiers contenus qui existent dans les deux dossiers :"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "קבצים בפנים שקיימים בשתי התיקיות:"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "अंदर की वे फ़ाइलें जो दोनों फ़ोल्डर में मौजूद हैं :"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Datoteke unutar koje postoje u objema mapama:"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "A benne lévő fájlok, amelyek mindkét mappában megvannak:"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "File di dalamnya yang ada di kedua folder:"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "File contenuti presenti in entrambe le cartelle:"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "両方のフォルダ内に存在するファイル:"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "양쪽 폴더에 모두 있는 내부 파일:"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Fail di dalam yang wujud dalam kedua-dua folder:"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Filer inni som finnes i begge mappene:"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Bestanden hierin die in beide mappen voorkomen:"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Pliki w środku, które istnieją w obu folderach:"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Arquivos contidos que existem nas duas pastas:"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Fișiere din interior care există în ambele dosare:"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Файлы внутри, которые есть в обеих папках:"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Súbory vo vnútri, ktoré sú v oboch priečinkoch:"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Filer här inne som finns i båda mapparna:"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ไฟล์ภายในที่มีอยู่ในทั้งสองโฟลเดอร์:"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "İçeride, her iki klasörde de bulunan dosyalar:"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Файли всередині, що є в обох папках:"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Các tệp bên trong có ở cả hai thư mục:"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "两个文件夹中都存在的内部文件："
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "兩個檔案夾中都有的內部檔案："
-          }
-        }
-      }
-    },
     "Files opened from servers have changes that are not on the server (%lld). Ocelot keeps the changed copies and lists them again when it opens.": {
       "localizations": {
         "ar": {
@@ -84714,204 +84512,204 @@
         }
       }
     },
-    "Keep both": {
+    "Keep both files": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "الاحتفاظ بالاثنين معًا"
+            "value": "الاحتفاظ بكلا الملفين"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conserva ambdós"
+            "value": "Conserva els dos arxius"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ponechat obě"
+            "value": "Ponechat oba soubory"
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bevar begge"
+            "value": "Bevar begge arkiver"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Beide behalten"
+            "value": "Beide Dateien behalten"
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Διατήρηση αμφότερων"
+            "value": "Διατήρηση και των δύο αρχείων"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Guardar ambos"
+            "value": "Guardar ambos archivos"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conservar ambos"
+            "value": "Conservar ambos archivos"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Pidä molemmat"
+            "value": "Pidä molemmat tiedostot"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Garder les deux"
+            "value": "Garder les deux fichiers"
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "שמירת שניהם"
+            "value": "שמירת שני הקבצים"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "दोनों रखें"
+            "value": "दोनों फ़ाइलें रखें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Zadrži obje"
+            "value": "Zadrži obje datoteke"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mindkettő megtartása"
+            "value": "Mindkét fájl megtartása"
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Simpan keduanya"
+            "value": "Simpan kedua file"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mantieni entrambi"
+            "value": "Mantieni entrambi i file"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "両方とも残す"
+            "value": "両方のファイルを残す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "모두 유지"
+            "value": "두 파일 모두 유지"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Simpan kedua-dua"
+            "value": "Simpan kedua-dua fail"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Behold begge"
+            "value": "Behold begge filene"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bewaar beide"
+            "value": "Bewaar beide bestanden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Pozostaw obie"
+            "value": "Pozostaw oba pliki"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Manter ambos"
+            "value": "Manter ambos os arquivos"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Păstrați ambele"
+            "value": "Păstrați ambele fișiere"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Оставить оба"
+            "value": "Оставить оба файла"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ponechať obe"
+            "value": "Ponechať oba súbory"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Behåll båda"
+            "value": "Behåll båda filerna"
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "เก็บไว้ทั้งคู่"
+            "value": "เก็บไว้ทั้งสองไฟล์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Her ikisini de tut"
+            "value": "Her iki dosyayı da tut"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Залишити обидва"
+            "value": "Залишити обидва файли"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Giữ cả hai"
+            "value": "Giữ cả hai tệp"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "保留两者"
+            "value": "保留两个文件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "兩者皆保留"
+            "value": "保留兩個檔案"
           }
         }
       }
@@ -85114,6 +84912,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "排序時將檔案夾保持在最上方"
+          }
+        }
+      }
+    },
+    "Keep the old one": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الاحتفاظ بالقديم"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conserva l’antic"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ponechat starý"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bevar det gamle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alte behalten"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Διατήρηση του παλιού"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardar el antiguo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conservar el anterior"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pidä vanha"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Garder l’ancien"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "שמירת הישן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "पुरानी रखें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zadrži staru"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A régi megtartása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan yang lama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantieni il vecchio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "古い方を残す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이전 파일 유지"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Simpan yang lama"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Behold den gamle"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bewaar het oude"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pozostaw stary"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manter o antigo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Păstrați-l pe cel vechi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оставить старый"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ponechať starý"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Behåll den gamla"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "เก็บไฟล์เก่าไว้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eskisini tut"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Залишити старий"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Giữ tệp cũ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保留旧文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保留舊檔案"
           }
         }
       }
@@ -125740,6 +125740,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "「取代」會將舊項目丟到垃圾桶。「還原」可將其放回。"
+          }
+        }
+      }
+    },
+    "Replace the old one": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "استبدال القديم"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Substitueix l’antic"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Přepsat starý"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Erstat det gamle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alte ersetzen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Αντικατάσταση του παλιού"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reemplazar el antiguo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reemplazar el anterior"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Korvaa vanha"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remplacer l’ancien"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "החלפת הישן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "पुरानी को बदलें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zamijeni staru"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A régi cseréje"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ganti yang lama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sostituisci il vecchio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "古い方を置き換える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이전 파일 대치"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ganti yang lama"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Erstatt den gamle"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vervang het oude"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zastąp stary"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Substituir o antigo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Înlocuiți-l pe cel vechi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Заменить старый"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nahradiť starý"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ersätt den gamla"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "แทนที่ไฟล์เก่า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eskisini değiştir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Замінити старий"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thay thế tệp cũ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "替换旧文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "取代舊檔案"
           }
         }
       }
@@ -170014,208 +170216,6 @@
         }
       }
     },
-    "The “%@” already there holds the item being transferred, so it can’t be replaced.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "العنصر \"%@\" الموجود هناك يحتوي على العنصر الذي يتم نقله، لذلك لا يمكن استبداله."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "L’ítem “%@” que ja hi ha conté l’ítem que es transfereix, per això no es pot substituir."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Položka „%@“, která už tam je, obsahuje přenášenou položku, a proto ji nelze přepsat."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@”, der allerede ligger der, indeholder det emne, der overføres, så det kan ikke erstattes."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Das dort vorhandene „%@“ enthält das zu übertragende Objekt und kann daher nicht ersetzt werden."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Το στοιχείο «%@» που υπάρχει ήδη εκεί περιέχει αυτό που μεταφέρεται, γι’ αυτό δεν μπορεί να αντικατασταθεί."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "El ítem “%@” que ya está ahí contiene el ítem que se transfiere, así que no se puede reemplazar."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "El elemento “%@” que ya está ahí contiene el elemento que se transfiere, por lo que no se puede reemplazar."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Siellä jo oleva ”%@” sisältää siirrettävän kohteen, joten sitä ei voi korvata."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "L’élément « %@ » déjà présent contient l’élément à transférer ; il ne peut donc pas être remplacé."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "הפריט ״%@״ שכבר נמצא שם מכיל את הפריט שמועבר, ולכן לא ניתן להחליף אותו."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "वहाँ पहले से मौजूद “%@” में ट्रांसफ़र किया जा रहा आइटम है, इसलिए उसे बदला नहीं जा सकता है।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Stavka “%@” koja je već ondje sadrži stavku koja se prenosi pa se ne može zamijeniti."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "A már ott lévő „%@” tartalmazza az átvitt elemet, ezért nem cserélhető le."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Item “%@” yang sudah ada di sana berisi item yang ditransfer, sehingga tidak dapat diganti."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "L’elemento “%@” già presente contiene l’elemento da trasferire, quindi non può essere sostituito."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "すでにある“%@”には転送する項目が含まれているため、置き換えられません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "이미 있는 “%@”에 전송하려는 항목이 들어 있어 대치할 수 없습니다."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Item “%@” yang sudah ada di situ mengandungi item yang sedang dipindahkan, jadi ia tidak boleh digantikan."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%@» som allerede er der, inneholder objektet som overføres, så det kan ikke erstattes."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "De '%@' die er al staat, bevat het onderdeel dat wordt overgezet en kan daarom niet worden vervangen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Rzecz „%@”, która już tam jest, zawiera kopiowaną lub przenoszoną rzecz, więc nie można jej zastąpić."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "O item “%@” que já está lá contém o item que está sendo transferido, por isso não pode ser substituído."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Articolul „%@” existent conține articolul care este transferat, așa că nu poate fi înlocuit."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Находящийся там объект «%@» содержит передаваемый объект, поэтому его нельзя заменить."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Položka „%@“, ktorá tam už je, obsahuje prenášanú položku, preto ju nie je možné nahradiť."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "”%@” som redan finns där innehåller objektet som överförs, så det kan inte ersättas."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” ที่อยู่ที่นั่นแล้วมีรายการที่กำลังถ่ายโอนอยู่ภายใน จึงไม่สามารถแทนที่ได้"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Orada zaten olan “%@”, aktarılan öğeyi içerdiği için değiştirilemez."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%@», що вже там є, містить елемент, який передається, тому його не можна замінити."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Mục “%@” đang có ở đó chứa mục đang được truyền, nên không thể thay thế."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "已在那里的“%@”包含要传输的项目，因此无法替换。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "原本在該處的「%@」包含要傳送的項目，因此無法取代。"
-          }
-        }
-      }
-    },
     "There is no plugin waiting to be installed.": {
       "localizations": {
         "ar": {
@@ -185390,6 +185390,208 @@
         }
       }
     },
+    "When merging, files with the same name:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عند الدمج، الملفات التي تحمل الاسم نفسه:"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En fusionar, arxius amb el mateix nom:"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Při sloučení soubory se stejným názvem:"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ved kombinering, arkiver med samme navn:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beim Zusammenführen, Dateien mit gleichem Namen:"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Κατά τη συγχώνευση, αρχεία με το ίδιο όνομα:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Al fusionar, archivos con el mismo nombre:"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Al asociar, archivos con el mismo nombre:"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yhdistettäessä samannimiset tiedostot:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lors de la fusion, fichiers de même nom :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "במיזוג, קבצים בעלי אותו שם:"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "मिलाते समय, समान नाम वाली फ़ाइलें :"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pri spajanju, datoteke s istim nazivom:"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Egyesítéskor az azonos nevű fájlok:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saat menggabung, file dengan nama yang sama:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Durante l’unione, file con lo stesso nome:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "結合時、同じ名前のファイル:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "병합 시 이름이 같은 파일:"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Semasa menggabung, fail dengan nama yang sama:"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ved sammenslåing, filer med samme navn:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bij samenvoegen, bestanden met dezelfde naam:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Przy złączaniu pliki o tej samej nazwie:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ao combinar, arquivos com o mesmo nome:"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La comasare, fișierele cu același nume:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "При объединении одинаковые файлы:"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pri zlúčení súbory s rovnakým názvom:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vid ihopslagning, filer med samma namn:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "เมื่อผสาน ไฟล์ที่มีชื่อเดียวกัน:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Birleştirirken aynı adlı dosyalar:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Під час обʼєднання однакові файли:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Khi hợp nhất, các tệp trùng tên:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "合并时，同名文件："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "合併時，同名檔案："
+          }
+        }
+      }
+    },
     "When off, a folder's size is calculated only while it is shown in Properties.": {
       "localizations": {
         "ar": {
@@ -195706,6 +195908,410 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "無法打開「%@」"
+          }
+        }
+      }
+    },
+    "“%@” can’t be replaced: the item being copied is inside it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يمكن استبدال \"%@\": العنصر الذي يتم نسخه موجود بداخله."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No es pot substituir “%@”: l’ítem que es copia és a dins."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ nelze přepsat: kopírovaná položka je uvnitř."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” kan ikke erstattes: det emne, der kopieres, ligger inde i det."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ kann nicht ersetzt werden: Das zu kopierende Objekt liegt darin."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν είναι δυνατή η αντικατάσταση του «%@»: το στοιχείο που αντιγράφεται βρίσκεται μέσα του."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” no se puede reemplazar: el ítem que se copia está dentro de él."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” no se puede reemplazar: el elemento que se copia está dentro de él."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kohdetta ”%@” ei voi korvata, koska kopioitava kohde on sen sisällä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %@ » ne peut pas être remplacé : l’élément à copier se trouve à l’intérieur."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן להחליף את ״%@״: הפריט שמועתק נמצא בתוכו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” को बदला नहीं जा सकता : कॉपी किया जा रहा आइटम उसके अंदर है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavka “%@” ne može se zamijeniti: stavka koja se kopira nalazi se unutar nje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” nem cserélhető le: a másolt elem benne van."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” tidak dapat diganti: item yang disalin berada di dalamnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” non può essere sostituito: l’elemento da copiare si trova al suo interno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”を置き換えられません: コピーする項目がその中にあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”을(를) 대치할 수 없습니다. 복사하려는 항목이 그 안에 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item “%@” tidak boleh digantikan: item yang sedang disalin berada di dalamnya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» kan ikke erstattes: objektet som kopieres, ligger inni det."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%@' kan niet worden vervangen: het onderdeel dat wordt gekopieerd, staat erin."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można zastąpić „%@”: kopiowana rzecz znajduje się w środku."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não é possível substituir “%@”: o item que está sendo copiado está dentro dele."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Articolul „%@” nu poate fi înlocuit: articolul copiat se află în interiorul lui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Нельзя заменить «%@»: копируемый объект лежит внутри него."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položku „%@“ nie je možné nahradiť: kopírovaná položka je v nej."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” kan inte ersättas: objektet som kopieras ligger inuti det."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถแทนที่ “%@” ได้: รายการที่กำลังคัดลอกอยู่ภายในรายการนั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” değiştirilemez: Kopyalanan öğe onun içinde."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не можна замінити «%@»: елемент, що копіюється, лежить усередині."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể thay thế “%@”: mục đang được sao chép nằm bên trong mục này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法替换“%@”：要拷贝的项目在其内部。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法取代「%@」：要拷貝的項目在其中。"
+          }
+        }
+      }
+    },
+    "“%@” can’t be replaced: the item being moved is inside it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يمكن استبدال \"%@\": العنصر الذي يتم نقله موجود بداخله."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No es pot substituir “%@”: l’ítem que es mou és a dins."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ nelze přepsat: přesouvaná položka je uvnitř."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” kan ikke erstattes: det emne, der flyttes, ligger inde i det."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ kann nicht ersetzt werden: Das zu bewegende Objekt liegt darin."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν είναι δυνατή η αντικατάσταση του «%@»: το στοιχείο που μετακινείται βρίσκεται μέσα του."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” no se puede reemplazar: el ítem que se mueve está dentro de él."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” no se puede reemplazar: el elemento que se mueve está dentro de él."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kohdetta ”%@” ei voi korvata, koska siirrettävä kohde on sen sisällä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %@ » ne peut pas être remplacé : l’élément à déplacer se trouve à l’intérieur."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן להחליף את ״%@״: הפריט שמועבר נמצא בתוכו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” को बदला नहीं जा सकता : मूव किया जा रहा आइटम उसके अंदर है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavka “%@” ne može se zamijeniti: stavka koja se premješta nalazi se unutar nje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” nem cserélhető le: az áthelyezett elem benne van."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” tidak dapat diganti: item yang dipindahkan berada di dalamnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” non può essere sostituito: l’elemento da spostare si trova al suo interno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”を置き換えられません: 移動する項目がその中にあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”을(를) 대치할 수 없습니다. 이동하려는 항목이 그 안에 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item “%@” tidak boleh digantikan: item yang sedang dialihkan berada di dalamnya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» kan ikke erstattes: objektet som flyttes, ligger inni det."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%@' kan niet worden vervangen: het onderdeel dat wordt verplaatst, staat erin."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można zastąpić „%@”: przenoszona rzecz znajduje się w środku."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não é possível substituir “%@”: o item que está sendo movido está dentro dele."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Articolul „%@” nu poate fi înlocuit: articolul mutat se află în interiorul lui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Нельзя заменить «%@»: переносимый объект лежит внутри него."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položku „%@“ nie je možné nahradiť: presúvaná položka je v nej."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” kan inte ersättas: objektet som flyttas ligger inuti det."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถแทนที่ “%@” ได้: รายการที่กำลังย้ายอยู่ภายในรายการนั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” değiştirilemez: Taşınan öğe onun içinde."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не можна замінити «%@»: елемент, що переноситься, лежить усередині."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể thay thế “%@”: mục đang được di chuyển nằm bên trong mục này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法替换“%@”：要移动的项目在其内部。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法取代「%@」：要移動的項目在其中。"
           }
         }
       }
