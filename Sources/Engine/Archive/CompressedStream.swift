@@ -1,10 +1,9 @@
-import Compression
 import Foundation
 
-/// A gzip or xz file decompressed front to back, through Apple's
-/// `Compression`. Both formats allow several complete streams one after
-/// another (`cat a.gz b.gz`), and their contents join into one: a decoder
-/// that stops at the first end loses the rest without a word.
+/// A gzip or xz file decompressed front to back. Both formats allow several
+/// complete streams one after another (`cat a.gz b.gz`), and their contents
+/// join into one: a decoder that stops at the first end loses the rest
+/// without a word.
 ///
 /// `strict` is for a caller that will write the content again and drop the
 /// original: the file must be whole, with the checksums it carries, and
@@ -13,13 +12,6 @@ import Foundation
 final class CompressedStream {
   enum Container {
     case gzip, xz
-
-    fileprivate var algorithm: compression_algorithm {
-      switch self {
-      case .gzip: return COMPRESSION_ZLIB  // raw deflate: the gzip frame is read here
-      case .xz: return COMPRESSION_LZMA  // the xz frame and its checksums are the decoder's
-      }
-    }
 
     /// What every stream of the format begins with.
     fileprivate var magic: [UInt8] {
@@ -35,26 +27,18 @@ final class CompressedStream {
   static let chunk = 64 * 1_024
   /// gzip ends each stream with a CRC-32 and the size, four bytes each.
   private static let gzipTrailer = 8
-  /// Input kept after it was used. The deflate decoder takes up to 64 KB
-  /// past the end of a stream without saying so (measured), and what
-  /// follows the end has to be read again: twice that is kept.
-  private static let lookBack = 128 * 1_024
 
   private let handle: FileHandle
   private let container: Container
   private let strict: Bool
-  private let output = UnsafeMutablePointer<UInt8>.allocate(capacity: CompressedStream.chunk)
-  private let state = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
+  private let output = UnsafeMutableBufferPointer<UInt8>.allocate(capacity: CompressedStream.chunk)
 
   /// Read from the file; `input[used...]` is not used yet.
   private var input: [UInt8] = []
   private var used = 0
-  /// Where the open stream's data begins in `input`; 0 once that is gone.
-  private var streamStart = 0
   private var fileEnded = false
-  /// A stream is open in `state`.
-  private var isDecoding = false
-  private var finished = false
+  /// Of the open stream; nil after the last one.
+  private var decoder: (any StreamDecoder)?
   private var checksum = CRC32()
   private var length: UInt64 = 0
 
@@ -65,34 +49,33 @@ final class CompressedStream {
     try openStream()
   }
 
-  deinit {
-    closeStream()
-    state.deallocate()
-    output.deallocate()
-  }
+  deinit { output.deallocate() }
 
   /// The next piece of the content; nil at its end.
   func next() throws -> Data? {
-    while !finished {
+    while let decoder {
       try refillIfEmpty()
       let wasEmpty = unused == 0
-      let (status, consumed, produced) = decode()
-      used += consumed
-      let piece = Data(bytes: output, count: produced)
+      let step = input.withUnsafeBufferPointer { bytes in
+        decoder.step(
+          UnsafeBufferPointer(rebasing: bytes[used...]), into: output, inputEnds: fileEnded)
+      }
+      used += step.consumed
+      let piece = Data(output[..<step.produced])
       if container == .gzip {
         checksum.update(piece)
-        length += UInt64(produced)
+        length += UInt64(step.produced)
       }
-      switch status {
-      case COMPRESSION_STATUS_END:
+      switch step.status {
+      case .ended:
         try endStream()
-      case COMPRESSION_STATUS_OK:
+      case .going:
         // No more input, and nothing came out: the stream was cut short.
-        if wasEmpty, produced == 0 { throw ArchiveReadError.truncated }
-      default:
+        if wasEmpty, step.produced == 0 { throw ArchiveReadError.truncated }
+      case .damaged:
         throw ArchiveReadError.corrupt("damaged compressed data")
       }
-      if produced > 0 { return piece }
+      if step.produced > 0 { return piece }
     }
     return nil
   }
@@ -100,33 +83,22 @@ final class CompressedStream {
   // MARK: Streams
 
   private func openStream() throws {
-    if container == .gzip {
+    switch container {
+    case .gzip:  // the frame around the deflate data is read here
       let head = Data(try peek(Self.chunk))
       used += try GzipHeader.length(head)
+      decoder = try DeflateDecoder()
+    case .xz:
+      decoder = try XZDecoder()
     }
-    streamStart = used
-    guard
-      compression_stream_init(state, COMPRESSION_STREAM_DECODE, container.algorithm)
-        == COMPRESSION_STATUS_OK
-    else { throw ArchiveReadError.corrupt("no decoder") }
-    isDecoding = true
     checksum = CRC32()
     length = 0
   }
 
-  private func closeStream() {
-    if isDecoding { compression_stream_destroy(state) }
-    isDecoding = false
-  }
-
   /// Checks the stream that ended, then opens the next one or finds the end.
   private func endStream() throws {
-    closeStream()
-    if container == .gzip, try !moveToGzipEnd() {
-      guard !strict else { throw ArchiveReadError.integrity("gzip checksum") }
-      finished = true
-      return
-    }
+    decoder = nil
+    if container == .gzip { try readGzipTrailer() }
     try skipZeros()
     let ahead = try peek(container.magic.count)
     if ahead == container.magic {
@@ -136,7 +108,20 @@ final class CompressedStream {
     guard ahead.isEmpty || !strict else {
       throw ArchiveReadError.corrupt("data after the end of the compressed stream")
     }
-    finished = true
+  }
+
+  /// The checksum and the size of what came out, right after the data.
+  private func readGzipTrailer() throws {
+    let trailer = try peek(Self.gzipTrailer)
+    used += trailer.count
+    let expected =
+      Self.littleEndian(checksum.value)
+      + Self.littleEndian(UInt32(truncatingIfNeeded: length))
+    guard trailer == expected || !strict else { throw ArchiveReadError.integrity("gzip checksum") }
+  }
+
+  private static func littleEndian(_ value: UInt32) -> [UInt8] {
+    withUnsafeBytes(of: value.littleEndian) { Array($0) }
   }
 
   /// Tapes and some writers fill the file up with zeros.
@@ -146,59 +131,6 @@ final class CompressedStream {
       while used < input.count, input[used] == 0 { used += 1 }
       if unused > 0 || fileEnded { return }
     }
-  }
-
-  /// Finds where the gzip stream that was just decoded ends, and goes
-  /// there. Its trailer tells: the checksum and the length of what came
-  /// out, both known by now, so the place found is also the proof that the
-  /// stream is whole. False when there is no such place.
-  private func moveToGzipEnd() throws -> Bool {
-    // The trailer may reach into the part of the file not read yet.
-    _ = try peek(Self.gzipTrailer)
-    let trailer =
-      Self.littleEndian(checksum.value)
-      + Self.littleEndian(UInt32(truncatingIfNeeded: length))
-    // The first match: another stream with the same content may follow.
-    var place = length == 0 ? try emptyStreamEnd() : streamStart
-    let last = min(used, input.count - Self.gzipTrailer)
-    while place <= last {
-      if input[place] == trailer[0], input[place..<(place + trailer.count)].elementsEqual(trailer) {
-        used = place + trailer.count
-        return true
-      }
-      if length == 0 { return false }
-      place += 1
-    }
-    return false
-  }
-
-  private static func littleEndian(_ value: UInt32) -> [UInt8] {
-    withUnsafeBytes(of: value.littleEndian) { Array($0) }
-  }
-
-  /// The trailer of a stream with no content is eight zeros, and zeros are
-  /// found anywhere. Such a stream is a few bytes long: decoded again one
-  /// byte at a time, its end shows by itself.
-  private func emptyStreamEnd() throws -> Int {
-    guard
-      compression_stream_init(state, COMPRESSION_STREAM_DECODE, container.algorithm)
-        == COMPRESSION_STATUS_OK
-    else { throw ArchiveReadError.corrupt("no decoder") }
-    defer { compression_stream_destroy(state) }
-    var place = streamStart
-    while place < input.count {
-      let status = input.withUnsafeBufferPointer { bytes in
-        state.pointee.src_ptr = bytes.baseAddress.map { $0 + place } ?? UnsafePointer(output)
-        state.pointee.src_size = 1
-        state.pointee.dst_ptr = output
-        state.pointee.dst_size = Self.chunk
-        return compression_stream_process(state, 0)
-      }
-      place += 1
-      if status == COMPRESSION_STATUS_END { return place }
-      guard status == COMPRESSION_STATUS_OK else { break }
-    }
-    return input.count
   }
 
   // MARK: Input
@@ -216,27 +148,11 @@ final class CompressedStream {
   }
 
   private func refill() throws {
-    let dropped = max(0, used - Self.lookBack)
-    input.removeFirst(dropped)
-    used -= dropped
-    streamStart = max(0, streamStart - dropped)
+    input.removeFirst(used)
+    used = 0
     let more = try handle.readPiece(Self.chunk) ?? Data()
     if more.isEmpty { fileEnded = true }
     input.append(contentsOf: more)
-  }
-
-  private func decode() -> (status: compression_status, consumed: Int, produced: Int) {
-    input.withUnsafeBufferPointer { bytes in
-      // An empty array has no address; the decoder then gets one it never reads.
-      let start = bytes.baseAddress.map { $0 + used } ?? UnsafePointer(output)
-      state.pointee.src_ptr = start
-      state.pointee.src_size = unused
-      state.pointee.dst_ptr = output
-      state.pointee.dst_size = Self.chunk
-      let flags = fileEnded ? Int32(COMPRESSION_STREAM_FINALIZE.rawValue) : 0
-      let status = compression_stream_process(state, flags)
-      return (status, unused - state.pointee.src_size, Self.chunk - state.pointee.dst_size)
-    }
   }
 }
 

@@ -261,7 +261,7 @@ Layer rules:
   `import UniformTypeIdentifiers` (`FileItem.kindDescription` and
   search-kind tests use UTType). Allowed additions, all shipped with
   macOS: `Compression`, `CommonCrypto` and `zlib` (archives; zlib only for
-  the CRC-32 zip checks), `SQLite3` — two
+  the CRC-32 checks and for `inflate` of gzip streams), `SQLite3` — two
   databases, values always bound, never interpolated into SQL: the cache
   `~/Library/Caches/<bundle id>/Cache.sqlite` (regenerable data only —
   macOS may purge it) and the user's data
