@@ -550,8 +550,9 @@ final class ArchiveTests: XCTestCase {
 
   /// A folder's own date moves only when an entry right inside it changes: a
   /// file saved deep inside an old extraction, or an edit kept in an old
-  /// `Edited` folder an hour ago, keeps the folder.
-  func testPurgeKeepsAnOldFolderWithSomethingRecentDeepInside() throws {
+  /// `Edited` folder an hour ago, keeps the folder. Once all of it is old, a
+  /// file extraction did not write still stays.
+  func testPurgeKeepsAFileItDidNotExtractDeepInside() throws {
     let root = try sandbox.dir("mat")
     let old = try sandbox.dir("old", in: root)
     let deep = try sandbox.dir("a/b", in: old)
@@ -566,9 +567,9 @@ final class ArchiveTests: XCTestCase {
     try FileManager.default.setAttributes(
       [.modificationDate: threeDays], ofItemAtPath: recent.path)
     ArchiveMaterializer(root: root).purge()
-    XCTAssertFalse(FileManager.default.fileExists(atPath: old.path), "all of it old: it goes")
-    let trashed = sandbox.trash.appendingPathComponent("old/a/b/kept.txt")
-    XCTAssertTrue(sandbox.exists(trashed), "a file extraction did not write goes to the Trash")
+    XCTAssertTrue(sandbox.exists(recent))
+    let trashed = (try? FileManager.default.contentsOfDirectory(atPath: sandbox.trash.path)) ?? []
+    XCTAssertEqual(trashed, [], "and nothing goes to the Trash")
   }
 
   // MARK: Hardening (G3)

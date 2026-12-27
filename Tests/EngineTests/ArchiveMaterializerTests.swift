@@ -189,20 +189,21 @@ final class ArchiveMaterializerTests: XCTestCase {
   }
 
   /// A file opened from the archive and saved exists nowhere else: the
-  /// cleanup must not be the end of it.
-  func testThePurgeSendsAFileSavedInPlaceToTheTrash() throws {
+  /// cleanup leaves it, and never puts it in the Trash.
+  func testThePurgeLeavesAFileSavedInPlace() throws {
     let zip = try zip()
     var kept: [URL] = []
     let local = try extract("notes.txt", from: zip, kept: &kept)
-    _ = try extract("second.txt", from: zip, kept: &kept)
+    let unchanged = try extract("second.txt", from: zip, kept: &kept)
     try Data("edited text!".utf8).write(to: local)  // as many bytes as before
 
-    ArchiveMaterializer(root: out).purge(now: twoDaysOn)
-    XCTAssertEqual(leftInOut(), [])
-    XCTAssertEqual(trashedFiles(), ["notes.txt": "edited text!"], "the unchanged entry is deleted")
+    for _ in 1...2 { ArchiveMaterializer(root: out).purge(now: twoDaysOn) }
+    XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "edited text!")
+    XCTAssertFalse(sandbox.exists(unchanged), "the unchanged entry is deleted")
+    XCTAssertEqual(trashedFiles(), [:])
   }
 
-  func testThePurgeSendsAnAtomicSaveAndAFileAddedBesideItToTheTrash() throws {
+  func testThePurgeLeavesAnAtomicSaveAndAFileAddedBesideIt() throws {
     let zip = try zip()
     var kept: [URL] = []
     let local = try extract("notes.txt", from: zip, kept: &kept)
@@ -213,33 +214,34 @@ final class ArchiveMaterializerTests: XCTestCase {
     try Data("pdf".utf8).write(to: export)
 
     ArchiveMaterializer(root: out).purge(now: twoDaysOn)
-    XCTAssertEqual(leftInOut(), [])
-    XCTAssertEqual(trashedFiles(), ["notes.txt": "saved as a new file", "notes.pdf": "pdf"])
+    XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "saved as a new file")
+    XCTAssertEqual(try String(contentsOf: export, encoding: .utf8), "pdf")
+    XCTAssertEqual(trashedFiles(), [:])
   }
 
-  /// An edit set aside when its entry was opened again is kept for a day,
-  /// then it is in the Trash, not gone.
-  func testThePurgeSendsEditsSetAsideToTheTrash() throws {
+  func testThePurgeLeavesEditsSetAside() throws {
     let zip = try zip()
     var kept: [URL] = []
     let local = try extract("notes.txt", from: zip, kept: &kept)
     try Data("my edit".utf8).write(to: local)
     _ = try extract("notes.txt", from: zip, kept: &kept)
-    XCTAssertEqual(kept.count, 1)
+    let aside = try XCTUnwrap(kept.first)
 
     ArchiveMaterializer(root: out).purge(now: twoDaysOn)
-    XCTAssertEqual(leftInOut(), [])
-    XCTAssertEqual(trashedFiles(), ["notes.txt": "my edit"])
+    XCTAssertEqual(try String(contentsOf: aside, encoding: .utf8), "my edit")
+    XCTAssertFalse(sandbox.exists(local), "the fresh copy nobody changed is deleted")
+    XCTAssertEqual(trashedFiles(), [:])
   }
 
   /// A folder an older version filled has no list: nothing says which of
-  /// its files were changed, so all of it goes to the Trash.
-  func testThePurgeTrashesAFolderWithoutAList() throws {
+  /// its files were changed, so none is deleted.
+  func testThePurgeLeavesAFolderWithoutAList() throws {
     let folder = try sandbox.dir("0123abcd", in: try sandbox.dir("out"))
-    try Data("who knows".utf8).write(to: folder.appendingPathComponent("a.txt"))
+    let file = folder.appendingPathComponent("a.txt")
+    try Data("who knows".utf8).write(to: file)
 
     ArchiveMaterializer(root: out).purge(now: twoDaysOn)
-    XCTAssertEqual(leftInOut(), [])
-    XCTAssertEqual(trashedFiles(), ["a.txt": "who knows"])
+    XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "who knows")
+    XCTAssertEqual(trashedFiles(), [:])
   }
 }

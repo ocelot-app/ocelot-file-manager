@@ -23,7 +23,8 @@ public struct ArchiveMaterializer: Sendable {
   }
 
   /// Part of every folder name: folders an older layout left are never read
-  /// as this one's, and the launch purge drops them. Version 2 stamps dates;
+  /// as this one's, and the launch purge leaves them, as they have no list
+  /// that says what in them was changed. Version 2 stamps dates;
   /// version 3 gives files the archive's quarantine mark and execute bits;
   /// version 4 lists what it extracted for the launch purge.
   static let layoutVersion = "4"

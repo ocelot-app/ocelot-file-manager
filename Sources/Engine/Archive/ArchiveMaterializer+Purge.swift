@@ -3,7 +3,9 @@ import Foundation
 /// The launch cleanup of extraction folders. A file an app saved there (it
 /// was opened from the archive) is the user's work and exists nowhere else,
 /// so the cleanup deletes only what extraction wrote and nobody changed
-/// since; whatever else a folder holds goes to the Trash with it.
+/// since. Whatever else a folder holds stays where it is, for macOS to clear
+/// with the rest of the temporary folder: in the Trash it would be an item
+/// the user never put there.
 extension ArchiveMaterializer {
   static let extractedListExtension = "extracted"
 
@@ -14,7 +16,7 @@ extension ArchiveMaterializer {
   }
 
   /// A file missing from the list is only ever kept, so a list that cannot
-  /// be written costs room in the Trash, never a file.
+  /// be written costs room on the disk, never a file.
   func listExtracted(_ files: [ArchiveEntry], in opened: ArchiveIndexCache.Opened) {
     var lines = ""
     for file in files {
@@ -99,9 +101,7 @@ extension ArchiveMaterializer {
     for file in removable { unlink(file.path) }
     // Deepest first; `rmdir` removes a folder only when it is empty.
     for subfolder in subfolders.reversed() { rmdir(subfolder.path) }
-    if rmdir(folder.path) != 0, FSIdentity.exists(folder) {
-      _ = try? FileOperations().trash([folder])
-    }
-    try? FileManager.default.removeItem(at: list)
+    // The list stays with a folder that stays: it goes once the folder has.
+    if rmdir(folder.path) == 0 { try? FileManager.default.removeItem(at: list) }
   }
 }
