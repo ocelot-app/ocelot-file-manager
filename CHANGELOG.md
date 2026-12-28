@@ -2,6 +2,33 @@
 
 User-visible changes, newest first.
 
+## 0.3.0 — YYYY-MM-DD
+
+- Files in zip and tar archives can now be edited and saved back into the
+  archive. Ocelot watches opened files for changes.
+- Folders in the sidebar have the same context menu as files: Rename,
+  Paste, Tags, Properties and more.
+- Items in archives and on servers can be dragged to other apps, and items
+  in archives also to the sidebar and the path bar. Dragging works from
+  the gallery too.
+- Fixed the pointer shown while dragging files, and copying by dragging
+  with ⌥ held.
+- Replace keeps the old item until the new one has arrived whole, and says
+  that the old one goes to the Trash.
+- Delete Permanently checks the whole selection first: if an item cannot
+  be deleted, nothing on a local disk is.
+- Ocelot asks before it quits while a file operation is running.
+- Rename and Delete are in the menus for items on WebDAV and S3 servers.
+  When a server makes only a part of a change, Ocelot says so.
+- Shortcuts in dialogs no longer act on the files behind them, and the
+  keyboard works right after a change of the view.
+- Without Full Disk Access folder sizes are off, so macOS no longer asks
+  about each protected folder.
+- An update for which macOS asks for an administrator's password now
+  installs. If Ocelot asks for the password when it updates to 0.3.0,
+  download this version from the site and replace the app by hand, once.
+- Fixes that make archives, plugins, servers and updates safer to use.
+
 ## 0.2.2 — 2026-12-22
 
 - A network folder that stops answering no longer freezes the window, and
