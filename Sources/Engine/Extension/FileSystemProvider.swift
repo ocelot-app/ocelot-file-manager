@@ -68,6 +68,9 @@ public protocol FileSystemProvider: Sendable {
   /// The top folder the user can reach on a server (a saved WebDAV server
   /// starts at its base path, not at the host's root).
   func isRoot(_ url: URL) -> Bool
+  /// Whether the items of `folder` can be renamed and deleted at all: a
+  /// storage server's buckets are made and removed in its own console.
+  func changesItems(in folder: URL) -> Bool
   /// A token that changes when the folder's entries change (an ETag, a date),
   /// fetched with one small request; nil when the location has none — the
   /// caller then reads the listing.
@@ -84,6 +87,8 @@ extension FileSystemProvider {
   public func localCopy(_ url: URL) async throws -> LocalCopy { LocalCopy(url: url) }
 
   public var isRemote: Bool { false }
+
+  public func changesItems(in folder: URL) -> Bool { true }
 
   public func upload(_ local: URL, into dir: URL, progress: @escaping @Sendable (Int, Int) -> Void)
     async throws -> URL

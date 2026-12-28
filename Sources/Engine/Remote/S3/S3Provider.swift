@@ -77,6 +77,14 @@ struct S3Provider: FileSystemProvider {
     return Location(client: resolved.client, bucket: bucket, key: key)
   }
 
+  /// Asked for menus on the main thread, so only a server's root looks the
+  /// server up. An unknown server keeps the commands: they then say why.
+  func changesItems(in folder: URL) -> Bool {
+    guard folder.pathComponents.allSatisfy({ $0 == "/" }) else { return true }
+    guard let resolved = try? clients.resolve(folder) else { return true }
+    return resolved.fixedBucket != nil
+  }
+
   // MARK: Listing
 
   func list(_ directory: URL, includeHidden: Bool) async throws -> [FileItem] {

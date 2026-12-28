@@ -60,6 +60,31 @@ final class ServerPaneCommandTests: XCTestCase {
     XCTAssertTrue(offers(.moveToTrash, pane, pane.items))
   }
 
+  /// Buckets are made and removed in the storage's own console: a command
+  /// that could only answer with an error is not offered.
+  func testAListOfBucketsOffersNoRenameAndNoDelete() async throws {
+    let server = RemoteServer(kind: .s3, name: "All", address: "", user: "AK", region: "us-east-1")
+    try await servers.save(server, secret: "SK")
+    StubURLProtocol.install { _ in
+      StubURLProtocol.Reply(
+        200,
+        xml:
+          "<ListAllMyBucketsResult><Buckets><Bucket><Name>alpha</Name></Bucket></Buckets></ListAllMyBucketsResult>"
+      )
+    }
+    let pane = harness.makePane(
+      at: try XCTUnwrap(server.rootURL), providers: ProviderRegistry(servers.providers))
+    defer { pane.retire() }
+    let listed = await waitUntil { !pane.isLoading && pane.items.count == 1 }
+    XCTAssertTrue(listed)
+    pane.selection = Set(pane.items.map(\.id))
+    for id in [CommandID.rename, .moveToTrash, .deletePermanently] {
+      XCTAssertFalse(offers(id, pane, pane.items), id.rawValue)
+    }
+    pane.requestPermanentDelete()
+    XCTAssertNil(pane.pendingPermanentDelete, "the keys go by the same rule")
+  }
+
   func testRenameOnAServerSendsOneMoveAndUndoSendsItBack() async throws {
     let pane = try await remotePane()
     defer { pane.retire() }

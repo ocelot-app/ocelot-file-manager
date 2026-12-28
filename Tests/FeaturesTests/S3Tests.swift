@@ -203,6 +203,9 @@ final class S3Tests: XCTestCase {
       "the standard endpoint when none is given")
     let stats = try await provider.directoryStats(all)
     XCTAssertFalse(stats.isWritable, "buckets are made in the console")
+    XCTAssertFalse(provider.changesItems(in: all), "and removed there")
+    XCTAssertTrue(
+      provider.changesItems(in: all.appendingPathComponent("alpha", isDirectory: true)))
     let inside = try await provider.list(
       all.appendingPathComponent("alpha", isDirectory: true), includeHidden: false)
     XCTAssertEqual(inside.map(\.name), ["z.png"])
