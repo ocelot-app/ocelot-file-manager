@@ -14,7 +14,11 @@ public enum DropPreflight {
     case rejected
   }
 
-  public static func plan(_ dropped: [URL], into destination: URL) -> Outcome {
+  /// `duplicating`: the user asked for a copy by its key, so an item dropped
+  /// into its own folder gets one beside it.
+  public static func plan(
+    _ dropped: [URL], into destination: URL, duplicating: Bool = false
+  ) -> Outcome {
     let target = destination.standardizedFileURL
     // stale URLs: skip silently
     let existing = dropped.map(\.standardizedFileURL).filter { FSIdentity.exists($0) }
@@ -26,9 +30,10 @@ public enum DropPreflight {
     let movable = existing.filter { !FSIdentity.isDescendant(target, of: $0) }
     guard !movable.isEmpty else { return .rejected }
 
-    // Dropping items back where they already are is a no-op (not a copy) —
-    // also when the same file is reached through a linked folder.
+    // Dropping items back where they already are is a no-op unless a copy was
+    // asked for — also when the same file is reached through a linked folder.
     let relocating = existing.filter { source in
+      if duplicating { return true }
       let landing = target.appendingPathComponent(source.lastPathComponent)
       return !FSIdentity.isSameFile(source.deletingLastPathComponent(), target)
         && !(FSIdentity.exists(landing) && FSIdentity.isSameFile(source, landing))

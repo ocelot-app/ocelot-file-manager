@@ -105,11 +105,12 @@ struct SidebarFavoritesGroup: View {
     } label: {
       SidebarGroupLabel(item: .favorites) { options }
         .contextMenu { options }
-        .dropDestination(for: DroppedItems.self) { items, _ in
-          let urls = DroppedItems.merge(items).urls.filter(\.isFileURL)
-          sidebar.addFavorites(amongDropped: urls, reportingTo: pane)
-          return !urls.isEmpty
-        }
+        .onDrop(
+          of: DragDrop.fileTypes,
+          delegate: FolderOnlyDropDelegate(targeted: .constant(false)) { folders in
+            for folder in folders { sidebar.addFavorite(folder, reportingTo: pane) }
+          }
+        )
         // keeps the list from drifting sideways
         .background(SidebarScrollGuard().frame(width: 1, height: 1))
     }

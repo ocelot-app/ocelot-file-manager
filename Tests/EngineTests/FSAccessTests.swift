@@ -55,4 +55,28 @@ final class FSAccessTests: XCTestCase {
     XCTAssertFalse(FSAccess.isReadableDirectory(file))
     XCTAssertFalse(FSAccess.isReadableDirectory(sandbox.root.appendingPathComponent("missing")))
   }
+
+  func testBrowsableFoldersLeaveOutFilesPackagesAndWhatIsGone() throws {
+    let folder = try sandbox.dir("folder")
+    let package = try sandbox.dir("Tool.app")
+    let file = try sandbox.file("a.txt")
+    let links = ["to folder", "to package"].map { sandbox.root.appendingPathComponent($0) }
+    for (link, target) in zip(links, [folder, package]) {
+      try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+    }
+    let gone = sandbox.root.appendingPathComponent("gone", isDirectory: true)
+    XCTAssertEqual(
+      FSAccess.browsableFolders(among: [file, package, links[1], gone, links[0], folder]),
+      [links[0], folder])
+  }
+
+  /// Another app may name a folder by its number, not by its path.
+  func testAFolderNamedByItsNumberIsFoundUnderItsPath() throws {
+    let folder = try sandbox.dir("folder")
+    let numbered = try XCTUnwrap((folder as NSURL).fileReferenceURL())
+    let text = try XCTUnwrap((numbered as NSURL).absoluteString)
+    let received = try XCTUnwrap(URL(string: text))
+    XCTAssertEqual(
+      FSAccess.browsableFolders(among: [received]).map(\.lastPathComponent), ["folder"])
+  }
 }

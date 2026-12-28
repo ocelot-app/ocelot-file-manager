@@ -114,16 +114,6 @@ final class SystemIntegrationTests: XCTestCase {
     XCTAssertTrue(resolved)
   }
 
-  func testFoldersDroppedOnTheTabBarOpenTabsFilesDoNot() async throws {
-    let folder = try harness.dir("dropped")
-    let file = try harness.file("file.txt")
-    let window = WindowState(startURL: harness.root) { [harness] url in harness!.makePane(at: url) }
-    TabBarView.openTabs(window, for: DroppedItems(urls: [file, folder], isInternal: false), at: 1)
-    let opened = await waitUntil { window.tabs.count == 2 }
-    XCTAssertTrue(opened)
-    XCTAssertEqual(window.tabs.last?.activePane.currentURL, folder.standardizedFileURL)
-  }
-
   func testImportAddsOnlyNewFoldersAndSaysWhatHappened() async throws {
     let store = FavoritesStore()
     let work = try harness.dir("Work")

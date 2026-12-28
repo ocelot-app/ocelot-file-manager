@@ -1,12 +1,11 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Browser-style tab strip under the toolbar. Tabs have a fixed minimum width
 /// (titles stay readable); when they overflow, ‹ › buttons page the strip and
 /// the active tab is always scrolled into view. Click activates, × closes, +
 /// (pinned at the right) opens a tab at the current folder. Tabs reorder by
 /// drag; folders dropped on a tab or on + open NEW tabs at that position
-/// (a drop never replaces the tab's folder; files are ignored).
+/// (a drop never replaces the tab's folder; files are refused).
 ///
 /// Scrolling is a manual offset over a plain HStack, not a ScrollView: the
 /// drop targets use the older `onDrop` API (`dropDestination` proved
@@ -16,9 +15,6 @@ struct TabBarView: View {
   @Bindable var window: WindowState
   @Environment(\.layoutDirection) private var layoutDirection
 
-  static let dropTypes: [UTType] = [
-    DragDrop.tabType, DragDrop.pathsType, .fileURL, .utf8PlainText, .plainText,
-  ]
   static let tabMinWidth: CGFloat = 130
   static let tabMaxWidth: CGFloat = 240
   static let stripHeight: CGFloat = 32
@@ -198,17 +194,14 @@ private struct TabDropSlot: View {
     }
     .padding(.leading, targeted ? 6 : 0)
     .animation(.easeOut(duration: 0.15), value: targeted)
-    .onDrop(of: TabBarView.dropTypes, isTargeted: $targeted) { providers in
-      DragDrop.receive(providers) { dropped in
-        if let moving = dropped.tabID {  // reorder: insert before this tab
-          window.move(moving, before: tab.id)
-        } else {
-          let index = window.index(of: tab.id) ?? window.tabs.count
-          TabBarView.openTabs(window, for: dropped, at: index)  // folders → new tabs here
-        }
-      }
-      return true
-    }
+    .onDrop(
+      of: FolderOnlyDropDelegate.types,
+      delegate: FolderOnlyDropDelegate(
+        targeted: $targeted, moveTab: { window.move($0, before: tab.id) }
+      ) { folders in
+        let index = window.index(of: tab.id) ?? window.tabs.count
+        TabBarView.openTabs(window, at: folders, from: index)
+      })
   }
 }
 
@@ -232,16 +225,13 @@ private struct PlusDropSlot: View {
     }
     .padding(.leading, targeted ? 6 : 0)
     .animation(.easeOut(duration: 0.15), value: targeted)
-    .onDrop(of: TabBarView.dropTypes, isTargeted: $targeted) { providers in
-      DragDrop.receive(providers) { dropped in
-        if let moving = dropped.tabID {
-          window.moveToEnd(moving)
-          return
-        }
-        TabBarView.openTabs(window, for: dropped, at: window.tabs.count)
-      }
-      return true
-    }
+    .onDrop(
+      of: FolderOnlyDropDelegate.types,
+      delegate: FolderOnlyDropDelegate(
+        targeted: $targeted, moveTab: { window.moveToEnd($0) }
+      ) { folders in
+        TabBarView.openTabs(window, at: folders, from: window.tabs.count)
+      })
   }
 }
 
@@ -257,21 +247,10 @@ private struct InsertionBar: View {
 }
 
 extension TabBarView {
-  /// Each dropped folder opens its own tab at `index`; files are ignored. The
-  /// folder check stats the disk, so it runs off the main actor: a folder on
-  /// a dead share must not freeze the window.
-  @MainActor
-  static func openTabs(_ window: WindowState, for dropped: DroppedItems, at index: Int) {
-    let urls = dropped.urls.filter(\.isFileURL)
-    Task { @MainActor in
-      let folders = await Task.detached(priority: .userInitiated) {
-        urls.filter { FSAccess.isReadableDirectory($0) }
-      }.value
-      var position = index
-      for folder in folders {
-        window.newTab(startingAt: folder, at: position)
-        position += 1
-      }
+  /// Each dropped folder opens its own tab, the first one at `index`.
+  static func openTabs(_ window: WindowState, at folders: [URL], from index: Int) {
+    for (offset, folder) in folders.enumerated() {
+      window.newTab(startingAt: folder, at: index + offset)
     }
   }
 }

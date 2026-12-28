@@ -252,7 +252,7 @@ final class DropEffectTests: XCTestCase {
         self.hover(over: host, at: point, mask: Self.everything) == []
       }
       XCTAssertTrue(refused, "\(view.name): the results take no drop")
-      for target in Self.targets(under: point, in: host) {
+      for target in MadeUpDrag.targets(under: point, in: host) {
         _ = target.draggingEntered(info)
         XCTAssertFalse(target.performDragOperation(info), view.name)
       }
@@ -275,7 +275,7 @@ final class DropEffectTests: XCTestCase {
         into: folder, pane: pane, targeted: Binding(get: { targeted }, set: { targeted = $0 })))
     window = hostOffScreen(host, size: size, styleMask: [.titled])
     let middle = NSPoint(x: 100, y: 50)
-    let target = try XCTUnwrap(Self.targets(under: middle, in: host).first)
+    let target = try XCTUnwrap(MadeUpDrag.targets(under: middle, in: host).first)
     let window = try XCTUnwrap(window)
     let info = MadeUpDrag(
       window: window, pasteboard: board, location: middle, mask: Self.everything)
@@ -333,13 +333,7 @@ final class DropEffectTests: XCTestCase {
   }
 
   private func startDrag(of file: URL, allowing operations: NSDragOperation = everything) {
-    let item = NSPasteboardItem()
-    item.setString(file.absoluteString, forType: .fileURL)
-    if let payload = DragDrop.encodeInternal([file], allowing: operations) {
-      item.setData(payload, forType: .init(DragDrop.pathsType.identifier))
-    }
-    board.clearContents()
-    board.writeObjects([item])
+    MadeUpDrag.start([file], on: board, allowing: operations)
   }
 
   private func checkBadges<Content: View>(@ViewBuilder _ view: (PaneModel) -> Content) async throws
@@ -407,7 +401,7 @@ final class DropEffectTests: XCTestCase {
     guard let window else { return [] }
     let info = MadeUpDrag(window: window, pasteboard: board, location: point, mask: mask)
     // SwiftUI's drop targets lie beside the content they cover, not above it.
-    for candidate in Self.targets(under: point, in: host) {
+    for candidate in MadeUpDrag.targets(under: point, in: host) {
       _ = candidate.draggingEntered(info)
       let answer = candidate.draggingUpdated(info)
       candidate.draggingExited(info)
@@ -415,45 +409,6 @@ final class DropEffectTests: XCTestCase {
     }
     return []
   }
-
-  /// The views under `point` (in the window) that take drags, the front one first.
-  private static func targets(under point: NSPoint, in view: NSView) -> [NSView] {
-    guard view.bounds.contains(view.convert(point, from: nil)) else { return [] }
-    let inside = view.subviews.reversed().flatMap { targets(under: point, in: $0) }
-    return view.registeredDraggedTypes.isEmpty ? inside : inside + [view]
-  }
-}
-
-/// What a target is told about a drag; the operations are the test's to choose.
-private final class MadeUpDrag: NSObject, NSDraggingInfo {
-  let draggingDestinationWindow: NSWindow?
-  let draggingPasteboard: NSPasteboard
-  let draggingLocation: NSPoint
-  let draggingSourceOperationMask: NSDragOperation
-
-  init(window: NSWindow, pasteboard: NSPasteboard, location: NSPoint, mask: NSDragOperation) {
-    draggingDestinationWindow = window
-    draggingPasteboard = pasteboard
-    draggingLocation = location
-    draggingSourceOperationMask = mask
-  }
-
-  var draggedImageLocation: NSPoint { draggingLocation }
-  var draggedImage: NSImage? { nil }
-  var draggingSource: Any? { nil }
-  var draggingSequenceNumber: Int { draggingPasteboard.changeCount }
-  var draggingFormation: NSDraggingFormation = .default
-  var animatesToDestination = false
-  var numberOfValidItemsForDrop = 1
-  var springLoadingHighlight: NSSpringLoadingHighlight { .none }
-
-  func slideDraggedImage(to screenPoint: NSPoint) {}
-  func enumerateDraggingItems(
-    options: NSDraggingItemEnumerationOptions, for view: NSView?, classes: [AnyClass],
-    searchOptions: [NSPasteboard.ReadingOptionKey: Any],
-    using block: (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void
-  ) {}
-  func resetSpringLoading() {}
 }
 
 /// Read by a probe off the main thread, set by the test: guarded by the lock.

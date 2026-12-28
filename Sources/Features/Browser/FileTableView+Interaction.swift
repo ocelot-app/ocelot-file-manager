@@ -194,20 +194,7 @@ extension FileTableView.Coordinator {
   ) -> Bool {
     let onRow = (row >= 0 && row < items.count) ? PaneModel.dropDestination(for: items[row]) : nil
     guard let destination = onRow ?? model.listingDropDestination else { return false }
-    let pasteboard = info.draggingPasteboard
-    var dropped = DroppedItems()
-    if let internalURLs = DragDrop.ownURLs(on: pasteboard) {
-      dropped.urls = internalURLs
-      dropped.isInternal = true
-    } else {
-      for element in pasteboard.pasteboardItems ?? [] {
-        if let string = element.string(forType: .fileURL), let url = URL(string: string),
-          url.isFileURL
-        {
-          dropped.urls.append(url)
-        }
-      }
-    }
-    return model.handleDrop(dropped, into: destination)
+    return model.handleDrop(
+      DragDrop.droppedItems(on: info.draggingPasteboard), into: destination)
   }
 }

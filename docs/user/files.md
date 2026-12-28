@@ -2,16 +2,18 @@
 
 ## Copy, move, paste
 
-⌘C copies the selection, ⌘X cuts it, ⌘V pastes it into the folder on
-screen. Cut items are moved on paste, copied items copied. Drag and drop
-works between tabs, the sidebar and other apps: a drag within one disk
-moves the items, a drag to another disk copies them, ⌥-drag always copies
-and ⌥⌘-drag makes an alias. An alias needs an original on a disk: with ⌥⌘
-held, items of an archive or a server cannot be dropped. Release the keys to
-copy them. Items dragged in from another app are always copied. A move to another disk is a full copy followed by the removal of
-the original; if the copy fails or you cancel, the original stays untouched.
-Before an original goes, its copy is checked to be there with the same
-size; a file whose copy does not match stays where it was, and you are
+⌘C copies the selection, ⌘X cuts it, ⌘V pastes it into the folder on screen.
+Cut items are moved on paste, copied items copied. Drag and drop works
+between panes, the sidebar and other apps: a drag within one disk moves the
+items, a drag to another disk copies them, ⌥-drag always copies and ⌥⌘-drag
+makes an alias. ⌥-drag into the folder the items are in puts a copy beside
+each, as Duplicate does; without ⌥ such a drag does nothing. An alias needs
+an original on a disk: with ⌥⌘ held, items of an archive or a server cannot
+be dropped. Release the keys to copy them. Items dragged in from another app
+are always copied. A move to another disk is a full copy followed by the
+removal of the original; if the copy fails or you cancel, the original stays
+untouched. Before an original goes, its copy is checked to be there with the
+same size; a file whose copy does not match stays where it was, and you are
 told how many stayed. So does a file another app changed during the move.
 
 Every operation shows its progress in the status bar with a Cancel button.

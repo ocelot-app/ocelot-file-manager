@@ -296,17 +296,6 @@ final class SidebarModel {
     return added
   }
 
-  /// The folders among dropped items become favorites; files are ignored. The
-  /// check stats the disk, so it runs off the main actor (a dead share would
-  /// freeze the window).
-  func addFavorites(amongDropped urls: [URL], reportingTo pane: PaneModel) {
-    Task { @MainActor [weak self] in
-      let folders = await Task.detached(priority: .userInitiated) {
-        urls.filter { FSAccess.isReadableDirectory($0) }
-      }.value
-      for folder in folders { self?.addFavorite(folder, reportingTo: pane) }
-    }
-  }
   func removeFavorite(_ id: FavoriteLocation.ID) { favoritesStore.remove(id) }
   func restoreDefaultFavorites() { favoritesStore.restoreDefaults() }
   var favoritesLackDefaults: Bool { favoritesStore.lacksDefaults }

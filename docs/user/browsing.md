@@ -10,10 +10,11 @@ section title folds it; the app remembers which sections are folded.
 
 **Favorites** are bookmarks: Desktop, Documents and Downloads at first, all
 removable. Add a folder with "Add to Favorites" in its context menu or by
-dropping it on the Favorites title; remove one from its context menu. The ⋯
-menu beside the title has "Restore Default Favorites" and "Import Favorites
-from Finder", which reads the system file manager's own list (macOS keeps it
-private, so the import needs Full Disk Access).
+dropping it on the Favorites title, which takes no files; remove one from
+its context menu. The ⋯ menu beside the title has "Restore Default
+Favorites" and "Import Favorites from Finder", which reads the system file
+manager's own list (macOS keeps it private, so the import needs Full Disk
+Access).
 
 **Home** and **Startup Disk** expand into folder trees. A folder that is
 really a link to another folder expands too, unless the link points back at
@@ -66,13 +67,14 @@ colour, because Apple's licence for that symbol allows no other.
 ## Tabs
 
 ⌘T opens a tab at the current folder, ⌘W closes it, ⇧⌘[ and ⇧⌘] switch
-between tabs, and a drag reorders them. A folder dropped on the tab bar opens
-in a new tab, and so does Open in New Tab in a folder's context menu (with ⌥
-held it reads Open in New Window). The context menu of a tab offers Duplicate Tab, Move Tab to
-New Window, Edit Path…, Copy Path, Close Other Tabs, Close Tabs to the Left
-and Close Tabs to the Right; plugins can add items there. ⇧⌘W closes the
-window with all its tabs. The app saves the open windows and tabs when you
-quit and restores them at the next launch.
+between tabs, and a drag reorders them. A folder dropped on the tab bar
+opens in a new tab (a file cannot be dropped there), and so does Open in New
+Tab in a folder's context menu (with ⌥ held it reads Open in New Window).
+The context menu of a tab offers Duplicate Tab, Move Tab to New Window, Edit
+Path…, Copy Path, Close Other Tabs, Close Tabs to the Left and Close Tabs to
+the Right; plugins can add items there. ⇧⌘W closes the window with all its
+tabs. The app saves the open windows and tabs when you quit and restores
+them at the next launch.
 
 ## The path bar
 

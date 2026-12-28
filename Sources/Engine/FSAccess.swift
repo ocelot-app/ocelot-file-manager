@@ -58,6 +58,19 @@ public enum FSAccess {
     return FileManager.default.isReadableFile(atPath: path)
   }
 
+  /// The folders a pane can be opened at. A package (an app, an .rtfd) is a
+  /// file to the user, though a directory on disk; a link to a folder counts.
+  public static func browsableFolders(among urls: [URL]) -> [URL] {
+    urls.compactMap { url in
+      // Another app may name a file by its number on the volume.
+      let named = (url as NSURL).filePathURL ?? url
+      guard isReadableDirectory(named) else { return nil }
+      let target = uncached(named.resolvingSymlinksInPath())
+      let isPackage = (try? target.resourceValues(forKeys: [.isPackageKey]))?.isPackage ?? false
+      return isPackage ? nil : named
+    }
+  }
+
   /// Expands "~" and returns a standardized directory URL for user-typed text.
   public static func directoryURL(fromTyped text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

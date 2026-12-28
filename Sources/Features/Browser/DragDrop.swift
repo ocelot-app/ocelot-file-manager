@@ -143,6 +143,24 @@ extension DragDrop {
     return urls.isEmpty ? nil : urls
   }
 
+  /// All dragged items: this process's own, else the files another app names.
+  static func droppedItems(on pasteboard: NSPasteboard) -> DroppedItems {
+    if let own = ownURLs(on: pasteboard) { return DroppedItems(urls: own, isInternal: true) }
+    let files = (pasteboard.pasteboardItems ?? [])
+      .compactMap { $0.string(forType: .fileURL) }
+      .compactMap { URL(string: $0) }
+      .filter(\.isFileURL)
+    return DroppedItems(urls: files)
+  }
+
+  /// A tab of the tab bar; its id may travel as a string alone.
+  static func carriesTab(_ pasteboard: NSPasteboard) -> Bool {
+    let type = NSPasteboard.PasteboardType(tabType.identifier)
+    if pasteboard.availableType(from: [type]) != nil { return true }
+    guard pasteboard.availableType(from: [.fileURL]) == nil else { return false }
+    return pasteboard.string(forType: .string)?.hasPrefix(tabStringPrefix) ?? false
+  }
+
   /// Where the dragged items come from, which decides what a drop does.
   enum Origin: Equatable {
     /// Files on disk dragged inside Ocelot: a drop within their disk moves them.

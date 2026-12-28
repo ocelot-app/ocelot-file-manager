@@ -278,7 +278,7 @@ extension PaneModel {
       }
       guard let urls else { return }  // a password prompt took over; it retries the drop
       let outcome = await Task.detached(priority: .userInitiated) {
-        DropPreflight.plan(urls, into: destination)
+        DropPreflight.plan(urls, into: destination, duplicating: keys.isOptionDown)
       }.value
       switch outcome {
       case .rejected:

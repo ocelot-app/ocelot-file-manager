@@ -130,6 +130,19 @@ final class DropPreflightTests: XCTestCase {
     XCTAssertEqual(DropPreflight.plan([missing], into: target), .rejected)
   }
 
+  /// A copy asked for by its key: the item's own folder is a place like any other.
+  func testDuplicatingKeepsTheItemsThatAreAlreadyThere() throws {
+    let source = try sandbox.dir("src")
+    let file = try sandbox.file("a.txt", in: source)
+    let other = try sandbox.file("b.txt")
+    XCTAssertEqual(
+      DropPreflight.plan([file, other], into: source, duplicating: true),
+      .transfer(sources: [file, other].map(\.standardizedFileURL), sameVolume: true))
+    XCTAssertEqual(
+      DropPreflight.plan([source], into: source, duplicating: true), .rejected,
+      "a folder still does not go into itself")
+  }
+
   /// A folder dropped beside other items into its own descendant stays in
   /// the list, so the plan names it as rejected instead of losing it silently.
   func testAnAncestorOfTheTargetStaysInTheListBesideOtherItems() throws {
