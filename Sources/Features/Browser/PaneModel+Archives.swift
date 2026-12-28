@@ -227,7 +227,7 @@ extension PaneModel {
       return
     }
     Task {
-      await performMutation(title: String(localized: "Open")) {
+      await performMutation(title: String(localized: "Open"), changesFiles: false) {
         guard
           let locals = try await self.localURLs(
             for: files.map(\.url), editing: true, retry: { self.openFiles(files) })
@@ -248,7 +248,7 @@ extension PaneModel {
       return
     }
     Task {
-      await performMutation(title: String(localized: "Copy")) {
+      await performMutation(title: String(localized: "Copy"), changesFiles: false) {
         guard
           let locals = try await self.localURLs(
             for: items.map(\.url), retry: { self.copy(items) })

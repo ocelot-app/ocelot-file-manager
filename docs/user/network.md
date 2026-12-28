@@ -72,16 +72,17 @@ A server browses like a folder. Quick Look and Open download the file
 (what happens when the opened copy is edited is described under
 [Editing a file opened from a server](#editing-a-file-opened-from-a-server));
 copying to and from a local folder uploads and downloads with progress;
-rename and move within the server are one Undo step each; New Folder and
-New Document work; search narrows the folder by name. Large downloads go to
-a file, not to memory. A folder download stops at 32 levels and 100 000
-items, so a server that never ends its listing cannot fill the disk.
+a rename is one Undo step; New Folder and New Document work; search narrows
+the folder by name. Large downloads go to a file, not to memory. A folder
+download stops at 32 levels and 100 000 items, so a server that never ends
+its listing cannot fill the disk.
 
 A server has no Trash: Move to Trash (⌘⌫) and Delete Permanently… ask one
 time and delete at once, with no Undo. Rename (F2, the context menu or a
 slow second click on the name) renames one item. Batch Rename, Cut and
-Duplicate are not offered on a server: move with a drag, copy with Copy and
-Paste.
+Duplicate are not offered on a server. To put an item into another folder
+of the same server, use Copy and Paste, then delete the original: a drag
+from one folder of a server to another is refused.
 
 If a server could change only a part of a folder (a member is locked, for
 example), the rename, move, copy or delete is reported as failed, with the

@@ -73,6 +73,8 @@ final class OperationCenter {
   /// Paths a running or waiting move takes away: a second move of one of
   /// them would only find it gone.
   @ObservationIgnored var claimedMoveSources: Set<String> = []
+  /// How many changes to files run in panes, outside the slot (`changingFiles`).
+  @ObservationIgnored var changesInPanes = 0
   private(set) var progress = OperationProgress(done: 0, total: 0, currentName: "")
   /// Stamps progress updates with the run they belong to.
   @ObservationIgnored private(set) var runGeneration = 0
@@ -99,17 +101,6 @@ final class OperationCenter {
     self.undo = undo
     undo.otherWorkRunning = { [weak self] in self?.isRunning ?? false }
     undo.runTransfer = { [weak self] title, work in await self?.runUndoTransfer(title, work) }
-  }
-
-  /// What quitting now would cut short, nil when nothing runs: the process
-  /// ends within seconds, so a copy stops with a part of its items in
-  /// place, and nothing says later that the result is not whole.
-  var quitWarning: String? {
-    guard isRunning || undo.isReplaying else { return nil }
-    return String(
-      localized:
-        "A file operation is still running. If you quit now, it stops, and its result stays incomplete. Operations that wait in line do not start."
-    )
   }
 
   var progressText: String {

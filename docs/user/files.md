@@ -65,9 +65,10 @@ of a move leaves alone a file
 that has taken the original place since; Undo of a Replace brings the old
 item back under its own spelling.
 
-Quit while an operation runs asks first (Cancel or Quit Anyway). If you
-quit anyway, the operation stops: the items it finished stay, the rest is
-not done, and the operations that wait do not start. A move to another disk
+Quit while files are copied, moved, deleted, renamed, extracted or
+compressed asks first (Cancel or Quit Anyway). If you quit anyway, the
+operation stops: the items it finished stay, the rest is not done, and the
+operations that wait do not start. A move to another disk
 removes the originals only after the whole copy is there.
 
 ## Rename

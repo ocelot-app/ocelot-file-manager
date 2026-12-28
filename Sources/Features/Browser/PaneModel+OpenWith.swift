@@ -30,7 +30,7 @@ extension PaneModel {
     let type = scope.identifier
     let title = String(localized: "Change All")
     Task {
-      await performMutation(title: title) {
+      await performMutation(title: title, changesFiles: false) {
         // The store blocks while the system's confirmation is open (minutes):
         // a GCD thread waits for it, never a thread of the cooperative pool.
         let change = try await NetworkIO.run(timeout: Self.changeAllBudget, path: type) {

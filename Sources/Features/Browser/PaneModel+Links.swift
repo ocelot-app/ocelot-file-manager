@@ -51,7 +51,7 @@ extension PaneModel {
   /// network volume are probed under NetworkIO's timeout, never on the main actor.
   private func resolveThenOpen(_ item: FileItem) {
     Task {
-      await performMutation(title: String(localized: "Open")) {
+      await performMutation(title: String(localized: "Open"), changesFiles: false) {
         guard let resolved = try await Self.resolveTarget(of: item) else {
           self.brokenLink = BrokenLinkPrompt(item: item)
           return
@@ -135,7 +135,7 @@ extension PaneModel {
       return
     }
     Task {
-      await performMutation(title: String(localized: "Show Original")) {
+      await performMutation(title: String(localized: "Show Original"), changesFiles: false) {
         guard let resolved = try await Self.resolveTarget(of: item) else {
           self.brokenLink = BrokenLinkPrompt(item: item)
           return

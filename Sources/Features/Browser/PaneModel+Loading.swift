@@ -40,7 +40,11 @@ extension PaneModel {
 
   /// Serializes mutations (no re-entrancy) and routes errors to the alert.
   /// A second mutation while one runs is refused audibly, never dropped silently.
-  func performMutation(title: String, _ body: @escaping () async throws -> Void) async {
+  /// `changesFiles` is false for work that quitting cuts short without a
+  /// trace (a temporary copy made for Open): Quit asks nothing for it.
+  func performMutation(
+    title: String, changesFiles: Bool = true, _ body: @escaping () async throws -> Void
+  ) async {
     guard !isMutating else {
       FeedbackService.beep()
       alertMessage = String(
@@ -51,7 +55,11 @@ extension PaneModel {
     isMutating = true
     defer { isMutating = false }
     do {
-      try await body()
+      if changesFiles {
+        try await operations.changingFiles(body)
+      } else {
+        try await body()
+      }
     } catch {
       alertMessage = String(localized: "\(title) failed: \(ErrorText.message(for: error))")
       await reloadAndWait()
