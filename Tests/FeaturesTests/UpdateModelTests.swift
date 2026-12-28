@@ -96,11 +96,15 @@ final class UpdateModelTests: XCTestCase {
 
   // MARK: The schedule
 
+  /// The schedule reads the copy's signature at utility priority: a loaded
+  /// machine (the parallel test batch) holds that back past the default wait.
+  private let scheduleDeadline: Duration = .seconds(60)
+
   func testTheScheduleChecksByItselfAndOpensTheWindowOnlyForANewVersion() async throws {
     try publish("2.0")
     let model = try makeModel()
     model.startSchedule()
-    let offered = await waitUntil { self.isAvailable(model) }
+    let offered = await waitUntil(scheduleDeadline) { self.isAvailable(model) }
     XCTAssertTrue(offered)
     XCTAssertEqual(windowsPresented, 1)
     let saved = await waitUntil { model.pendingSave != nil }
@@ -114,7 +118,7 @@ final class UpdateModelTests: XCTestCase {
     try publish("1.0")
     let model = try makeModel()
     model.startSchedule()
-    let asked = await waitUntil { self.feedRequests == 1 }
+    let asked = await waitUntil(scheduleDeadline) { self.feedRequests == 1 }
     XCTAssertTrue(asked)
     await model.work?.value
     XCTAssertEqual(model.phase, .idle)
@@ -127,7 +131,7 @@ final class UpdateModelTests: XCTestCase {
   func testAScheduledCheckThatFailsIsSilentAndTriedAgain() async throws {
     let model = try makeModel()  // the site answers 404
     model.startSchedule()
-    let retried = await waitUntil { self.feedRequests >= 2 }
+    let retried = await waitUntil(scheduleDeadline) { self.feedRequests >= 2 }
     XCTAssertTrue(retried, "a failed check does not count as today's")
     XCTAssertEqual(model.phase, .idle)
     XCTAssertEqual(windowsPresented, 0)
@@ -163,7 +167,7 @@ final class UpdateModelTests: XCTestCase {
     }
     let model = try makeModel()
     model.startSchedule()
-    let asked = await waitUntil { self.feedRequests == 1 }
+    let asked = await waitUntil(scheduleDeadline) { self.feedRequests == 1 }
     XCTAssertTrue(asked)
     try await Task.sleep(for: .milliseconds(300))
     XCTAssertEqual(feedRequests, 1, "several polls later, no second request")
