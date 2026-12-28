@@ -417,6 +417,31 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertEqual(try String(contentsOf: saved, encoding: .utf8), "the user's own work")
   }
 
+  /// Every save looks at the archive again: once it can be updated, the user
+  /// is asked about the archive, and the file made beside it is left alone.
+  func testAnArchiveThatLostItsPasswordIsOfferedTheNextSave() async throws {
+    let locked = try lockedZip()
+    let local = try await open("a.txt", in: locked)
+    let saved = harness.root.appendingPathComponent("a.txt")
+    try await save("first", into: local)
+    let landed = await waitUntil { (try? String(contentsOf: saved, encoding: .utf8)) == "first" }
+    XCTAssertTrue(landed)
+    await edits.idle()
+    XCTAssertTrue(user.updateQuestions.isEmpty)
+
+    try FileManager.default.removeItem(at: locked)
+    _ = try harness.zip(harness.root.appendingPathComponent("src"), as: "locked.zip")
+    for text in ["second save", "third save of the file"] {
+      try await save(text, into: local)
+      let updated = await waitForContent(text, of: "a.txt", in: locked)
+      XCTAssertTrue(updated, text)
+      await edits.idle()
+    }
+    XCTAssertEqual(user.updateQuestions.count, 1)
+    XCTAssertEqual(user.saveQuestions.count, 1)
+    XCTAssertEqual(try String(contentsOf: saved, encoding: .utf8), "first")
+  }
+
   /// Opened from the archive again: other work, which must not replace the earlier.
   func testAFreshCopyDoesNotReplaceTheFileSavedBeside() async throws {
     let locked = try lockedZip()
