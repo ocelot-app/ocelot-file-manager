@@ -149,7 +149,7 @@ final class NewDocumentTests: XCTestCase {
       try harness.file("t\(index).txt", in: library.folder)
     }
     // The watcher re-lists after each burst of changes; the newest listing wins.
-    let capped = await waitUntil { self.library.isTruncated }
+    let capped = await waitUntil(watchEventDeadline) { self.library.isTruncated }
     XCTAssertTrue(capped)
     XCTAssertEqual(library.templates.count, DocumentTemplates.maxListedTemplates)
   }

@@ -130,7 +130,7 @@ final class PaneModelTests: XCTestCase {
     let sub = try harness.dir("sub")
     let pane = await harness.pane(at: sub)
     try FileManager.default.removeItem(at: sub)
-    let ok = await waitUntil {
+    let ok = await waitUntil(watchEventDeadline) {
       pane.currentURL == self.harness.root.standardizedFileURL
     }
     XCTAssertTrue(ok, "the watcher reports the loss and the pane moves up")

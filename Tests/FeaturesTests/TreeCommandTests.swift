@@ -233,7 +233,11 @@ final class TreeCommandTests: TreeCommandTestCase {
     let pane = await harness.pane(at: folder)
     pane.asksBeforeTrash = { false }
     pane.requestTrash(of: try subject(folder))
-    await expect { pane.currentURL.lastPathComponent == "place" }
+    // The pane finds the way up with references made at utility priority.
+    let left = await waitUntil(watchEventDeadline) {
+      pane.currentURL.lastPathComponent == "place"
+    }
+    XCTAssertTrue(left)
     XCTAssertNil(pane.alertMessage)
   }
 }
