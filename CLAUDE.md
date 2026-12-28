@@ -315,7 +315,7 @@ Layer rules:
 | `contentsOfDirectory(at: linkPath)` | Fails with ENOTDIR when the LAST component is a symlink (even `/tmp`): enumerate `DirectoryLoader.enumerable(url)`, keep the shown path for item ids |
 | String equality to detect "same file" | Compare `.fileResourceIdentifier` resource values |
 | `moveItem` cross-volume assumed instant | Detect volume change (`volumeIdentifierKey`); cross-volume = full copy with progress, then the original is removed; any copy error or Cancel leaves the original untouched |
-| Deleting on "Replace" with `removeItem` | Trash the existing item first (undoable), then move/copy |
+| Deleting on "Replace" with `removeItem`, or trashing the old item before the new one is there | Copy the new item whole under a hidden name beside the old one, then trash the old one (undoable) and give the new one its name (`OperationEngine+Replace`) |
 | Replace trashes whatever is at the path when the run gets there | Only the item the conflict sheet showed: `Conflict.existingFingerprint` (lstat device/inode/size/mtime) is checked before the trash; anything else there → refuse and report. Undo trashes a created item only while `CreatedRecord.fingerprint` still names the same entry |
 | `url.standardizedFileURL` on a URL kept in a record (trash, move, created, undo) | Keep the path as the caller gave it: `standardizedFileURL` strips `/private` only while the item exists, so one file gets two spellings before and after it is moved or trashed |
 | Registering NSUndoManager target/actions | The project uses its own `UndoStack` in Engine (testable) |

@@ -17,6 +17,7 @@ make build CONFIG=Release   # as distributed: Release settings, hardened runtime
 make run        # quit a running instance, rebuild, open the app
 make test       # unit tests, no GUI (parallel processes; the timing-sensitive classes after them)
 make test-highload   # the load tests only (speed at volume); not part of make check
+make test-fuzz       # random copies and moves, checked for lost files; not part of make check
 make format     # swift-format rewrites the Swift files in place
 make lint       # swift-format --strict, the names check, the document links, the load-test list
 make docs       # regenerate docs/user/shortcuts.md from the app's menu table

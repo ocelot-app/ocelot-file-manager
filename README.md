@@ -54,7 +54,7 @@ Status: public beta. Download the signed and notarized disk image from
 
 ### Files
 
-- **Cut, Copy and Paste**, or drag between tabs, the sidebar and other
+- **Cut, Copy and Paste**, or drag between folders, the sidebar and other
   apps.
 - **Rename** with F2, or several files at once with Batch Rename.
 - **Progress and Cancel** for every operation, and **Undo** for all but
@@ -79,6 +79,8 @@ Status: public beta. Download the signed and notarized disk image from
 
 - **zip, 7z, rar, tar, iso** and more open like folders: browse them,
   preview, search inside, copy files out.
+- **Edit a file** inside a zip or tar archive: open it, save it, and Ocelot
+  offers to update the archive.
 - **Extract** with progress and Undo; password-protected zips work.
 - **Compress** makes zip archives.
 
@@ -134,7 +136,8 @@ Status: public beta. Download the signed and notarized disk image from
   lose.
 - **Some steps cannot be undone**: Delete Permanently, a deletion on a disk
   without a Trash, and deletes, uploads and copies on a server.
-- **Archives are read-only**, and Compress makes only zip.
+- **In an archive** you can only change a file that is already there, and
+  only in zip and tar; Compress makes only zip.
 - **A copy cannot be paused** yet, only cancelled.
 - **Search by contents** works only on volumes Spotlight indexes.
 - **Folder sizes** are measured on local disks only, and need Full Disk

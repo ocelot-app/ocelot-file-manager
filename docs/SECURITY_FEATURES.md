@@ -21,10 +21,14 @@ disk changes while an operation runs.
 |---|---|
 | A copy never writes over an existing file. | `FileCopierTests / testAnExistingTargetIsNeverWrittenOver` |
 | Replace moves to the Trash only the item the conflict dialog showed; if that item changed or vanished since, nothing is replaced. | `DataSafetyTests / testReplaceRefusesADestinationThatChangedSinceThePlan`, `testReplaceRefusesADestinationRewrittenSinceThePlan`, `testReplaceRefusesADestinationDeletedSinceThePlan` |
+| The item being replaced stays in its place until the new one is copied whole: a copy that fails or is cancelled leaves it there. | `ReplaceSafetyTests / testACopyThatFailsLeavesTheReplacedFileInPlace`, `testACancelledCopyLeavesTheReplacedFolderInPlace`, `testWithoutATrashAFailedCopyKeepsTheItemTheUserAgreedToDelete` |
+| An answer holds only for the folder it was given about: another folder, or a link, put in its place gets nothing. | `HolderIdentityTests / testAMoveWaitingForAnAnswerSendsNothingIntoAFolderPutInItsPlace`, `testNothingGoesThroughALinkPutInTheDestinationsPlace` |
 | Two names that are one file on a Mac (case, Unicode forms) are a conflict, never an overwrite. | `DataSafetyTests / testCaseOnlyNameClashIsAConflictNeverAnOverwrite`, `testDecomposedAndPrecomposedNamesClashInsteadOfOverwriting` |
 | A folder is never moved into itself, also through a symbolic link. | `OperationEngineTests / testCompositeOrderAndMoveIntoDescendantMutatesNothing`, `FSIdentityTests / testDescendantGuardSeesThroughSymlinksInTheDestination`, `LinkSafetyTests / testMovingAFolderIntoALinkThatPointsInsideItIsRejected` |
 | A move to another disk removes the original only after the copy, and never a file that was edited or added meanwhile; Cancel leaves the original whole. | `OperationEngineCrossVolumeTests / testAFileEditedDuringTheMoveStaysWithItsFolder`, `testAFileAddedDuringTheMoveIsNotRemoved`, `testACancelledCrossVolumeMoveLeavesTheOriginalWhole` |
 | Delete Permanently deletes only the items you were asked about; one replaced while the question was open stays. | `PermanentDeleteTests / testAnItemReplacedWhileTheQuestionWasOpenIsNotDeleted`, `DeletionCheckTests / testAnItemReplacedMeanwhileIsNotDeletable` |
+| On a local disk it checks the whole selection first: when one item may not be deleted, nothing is. | `DeletionPreflightTests / testALockedFileDeepInsideStopsTheDeletionBeforeItStarts`, `testOneBlockedItemKeepsTheOthersOfTheSelectionToo` |
+| A shortcut pressed in a dialog never acts on the files behind it. | `WindowUnderSheetTests / testTheMenuBarSeesNoPaneUnderASheet` |
 | Undo never removes a file that took the place of the one it recorded. | `UndoStackTests / testUndoOfACopyLeavesAnItemThatReplacedTheCopyAlone` |
 | Deleting or replacing a symbolic link leaves the item it points to alone. | `LinkSafetyTests / testDeletingAndTrashingALinkLeaveTheTargetAlone`, `testReplacingADestinationThatIsALinkReplacesOnlyTheLink` |
 | A cancelled or interrupted copy leaves no half-written file; the cleanup after a crash removes only the app's own temporary files. | `FileCopierTests / testCancelInsideTheFileStopsAndLeavesNoPartialCopy`, `StagingLedgerTests / testASweepRemovesWhatADeadRunLeftAndForgetsIt`, `testASweepNeverRemovesAnItemWithoutAStagingName` |
@@ -32,8 +36,9 @@ disk changes while an operation runs.
 
 ## Archives and downloads
 
-Archives open read-only. A crafted archive cannot write outside its folder,
-and a download keeps the mark that makes macOS check it.
+A crafted archive cannot write outside its folder, and a download keeps the
+mark that makes macOS check it. The one change the app makes to an archive is
+to put back a file that you opened from it and changed, once you agreed.
 
 | Protection | Test |
 |---|---|
@@ -43,8 +48,12 @@ and a download keeps the mark that makes macOS check it.
 | A zip size that may have wrapped at 4 GB (written without ZIP64, as the system's own Compress does) may grow past what is listed, but never into the last 1 GB of the startup disk: the extraction stops and what it wrote is removed. | `StartupDiskReserveTests / testGrowthPastTheListedSizeStopsAtTheStartupDisksReserve`, `testGrowthIsCheckedOncePerInterval`, `testAToolIsStoppedOnlyPastItsListedSizeAndAtTheReserve` |
 | The system tool that reads 7z, rar and other formats may write only inside its own folder, and nowhere while it lists. | `StartupDiskReserveTests / testTheArchiveToolWritesOnlyInItsFolder`, `ArchiveExtractAllTests / testEveryItemLandsInTheFolderAndNothingElse` |
 | Extraction checks the free space before writing, and a failed one leaves nothing behind. | `ArchiveExtractAllTests / testATemporaryExtractionThatWouldNotFitIsRefusedBeforeWriting`, `testAFailedExtractionLeavesTheFolderEmpty`, `SpaceShortfallTests / testAnExtractionThatDoesNotFitMakesNoFolder` |
-| Two entries that would be one file on a Mac are refused. | `ArchiveTests / testEntriesThatWouldShareAFileOnDiskAreRefused` |
-| An archive cannot be changed through the app. | `ArchiveTests / testProviderListsMaterializesAndRefusesMutations` |
+| Two entries that would be one file on a Mac are refused, and so is a file with the name of a folder. | `ArchiveTests / testEntriesThatWouldShareAFileOnDiskAreRefused`, `ArchiveExtractAllTests / testAFileNamedAsAFolderOfTheArchiveIsRefusedAndNothingIsLeft` |
+| Nothing can be created, renamed or deleted inside an archive. | `ArchiveTests / testProviderListsMaterializesAndRefusesMutations` |
+| Putting a changed file back leaves every other item as it was: the new archive is built beside the old one and checked before it takes its place. | `ArchiveUpdateFuzzTests / testRandomUpdatesKeepEveryOtherEntry`, `ZipUpdaterTests / testACheckFindsAChangedByte`, `TarUpdaterTests / testACheckFindsAChangedBlock` |
+| An update that fails or is cancelled leaves the old archive whole; an archive or an item that another app changed meanwhile is not written. | `ArchiveUpdaterTests / testCancelLeavesTheArchiveAndNoLeftovers`, `testArchiveChangedDuringTheUpdate`, `testAChangedEntryIsRefused` |
+| A file is never written unencrypted into an archive with a password, and a signed jar is not changed. | `ArchiveUpdaterTests / testAnEncryptedZipIsRefused`, `testASignedJarIsRefused` |
+| A changed copy is kept until you answer, however old it is. | `ArchiveEditStoreTests / testSweepKeepsAChangedCopyHoweverOld` |
 | Files taken out of a downloaded archive keep the download's quarantine mark, so Gatekeeper checks an app, a disk image or an installer found inside it. | `ArchiveMaterializerOriginTests / testEverythingTakenFromAMarkedArchiveCarriesItsMark`, `testTheFoldersAboveAnExtractedFileAreMarked` |
 | Files downloaded from a WebDAV or S3 server get the same mark, naming the server without the user name or password. | `QuarantineMarkTests / testADownloadsMarkNamesTheServerWithoutCredentials`, `WebDAVTests / testDownloadLandsInTheCacheAndUploadWalksAFolder`, `S3Tests / testDotKeysAreNeverListedAndChildrenStayInTheFolder` |
 
@@ -79,6 +88,8 @@ you turned it on with, and cannot reach past its sandbox. The rules are in
 | S3 requests follow no redirect: the signature covers the host, so nothing, an upload's body included, goes where the server points. | `S3Tests / testARedirectIsNeverFollowedAndNothingGoesToTheOtherHost` |
 | An upload never replaces a file that appeared on the server meanwhile; a move stops before any delete when its source changed. | `WebDAVCreateOnlyTests / testAPutAsksTheServerNotToReplaceAndA412IsReported`, `S3ConditionsTests / testAKeyThatAppearedSinceTheListingIsNeverReplaced`, `testASourceChangedBeforeItsCopyStopsTheMoveBeforeAnyDelete` |
 | A hostile server listing is bounded in size, depth and count, and its names cannot leave the download folder. | `WebDAVTests / testHostileMultistatusIsBounded`, `testAFolderDownloadIsBoundedInDepthCountAndCycles`, `S3Tests / testAListingWhoseTokenNeverAdvancesStops`, `testDotKeysAreNeverListedAndChildrenStayInTheFolder` |
+| The top folder of a WebDAV server and an S3 bucket are never deleted, renamed or moved; a folder on S3 is changed only when every key the server lists lies inside it. | `RemoteScopeTests / testTheFolderAServerOpensAtIsNeverDeletedRenamedOrMoved`, `testTheBucketItselfIsNeverDeletedRenamedOrMoved`, `testAServiceThatIgnoresThePrefixLosesNothingOutsideTheFolder` |
+| A change that the server made only in part is reported as a failure. | `WebDAVTests / testA207AnswerToAFolderChangeIsAFailureThatNamesTheMember`, `S3Tests / testAMultipartUploadWhoseEndFailedInsideA200IsNotAnUpload` |
 
 ## AI assistants and scripts
 
@@ -123,6 +134,7 @@ The app replaces itself only with a version its developer published.
 | The download must be exactly the file the signed information describes: a truncated, overlong or changed one is refused and removed. | `UpdateTransportTests / testADownloadCutShortIsRefusedAndRemoved`, `testADownloadLongerThanAnnouncedIsRefusedAndRemoved`, `UpdatePipelineTests / testAnArchiveThatIsNotTheSignedOneIsRefused` |
 | The archive must hold this app in the announced version and nothing else; a link in the app's place is refused. | `UpdatePackageTests / testAnArchiveWithAnythingBesideTheAppIsRefused`, `testALinkNamedLikeAnAppIsRefused`, `UpdatePipelineTests / testAnArchiveHoldingAnotherVersionThanAnnouncedIsRefused`, `testAnArchiveHoldingAnotherAppIsRefused` |
 | The new app must carry a valid code signature of the developer who signed the running copy, with Apple's notarization; a file changed or added after signing fails it. Checked again right before the app is replaced. | `UpdatePipelineTests / testAnAppSignedByAnotherDeveloperIsRefused`, `testASignatureThatNoLongerHoldsStopsTheInstall`, `testAnAppChangedWhileItWaitedIsNotInstalled`, `SystemCodeSignatureTests / testAFileChangedAfterSigningIsRefused`, `testAFileAddedAfterSigningIsRefused`, `UpdateModelTests / testAReleaseBuildRefusesAnAppWithoutTheDevelopersSignature` |
+| Where an administrator's password is needed, the new app is checked again after it, in a folder only root can open: an app changed while the password was typed is refused. | `AdministratorExchangeTests / testAnAppChangedWhileThePasswordWasTypedIsRefused`, `testTheNewAppGetsTheOwnerOfTheOldOneAndNoSpecialPermissions` |
 | A copy not signed by the developer never installs an update and never checks by itself. | `UpdatePipelineTests / testACopyNotSignedByTheDeveloperDoesNotInstall`, `UpdateModelTests / testACopyBuiltFromSourceNeverAsksByItself` |
 | A failed or cancelled update changes nothing and leaves no download behind; the app is not replaced while files are being copied. | `UpdateModelTests / testCancellingMidDownloadReturnsToTheOfferAndLeavesNothingBehind`, `testADownloadThatFailsVerificationEndsInAMessageNotAnInstall`, `testRunningFileOperationsHoldTheInstallUntilTheUserAsksAgain`, `UpdatePackageTests / testAFailedExchangeLeavesTheInstalledAppAsItWas` |
 | The update check tells the site the versions of the app and of macOS and who signed the copy (a Team ID, the same in every official copy), and nothing else. | `UpdateTransportTests / testTheRequestSaysOnlyTheAppAndSystemVersions`, `UpdatePipelineTests / testTheCheckSendsWhoSignedTheRunningCopy`, `UpdateModelTests / testWithTheSwitchOffNothingIsAsked` |
@@ -148,8 +160,8 @@ for.
 - **Whole-code reviews.** Before the first public release the code was
   reviewed for security and data safety on 2026-10-18, 2026-10-25 and
   2026-10-26, and the code changed since then again on 2026-12-12, by two
-  independent reads. Problems found are fixed with a test, as in the tables
-  above.
+  independent reads. The changes of version 0.3.0 were reviewed on
+  2026-12-27. Problems found are fixed with a test, as in the tables above.
 - **Release builds** are signed with the hardened runtime and carry no
   debugging entitlement; the release script checks both and refuses a build
   that fails. Apple notarizes every release: an automated malware scan, not

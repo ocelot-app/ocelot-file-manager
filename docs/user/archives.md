@@ -109,6 +109,9 @@ refused entry by entry, never extracted outside the destination:
   limit (reported as corrupt);
 - two entries that would be one file on a case-insensitive disk ("a.txt"
   and "A.txt"): both are refused rather than one overwriting the other;
+- a file that has the name of a folder in the same archive ("docs" beside
+  "Docs/guide.txt"): the archive is not extracted, and the message has both
+  names;
 - symbolic links inside a zip: listed, but not extracted as files.
 
 A zip holding a file larger than 4 GB, made without the ZIP64 extension

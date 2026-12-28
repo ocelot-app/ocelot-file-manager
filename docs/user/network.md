@@ -80,9 +80,10 @@ its listing cannot fill the disk.
 A server has no Trash: Move to Trash (⌘⌫) and Delete Permanently… ask one
 time and delete at once, with no Undo. Rename (F2, the context menu or a
 slow second click on the name) renames one item. Batch Rename, Cut and
-Duplicate are not offered on a server. To put an item into another folder
-of the same server, use Copy and Paste, then delete the original: a drag
-from one folder of a server to another is refused.
+Duplicate are not offered on a server. The buckets of an S3 server are not
+renamed or deleted here: use the storage's own console. To put an item into
+another folder of the same server, use Copy and Paste, then delete the
+original: a drag from one folder of a server to another is refused.
 
 If a server could change only a part of a folder (a member is locked, for
 example), the rename, move, copy or delete is reported as failed, with the

@@ -87,6 +87,16 @@ files without asking". A changed copy is kept until it is uploaded or you
 move it to the Trash there, across quits and restarts. See
 [Editing a file opened from a server](network.md#editing-a-file-opened-from-a-server).
 
+## An update asks for a password, or does not install
+
+macOS asks for an administrator's name and password when the app belongs to
+another account of this Mac, or when your account may not change the folder
+the app is in. In version 0.2.2 such an update may not install after the
+password. If it does not, download the newest version from
+[getocelot.app](https://getocelot.app/#downloads) and replace the app in
+Applications, once. See
+[Staying up to date](getting-started.md#staying-up-to-date).
+
 ## Starting fresh
 
 Quit the app, then remove its data folder

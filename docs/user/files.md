@@ -15,6 +15,8 @@ removal of the original; if the copy fails or you cancel, the original stays
 untouched. Before an original goes, its copy is checked to be there with the
 same size; a file whose copy does not match stays where it was, and you are
 told how many stayed. So does a file another app changed during the move.
+Pipes, sockets and devices are not files to copy: they are left out and
+named in the report.
 
 Every operation shows its progress in the status bar with a Cancel button.
 The bar counts items, and a large file moves it while it copies, with its
@@ -163,7 +165,10 @@ Moving one to the Trash, deleting, cutting, moving or renaming it is
 refused at once, before any question, and their context menu does not offer
 it; what is inside them is yours to change. Copying them is allowed.
 
-⇧⌘⌫ (File ▸ Delete Permanently…) always asks and cannot be undone. A volume
+⇧⌘⌫ (File ▸ Delete Permanently…) always asks and cannot be undone. On a
+local disk the whole selection is checked first: if one item may not be
+deleted, such as a locked file deep inside a folder, nothing is deleted and
+the item is named. A volume
 without a Trash of its own, such as some network shares, offers the
 permanent deletion instead of the Trash. Servers browsed through the app's
 own WebDAV and S3 clients have no Trash either: Delete there is permanent and

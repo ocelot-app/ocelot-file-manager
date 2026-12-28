@@ -42,7 +42,9 @@ Knowing what the app does on purpose makes reports easier to judge:
 - An update is installed only when its description is signed with the
   developer's key, the download matches that description, and the new app
   is signed by the developer who signed the running copy and notarized. A
-  copy built from the source code does not update itself.
+  copy built from the source code does not update itself. Where macOS asks
+  for an administrator's password, the app is copied to a folder only root
+  can open and checked there once more before it is installed.
 - Passwords are kept in the Keychain and nowhere else.
 - JavaScript plugins run inside the app's process, each in a context of its
   own, and reach the system only through permission-checked calls. Process
@@ -50,8 +52,9 @@ Knowing what the app does on purpose makes reports easier to judge:
   per plugin, which limits writes, the network and system services and
   leaves most reads open. The rules are in [PLUGINS.md](PLUGINS.md),
   section 4.
-- Archives open read-only. Entries that escape their folder or lie about
-  their size or checksum are refused, one by one.
+- Entries of an archive that escape their folder or lie about their size or
+  checksum are refused, one by one. The app writes into an archive only a
+  file that the user opened from it, changed and agreed to put back.
 - Operations can be undone, except Delete Permanently, a deletion where
   there is no Trash, and deletes, uploads and copies on a server. Undo trusts
   its records only while they still describe what is on disk.

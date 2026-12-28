@@ -64,11 +64,22 @@ and notarized by Apple. If any check fails, nothing is installed and the
 window says why. While files are being copied or moved, the installation
 waits for them.
 
+If another account of this Mac put the app into Applications, or your
+account may not change that folder, macOS asks for an administrator's name
+and password before the app is replaced. The window says so beforehand.
+Ocelot never sees the password; if you cancel, the installed version stays.
+After the password the new app is checked once more, in a folder that the
+programs of your account cannot open.
+
 A copy that cannot replace itself says so and offers the download page
 instead: one opened straight from the downloaded disk image (move it to
-Applications first), one in a folder your account may not change, and one
-you built from the source code. Version 0.1.0 of the beta (published as
-0.9.0) has no updater yet: install the next version over it by hand once.
+Applications first), one on a disk that cannot be written, and one you built
+from the source code.
+
+Two early versions need a step by hand, once: download the newest version
+from [getocelot.app](https://getocelot.app/#downloads) and replace the app in
+Applications. Version 0.1.0 (published as 0.9.0) has no updater, and an
+update of 0.2.2 that needs an administrator's password may not install.
 
 ## The window
 

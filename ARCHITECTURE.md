@@ -8,7 +8,7 @@ rule at build time.
 
 | Layer | Folder | Role | May import |
 |---|---|---|---|
-| Engine | `Sources/Engine` | File-system logic: listing, sorting, copy and move with conflicts, undo, watchers, search, archives, folder sizes, permissions, links, the remote clients, SQLite stores | Foundation, UniformTypeIdentifiers, Compression, CommonCrypto, zlib (CRC-32), SQLite3 |
+| Engine | `Sources/Engine` | File-system logic: listing, sorting, copy and move with conflicts, undo, watchers, search, archives, folder sizes, permissions, links, the remote clients, SQLite stores | Foundation, UniformTypeIdentifiers, Compression, CommonCrypto, zlib (CRC-32, the end of a gzip stream), SQLite3 |
 | Extension seams | `Sources/Engine/Extension` | Data and protocols the rest builds on: `FileSystemProvider` and `ProviderRegistry`, `CommandDescriptor` and `AvailabilityRule`, `ColumnSpec`, `PluginManifest`, the RPC framing | Foundation |
 | PluginHost | `Sources/PluginHost` | The plugin catalog, the JavaScript runtime, the process runtime, the permission-checked host API, the sandbox profile, the watchdog | Engine, JavaScriptCore |
 | Services | `Sources/Services` | Thin adapters to AppKit, Quick Look and FSEvents: icons, thumbnails, the pasteboard, the workspace, tags, mounts; for the updater, the feed's signature and the system's code-signature check (`Sources/Services/Update`) | Engine, AppKit, Security; CryptoKit under `Update` only |
@@ -27,7 +27,8 @@ the Lite edition.
 
 **Providers.** A pane never touches `FileManager`. It asks
 `ProviderRegistry` for the provider of its folder's URL scheme: `file` for
-the local disk, `archive` for the inside of an archive (read-only), and the
+the local disk, `archive` for the inside of an archive (read-only: the one
+change, a file opened there and saved, goes through `ArchiveUpdater`), and the
 remote schemes for WebDAV and S3 servers. Listing, copying, renaming and
 watching go through the provider, so a view works the same on all of them.
 A `FileItem` is identified by its path within its provider; after a rename
@@ -72,8 +73,12 @@ authors is in [docs/plugins](docs/plugins/README.md).
 - Every async result that can arrive late is guarded by a generation
   counter or a one-shot gate; every stored task is cancelled when its owner
   goes away.
-- Replace trashes only the item the conflict sheet showed. Undo trashes a
-  created item only while it is still the item that was created.
+- Replace trashes only the item the conflict sheet showed. A copy is made
+  whole beside that item first; a move within one volume sets the item aside
+  and puts it back when the new one does not come. Undo trashes a created
+  item only while it is still the item that was created.
+- An archive is never changed in place: the new one is built beside it,
+  checked against the old one, and renamed over it.
 - A URL kept in a record is kept as the caller gave it; standardizing it
   would give one file two spellings before and after a move.
 - Links are never followed blindly: a link to a folder is entered at the
