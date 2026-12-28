@@ -14,7 +14,7 @@ final class QuitDuringPaneWorkTests: XCTestCase {
   private func assertQuitAsks(
     during command: String, in pane: PaneModel, line: UInt = #line
   ) async {
-    let deadline = ContinuousClock.now + .seconds(10)
+    let deadline = ContinuousClock.now + stateDeadline
     while !pane.isMutating, ContinuousClock.now < deadline { await Task.yield() }
     XCTAssertTrue(pane.isMutating, "\(command) did not start", line: line)
     XCTAssertNotNil(center.quitWarning, command, line: line)

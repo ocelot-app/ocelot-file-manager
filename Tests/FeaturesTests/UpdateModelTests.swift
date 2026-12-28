@@ -96,18 +96,14 @@ final class UpdateModelTests: XCTestCase {
 
   // MARK: The schedule
 
-  /// The model reads signatures and cleans up at utility priority: a loaded
-  /// machine (the parallel test batch) holds that back past the default wait.
-  private let updateDeadline: Duration = .seconds(60)
-
   func testTheScheduleChecksByItselfAndOpensTheWindowOnlyForANewVersion() async throws {
     try publish("2.0")
     let model = try makeModel()
     model.startSchedule()
-    let offered = await waitUntil(updateDeadline) { self.isAvailable(model) }
+    let offered = await waitUntil { self.isAvailable(model) }
     XCTAssertTrue(offered)
     XCTAssertEqual(windowsPresented, 1)
-    let saved = await waitUntil(updateDeadline) { model.pendingSave != nil }
+    let saved = await waitUntil { model.pendingSave != nil }
     XCTAssertTrue(saved)
     await model.pendingSave?.value
     let preferences = await UpdatePreferencesStore(dataFolder: dataFolder).load()
@@ -118,7 +114,7 @@ final class UpdateModelTests: XCTestCase {
     try publish("1.0")
     let model = try makeModel()
     model.startSchedule()
-    let asked = await waitUntil(updateDeadline) { self.feedRequests == 1 }
+    let asked = await waitUntil { self.feedRequests == 1 }
     XCTAssertTrue(asked)
     await model.work?.value
     XCTAssertEqual(model.phase, .idle)
@@ -131,7 +127,7 @@ final class UpdateModelTests: XCTestCase {
   func testAScheduledCheckThatFailsIsSilentAndTriedAgain() async throws {
     let model = try makeModel()  // the site answers 404
     model.startSchedule()
-    let retried = await waitUntil(updateDeadline) { self.feedRequests >= 2 }
+    let retried = await waitUntil { self.feedRequests >= 2 }
     XCTAssertTrue(retried, "a failed check does not count as today's")
     XCTAssertEqual(model.phase, .idle)
     XCTAssertEqual(windowsPresented, 0)
@@ -167,7 +163,7 @@ final class UpdateModelTests: XCTestCase {
     }
     let model = try makeModel()
     model.startSchedule()
-    let asked = await waitUntil(updateDeadline) { self.feedRequests == 1 }
+    let asked = await waitUntil { self.feedRequests == 1 }
     XCTAssertTrue(asked)
     try await Task.sleep(for: .milliseconds(300))
     XCTAssertEqual(feedRequests, 1, "several polls later, no second request")
@@ -212,7 +208,7 @@ final class UpdateModelTests: XCTestCase {
     await model.work?.value
     XCTAssertNil(model.blocker)
     model.install()
-    let done = await waitUntil(updateDeadline) { self.relaunched.count == 1 }
+    let done = await waitUntil { self.relaunched.count == 1 }
     XCTAssertTrue(done, "\(model.phase)")
     XCTAssertEqual(world.installedVersion, "2.0")
     XCTAssertEqual(relaunched.first?.app, world.installedApp)
@@ -250,7 +246,7 @@ final class UpdateModelTests: XCTestCase {
     XCTAssertNil(model.blocker, "Install and Relaunch, not the download page")
     XCTAssertTrue(model.needsAdministrator)
     model.install()
-    let done = await waitUntil(updateDeadline) { self.relaunched.count == 1 }
+    let done = await waitUntil { self.relaunched.count == 1 }
     XCTAssertTrue(done, "\(model.phase)")
     XCTAssertEqual(administrator.requests.map(\.installed), [world.installedApp])
   }
@@ -265,13 +261,13 @@ final class UpdateModelTests: XCTestCase {
     model.checkNow()
     await model.work?.value
     model.install()
-    let back = await waitUntil(updateDeadline) {
+    let back = await waitUntil {
       administrator.requests.count == 1 && self.isAvailable(model)
     }
     XCTAssertTrue(back, "\(model.phase)")
     XCTAssertTrue(relaunched.isEmpty)
     XCTAssertEqual(world.installedVersion, "1.0")
-    let cleaned = await waitUntil(updateDeadline) { self.world.stagingLeftovers.isEmpty }
+    let cleaned = await waitUntil { self.world.stagingLeftovers.isEmpty }
     XCTAssertTrue(cleaned, "\(world.stagingLeftovers)")
   }
 
@@ -307,7 +303,7 @@ final class UpdateModelTests: XCTestCase {
     XCTAssertEqual(world.stagingLeftovers.count, 1)
     model.dismiss()
     XCTAssertEqual(model.phase, .idle)
-    let removed = await waitUntil(updateDeadline) { self.world.stagingLeftovers.isEmpty }
+    let removed = await waitUntil { self.world.stagingLeftovers.isEmpty }
     XCTAssertTrue(removed)
     XCTAssertEqual(world.installedVersion, "1.0")
   }
@@ -327,7 +323,7 @@ final class UpdateModelTests: XCTestCase {
     model.checkNow()
     await model.work?.value
     model.install()
-    let downloading = await waitUntil(updateDeadline) { StubURLProtocol.requests.count == 2 }
+    let downloading = await waitUntil { StubURLProtocol.requests.count == 2 }
     XCTAssertTrue(downloading)
     let download = model.work
     model.cancelDownload()

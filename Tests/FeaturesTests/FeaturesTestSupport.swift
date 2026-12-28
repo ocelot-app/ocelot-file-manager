@@ -166,11 +166,17 @@ final class PaneHarness {
   }
 }
 
+/// How long a test waits for a state that must come. A loaded machine (the
+/// parallel test batch, a disk being indexed) holds back work at utility
+/// priority and calls into system services for 10 s and more; a wait that is
+/// too short then fails a different test each time. Waiting longer costs
+/// nothing when it is quick.
+let stateDeadline: Duration = .seconds(60)
+
 /// Polls `condition` until it holds or `timeout` passes. Returns whether it held.
-/// The default is generous: tests run in parallel processes and a busy machine
-/// slows every step; a passing test returns as soon as the condition holds.
 @MainActor
-func waitUntil(_ timeout: Duration = .seconds(10), _ condition: @MainActor () -> Bool) async -> Bool
+func waitUntil(_ timeout: Duration = stateDeadline, _ condition: @MainActor () -> Bool) async
+  -> Bool
 {
   let deadline = ContinuousClock.now + timeout
   while ContinuousClock.now < deadline {
@@ -180,28 +186,16 @@ func waitUntil(_ timeout: Duration = .seconds(10), _ condition: @MainActor () ->
   return condition()
 }
 
-/// How long a test waits for a tag to be written. The write is a call into a
-/// system service: 15 ms at rest, but 1–11 s under heavy load (clustered at
-/// 10–11 s), so the default would race it. Waiting longer costs nothing when
-/// it is quick.
-let tagWriteDeadline: Duration = .seconds(60)
-
-/// How long a test waits for a kqueue event to reach a model. Watchers
-/// deliver on a utility-priority queue, which a loaded machine (the parallel
-/// test batch) holds back past the default wait. Waiting longer costs
-/// nothing when it is quick.
-let watchEventDeadline: Duration = .seconds(60)
-
 /// A kqueue watch starts delivering a moment after it is made, and a change
 /// made before that is never reported. Files are added to `folder` until
 /// `reached` holds, so no fixed pause decides whether the watch is live.
-/// Returns whether it held within `watchEventDeadline`.
+/// Returns whether it held within `stateDeadline`.
 @MainActor
 func armWatch(in folder: URL, until reached: @MainActor () -> Bool) async throws -> Bool {
   /// One file per wait: often enough to arm quickly, few enough files that
   /// every one of them is listed and watched without effort.
   let pause: Duration = .milliseconds(500)
-  let deadline = ContinuousClock.now + watchEventDeadline
+  let deadline = ContinuousClock.now + stateDeadline
   var index = 0
   while !reached(), ContinuousClock.now < deadline {
     try Data().write(to: folder.appendingPathComponent("arming-\(index)"))

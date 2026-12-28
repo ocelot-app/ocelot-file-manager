@@ -83,10 +83,15 @@ final class LockedList<Element>: @unchecked Sendable {
   }
 }
 
+/// How long a test waits for a state that must come. A loaded machine (the
+/// parallel test batch, a disk being indexed) holds back work at utility
+/// priority and calls into system services for 10 s and more; a wait that is
+/// too short then fails a different test each time. Waiting longer costs
+/// nothing when it is quick.
+let stateDeadline: Duration = .seconds(60)
+
 /// Polls `condition` until it holds or `timeout` passes. Returns whether it held.
-/// Generous by default: tests run in parallel processes on a busy machine; a
-/// passing test returns as soon as the condition holds.
-func waitUntil(_ timeout: Duration = .seconds(10), _ condition: @Sendable () -> Bool) async -> Bool
+func waitUntil(_ timeout: Duration = stateDeadline, _ condition: @Sendable () -> Bool) async -> Bool
 {
   let deadline = ContinuousClock.now + timeout
   while ContinuousClock.now < deadline {

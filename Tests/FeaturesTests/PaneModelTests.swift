@@ -130,7 +130,7 @@ final class PaneModelTests: XCTestCase {
     let sub = try harness.dir("sub")
     let pane = await harness.pane(at: sub)
     try FileManager.default.removeItem(at: sub)
-    let ok = await waitUntil(watchEventDeadline) {
+    let ok = await waitUntil {
       pane.currentURL == self.harness.root.standardizedFileURL
     }
     XCTAssertTrue(ok, "the watcher reports the loss and the pane moves up")
@@ -153,7 +153,7 @@ final class PaneModelTests: XCTestCase {
     XCTAssertTrue(armed, "the pane's watcher never reported a change")
     let renamed = harness.root.appendingPathComponent("renamed parent", isDirectory: true)
     try FileManager.default.moveItem(at: parent, to: renamed)
-    let followed = await waitUntil(watchEventDeadline) {
+    let followed = await waitUntil {
       pane.currentURL == renamed.appendingPathComponent("child").standardizedFileURL
     }
     XCTAssertTrue(followed, "\(pane.currentURL.path)")
@@ -353,7 +353,7 @@ final class PaneModelTests: XCTestCase {
     let ghost = FileItem(
       url: harness.root.appendingPathComponent("ghost.txt"), name: "ghost.txt", isDirectory: false)
     pane.toggleTag("Red", on: [try XCTUnwrap(pane.item(withID: kept.path)), ghost])
-    let reported = await waitUntil(tagWriteDeadline) {
+    let reported = await waitUntil {
       pane.alertMessage?.contains("ghost.txt") ?? false
     }
     XCTAssertTrue(reported, "\(pane.alertMessage ?? "nil")")

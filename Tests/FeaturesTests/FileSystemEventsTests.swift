@@ -299,7 +299,7 @@ final class BusyFolderSizeTests: XCTestCase {
       }
     }
     defer { writer.cancel() }
-    let shown = await waitUntil(.seconds(10)) {
+    let shown = await waitUntil {
       guard let item = pane.item(withID: busy.path) else { return false }
       if case .known = pane.folderSizeState(for: item) { return true }
       return false

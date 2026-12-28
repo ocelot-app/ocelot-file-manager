@@ -130,7 +130,7 @@ final class TreePropertiesTests: XCTestCase {
     openOnRow()
     try await Task.sleep(for: .milliseconds(100))  // the watch starts a moment after it is made
     try FileManager.default.moveItem(at: folder, to: place.appendingPathComponent("Elsewhere"))
-    let left = await waitUntil(watchEventDeadline) { self.window.inspectedRow == nil }
+    let left = await waitUntil { self.window.inspectedRow == nil }
     XCTAssertTrue(left)
     XCTAssertTrue(window.inspectorPresented)
   }
@@ -153,7 +153,7 @@ final class TreePropertiesTests: XCTestCase {
     let unread = row(folder)
     XCTAssertNil(unread.facts)
     pane.toggleTag("Red", onTreeItem: unread)
-    let done = await waitUntil(tagWriteDeadline) {
+    let done = await waitUntil {
       self.sidebar.current(unread).facts?.tags == ["Mine"]
     }
     XCTAssertTrue(done)

@@ -132,7 +132,7 @@ final class FolderSizesTests: XCTestCase {
       "switched off: the list's walks stop at once")
 
     harness.sizes.backgroundEnabled = true
-    let measured = await waitUntil(.seconds(10)) {
+    let measured = await waitUntil {
       heavy.allSatisfy { self.known(pane, $0) != nil }
     }
     XCTAssertTrue(measured, "switched on: the folders on screen are measured without scrolling")
@@ -317,7 +317,7 @@ final class FolderSizeFinishingTests: XCTestCase {
     harness.sizes.finishingBudget = FolderSizer.Budget(maxEntries: 120, maxDuration: .infinity)
     let pane = await harness.pane()
     pane.visibleItemsChanged(pane.items)
-    let settled = await waitUntil(.seconds(10)) {
+    let settled = await waitUntil {
       guard case .known(_, false)? = self.state(pane, folder) else { return false }
       return !self.harness.sizes.isComputing(folder.path)
     }
@@ -361,7 +361,7 @@ final class FolderSizeFinishingTests: XCTestCase {
     // bug hid (nothing was queued, so nothing was retried after the pause).
     try? await Task.sleep(for: .milliseconds(500))
     copying = false
-    let finished = await waitUntil(.seconds(10)) {
+    let finished = await waitUntil {
       if case .known(_, let complete)? = self.state(pane, folder) { return complete }
       return false
     }
@@ -391,7 +391,7 @@ final class FolderSizeFinishingTests: XCTestCase {
     }
     defer { writer.cancel() }
     pane.visibleItemsChanged(pane.items)
-    let finished = await waitUntil(.seconds(10)) {
+    let finished = await waitUntil {
       if case .known(let bytes, true)? = self.state(pane, folder) { return bytes >= 6_000 }
       return false
     }

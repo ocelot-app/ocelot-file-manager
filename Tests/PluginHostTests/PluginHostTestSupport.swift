@@ -149,13 +149,21 @@ func rpcResponderScript(onExecute: String = "", exitAfterExecute: Bool = false) 
   """#
 }
 
+/// How long a test waits for a state that must come. A loaded machine (the
+/// parallel test batch, a disk being indexed) holds back work at utility
+/// priority and calls into system services for 10 s and more; a wait that is
+/// too short then fails a different test each time. Waiting longer costs
+/// nothing when it is quick.
+let stateDeadline: Duration = .seconds(60)
+
 /// Polls `condition` every 20 ms until it holds or `timeout` passes (never a fixed sleep:
 /// other test processes stretch every delay). On the main actor, as the
 /// catalog and the tests are: a function without an actor runs its body on a
 /// background thread, and a plain closure called from there reads main-actor
 /// state while the main actor changes it.
 @MainActor
-func waitUntil(_ timeout: Duration = .seconds(10), _ condition: @MainActor () -> Bool) async -> Bool
+func waitUntil(_ timeout: Duration = stateDeadline, _ condition: @MainActor () -> Bool) async
+  -> Bool
 {
   let deadline = ContinuousClock.now + timeout
   while ContinuousClock.now < deadline {
@@ -168,7 +176,7 @@ func waitUntil(_ timeout: Duration = .seconds(10), _ condition: @MainActor () ->
 /// `waitUntil` for state behind an actor (a column cache count).
 @MainActor
 func waitUntilAsync(
-  _ timeout: Duration = .seconds(10), _ condition: @MainActor () async -> Bool
+  _ timeout: Duration = stateDeadline, _ condition: @MainActor () async -> Bool
 ) async -> Bool {
   let deadline = ContinuousClock.now + timeout
   while ContinuousClock.now < deadline {

@@ -234,7 +234,7 @@ final class TreeCommandTests: TreeCommandTestCase {
     pane.asksBeforeTrash = { false }
     pane.requestTrash(of: try subject(folder))
     // The pane finds the way up with references made at utility priority.
-    let left = await waitUntil(watchEventDeadline) {
+    let left = await waitUntil {
       pane.currentURL.lastPathComponent == "place"
     }
     XCTAssertTrue(left)
