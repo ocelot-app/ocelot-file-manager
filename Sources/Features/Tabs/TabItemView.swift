@@ -38,7 +38,7 @@ struct TabItemView: View {
           .font(.system(size: 9, weight: .bold))
           .frame(width: 16, height: 16)
       }
-      .buttonStyle(TabCloseButtonStyle())
+      .buttonStyle(CloseButtonStyle())
       .opacity(canClose && (hovering || isActive) ? 1 : 0)
       .help("Close Tab (⌘W)")
     }
@@ -69,7 +69,7 @@ struct TabItemView: View {
 
 /// The soft highlight of HoverIconButtonStyle without its padding and lift: a
 /// tab is too low for them, and the button's size must not change the title's width.
-private struct TabCloseButtonStyle: ButtonStyle {
+struct CloseButtonStyle: ButtonStyle {
   @State private var hovering = false
 
   func makeBody(configuration: Configuration) -> some View {

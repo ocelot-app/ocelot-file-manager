@@ -44,7 +44,7 @@ and a banner says which folder was skipped.
 
 Such notices appear above the tabs and stay until you dismiss them.
 Warnings are shown on top, other notices below. When several of one kind
-are waiting, a number says how many, and Dismiss shows the next one.
+are waiting, a number says how many, and Close (×) shows the next one.
 
 ## Staying up to date
 

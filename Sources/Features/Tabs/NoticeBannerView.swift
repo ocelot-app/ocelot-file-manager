@@ -14,7 +14,7 @@ struct NoticeBannersView: View {
   }
 }
 
-/// One level's shown notice, how many there are when more than one, and Dismiss.
+/// One level's shown notice, how many there are when more than one, and its close button.
 struct NoticeBannerView: View {
   let stack: WindowNotices.Stack
   var show: (CreatedRecord) -> Void = { _ in }
@@ -30,6 +30,9 @@ struct NoticeBannerView: View {
   private static let badgeOpacity = 0.24
   private static let badgeHorizontalPadding: CGFloat = 6
   private static let badgeVerticalPadding: CGFloat = 1
+  /// As tall as a small button, so a notice with Show and one without are one height.
+  private static let closeButtonSide: CGFloat = 20
+  private static let closeSymbolSize: CGFloat = 10
 
   var body: some View {
     HStack {
@@ -46,10 +49,23 @@ struct NoticeBannerView: View {
       if case .made(let record) = stack.shown.content {
         Button("Show") { show(record) }.controlSize(.small)
       }
-      Button("Dismiss", action: dismiss).controlSize(.small)
+      closeButton
     }
     .padding(.horizontal, Self.horizontalPadding).padding(.vertical, Self.verticalPadding)
     .background(tint.opacity(Self.backgroundOpacity))
+  }
+
+  /// A cross, not a word: closing a notice decides nothing, so it must not
+  /// look like an answer next to Show.
+  private var closeButton: some View {
+    Button(action: dismiss) {
+      Image(systemName: "xmark")
+        .font(.system(size: Self.closeSymbolSize, weight: .bold))
+        .frame(width: Self.closeButtonSide, height: Self.closeButtonSide)
+    }
+    .buttonStyle(CloseButtonStyle())
+    .help("Close")
+    .accessibilityLabel("Close")
   }
 
   /// A plugin's notice opens with the app's label naming the plugin, in bold.

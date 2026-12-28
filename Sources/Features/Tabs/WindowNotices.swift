@@ -67,7 +67,7 @@ struct WindowNotice: Equatable {
 
 /// A window's notices: one queue per level, oldest first. The window shows
 /// the front of each queue, warnings above information, with the number
-/// waiting behind it; Dismiss brings up the next of that level.
+/// waiting behind it; closing it brings up the next of that level.
 struct WindowNotices: Equatable {
   /// What the window draws for one level.
   struct Stack: Equatable, Identifiable {

@@ -65,7 +65,7 @@ the app's window, after the label "Plugin" and your plugin's `name` from
 `level` is optional: `"warning"` when something did not
 go as asked, `"info"` otherwise (the default, also for any other value).
 Warnings are shown above information; notices of one level wait behind the
-oldest with a count, and Dismiss brings up the next. Title and body are
+oldest with a count, and Close (×) brings up the next. Title and body are
 cut at 4 096 characters; at most 10 notices a minute per plugin. Not from
 a column provider.
 
