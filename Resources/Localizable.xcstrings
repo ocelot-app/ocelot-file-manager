@@ -195704,174 +195704,174 @@
         }
       }
     },
-    "“%@” and “%@” would be the same file on this disk; extract one at a time.": {
+    "“%@” and “%@” would be the same file on this disk; extract one at a time": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "سيكون \"%1$@\" و\"%2$@\" الملف نفسه على هذا القرص؛ استخرجهما واحدًا تلو الآخر."
+            "value": "سيكون \"%1$@\" و\"%2$@\" الملف نفسه على هذا القرص؛ استخرجهما واحدًا تلو الآخر"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” i “%2$@” serien el mateix arxiu en aquest disc; extreu-los d’un en un."
+            "value": "“%1$@” i “%2$@” serien el mateix arxiu en aquest disc; extreu-los d’un en un"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "„%1$@“ a „%2$@“ by na tomto disku byly stejný soubor; rozbalte je jeden po druhém."
+            "value": "„%1$@“ a „%2$@“ by na tomto disku byly stejný soubor; rozbalte je jeden po druhém"
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” og “%2$@” ville være det samme arkiv på denne disk; udpak dem et ad gangen."
+            "value": "“%1$@” og “%2$@” ville være det samme arkiv på denne disk; udpak dem et ad gangen"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "„%1$@“ und „%2$@“ wären auf diesem Datenträger dieselbe Datei; entpacke sie nacheinander."
+            "value": "„%1$@“ und „%2$@“ wären auf diesem Datenträger dieselbe Datei; entpacke sie nacheinander"
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Τα «%1$@» και «%2$@» θα ήταν το ίδιο αρχείο σε αυτόν τον δίσκο· αποσυμπιέστε τα ένα κάθε φορά."
+            "value": "Τα «%1$@» και «%2$@» θα ήταν το ίδιο αρχείο σε αυτόν τον δίσκο· αποσυμπιέστε τα ένα κάθε φορά"
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "“%1$@” and “%2$@” would be the same file on this disk; extract one at a time."
+            "value": "“%1$@” and “%2$@” would be the same file on this disk; extract one at a time"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” y “%2$@” serían el mismo archivo en este disco; extráelos de uno en uno."
+            "value": "“%1$@” y “%2$@” serían el mismo archivo en este disco; extráelos de uno en uno"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” y “%2$@” serían el mismo archivo en este disco; extráelos de uno en uno."
+            "value": "“%1$@” y “%2$@” serían el mismo archivo en este disco; extráelos de uno en uno"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "”%1$@” ja ”%2$@” olisivat tällä levyllä sama tiedosto; pura ne yksi kerrallaan."
+            "value": "”%1$@” ja ”%2$@” olisivat tällä levyllä sama tiedosto; pura ne yksi kerrallaan"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "« %1$@ » et « %2$@ » seraient le même fichier sur ce disque ; extrayez-les un par un."
+            "value": "« %1$@ » et « %2$@ » seraient le même fichier sur ce disque ; extrayez-les un par un"
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "״%1$@״ ו-״%2$@״ יהיו אותו קובץ בדיסק זה; יש לחלץ אותם אחד בכל פעם."
+            "value": "״%1$@״ ו-״%2$@״ יהיו אותו קובץ בדיסק זה; יש לחלץ אותם אחד בכל פעם"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "इस डिस्क पर “%1$@” और “%2$@” एक ही फ़ाइल होंगी; एक बार में एक एक्सट्रैक्ट करें।"
+            "value": "इस डिस्क पर “%1$@” और “%2$@” एक ही फ़ाइल होंगी; एक बार में एक एक्सट्रैक्ट करें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” i “%2$@” bile bi ista datoteka na ovom disku; raspakirajte jednu po jednu."
+            "value": "“%1$@” i “%2$@” bile bi ista datoteka na ovom disku; raspakirajte jednu po jednu"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ezen a lemezen a(z) „%1$@” és a(z) „%2$@” ugyanaz a fájl lenne; egyszerre csak egyet bontson ki."
+            "value": "Ezen a lemezen a(z) „%1$@” és a(z) „%2$@” ugyanaz a fájl lenne; egyszerre csak egyet bontson ki"
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” dan “%2$@” akan menjadi file yang sama di disk ini; ekstrak satu per satu."
+            "value": "“%1$@” dan “%2$@” akan menjadi file yang sama di disk ini; ekstrak satu per satu"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” e “%2$@” sarebbero lo stesso file su questo disco; estraili uno alla volta."
+            "value": "“%1$@” e “%2$@” sarebbero lo stesso file su questo disco; estraili uno alla volta"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@”と“%2$@”は、このディスク上で同じファイルになります。1つずつ展開してください。"
+            "value": "“%1$@”と“%2$@”は、このディスク上で同じファイルになります。1つずつ展開してください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@”과(와) “%2$@”은(는) 이 디스크에서 같은 파일이 됩니다. 한 번에 하나씩 압축을 푸십시오."
+            "value": "“%1$@”과(와) “%2$@”은(는) 이 디스크에서 같은 파일이 됩니다. 한 번에 하나씩 압축을 푸십시오"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Item “%1$@” dan “%2$@” akan menjadi fail yang sama pada cakera ini; ekstrak satu demi satu."
+            "value": "Item “%1$@” dan “%2$@” akan menjadi fail yang sama pada cakera ini; ekstrak satu demi satu"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "«%1$@» og «%2$@» ville vært samme fil på denne disken; pakk ut én om gangen."
+            "value": "«%1$@» og «%2$@» ville vært samme fil på denne disken; pakk ut én om gangen"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "'%1$@' en '%2$@' zouden op deze schijf hetzelfde bestand zijn; pak ze een voor een uit."
+            "value": "'%1$@' en '%2$@' zouden op deze schijf hetzelfde bestand zijn; pak ze een voor een uit"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "„%1$@” i „%2$@” byłyby na tym dysku tym samym plikiem; rozpakowuj je pojedynczo."
+            "value": "„%1$@” i „%2$@” byłyby na tym dysku tym samym plikiem; rozpakowuj je pojedynczo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” e “%2$@” seriam o mesmo arquivo neste disco; extraia um de cada vez."
+            "value": "“%1$@” e “%2$@” seriam o mesmo arquivo neste disco; extraia um de cada vez"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "„%1$@” și „%2$@” ar fi același fișier pe acest disc; extrageți-le pe rând."
+            "value": "„%1$@” și „%2$@” ar fi același fișier pe acest disc; extrageți-le pe rând"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "«%1$@» и «%2$@» оказались бы одним файлом на этом диске; извлекайте по одному."
+            "value": "«%1$@» и «%2$@» оказались бы одним файлом на этом диске; извлекайте по одному"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "„%1$@“ a „%2$@“ by boli na tomto disku ten istý súbor; rozbaľte ich po jednom."
+            "value": "„%1$@“ a „%2$@“ by boli na tomto disku ten istý súbor; rozbaľte ich po jednom"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "”%1$@” och ”%2$@” skulle vara samma fil på den här skivan; packa upp en i taget."
+            "value": "”%1$@” och ”%2$@” skulle vara samma fil på den här skivan; packa upp en i taget"
           }
         },
         "th": {
@@ -195883,31 +195883,31 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” ve “%2$@” bu diskte aynı dosya olur; bunları birer birer ayıklayın."
+            "value": "“%1$@” ve “%2$@” bu diskte aynı dosya olur; bunları birer birer ayıklayın"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "«%1$@» і «%2$@» були б одним файлом на цьому диску; розпаковуйте по одному."
+            "value": "«%1$@» і «%2$@» були б одним файлом на цьому диску; розпаковуйте по одному"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "“%1$@” và “%2$@” sẽ là cùng một tệp trên ổ đĩa này; hãy giải nén từng tệp một."
+            "value": "“%1$@” và “%2$@” sẽ là cùng một tệp trên ổ đĩa này; hãy giải nén từng tệp một"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "在此磁盘上，“%1$@”和“%2$@”会成为同一个文件；请一次解压缩一个。"
+            "value": "在此磁盘上，“%1$@”和“%2$@”会成为同一个文件；请一次解压缩一个"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "在此磁碟上，「%1$@」和「%2$@」會是同一個檔案；請一次解壓縮一個。"
+            "value": "在此磁碟上，「%1$@」和「%2$@」會是同一個檔案；請一次解壓縮一個"
           }
         }
       }

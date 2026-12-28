@@ -54,6 +54,7 @@ final class ArchiveExtractAllTests: XCTestCase {
           return XCTFail("\(error)")
         }
         XCTAssertTrue(message.contains("docs") && message.contains("Docs"), message)
+        XCTAssertFalse(message.hasSuffix("."), "the sentence around it ends with the full stop")
       }
       XCTAssertEqual(try names(in: folder), [], name)
     }

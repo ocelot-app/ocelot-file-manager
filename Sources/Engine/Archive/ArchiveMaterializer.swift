@@ -182,7 +182,7 @@ public struct ArchiveMaterializer: Sendable {
     .unsupportedEntry(
       String(
         localized:
-          "“\(NameDirection.isolated(one))” and “\(NameDirection.isolated(other))” would be the same file on this disk; extract one at a time."
+          "“\(NameDirection.isolated(one))” and “\(NameDirection.isolated(other))” would be the same file on this disk; extract one at a time"
       ))
   }
 
