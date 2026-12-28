@@ -2,6 +2,11 @@
 
 User-visible changes, newest first.
 
+## 0.3.1 — 2026-12-28
+
+- After an update Ocelot says which version you now have.
+- Messages above the tabs close with a cross.
+
 ## 0.3.0 — 2026-12-28
 
 - Files in zip and tar archives can now be edited and saved back into the
