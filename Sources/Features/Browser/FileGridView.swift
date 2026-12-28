@@ -59,9 +59,8 @@ struct FileGridView: View {
     }
     .focusable()
     .focusEffectDisabled()
-    .focused($focused)
+    .modifier(TakesKeyboard(model: model, focused: $focused))
     .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], action: arrow)
-    .onAppear { if model.isActivePane { focused = true } }
     .contextMenu { BackgroundContextMenu(model: model) }  // the empty area; cells have their own
   }
 

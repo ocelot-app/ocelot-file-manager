@@ -17,6 +17,10 @@ extension PaneModel {
   /// files behind it: ⌘⌫ in an address field would trash the selection.
   var forMenuBar: PaneModel? { window?.isUnderSheet == true ? nil : self }
 
+  /// Whether a file view of this pane takes the keyboard when it appears: a
+  /// new view mode replaces the view that had it.
+  var givesKeyboardToNewView: Bool { isActivePane && !isEditingText }
+
   /// Press on a grid or filmstrip cell: the selection changes at once.
   /// SwiftUI reports a tap only on release, and never for a press
   /// held too long, so selecting in `cellClicked` alone felt late and a long

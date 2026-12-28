@@ -19,6 +19,7 @@ struct GroupedResultsView: View {
   /// Grouping sorts up to 2 000 rows: done when the results change, never in `body`.
   @State private var groups: [Group] = []
   @State private var rowDrag = GroupedRowDrag()
+  @FocusState private var focused: Bool
 
   private struct Group: Identifiable {
     let id: String
@@ -83,6 +84,7 @@ struct GroupedResultsView: View {
     } primaryAction: { ids in
       pane.primaryAction(ids)
     }
+    .modifier(TakesKeyboard(model: pane, focused: $focused))
     .onChange(of: pane.itemsVersion, initial: true) { _, _ in regroup() }
     .onChange(of: pane.resultGrouping) { _, _ in regroup() }
   }

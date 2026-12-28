@@ -110,6 +110,11 @@ final class TagDotsNSView: NSView {
 final class FileNSTableView: NSTableView {
   weak var coordinatorHandle: FileTableView.Coordinator?
 
+  override func viewDidMoveToWindow() {
+    super.viewDidMoveToWindow()
+    if window != nil { coordinatorHandle?.takeKeyboard() }
+  }
+
   override func mouseDown(with event: NSEvent) {
     coordinatorHandle?.mouseDown(event)  // before super: it needs the selection as it was
     super.mouseDown(with: event)

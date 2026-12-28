@@ -111,6 +111,20 @@ extension FileTableView.Coordinator {
 
   // MARK: Keyboard (table is first responder; SwiftUI onKeyPress does not see these)
 
+  /// The list has just appeared (TakesKeyboard does this for the other
+  /// views). Only a keyboard that nothing else holds is taken: a click in the
+  /// sidebar that opens a folder leaves the keyboard there.
+  func takeKeyboard() {
+    Task { [weak self] in
+      try? await Task.sleep(for: Timing.keyboardSettleDelay)
+      guard let self, let table, let window = table.window, model.givesKeyboardToNewView
+      else { return }
+      let holder = window.firstResponder
+      let isFree = holder === window || (holder as? NSView).map(table.isDescendant(of:)) == true
+      if isFree { window.makeFirstResponder(table) }
+    }
+  }
+
   func handleKey(_ event: NSEvent) -> Bool {
     guard editingRow == nil, let key = PaneKey(event: event) else { return false }
     let rightToLeft = table?.userInterfaceLayoutDirection == .rightToLeft

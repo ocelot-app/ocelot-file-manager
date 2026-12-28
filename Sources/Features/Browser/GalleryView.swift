@@ -74,6 +74,7 @@ extension GalleryView {
 
 private struct Filmstrip: View {
   @Bindable var model: PaneModel
+  @FocusState private var focused: Bool
   /// Measured: the strip's content fills it, so its empty ends take a rubber band.
   @State private var viewport: CGSize = .zero
   @State private var frames = CellFrames()
@@ -119,6 +120,7 @@ private struct Filmstrip: View {
       .contextMenu { BackgroundContextMenu(model: model) }
       .focusable()
       .focusEffectDisabled()  // no blue focus ring around the strip
+      .modifier(TakesKeyboard(model: model, focused: $focused))
       .onChange(of: model.selection) { _, selection in
         guard !frames.isDragging, let id = selection.first else { return }
         withAnimation { proxy.scrollTo(id, anchor: .center) }
