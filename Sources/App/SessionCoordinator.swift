@@ -158,6 +158,18 @@ final class SessionCoordinator: ModuleListStorage {
     window.post(text, level: level)
   }
 
+  /// Notices from the launch itself, before any window is there.
+  private var noticesForFirstWindow: [String] = []
+
+  /// Information for the first live window, or for the next one that opens.
+  func notifyOnceWindowOpens(_ text: String) {
+    if let window = windows.compactMap(\.window).first {
+      window.post(text, level: .info)
+    } else {
+      noticesForFirstWindow.append(text)
+    }
+  }
+
   /// A plugin's `notify`, in the first live window, under the plugin's name.
   func notify(_ notice: PluginNotice) {
     guard let window = windows.compactMap(\.window).first else { return }
@@ -167,6 +179,8 @@ final class SessionCoordinator: ModuleListStorage {
   func register(_ window: WindowState) {
     windows.removeAll { $0.window == nil }
     windows.append(Weak(window: window))
+    for text in noticesForFirstWindow { window.post(text, level: .info) }
+    noticesForFirstWindow = []
     windowWaiters.removeValue(forKey: window.id)?.resume(returning: window)
   }
 

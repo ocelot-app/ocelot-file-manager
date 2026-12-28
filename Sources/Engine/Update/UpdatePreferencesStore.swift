@@ -1,14 +1,27 @@
 import Foundation
 
-/// What the updater remembers between launches: whether it checks by itself
-/// and when it last did.
+/// What the updater remembers between launches: whether it checks by itself,
+/// when it last did, and which version ran last.
 public struct UpdatePreferences: Codable, Equatable, Sendable {
   public var checksAutomatically = true
   public var lastCheck: Date?
+  /// As the app states it; nil in a file written before 0.3.1.
+  public var lastRunVersion: String?
 
-  public init(checksAutomatically: Bool = true, lastCheck: Date? = nil) {
+  public init(
+    checksAutomatically: Bool = true, lastCheck: Date? = nil, lastRunVersion: String? = nil
+  ) {
     self.checksAutomatically = checksAutomatically
     self.lastCheck = lastCheck
+    self.lastRunVersion = lastRunVersion
+  }
+
+  /// Whether the last version that ran is older than `current`. Without a
+  /// record of it, a check that happened tells an earlier version from a
+  /// first launch: no copy checks before it has run for a while.
+  public func isUpdate(to current: AppVersion) -> Bool {
+    guard let last = lastRunVersion.flatMap(AppVersion.init) else { return lastCheck != nil }
+    return last < current
   }
 
   /// Whether a check is owed: none yet, or the last one is `interval` old. A
@@ -25,7 +38,7 @@ public struct UpdatePreferences: Codable, Equatable, Sendable {
 /// an old version in place. No plugin may write the data folder itself.
 public actor UpdatePreferencesStore {
   public static let fileName = "updates.json"
-  /// The file holds a flag and a date; anything larger is not ours.
+  /// The file holds a flag, a date and a version; anything larger is not ours.
   static let maxBytes = 4_096
 
   private let fileURL: URL

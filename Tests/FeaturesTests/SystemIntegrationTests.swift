@@ -84,6 +84,22 @@ final class SystemIntegrationTests: XCTestCase {
     }
   }
 
+  func testANoticeFromTheLaunchWaitsForTheFirstWindowAndShowsInOneOnly() throws {
+    let session = SessionCoordinator(persistence: try harness.makePersistence())
+    session.notifyOnceWindowOpens("updated")
+    let first = WindowState(startURL: harness.root) { [harness] url in harness!.makePane(at: url) }
+    let second = WindowState(startURL: harness.root) { [harness] url in harness!.makePane(at: url) }
+    session.register(first)
+    session.register(second)
+    XCTAssertEqual(first.notices.shownText(.info), "updated")
+    XCTAssertTrue(second.notices.isEmpty, "one message, not one per window")
+    session.notifyOnceWindowOpens("later")
+    XCTAssertEqual(first.notices.stacks.first?.count, 2, "with a window open it is posted at once")
+    for window in [first, second] {
+      for tab in window.tabs { tab.retire() }
+    }
+  }
+
   // MARK: Finder favorites
 
   private func finderList(_ folders: [URL]) throws -> URL {

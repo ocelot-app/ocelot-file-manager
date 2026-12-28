@@ -95,6 +95,7 @@ final class UpdateModel {
     hasLoaded = true
     if !switchChanged { preferences.checksAutomatically = saved.checksAutomatically }
     preferences.lastCheck = saved.lastCheck
+    preferences.lastRunVersion = saved.lastRunVersion
   }
 
   func setChecksAutomatically(_ enabled: Bool) {
@@ -116,6 +117,23 @@ final class UpdateModel {
         saveError = String(localized: "Could not save the setting: \(error.localizedDescription)")
       }
     }
+  }
+
+  // MARK: After an update
+
+  /// Records the version that runs now. The sentence for the user when an
+  /// older one ran before, however the new one got here; nil otherwise, and
+  /// when the record cannot be kept: the next launch would say it again.
+  func noteLaunch() async -> String? {
+    await load()
+    let current = pipeline.configuration.currentVersion
+    guard preferences.lastRunVersion != current.description else { return nil }
+    let isUpdate = preferences.isUpdate(to: current)
+    preferences.lastRunVersion = current.description
+    persist()
+    await pendingSave?.value
+    guard isUpdate, saveError == nil else { return nil }
+    return String(localized: "Ocelot was updated to version \(current.description).")
   }
 
   // MARK: Checking

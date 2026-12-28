@@ -23,9 +23,10 @@ final class UpdateModelTests: XCTestCase {
 
   private var dataFolder: URL { world.root.appendingPathComponent("data", isDirectory: true) }
 
-  private func makeModel() throws -> UpdateModel {
+  private func makeModel(currentVersion: String = "1.0") throws -> UpdateModel {
     let model = UpdateModel(
-      pipeline: try world.pipeline(), store: UpdatePreferencesStore(dataFolder: dataFolder))
+      pipeline: try world.pipeline(currentVersion: currentVersion),
+      store: UpdatePreferencesStore(dataFolder: dataFolder))
     model.timing = UpdateModel.Timing(
       launchDelay: .milliseconds(10), checkInterval: 24 * 60 * 60, pollInterval: .milliseconds(50))
     model.presentWindow = { [weak self] in self?.windowsPresented += 1 }
@@ -46,6 +47,50 @@ final class UpdateModelTests: XCTestCase {
   private func isAvailable(_ model: UpdateModel) -> Bool {
     if case .available = model.phase { return true }
     return false
+  }
+
+  // MARK: After an update
+
+  func testTheFirstLaunchAfterAnUpdateSaysSoOnce() async throws {
+    let first = try await makeModel(currentVersion: "0.3.1").noteLaunch()
+    XCTAssertNil(first, "a first launch updated nothing")
+    let updated = try await makeModel(currentVersion: "0.10.0").noteLaunch()
+    XCTAssertTrue(updated?.contains("0.10.0") == true, updated ?? "no notice")
+    let again = try await makeModel(currentVersion: "0.10.0").noteLaunch()
+    XCTAssertNil(again, "said once")
+  }
+
+  func testAnUpdateFromAVersionThatKeptNoRecordIsStillSaid() async throws {
+    try await UpdatePreferencesStore(dataFolder: dataFolder).save(
+      UpdatePreferences(checksAutomatically: false, lastCheck: Date()))
+    let model = try makeModel(currentVersion: "0.3.1")
+    let text = await model.noteLaunch()
+    XCTAssertTrue(text?.contains("0.3.1") == true, text ?? "no notice")
+    let saved = await UpdatePreferencesStore(dataFolder: dataFolder).load()
+    XCTAssertEqual(saved.lastRunVersion, "0.3.1")
+    XCTAssertFalse(saved.checksAutomatically, "the switch stays as the user left it")
+    XCTAssertNotNil(saved.lastCheck)
+  }
+
+  func testGoingBackToAnOlderVersionIsNotAnUpdate() async throws {
+    _ = try await makeModel(currentVersion: "2.0").noteLaunch()
+    let older = try await makeModel(currentVersion: "1.0").noteLaunch()
+    XCTAssertNil(older)
+    let newer = try await makeModel(currentVersion: "2.0").noteLaunch()
+    XCTAssertNotNil(newer, "the older version was the last to run")
+  }
+
+  func testARecordThatCannotBeKeptSaysNothing() async throws {
+    // A file where the data folder belongs: nothing can be saved there.
+    try Data().write(to: dataFolder)
+    let store = UpdatePreferencesStore(dataFolder: dataFolder)
+    let model = UpdateModel(
+      pipeline: try world.pipeline(currentVersion: "2.0"), store: store)
+    models.append(model)
+    model.setChecksAutomatically(true)
+    let text = await model.noteLaunch()
+    XCTAssertNil(text, "every launch would say it again")
+    XCTAssertNotNil(model.saveError)
   }
 
   // MARK: The menu command

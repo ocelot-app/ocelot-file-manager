@@ -81,8 +81,13 @@ struct OcelotApp: App {
     #if OCELOT_SELF_UPDATE
       let updates = UpdateSetup.makeModel(
         channel: proExtensions.updateChannel, operations: operations)
-      if let updates { opener.checkForUpdates = { updates.checkNow() } }
-      updates?.startSchedule()
+      if let updates {
+        opener.checkForUpdates = { updates.checkNow() }
+        Task {
+          if let text = await updates.noteLaunch() { session.notifyOnceWindowOpens(text) }
+        }
+        updates.startSchedule()
+      }
       _updates = State(initialValue: updates)
     #endif
     _undo = State(initialValue: undo)
