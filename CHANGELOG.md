@@ -2,7 +2,7 @@
 
 User-visible changes, newest first.
 
-## 0.3.0 — YYYY-MM-DD
+## 0.3.0 — 2026-12-28
 
 - Files in zip and tar archives can now be edited and saved back into the
   archive. Ocelot watches opened files for changes.
