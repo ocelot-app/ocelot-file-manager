@@ -6,7 +6,10 @@ struct AppCommands: Commands {
   let registry: CommandRegistry
   @Environment(\.openSettings) private var openSettings
   let undo: AppUndo
-  @FocusedValue(\.activePane) private var pane: PaneModel?
+  @FocusedValue(\.activePane) private var focusedPane: PaneModel?
+
+  /// The pane the items act on, asked again when an item is chosen.
+  private var pane: PaneModel? { focusedPane?.forMenuBar }
 
   var body: some Commands {
     appItems
@@ -62,7 +65,8 @@ struct AppCommands: Commands {
     // The system "Close" (⌘W) is replaced: ⌘W closes the tab, the last tab closes the window.
     CommandGroup(replacing: .saveItem) {
       if pane == nil {
-        // Settings and other pane-less windows: plain Close on ⌘W.
+        // Settings and other windows without a pane: plain Close on ⌘W. A
+        // sheet has no Close, so there the key does nothing.
         Button("Close") { WindowService.closeKeyWindow() }.keyboardShortcut("w")
       } else {
         item(.closeTab)
@@ -217,8 +221,8 @@ struct AppCommands: Commands {
     Button(registry.title(for: id)) { registry.performAppAction(id) }
   }
 
-  /// A field of the pane is being edited, or no browser window is in front
-  /// (Settings): the Edit items may then belong to a text field.
+  /// A field of the pane is being edited, or no pane is in front (Settings,
+  /// a sheet): the Edit items may then belong to a text field.
   private var editsText: Bool { pane?.isEditingText ?? true }
 
   /// Tab-surface commands target the active tab (its active pane).

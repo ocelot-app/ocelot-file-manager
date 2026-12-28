@@ -12,6 +12,11 @@ struct CellPress {
 /// Grid / gallery clicks: select on press, open on double-click, no
 /// gesture-arbitration delay.
 extension PaneModel {
+  /// The pane as the menu bar sees it: none while a sheet covers its window.
+  /// The keyboard is in the sheet then, and a menu shortcut would act on the
+  /// files behind it: ⌘⌫ in an address field would trash the selection.
+  var forMenuBar: PaneModel? { window?.isUnderSheet == true ? nil : self }
+
   /// Press on a grid or filmstrip cell: the selection changes at once.
   /// SwiftUI reports a tap only on release, and never for a press
   /// held too long, so selecting in `cellClicked` alone felt late and a long

@@ -42,6 +42,10 @@ final class WindowState {
   /// Hidden, minimized or fully covered (set by the window's root view):
   /// folders on network volumes are not checked while nobody can see them.
   @ObservationIgnored private(set) var isOccluded = false
+  /// A sheet or a question covers the window (SheetObserver).
+  var isUnderSheet = false
+  /// Keeps the host window's sheet observers alive with the window.
+  @ObservationIgnored var sheetObservers: [NSObjectProtocol] = []
   /// Keeps the host window's occlusion observer alive with the window.
   @ObservationIgnored var occlusionObserver: NSObjectProtocol?
 

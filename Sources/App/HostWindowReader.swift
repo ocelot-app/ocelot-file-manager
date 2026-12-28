@@ -47,3 +47,23 @@ enum OcclusionObserver {
     }
   }
 }
+
+/// Tells whether a sheet covers a window (a dialog of the app, an alert, a
+/// question), from the start and on every change.
+@MainActor
+enum SheetObserver {
+  static func observe(_ window: NSWindow, onChange: @escaping @MainActor (_ covered: Bool) -> Void)
+    -> [NSObjectProtocol]
+  {
+    onChange(window.attachedSheet != nil)
+    let changes: [(name: Notification.Name, covered: Bool)] = [
+      (NSWindow.willBeginSheetNotification, true), (NSWindow.didEndSheetNotification, false),
+    ]
+    return changes.map { change in
+      NotificationCenter.default.addObserver(forName: change.name, object: window, queue: .main) {
+        _ in
+        MainActor.assumeIsolated { onChange(change.covered) }
+      }
+    }
+  }
+}

@@ -102,7 +102,10 @@ struct WindowRootView: View {
               WindowService.noteFileWindow(host)
               window.closeHostWindow = { [weak host] in host?.performClose(nil) }
               window.focusHostWindow = { [weak host] in host?.makeKeyAndOrderFront(nil) }
-              // Weak: the window holds the observer, the observer must not hold the window.
+              // Weak: the window holds the observers, they must not hold the window.
+              window.sheetObservers = SheetObserver.observe(host) { [weak window] covered in
+                window?.isUnderSheet = covered
+              }
               window.occlusionObserver = OcclusionObserver.observe(host) { [weak window] visible in
                 window?.setOccluded(!visible)
               }
