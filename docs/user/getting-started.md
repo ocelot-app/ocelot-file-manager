@@ -173,10 +173,12 @@ ocelot report.pdf    # a file is shown selected in its folder
 ```
 
 **The default file manager.** Settings ▸ Access & Startup ▸ "Make Ocelot
-the default file manager" makes folders opened by other apps, and their
-"Show in Finder" requests, open in Ocelot. Finder keeps the Desktop, its
-Dock icon and Dock folders, the Open and Save dialogs and Spotlight's "Show
-in Finder". Turning the switch off gives the role back.
+the default file manager" makes the "Show in Finder" requests of other apps
+open in Ocelot. Folders that other apps open come to Ocelot too, if macOS
+allows it: macOS 26.7 keeps them for Finder, and Settings says so below the
+switch. Finder also keeps the Desktop, its Dock icon and Dock folders, the
+Open and Save dialogs and Spotlight's "Show in Finder". Turning the switch
+off gives the role back.
 
 AppleScript, Shortcuts and AI assistants: see [Automation](automation.md).
 

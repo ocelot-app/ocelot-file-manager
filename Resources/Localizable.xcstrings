@@ -71562,204 +71562,204 @@
         }
       }
     },
-    "Folders opened by other apps and “Show in Finder” requests (browsers, editors, Xcode…) open in Ocelot. Finder keeps the Desktop, its Dock icon and Dock folders, the Open and Save dialogs, and Spotlight’s “Show in Finder”.": {
+    "“Show in Finder” requests (browsers, editors, Xcode…) open in Ocelot. Folders opened by other apps do too, if macOS allows it. Finder keeps the Desktop, its Dock icon and Dock folders, the Open and Save dialogs, and Spotlight’s “Show in Finder”.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "تُفتح في Ocelot المجلدات التي تفتحها التطبيقات الأخرى وطلبات \"إظهار في فايندر\" (المتصفحات والمحررات وXcode…). ويحتفظ فايندر بسطح المكتب وأيقونته في Dock ومجلدات Dock ومربعي الحوار \"فتح\" و\"حفظ\" والأمر \"إظهار في فايندر\" في الباحث."
+            "value": "تُفتح في Ocelot طلبات \"إظهار في فايندر\" (المتصفحات والمحررات وXcode…)، وكذلك المجلدات التي تفتحها التطبيقات الأخرى إذا سمح macOS بذلك. ويحتفظ فايندر بسطح المكتب وأيقونته في Dock ومجلدات Dock ومربعي الحوار \"فتح\" و\"حفظ\" والأمر \"إظهار في فايندر\" في الباحث."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Les carpetes que obren altres apps i les sol·licituds “Mostra al Finder” (navegadors, editors, Xcode…) s’obren a Ocelot. El Finder conserva l’escriptori, la seva icona i les carpetes del Dock, els diàlegs d’obrir i desar, i l’opció “Mostra al Finder” de Spotlight."
+            "value": "Les sol·licituds “Mostra al Finder” (navegadors, editors, Xcode…) s’obren a Ocelot. Les carpetes que obren altres apps també, si el macOS ho permet. El Finder conserva l’escriptori, la seva icona i les carpetes del Dock, els diàlegs d’obrir i desar, i l’opció “Mostra al Finder” de Spotlight."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Složky otevírané jinými aplikacemi a požadavky „Zobrazit ve Finderu“ (z prohlížečů, editorů, Xcode…) se otevírají v aplikaci Ocelot. Finderu zůstává plocha, jeho ikona a složky v Docku, dialogy Otevřít a Uložit a „Zobrazit ve Finderu“ ze Spotlightu."
+            "value": "Požadavky „Zobrazit ve Finderu“ (z prohlížečů, editorů, Xcode…) se otevírají v aplikaci Ocelot. Složky otevírané jinými aplikacemi také, pokud to macOS dovolí. Finderu zůstává plocha, jeho ikona a složky v Docku, dialogy Otevřít a Uložit a „Zobrazit ve Finderu“ ze Spotlightu."
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mapper, som andre apps åbner, og anmodninger om “Vis i Finder” (browsere, editorer, Xcode…) åbnes i Ocelot. Finder beholder skrivebordet, sit symbol og sine mapper i Dock, dialogerne Åbn og Gem samt Spotlights “Vis i Finder”."
+            "value": "Anmodninger om “Vis i Finder” (browsere, editorer, Xcode…) åbnes i Ocelot. Det gør mapper, som andre apps åbner, også, hvis macOS tillader det. Finder beholder skrivebordet, sit symbol og sine mapper i Dock, dialogerne Åbn og Gem samt Spotlights “Vis i Finder”."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Von anderen Apps geöffnete Ordner und „Im Finder zeigen“-Anfragen (Browser, Editoren, Xcode …) öffnen sich in Ocelot. Der Finder behält den Schreibtisch, sein Dock-Symbol und die Ordner im Dock, die Dialoge „Öffnen“ und „Sichern“ sowie „Im Finder zeigen“ in Spotlight."
+            "value": "„Im Finder zeigen“-Anfragen (Browser, Editoren, Xcode …) öffnen sich in Ocelot. Von anderen Apps geöffnete Ordner ebenfalls, wenn macOS es zulässt. Der Finder behält den Schreibtisch, sein Dock-Symbol und die Ordner im Dock, die Dialoge „Öffnen“ und „Sichern“ sowie „Im Finder zeigen“ in Spotlight."
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Οι φάκελοι που ανοίγουν άλλες εφαρμογές και τα αιτήματα «Εμφάνιση στο Finder» (προγράμματα περιήγησης, επεξεργαστές, Xcode…) ανοίγουν στο Ocelot. Στο Finder παραμένουν το Γραφείο εργασίας, το εικονίδιο και οι φάκελοί του στο Dock, οι διάλογοι Άνοιγμα και Αποθήκευση και η «Εμφάνιση στο Finder» του Spotlight."
+            "value": "Τα αιτήματα «Εμφάνιση στο Finder» (προγράμματα περιήγησης, επεξεργαστές, Xcode…) ανοίγουν στο Ocelot. Το ίδιο και οι φάκελοι που ανοίγουν άλλες εφαρμογές, αν το επιτρέπει το macOS. Στο Finder παραμένουν το Γραφείο εργασίας, το εικονίδιο και οι φάκελοί του στο Dock, οι διάλογοι Άνοιγμα και Αποθήκευση και η «Εμφάνιση στο Finder» του Spotlight."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Las carpetas abiertas por otras apps y las solicitudes “Mostrar en el Finder” (navegadores, editores, Xcode…) se abren en Ocelot. El Finder conserva el Escritorio, su icono del Dock y las carpetas del Dock, los diálogos Abrir y Guardar, y “Mostrar en el Finder” de Spotlight."
+            "value": "Las solicitudes “Mostrar en el Finder” (navegadores, editores, Xcode…) se abren en Ocelot. Las carpetas abiertas por otras apps también, si macOS lo permite. El Finder conserva el Escritorio, su icono del Dock y las carpetas del Dock, los diálogos Abrir y Guardar, y “Mostrar en el Finder” de Spotlight."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Las carpetas abiertas por otras apps y las solicitudes “Mostrar en el Finder” (navegadores, editores, Xcode…) se abren en Ocelot. El Finder conserva el escritorio, su ícono del Dock y las carpetas del Dock, los cuadros de diálogo Abrir y Guardar, y la opción “Mostrar en el Finder” de Spotlight."
+            "value": "Las solicitudes “Mostrar en el Finder” (navegadores, editores, Xcode…) se abren en Ocelot. Las carpetas abiertas por otras apps también, si macOS lo permite. El Finder conserva el escritorio, su ícono del Dock y las carpetas del Dock, los cuadros de diálogo Abrir y Guardar, y la opción “Mostrar en el Finder” de Spotlight."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Muiden appien avaamat kansiot ja Näytä Finderissa -pyynnöt (selaimet, editorit, Xcode…) avautuvat Ocelotissa. Finder hoitaa edelleen työpöydän, Dockin kuvakkeensa ja Dockin kansiot, Avaa- ja Tallenna-valintaikkunat sekä Spotlightin Näytä Finderissa -toiminnon."
+            "value": "Näytä Finderissa -pyynnöt (selaimet, editorit, Xcode…) avautuvat Ocelotissa. Samoin muiden appien avaamat kansiot, jos macOS sallii sen. Finder hoitaa edelleen työpöydän, Dockin kuvakkeensa ja Dockin kansiot, Avaa- ja Tallenna-valintaikkunat sekä Spotlightin Näytä Finderissa -toiminnon."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Les dossiers ouverts par d’autres apps et les demandes « Afficher dans le Finder » (navigateurs, éditeurs, Xcode…) s’ouvrent dans Ocelot. Le Finder garde le Bureau, son icône du Dock et les dossiers du Dock, les fenêtres Ouvrir et Enregistrer, et « Afficher dans le Finder » de Spotlight."
+            "value": "Les demandes « Afficher dans le Finder » (navigateurs, éditeurs, Xcode…) s’ouvrent dans Ocelot. Les dossiers ouverts par d’autres apps aussi, si macOS le permet. Le Finder garde le Bureau, son icône du Dock et les dossiers du Dock, les fenêtres Ouvrir et Enregistrer, et « Afficher dans le Finder » de Spotlight."
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "תיקיות שיישומים אחרים פותחים ובקשות ״הצגה ב-Finder״ (מדפדפנים, מעורכים, מ-Xcode…) נפתחות ב-Ocelot. בידי Finder נשארים המכתבה, האייקון שלו ב-Dock ותיקיות ה-Dock, תיבות הדו-שיח ״פתיחה״ ו״שמירה״, והפקודה ״הצגה ב-Finder״ של Spotlight."
+            "value": "בקשות ״הצגה ב-Finder״ (מדפדפנים, מעורכים, מ-Xcode…) נפתחות ב-Ocelot. גם תיקיות שיישומים אחרים פותחים, אם macOS מאפשרת זאת. בידי Finder נשארים המכתבה, האייקון שלו ב-Dock ותיקיות ה-Dock, תיבות הדו-שיח ״פתיחה״ ו״שמירה״, והפקודה ״הצגה ב-Finder״ של Spotlight."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "अन्य ऐप द्वारा खोले गए फ़ोल्डर और “Finder में दिखाएँ” अनुरोध (ब्राउज़र, एडिटर, Xcode…) Ocelot में खुलते हैं। डेस्कटॉप, Dock में उसका आइकॉन और Dock फ़ोल्डर, “खोलें” और “सहेजें” डायलॉग और Spotlight का “Finder में दिखाएँ” Finder के पास ही रहते हैं।"
+            "value": "“Finder में दिखाएँ” अनुरोध (ब्राउज़र, एडिटर, Xcode…) Ocelot में खुलते हैं। अन्य ऐप द्वारा खोले गए फ़ोल्डर भी, यदि macOS इसकी अनुमति देता है। डेस्कटॉप, Dock में उसका आइकॉन और Dock फ़ोल्डर, “खोलें” और “सहेजें” डायलॉग और Spotlight का “Finder में दिखाएँ” Finder के पास ही रहते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mape koje otvaraju druge aplikacije i zahtjevi “Prikaži u Finderu” (preglednici, uređivači, Xcode…) otvaraju se u Ocelotu. Finder zadržava radnu površinu, svoju ikonu i mape u Docku, dijaloške okvire za otvaranje i spremanje te “Prikaži u Finderu” iz Spotlighta."
+            "value": "Zahtjevi “Prikaži u Finderu” (preglednici, uređivači, Xcode…) otvaraju se u Ocelotu. Mape koje otvaraju druge aplikacije također, ako macOS to dopušta. Finder zadržava radnu površinu, svoju ikonu i mape u Docku, dijaloške okvire za otvaranje i spremanje te “Prikaži u Finderu” iz Spotlighta."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "A más alkalmazások által megnyitott mappák és a „Megjelenítés a Finderben” kérések (böngészők, szerkesztők, Xcode…) az Ocelotban nyílnak meg. A Finderé marad az Íróasztal, a Dock-ikonja és a Dockban lévő mappák, a Megnyitás és a Mentés párbeszédablak, valamint a Spotlight „Megjelenítés a Finderben” parancsa."
+            "value": "A „Megjelenítés a Finderben” kérések (böngészők, szerkesztők, Xcode…) az Ocelotban nyílnak meg. A más alkalmazások által megnyitott mappák is, ha a macOS engedi. A Finderé marad az Íróasztal, a Dock-ikonja és a Dockban lévő mappák, a Megnyitás és a Mentés párbeszédablak, valamint a Spotlight „Megjelenítés a Finderben” parancsa."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder yang dibuka oleh aplikasi lain dan permintaan “Tampilkan di Finder” (browser, editor, Xcode…) akan terbuka di Ocelot. Finder tetap menangani Desktop, ikon Dock dan folder Dock-nya, dialog Buka dan Simpan, serta “Tampilkan di Finder” dari Spotlight."
+            "value": "Permintaan “Tampilkan di Finder” (browser, editor, Xcode…) akan terbuka di Ocelot. Begitu juga folder yang dibuka oleh aplikasi lain, jika macOS mengizinkannya. Finder tetap menangani Desktop, ikon Dock dan folder Dock-nya, dialog Buka dan Simpan, serta “Tampilkan di Finder” dari Spotlight."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le cartelle aperte da altre app e le richieste “Mostra nel Finder” (browser, editor, Xcode…) si aprono in Ocelot. Il Finder mantiene la Scrivania, la propria icona nel Dock e le cartelle del Dock, le finestre di dialogo Apri e Salva e “Mostra nel Finder” di Spotlight."
+            "value": "Le richieste “Mostra nel Finder” (browser, editor, Xcode…) si aprono in Ocelot. Anche le cartelle aperte da altre app, se macOS lo consente. Il Finder mantiene la Scrivania, la propria icona nel Dock e le cartelle del Dock, le finestre di dialogo Apri e Salva e “Mostra nel Finder” di Spotlight."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ほかのアプリケーションが開くフォルダと“Finderに表示”の要求（ブラウザ、エディタ、Xcodeなど）は、Ocelotで開きます。デスクトップ、Dockのアイコンとフォルダ、“開く”と“保存”のダイアログ、Spotlightの“Finderに表示”は、引き続きFinderが担当します。"
+            "value": "“Finderに表示”の要求（ブラウザ、エディタ、Xcodeなど）は、Ocelotで開きます。macOSが許可する場合は、ほかのアプリケーションが開くフォルダもOcelotで開きます。デスクトップ、Dockのアイコンとフォルダ、“開く”と“保存”のダイアログ、Spotlightの“Finderに表示”は、引き続きFinderが担当します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "다른 앱에서 연 폴더와 “Finder에서 보기” 요청(브라우저, 편집기, Xcode 등)이 Ocelot에서 열립니다. 데스크탑, Dock 아이콘과 Dock 폴더, 열기 및 저장 대화상자, Spotlight의 “Finder에서 보기”는 Finder가 계속 처리합니다."
+            "value": "“Finder에서 보기” 요청(브라우저, 편집기, Xcode 등)이 Ocelot에서 열립니다. macOS가 허용하면 다른 앱에서 연 폴더도 Ocelot에서 열립니다. 데스크탑, Dock 아이콘과 Dock 폴더, 열기 및 저장 대화상자, Spotlight의 “Finder에서 보기”는 Finder가 계속 처리합니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Folder yang dibuka oleh aplikasi lain dan permintaan “Tunjukkan dalam Finder” (pelayar, editor, Xcode…) dibuka dalam Ocelot. Finder mengekalkan Desktop, ikon Docknya dan folder Dock, dialog Buka dan Simpan, serta “Tunjukkan dalam Finder” Spotlight."
+            "value": "Permintaan “Tunjukkan dalam Finder” (pelayar, editor, Xcode…) dibuka dalam Ocelot. Begitu juga folder yang dibuka oleh aplikasi lain, jika macOS membenarkannya. Finder mengekalkan Desktop, ikon Docknya dan folder Dock, dialog Buka dan Simpan, serta “Tunjukkan dalam Finder” Spotlight."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mapper som åpnes av andre apper, og «Vis i Finder»-forespørsler (nettlesere, redigeringsprogrammer, Xcode …) åpnes i Ocelot. Finder beholder skrivebordet, Dock-symbolet og Dock-mappene sine, Åpne- og Arkiver-dialogene og «Vis i Finder» fra Spotlight."
+            "value": "«Vis i Finder»-forespørsler (nettlesere, redigeringsprogrammer, Xcode …) åpnes i Ocelot. Det gjør også mapper som åpnes av andre apper, hvis macOS tillater det. Finder beholder skrivebordet, Dock-symbolet og Dock-mappene sine, Åpne- og Arkiver-dialogene og «Vis i Finder» fra Spotlight."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mappen die door andere apps worden geopend en verzoeken om 'Toon in Finder' (browsers, editors, Xcode…) worden in Ocelot geopend. Finder blijft het bureaublad, zijn Dock-symbool en Dock-mappen, de open- en bewaarvensters en 'Toon in Finder' van Spotlight afhandelen."
+            "value": "Verzoeken om 'Toon in Finder' (browsers, editors, Xcode…) worden in Ocelot geopend. Mappen die door andere apps worden geopend ook, als macOS dat toestaat. Finder blijft het bureaublad, zijn Dock-symbool en Dock-mappen, de open- en bewaarvensters en 'Toon in Finder' van Spotlight afhandelen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Foldery otwierane przez inne aplikacje oraz polecenia „Pokaż w Finderze” (przeglądarki, edytory, Xcode…) otwierają się w Ocelocie. Finder zachowuje biurko, swoją ikonę i foldery w Docku, okna dialogowe otwierania i zachowywania oraz „Pokaż w Finderze” ze Spotlight."
+            "value": "Polecenia „Pokaż w Finderze” (przeglądarki, edytory, Xcode…) otwierają się w Ocelocie. Foldery otwierane przez inne aplikacje również, jeśli macOS na to pozwala. Finder zachowuje biurko, swoją ikonę i foldery w Docku, okna dialogowe otwierania i zachowywania oraz „Pokaż w Finderze” ze Spotlight."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "As pastas abertas por outros apps e os pedidos de “Mostrar no Finder” (navegadores, editores, Xcode…) abrem no Ocelot. O Finder continua com a Mesa, o ícone e as pastas no Dock, as janelas Abrir e Salvar e o “Mostrar no Finder” do Spotlight."
+            "value": "Os pedidos de “Mostrar no Finder” (navegadores, editores, Xcode…) abrem no Ocelot. As pastas abertas por outros apps também, se o macOS permitir. O Finder continua com a Mesa, o ícone e as pastas no Dock, as janelas Abrir e Salvar e o “Mostrar no Finder” do Spotlight."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dosarele deschise de alte aplicații și solicitările „Afișați în Finder” (browsere, editoare, Xcode…) se deschid în Ocelot. Finder păstrează desktopul, pictograma sa din Dock și dosarele din Dock, dialogurile Deschideți și Salvați, precum și „Afișați în Finder” din Spotlight."
+            "value": "Solicitările „Afișați în Finder” (browsere, editoare, Xcode…) se deschid în Ocelot. La fel și dosarele deschise de alte aplicații, dacă macOS permite acest lucru. Finder păstrează desktopul, pictograma sa din Dock și dosarele din Dock, dialogurile Deschideți și Salvați, precum și „Afișați în Finder” din Spotlight."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Папки, которые открывают другие программы, и запросы «Показать в Finder» (браузеры, редакторы, Xcode…) открываются в Ocelot. За Finder остаются рабочий стол, значок и папки в Dock, диалоги «Открыть» и «Сохранить» и «Показать в Finder» из Spotlight."
+            "value": "Запросы «Показать в Finder» (браузеры, редакторы, Xcode…) открываются в Ocelot. Папки, которые открывают другие программы, — тоже, если это разрешает macOS. За Finder остаются рабочий стол, значок и папки в Dock, диалоги «Открыть» и «Сохранить» и «Показать в Finder» из Spotlight."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Priečinky otvárané inými aplikáciami a požiadavky „Zobraziť vo Finderi“ (prehliadače, editory, Xcode…) sa otvoria v aplikácii Ocelot. Finderu zostáva plocha, jeho ikona a priečinky v Docku, dialógy Otvoriť a Uložiť a „Zobraziť vo Finderi“ zo Spotlightu."
+            "value": "Požiadavky „Zobraziť vo Finderi“ (prehliadače, editory, Xcode…) sa otvoria v aplikácii Ocelot. Priečinky otvárané inými aplikáciami tiež, ak to macOS dovolí. Finderu zostáva plocha, jeho ikona a priečinky v Docku, dialógy Otvoriť a Uložiť a „Zobraziť vo Finderi“ zo Spotlightu."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mappar som öppnas av andra appar och begäranden om ”Visa i Finder” (webbläsare, redigerare, Xcode…) öppnas i Ocelot. Finder behåller skrivbordet, sin symbol och sina mappar i Dock, dialogrutorna Öppna och Spara samt Spotlights ”Visa i Finder”."
+            "value": "Begäranden om ”Visa i Finder” (webbläsare, redigerare, Xcode…) öppnas i Ocelot. Det gör även mappar som öppnas av andra appar, om macOS tillåter det. Finder behåller skrivbordet, sin symbol och sina mappar i Dock, dialogrutorna Öppna och Spara samt Spotlights ”Visa i Finder”."
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "โฟลเดอร์ที่แอปอื่นเปิดและคำขอ “แสดงใน Finder” (จากเบราว์เซอร์ ตัวแก้ไข Xcode…) จะเปิดใน Ocelot ส่วน Finder ยังคงดูแลเดสก์ท็อป ไอคอนและโฟลเดอร์ใน Dock หน้าต่างเปิดและบันทึก และ “แสดงใน Finder” ของ Spotlight"
+            "value": "คำขอ “แสดงใน Finder” (จากเบราว์เซอร์ ตัวแก้ไข Xcode…) จะเปิดใน Ocelot และโฟลเดอร์ที่แอปอื่นเปิดก็เช่นกัน หาก macOS อนุญาต ส่วน Finder ยังคงดูแลเดสก์ท็อป ไอคอนและโฟลเดอร์ใน Dock หน้าต่างเปิดและบันทึก และ “แสดงใน Finder” ของ Spotlight"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Diğer uygulamaların açtığı klasörler ve “Finder’da Göster” istekleri (tarayıcılar, düzenleyiciler, Xcode…) Ocelot’ta açılır. Masaüstü, Dock simgesi ve Dock klasörleri, Aç ve Kaydet pencereleri ile Spotlight’ın “Finder’da Göster” komutu Finder’da kalır."
+            "value": "“Finder’da Göster” istekleri (tarayıcılar, düzenleyiciler, Xcode…) Ocelot’ta açılır. macOS izin verirse diğer uygulamaların açtığı klasörler de Ocelot’ta açılır. Masaüstü, Dock simgesi ve Dock klasörleri, Aç ve Kaydet pencereleri ile Spotlight’ın “Finder’da Göster” komutu Finder’da kalır."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Папки, відкриті іншими програмами, і запити «Показати у Finder» (браузери, редактори, Xcode…) відкриваються в Ocelot. Finder залишає собі робочий стіл, свій значок і папки в Dock, діалоги «Відкрити» та «Зберегти» й «Показати у Finder» зі Spotlight."
+            "value": "Запити «Показати у Finder» (браузери, редактори, Xcode…) відкриваються в Ocelot. Папки, відкриті іншими програмами, — теж, якщо це дозволяє macOS. Finder залишає собі робочий стіл, свій значок і папки в Dock, діалоги «Відкрити» та «Зберегти» й «Показати у Finder» зі Spotlight."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Các thư mục do ứng dụng khác mở và yêu cầu “Hiển thị trong Finder” (trình duyệt, trình soạn thảo, Xcode…) sẽ mở trong Ocelot. Finder vẫn giữ Màn hình nền, biểu tượng và các thư mục trong Dock, hộp thoại Mở và Lưu, cùng “Hiển thị trong Finder” của Spotlight."
+            "value": "Yêu cầu “Hiển thị trong Finder” (trình duyệt, trình soạn thảo, Xcode…) sẽ mở trong Ocelot. Các thư mục do ứng dụng khác mở cũng vậy, nếu macOS cho phép. Finder vẫn giữ Màn hình nền, biểu tượng và các thư mục trong Dock, hộp thoại Mở và Lưu, cùng “Hiển thị trong Finder” của Spotlight."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "其他 App（浏览器、编辑器、Xcode 等）打开的文件夹和“在访达中显示”请求会在 Ocelot 中打开。访达仍保留桌面、其 Dock 图标和 Dock 文件夹、“打开”和“保存”对话框，以及 Spotlight 的“在访达中显示”。"
+            "value": "“在访达中显示”请求（浏览器、编辑器、Xcode 等）会在 Ocelot 中打开。如果 macOS 允许，其他 App 打开的文件夹也会在 Ocelot 中打开。访达仍保留桌面、其 Dock 图标和 Dock 文件夹、“打开”和“保存”对话框，以及 Spotlight 的“在访达中显示”。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "其他App（瀏覽器、編輯器、Xcode⋯）打開的檔案夾和「顯示於Finder」要求都會在Ocelot中打開。Finder仍會保留桌面、其Dock圖像和Dock檔案夾、「打開」與「儲存」對話框，以及Spotlight的「顯示於Finder」。"
+            "value": "「顯示於Finder」要求（瀏覽器、編輯器、Xcode⋯）會在Ocelot中打開。如果macOS允許，其他App打開的檔案夾也會在Ocelot中打開。Finder仍會保留桌面、其Dock圖像和Dock檔案夾、「打開」與「儲存」對話框，以及Spotlight的「顯示於Finder」。"
           }
         }
       }
@@ -107540,6 +107540,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "位於網路卷宗上；會在打開時檢查。"
+          }
+        }
+      }
+    },
+    "On this Mac, folders opened by other apps stay with Finder.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "على هذا الـ Mac، تبقى المجلدات التي تفتحها التطبيقات الأخرى من نصيب فايندر."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En aquest Mac, les carpetes que obren altres apps es continuen obrint al Finder."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Na tomto Macu se složky otevírané jinými aplikacemi dál otevírají ve Finderu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "På denne Mac åbnes mapper fra andre apps fortsat i Finder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auf diesem Mac öffnen sich von anderen Apps geöffnete Ordner weiterhin im Finder."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Σε αυτό το Mac, οι φάκελοι που ανοίγουν άλλες εφαρμογές εξακολουθούν να ανοίγουν στο Finder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En este Mac, las carpetas abiertas por otras apps se siguen abriendo en el Finder."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En esta Mac, las carpetas abiertas por otras apps se siguen abriendo en el Finder."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tällä Macilla muiden appien avaamat kansiot avautuvat edelleen Finderissa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sur ce Mac, les dossiers ouverts par d’autres apps s’ouvrent toujours dans le Finder."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ב-Mac הזה, תיקיות שיישומים אחרים פותחים ממשיכות להיפתח ב-Finder."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "इस Mac पर अन्य ऐप द्वारा खोले गए फ़ोल्डर Finder में ही खुलते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Na ovom Macu mape koje otvaraju druge aplikacije i dalje se otvaraju u Finderu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ezen a Macen a más alkalmazások által megnyitott mappák továbbra is a Finderben nyílnak meg."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Di Mac ini, folder yang dibuka oleh aplikasi lain tetap terbuka di Finder."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Su questo Mac, le cartelle aperte da altre app continuano ad aprirsi nel Finder."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMacでは、ほかのアプリケーションが開くフォルダは引き続きFinderで開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 Mac에서는 다른 앱에서 연 폴더가 계속 Finder에서 열립니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pada Mac ini, folder yang dibuka oleh aplikasi lain masih dibuka dalam Finder."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "På denne Macen åpnes mapper fra andre apper fortsatt i Finder."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Op deze Mac worden mappen die door andere apps worden geopend nog steeds in Finder geopend."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Na tym Macu foldery otwierane przez inne aplikacje nadal otwierają się w Finderze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neste Mac, as pastas abertas por outros apps continuam abrindo no Finder."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pe acest Mac, dosarele deschise de alte aplicații se deschid în continuare în Finder."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "На этом Mac папки, которые открывают другие программы, остаются за Finder."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Na tomto Macu sa priečinky otvárané inými aplikáciami naďalej otvárajú vo Finderi."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "På den här datorn öppnas mappar från andra appar fortfarande i Finder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "บน Mac เครื่องนี้ โฟลเดอร์ที่แอปอื่นเปิดจะยังคงเปิดใน Finder"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu Mac’te, diğer uygulamaların açtığı klasörler Finder’da açılmaya devam eder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "На цьому Mac папки, відкриті іншими програмами, залишаються за Finder."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trên máy Mac này, các thư mục do ứng dụng khác mở vẫn mở trong Finder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在这台 Mac 上，其他 App 打开的文件夹仍由访达打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在這部Mac上，其他App打開的檔案夾仍會在Finder中打開。"
           }
         }
       }

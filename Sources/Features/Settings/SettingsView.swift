@@ -147,7 +147,7 @@ private struct GeneralSettingsView: View {
 /// file manager, the command-line tool.
 private struct AccessSettingsView: View {
   @Environment(DiskAccessMonitor.self) private var diskAccess: DiskAccessMonitor?
-  @State private var defaultStatus = DefaultFileManagerService.status
+  @State private var defaultStatus = DefaultFileManagerService.status()
   @State private var defaultError: String?
   @State private var applying = false
   @State private var commandLineTool = CommandLineToolModel()
@@ -184,9 +184,13 @@ private struct AccessSettingsView: View {
         )
         .disabled(applying)
         Text(
-          "Folders opened by other apps and “Show in Finder” requests (browsers, editors, Xcode…) open in Ocelot. Finder keeps the Desktop, its Dock icon and Dock folders, the Open and Save dialogs, and Spotlight’s “Show in Finder”."
+          "“Show in Finder” requests (browsers, editors, Xcode…) open in Ocelot. Folders opened by other apps do too, if macOS allows it. Finder keeps the Desktop, its Dock icon and Dock folders, the Open and Save dialogs, and Spotlight’s “Show in Finder”."
         )
         .font(.caption).foregroundStyle(.secondary)
+        if defaultStatus.finderKeepsFolders {
+          Text("On this Mac, folders opened by other apps stay with Finder.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
         if let defaultError { Text(defaultError).font(.caption).foregroundStyle(.red) }
       } header: {
         Text("Default file manager")
@@ -205,7 +209,7 @@ private struct AccessSettingsView: View {
   /// The access itself is probed by `DiskAccessMonitor` (off the main actor,
   /// also when the app becomes active); Settings asks it again when it appears.
   private func refresh() {
-    defaultStatus = DefaultFileManagerService.status
+    defaultStatus = DefaultFileManagerService.status()
     Task { await diskAccess?.refresh() }
   }
 }

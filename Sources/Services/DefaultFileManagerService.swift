@@ -11,60 +11,95 @@ import UniformTypeIdentifiers
 /// Lever 2 writes the global defaults domain and is NOT possible from an App Sandbox.
 /// Finder keeps the Desktop, the Dock, file dialogs and Spotlight's reveal: no
 /// setting reaches those. Nothing here runs without a user click.
+/// macOS may refuse lever 1 to every app but its own (26.7 calls the folder type
+/// protected). Lever 2 works without it, so a refusal is a state to describe, not
+/// an error: `Status.finderKeepsFolders`.
 @MainActor
 enum DefaultFileManagerService {
   private static let fileViewerKey = "NSFileViewer" as CFString
-  private static var bundleID: String { AppIdentity.bundleID }
+
+  /// The system's side of both levers. Tests pass their own: these settings
+  /// belong to the user's whole session.
+  struct System {
+    var bundleID = AppIdentity.bundleID
+    /// Who handled folders before Ocelot, kept so that "off" restores exactly that.
+    var previousHandler: @MainActor () -> String? = {
+      UserDefaults.standard.string(forKey: previousHandlerKey)
+    }
+    var rememberHandler: @MainActor (String) -> Void = {
+      UserDefaults.standard.set($0, forKey: previousHandlerKey)
+    }
+    var folderHandler: @MainActor () -> String? = {
+      NSWorkspace.shared.urlForApplication(toOpen: .folder).flatMap {
+        Bundle(url: $0)?.bundleIdentifier
+      }
+    }
+    var fileViewer: @MainActor () -> String? = {
+      CFPreferencesCopyValue(
+        fileViewerKey, kCFPreferencesAnyApplication,
+        kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? String
+    }
+    var takeFolders: @MainActor (@escaping @Sendable (Error?) -> Void) -> Void = { completion in
+      NSWorkspace.shared.setDefaultApplication(
+        at: Bundle.main.bundleURL, toOpen: .folder, completion: completion)
+    }
+    /// Returns the text of the error, if any.
+    var giveFolders: @MainActor (String) -> String? = { restoreFolderHandler($0) }
+    var setFileViewer: @MainActor (String?) -> Void = { writeFileViewer($0) }
+  }
 
   struct Status: Equatable {
     var handlesFolders: Bool
     var isFileViewer: Bool
     /// One switch for the user: on when any lever is set, so a half-applied state can be cleared.
     var isDefault: Bool { handlesFolders || isFileViewer }
+    /// "Show in Finder" comes to Ocelot, folders opened by other apps do not.
+    var finderKeepsFolders: Bool { isFileViewer && !handlesFolders }
   }
 
-  static var status: Status {
-    let folderHandler = NSWorkspace.shared.urlForApplication(toOpen: .folder)
-    let handles = folderHandler.map { Bundle(url: $0)?.bundleIdentifier == bundleID } ?? false
-    let viewer =
-      CFPreferencesCopyValue(
-        fileViewerKey, kCFPreferencesAnyApplication,
-        kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? String
-    return Status(handlesFolders: handles, isFileViewer: viewer == bundleID)
+  static func status(of system: System = System()) -> Status {
+    Status(
+      handlesFolders: system.folderHandler() == system.bundleID,
+      isFileViewer: system.fileViewer() == system.bundleID)
   }
 
   private static let previousHandlerKey = "previousFolderHandlerBundleID"
 
-  /// Enable or restore the previous handler. Completion reports the resulting status and any error text.
+  /// Enable or restore the previous handler. Completion reports the resulting status and
+  /// the text of an error that left the switch where it was.
   static func setDefault(
-    _ enabled: Bool, completion: @escaping @MainActor (Status, String?) -> Void
+    _ enabled: Bool, in system: System = System(),
+    completion: @escaping @MainActor (Status, String?) -> Void
   ) {
     if enabled {
-      // Remember who handled folders before us so "off" can restore exactly that.
-      let previous = NSWorkspace.shared.urlForApplication(toOpen: .folder).flatMap {
-        Bundle(url: $0)?.bundleIdentifier
+      if let previous = system.folderHandler(), previous != system.bundleID {
+        system.rememberHandler(previous)
       }
-      if let previous, previous != bundleID {
-        UserDefaults.standard.set(previous, forKey: previousHandlerKey)
-      }
-      NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: .folder) {
-        error in
+      system.takeFolders { error in
+        let refusal = error?.localizedDescription
         Task { @MainActor in
-          setFileViewer(bundleID)
-          completion(status, error?.localizedDescription)
+          if let refusal { NSLog("Default file manager: folders not handed over: %@", refusal) }
+          system.setFileViewer(system.bundleID)
+          let status = status(of: system)
+          completion(status, status.isDefault ? nil : refusal)
         }
       }
     } else {
       // Finder declares no folder document type, so the modern API refuses it; the
       // LaunchServices call by bundle identifier accepts it (and any previous handler).
-      let previous = UserDefaults.standard.string(forKey: previousHandlerKey) ?? "com.apple.finder"
-      let error = restoreFolderHandler(previous)
-      setFileViewer(nil)
-      completion(status, error)
+      // Only a role Ocelot holds is given back: where macOS protects the folder type,
+      // the call fails although nothing needs restoring.
+      var error: String?
+      if status(of: system).handlesFolders {
+        let previous = system.previousHandler() ?? "com.apple.finder"
+        error = system.giveFolders(previous)
+      }
+      system.setFileViewer(nil)
+      completion(status(of: system), error)
     }
   }
 
-  private static func setFileViewer(_ value: String?) {
+  private static func writeFileViewer(_ value: String?) {
     // Lever 2: global NSFileViewer (not sandbox-compatible; silently skipped there).
     CFPreferencesSetValue(
       fileViewerKey, value as CFString?,

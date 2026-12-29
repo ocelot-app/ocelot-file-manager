@@ -106,7 +106,7 @@ Status: public beta. Download the signed and notarized disk image from
 
 - **"Open in Ocelot"** in the Services menu, and an `ocelot` command for
   Terminal.
-- **Your default file manager**, if you want it.
+- **"Show in Finder"** in other apps opens Ocelot, if you want it.
 - **AppleScript** with Finder's terms, and **Shortcuts** actions.
 - **An MCP server**: an AI assistant can see the selection and open
   folders. It reads names, never file contents, and cannot permanently
