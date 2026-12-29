@@ -63,12 +63,22 @@ public struct DuplicateScanResult: Sendable, Equatable {
   /// Largest waste first.
   public let groups: [DuplicateGroup]
   public let filesSeen: Int
-  /// Vanished, unreadable, changed during the scan, or timed out on a network volume.
+  /// Files that vanished, could not be read or changed during the scan.
   public let skipped: Int
+  /// Folders that could not be listed: how many files are in them is not known.
+  public let unreadableFolders: Int
+  /// Files on a network volume whose server stopped answering.
+  public let unanswered: Int
   /// Cloud files not on this Mac (iCloud, File Provider): never downloaded to be hashed.
   public let notDownloaded: Int
 
   public var wastedBytes: Int64 { groups.reduce(0) { $0 &+ $1.wastedBytes } }
+
+  /// Every file met was compared: only then does an empty result mean that
+  /// there are no duplicates.
+  public var isComplete: Bool {
+    skipped == 0 && unreadableFolders == 0 && unanswered == 0 && notDownloaded == 0
+  }
 }
 
 /// Where a scan is, for the status bar.
@@ -90,8 +100,6 @@ public enum DuplicateScanner {
   public static let readSlice = 1_024 * 1_024
   /// Progress is reported at most this often.
   static let progressInterval: TimeInterval = 0.1
-  /// A file on a network volume that takes longer than this to hash is skipped.
-  public static let networkFileTimeout: Duration = .seconds(60)
   public struct Options: Sendable {
     public var includeHidden = false
     /// Smaller files are not compared (empty files are not duplicates in any useful sense).
@@ -141,6 +149,7 @@ public enum DuplicateScanner {
     }
     return DuplicateScanResult(
       groups: groups, filesSeen: tally.seen, skipped: tally.skipped,
+      unreadableFolders: tally.unreadableFolders.count, unanswered: tally.unanswered,
       notDownloaded: tally.notDownloaded)
   }
 
@@ -182,130 +191,16 @@ public enum DuplicateScanner {
   struct Tally {
     var seen = 0
     var skipped = 0
+    /// By path: roots that overlap meet the same folder twice.
+    var unreadableFolders = Set<String>()
+    var unanswered = 0
     var notDownloaded = 0
-  }
-
-  // MARK: Listing
-
-  private static let keys: [URLResourceKey] = [
-    .isRegularFileKey, .fileSizeKey, .contentModificationDateKey,
-  ]
-  private static let keySet = Set(keys)
-
-  /// Regular files of every root, each inode once (hard links and roots that
-  /// overlap are not duplicates of themselves). A network root is listed on
-  /// GCD under a deadline: a share that stops answering mid-walk blocks its
-  /// thread, not the scan, and Cancel works at once.
-  static func list(
-    roots: [URL], options: Options, isNetwork: (URL) -> Bool, tally: inout Tally,
-    reporter: ProgressThrottle
-  ) async throws -> [Candidate] {
-    var listedFiles = Set<FileKey>()
-    var candidates: [Candidate] = []
-    for root in roots {
-      let onNetwork = isNetwork(root)
-      let seenBefore = tally.seen
-      let listing: RootListing
-      if onNetwork {
-        let stop = FolderSizer.StopFlag()
-        listing = try await withTaskCancellationHandler {
-          try await NetworkIO.run(timeout: networkListingTimeout, path: root.path) {
-            try listRoot(
-              root, options: options, onNetwork: true, seenBefore: seenBefore, reporter: reporter,
-              isCancelled: { stop.isStopped })
-          }
-        } onCancel: {
-          stop.stop()
-        }
-      } else {
-        listing = try listRoot(
-          root, options: options, onNetwork: false, seenBefore: seenBefore, reporter: reporter,
-          isCancelled: { Task.isCancelled })
-      }
-      tally.seen += listing.seen
-      tally.notDownloaded += listing.notDownloaded
-      for candidate in listing.candidates where listedFiles.insert(candidate.file).inserted {
-        candidates.append(candidate)
-      }
-    }
-    return candidates
-  }
-
-  /// A walk of a network share may legitimately take minutes; past this it
-  /// is taken for a share that stopped answering.
-  static let networkListingTimeout: Duration = .seconds(600)
-
-  struct RootListing: Sendable {
-    var candidates: [Candidate] = []
-    var seen = 0
-    var notDownloaded = 0
-  }
-
-  /// One root's regular files, each file once (hard links within the root).
-  private static func listRoot(
-    _ root: URL, options: Options, onNetwork: Bool, seenBefore: Int, reporter: ProgressThrottle,
-    isCancelled: () -> Bool
-  ) throws -> RootListing {
-    var listing = RootListing()
-    var seenFiles = Set<FileKey>()
-    var enumerationOptions: FileManager.DirectoryEnumerationOptions = [.skipsPackageDescendants]
-    if !options.includeHidden { enumerationOptions.insert(.skipsHiddenFiles) }
-    guard
-      let walker = FileManager.default.enumerator(
-        at: DirectoryLoader.enumerable(root), includingPropertiesForKeys: keys,
-        options: enumerationOptions, errorHandler: { _, _ in true })
-    else { return listing }
-    for case let url as URL in walker {
-      listing.seen += 1
-      if listing.seen.isMultiple(of: Cooperative.cancellationStride), isCancelled() {
-        throw CancellationError()
-      }
-      reporter.report(.listing(filesSeen: seenBefore + listing.seen))
-      guard let values = try? url.resourceValues(forKeys: keySet), values.isRegularFile == true,
-        let size = values.fileSize.map(Int64.init), size >= options.minimumSize
-      else { continue }
-      var status = stat()
-      guard lstat(url.path, &status) == 0 else { continue }  // gone since it was listed
-      let file = FileKey(
-        device: FSIdentity.Fingerprint.deviceNumber(status.st_dev), inode: UInt64(status.st_ino))
-      guard seenFiles.insert(file).inserted else { continue }
-      if status.st_flags & FileFlags.dataless.rawValue != 0 {
-        listing.notDownloaded += 1
-        continue
-      }
-      listing.candidates.append(
-        Candidate(
-          url: url, size: size, modified: values.contentModificationDate, onNetwork: onNetwork,
-          file: file))
-    }
-    return listing
-  }
-
-  static func isDataless(_ url: URL) -> Bool {
-    var info = stat()
-    guard lstat(url.path, &info) == 0 else { return false }
-    return info.st_flags & FileFlags.dataless.rawValue != 0
-  }
-
-  /// The size and date the listing saw: a file changed since is not reported.
-  /// A fresh URL: the listing's URL caches the values it was enumerated
-  /// with and would report the old size and date forever.
-  static func stillAsListed(_ candidate: Candidate) -> Bool {
-    let fresh = URL(fileURLWithPath: candidate.url.path)
-    guard
-      let values = try? fresh.resourceValues(forKeys: [
-        .fileSizeKey, .contentModificationDateKey, .isRegularFileKey,
-      ]),
-      values.isRegularFile == true
-    else { return false }
-    return values.fileSize.map(Int64.init) == candidate.size
-      && values.contentModificationDate == candidate.modified
   }
 
   // MARK: Hashing
 
-  /// Groups `files` by the SHA-256 of their first `bytes` bytes; unreadable
-  /// files are counted and left out.
+  /// Groups `files` by the SHA-256 of their first `bytes` bytes; files that
+  /// cannot be read are counted by cause and left out.
   private static func group(
     _ files: [Candidate], bytes: Int64, tally: inout Tally, done: inout Int, total: Int,
     reporter: ProgressThrottle, counts: Bool = true
@@ -317,27 +212,36 @@ public enum DuplicateScanner {
         done += 1
         reporter.report(.hashing(done: done, total: total))
       }
-      guard let hash = await hash(file, bytes: bytes) else {
+      do {
+        result[try await hash(file, bytes: bytes), default: []].append(file)
+      } catch is CancellationError {
+        throw CancellationError()
+      } catch FileSystemError.timedOut {
+        tally.unanswered += 1
+      } catch {
         tally.skipped += 1
-        continue
       }
-      result[hash, default: []].append(file)
     }
     return result
   }
 
-  private static func hash(_ file: Candidate, bytes: Int64) async -> String? {
+  private static func hash(_ file: Candidate, bytes: Int64) async throws -> String {
     let url = file.url
-    guard file.onNetwork else { return try? sha256(of: url, bytes: bytes) }
-    return try? await NetworkIO.run(timeout: networkFileTimeout, path: url.path) {
-      try sha256(of: url, bytes: bytes)
+    guard file.onNetwork else { return try sha256(of: url, bytes: bytes) }
+    return try await untilStalled(
+      limit: stallLimit, atMost: longestRead(bytes: bytes), path: url.path
+    ) { pulse in
+      try sha256(of: url, bytes: bytes) { try pulse.beat() }
     }
   }
 
   /// SHA-256 of the first `bytes` bytes, read in slices. Opened without
   /// following a link and checked to be a regular file AFTER opening: a file
   /// swapped for a link or a FIFO since the listing is refused, never read.
-  static func sha256(of url: URL, bytes: Int64) throws -> String {
+  /// `onSlice` runs before each slice and stops the read by throwing.
+  static func sha256(
+    of url: URL, bytes: Int64, onSlice: () throws -> Void = { try Task.checkCancellation() }
+  ) throws -> String {
     let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
     guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
@@ -349,7 +253,7 @@ public enum DuplicateScanner {
     CC_SHA256_Init(&context)
     var remaining = bytes
     while remaining > 0 {
-      try Task.checkCancellation()
+      try onSlice()
       guard let chunk = try handle.read(upToCount: Int(min(Int64(readSlice), remaining))),
         !chunk.isEmpty
       else { break }
