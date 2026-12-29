@@ -33,8 +33,14 @@ final class PaneRegistry {
   /// Live panes showing one of `directories` reload now; background panes
   /// already reload on activation.
   func reloadLivePanes(showing directories: Set<URL>) {
-    for pane in livePanes where directories.contains(pane.currentURL) {
-      pane.reload()
+    for pane in livePanes {
+      if directories.contains(pane.currentURL) {
+        pane.reload()
+      } else if pane.showsSearchResults,
+        directories.contains(where: { FSIdentity.path($0.path, isInside: pane.currentURL.path) })
+      {
+        pane.refreshSearchResults()
+      }
     }
   }
 
@@ -52,11 +58,20 @@ final class PaneRegistry {
       if event.subtreeChanged { subtrees += spellings }
     }
     guard !folders.isEmpty else { return }
+    var told = Set<ObjectIdentifier>()
+    for window in livePanes.compactMap(\.window)
+    where told.insert(ObjectIdentifier(window)).inserted {
+      window.sidebar?.changedElsewhere(folders)
+    }
     for pane in livePanes where pane.currentURL.isFileURL {
       let path = pane.currentURL.standardizedFileURL.path
       if folders.contains(path) || subtrees.contains(where: { FSIdentity.path(path, isInside: $0) })
       {
         pane.folderChangedElsewhere()
+      }
+      // A subtree that changed as a whole names no folder inside it.
+      if pane.showsSearchResults {
+        pane.dropVanishedResults(in: subtrees.isEmpty ? folders : nil)
       }
     }
   }

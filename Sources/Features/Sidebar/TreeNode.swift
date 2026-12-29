@@ -49,11 +49,15 @@ final class TreeNode: Identifiable {
   var isExpanded = false {
     didSet {
       if isExpanded {
-        if children == nil { startLoading() }
+        if children == nil {
+          startLoading()
+        } else if !oldValue {
+          reloadChildrenPreservingExpansion()  // nothing watched it while it was closed
+        }
         watch()
       } else {
         pool.release(url)
-        debounceTask?.cancel()
+        pacer.forgetChanges()
       }
     }
   }
@@ -64,8 +68,13 @@ final class TreeNode: Identifiable {
   private let loader: TreeLoader
   private let pool: TreeWatcherPool
   private var loadTask: Task<[TreeNode], Never>?
-  private var debounceTask: Task<Void, Never>?
+  @ObservationIgnored private let pacer = ReloadPacer()
+  /// The folder went away under its watch; one that comes back under the same
+  /// name is another folder, listed and watched anew.
+  @ObservationIgnored private var lostFolder = false
   private var foldTask: Task<Void, Never>?
+  /// The last re-listing of children already shown.
+  private var refreshTask: Task<Void, Never>?
   /// Every (re)load bumps this; a load that finishes late must not overwrite a newer one.
   private var loadGeneration = 0
 
@@ -211,14 +220,34 @@ final class TreeNode: Identifiable {
   private func handleWatchEvent(_ event: DirectoryWatcher.Event) {
     if event.affectsDirectoryItself {
       pool.release(url)
+      lostFolder = true
       return
     }
-    debounceTask?.cancel()
-    debounceTask = Task { [weak self] in
-      try? await Task.sleep(for: DirectoryWatcher.debounce)
-      guard !Task.isCancelled, let self, self.isExpanded else { return }
+    scheduleReload()
+  }
+
+  private func scheduleReload() {
+    pacer.changed { [weak self] in
+      guard let self, self.isExpanded else { return }
       self.reloadChildrenPreservingExpansion()
     }
+  }
+
+  private func startOverIfLost() {
+    guard lostFolder else { return }
+    lostFolder = false
+    guard isExpanded else { return }
+    reloadChildrenPreservingExpansion()
+    watch()
+  }
+
+  /// Another program changed something in `folders`: open nodes that hold no
+  /// watch — the pool's limit took it, or the folder was replaced — list
+  /// theirs again. The watched ones know already.
+  func changedElsewhere(_ folders: Set<String>) {
+    guard isExpanded, let children else { return }
+    for child in children { child.changedElsewhere(folders) }
+    if folders.contains(url.path), !pool.isWatching(url) { scheduleReload() }
   }
 
   /// Re-lists children; keeps already-expanded child nodes (and their subtrees).
@@ -230,13 +259,15 @@ final class TreeNode: Identifiable {
     loadGeneration += 1
     let generation = loadGeneration
     isLoading = true
-    Task { [loader, url] in
+    pacer.listingBegan()
+    refreshTask = Task { [loader, url] in
       do {
         let items = try await loader.subdirectories(of: url)
         guard generation == self.loadGeneration else { return }
         self.children = items.map { item in
           if let kept = previous[item.id], kept.stillShows(item) {
             kept.item = item
+            kept.startOverIfLost()
             return kept
           }
           let node = Self.node(for: item, loader: loader, pool: pool)
@@ -250,6 +281,7 @@ final class TreeNode: Identifiable {
         self.hadError = true
       }
       self.isLoading = false
+      self.pacer.listingEnded()
     }
   }
 
@@ -294,6 +326,7 @@ final class TreeNode: Identifiable {
     loadGeneration += 1
     children = nil
     hadError = false
+    pacer.listingEnded()  // the one that ran is dropped by its generation
     if isExpanded { startLoading() }
   }
 
@@ -307,14 +340,19 @@ final class TreeNode: Identifiable {
     // A newer navigation cancelled this reveal: no further branch opens.
     guard !isLeaf, !Task.isCancelled else { return nil }
     setExpanded(true)
-    let kids = await loadedChildren()
-    guard !Task.isCancelled else { return nil }
     let next = wanted[mine.count]
-    guard
-      let child = kids.first(where: { $0.name == next })
-        ?? kids.first(where: { $0.name.caseInsensitiveCompare(next) == .orderedSame })
-    else { return nil }
+    var child = Self.child(named: next, in: await loadedChildren())
+    if child == nil, let refreshTask {
+      await refreshTask.value  // a folder made while this branch was closed
+      child = Self.child(named: next, in: children ?? [])
+    }
+    guard let child, !Task.isCancelled else { return nil }
     return await child.reveal(target)
+  }
+
+  private static func child(named name: String, in nodes: [TreeNode]) -> TreeNode? {
+    nodes.first { $0.name == name }
+      ?? nodes.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
   }
 
   /// Path components for matching nodes by name; an archive URL contributes
@@ -337,7 +375,9 @@ final class TreeNode: Identifiable {
     isLoading = true
     loadGeneration += 1
     let generation = loadGeneration
+    pacer.listingBegan()
     let task = Task { [loader, url, pool] () -> [TreeNode] in
+      defer { if generation == self.loadGeneration { self.pacer.listingEnded() } }
       do {
         let items = try await loader.subdirectories(of: url)
         let nodes = items.map { Self.node(for: $0, loader: loader, pool: pool) }

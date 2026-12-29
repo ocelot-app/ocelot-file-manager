@@ -20,8 +20,7 @@ extension PaneModel {
       watcher?.cancel()
       watcher = nil
       networkRefresher.unsubscribe(self)
-      debounceTask?.cancel()
-      pendingSince = nil
+      pacer.forgetChanges()
       needsReload = true
     }
   }
@@ -64,11 +63,35 @@ extension PaneModel {
     }
     networkRefresher.unsubscribe(self)
     let watched = currentURL
-    watcher = DirectoryPathWatcher(url: watched) { [weak self] change in
-      Task { @MainActor [weak self] in self?.handleWatchChange(change, for: watched) }
-    }
+    watcher = makeWatcher(for: watched)
     references?.cancel()
     references = Task.detached(priority: .utility) { Self.ancestorReferences(of: watched) }
+  }
+
+  private func makeWatcher(for watched: URL) -> DirectoryPathWatcher? {
+    DirectoryPathWatcher(url: watched) { [weak self] change in
+      Task { @MainActor [weak self] in self?.handleWatchChange(change, for: watched) }
+    }
+  }
+
+  /// The watcher reports by path: one spelling of a folder may end in "/".
+  func isWatching(_ url: URL) -> Bool {
+    watcher?.url.path == url.standardizedFileURL.path
+  }
+
+  /// Watches a local folder before it is listed: a change made between the
+  /// listing and the start of the watch would go unseen. A folder that cannot
+  /// be watched is most likely gone; the references that lead to where it
+  /// moved are then left alone.
+  func watchBeforeListing(_ url: URL) {
+    guard isLive, url.isFileURL, !isWatching(url), let early = makeWatcher(for: url) else {
+      return
+    }
+    networkRefresher.unsubscribe(self)
+    watcher?.cancel()
+    watcher = early
+    references?.cancel()
+    references = Task.detached(priority: .utility) { Self.ancestorReferences(of: url) }
   }
 
   private nonisolated static func ancestorReferences(of url: URL) -> [FileReference] {
@@ -85,8 +108,7 @@ extension PaneModel {
     guard watched == currentURL, isLive else { return }  // stale watcher after navigation
     switch change {
     case .location:
-      debounceTask?.cancel()
-      pendingSince = nil
+      pacer.forgetChanges()
       relocate()
     case .contents:
       scheduleContentsReload()
@@ -100,27 +122,13 @@ extension PaneModel {
     scheduleContentsReload()
   }
 
-  /// Debounce, but never wait longer than `watchMaxLatency` while events keep streaming.
-  /// A network folder re-lists silently: no spinner for a change somebody else made.
-  private func scheduleContentsReload(silent: Bool = false) {
-    let now = Date()
-    if pendingSince == nil { pendingSince = now }
-    if let since = pendingSince, now.timeIntervalSince(since) >= Self.watchMaxLatency {
-      debounceTask?.cancel()
-      pendingSince = nil
-      reloadFromWatcher(silent: silent)
-      return
-    }
-    debounceTask?.cancel()
-    debounceTask = Task { [weak self] in
-      try? await Task.sleep(for: Self.watchDebounce)
-      guard !Task.isCancelled, let self else { return }
-      self.pendingSince = nil
-      self.reloadFromWatcher(silent: silent)
-    }
+  private func scheduleContentsReload() {
+    pacer.changed { [weak self] in self?.reloadFromWatcher() }
   }
 
-  private func reloadFromWatcher(silent: Bool = false) {
+  /// Silent: the list on screen stays usable, and a change somebody else made
+  /// needs no spinner.
+  private func reloadFromWatcher() {
     // Something inside changed: the sizes of this folder and above it are stale.
     folderSizes?.invalidate([currentURL])
     if renamingID != nil {
@@ -128,13 +136,13 @@ extension PaneModel {
       return
     }
     guard let plugins else {
-      load(silent: silent)  // selection survives by path
+      load(silent: true)  // selection survives by path
       return
     }
     let directory = currentURL.path
     Task { [weak self] in
       await plugins.invalidateColumns(directory: directory)  // one event drops exactly this folder
-      self?.load(silent: silent)
+      self?.load(silent: true)
     }
   }
 
@@ -302,7 +310,7 @@ extension PaneModel: NetworkRefreshSubscriber {
 
   func networkFolderChanged() {
     guard isLive, isNetworkVolume, currentURL.isFileURL else { return }
-    scheduleContentsReload(silent: true)
+    scheduleContentsReload()
   }
 
   /// The listing tells what happened: gone → relocate, unreachable → "server not responding".
@@ -311,10 +319,11 @@ extension PaneModel: NetworkRefreshSubscriber {
     load(silent: true)
   }
 
-  func refreshFromNetworkCheck() async {
-    guard canRefreshQuietly else { return }
+  func refreshFromNetworkCheck() async -> Bool {
+    guard canRefreshQuietly else { return false }
     pollInFlight = true
     await load(silent: true).value
     pollInFlight = false
+    return true
   }
 }

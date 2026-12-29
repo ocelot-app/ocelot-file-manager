@@ -372,6 +372,12 @@ final class SidebarModel {
     for root in roots { root.relist(paths) }
   }
 
+  /// The system reported changes in these folders, whoever made them.
+  func changedElsewhere(_ folders: Set<String>) {
+    let roots = [homeRoot] + cloudEntries.map(\.node) + volumeEntries.map(\.node)
+    for root in roots { root.changedElsewhere(folders) }
+  }
+
   /// Expand the tree to `url`: Home root inside Home, otherwise the deepest
   /// matching volume/cloud root.
   func reveal(_ url: URL) async {

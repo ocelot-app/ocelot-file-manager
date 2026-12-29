@@ -11,7 +11,7 @@ extension PaneModel {
   }
 
   func matchSource(for item: FileItem) -> SearchMatchSource? {
-    showsSearchResults ? searchMatchSources[item.id] : nil
+    showsSearchResults ? searchHits.sources[item.id] : nil
   }
 
   /// A folder holding search results, with the results found in it.
@@ -68,9 +68,7 @@ extension PaneModel {
     searchTask = nil
     isSearchRunning = false
     searchCapped = false
-    searchResults = []
-    searchMatchSources = [:]
-    searchResultIDs = []
+    searchHits = SearchHits()
     searchScanned = 0
     selection = []
     if resortListing {
@@ -83,10 +81,7 @@ extension PaneModel {
     searchGeneration += 1
     let generation = searchGeneration
     searchTask?.cancel()
-    var query = searchFilters
-    query.text = searchText
-    // Spotlight does not index archives or servers
-    if isInsideArchive || listsVirtually { query.field = .name }
+    let query = currentSearchQuery
     if listsVirtually {
       searchListing(query)  // a server's folder or a tag, as listed: no walk, no index
       return
@@ -115,6 +110,83 @@ extension PaneModel {
     }
   }
 
+  private var currentSearchQuery: SearchQuery {
+    var query = searchFilters
+    query.text = searchText
+    // Spotlight does not index archives or servers
+    if isInsideArchive || listsVirtually { query.field = .name }
+    return query
+  }
+
+  // MARK: Results that stay true
+
+  /// Something was renamed, removed, added or put back in Ocelot while the
+  /// results show: the same search runs again unseen, and its results take
+  /// the place of the old ones when it is done.
+  func refreshSearchResults() {
+    guard showsSearchResults else { return }
+    let query = currentSearchQuery
+    if listsVirtually {
+      let matcher = SearchMatcher(query: query)
+      var hits = SearchHits()
+      hits.add(rawItems.filter { matcher.matches($0) }, from: .name)
+      replaceSearchHits(with: hits)
+      return
+    }
+    guard !isSearchRunning else { return }  // it reads the disk as it is now
+    searchGeneration += 1
+    let generation = searchGeneration
+    let root = currentURL
+    let hidden = includeHidden
+    searchTask?.cancel()
+    searchTask = Task { [weak self] in
+      var hits = SearchHits()
+      do {
+        for try await event in SearchEngine().results(for: query, in: root, includeHidden: hidden) {
+          guard !Task.isCancelled, generation == self?.searchGeneration else { return }
+          if case .matches(let batch, let source) = event { hits.add(batch, from: source) }
+          if hits.isFull { break }
+        }
+      } catch {
+        return  // the results on screen stay; a search the user starts reports its errors
+      }
+      guard let self, generation == self.searchGeneration else { return }
+      self.replaceSearchHits(with: hits)
+    }
+  }
+
+  private func replaceSearchHits(with hits: SearchHits) {
+    searchHits = hits
+    searchCapped = hits.isFull
+    showSearchHits()
+  }
+
+  private func showSearchHits() {
+    items = sortSpec.sorted(searchResults)  // ≤ 2 000 rows: cheap enough to sort in place
+    keepSelection(within: Set(searchHits.sources.keys))
+  }
+
+  /// Another program changed something inside `folders` (all when nil):
+  /// results that are gone leave the list. A new match is not looked for — a
+  /// disk changes all the time, and each look is a walk of the whole folder.
+  func dropVanishedResults(in folders: Set<String>? = nil) {
+    guard showsSearchResults, !listsVirtually, !isInsideArchive else { return }
+    let asked = searchResults.map(\.url).filter { url in
+      folders?.contains(url.deletingLastPathComponent().standardizedFileURL.path) ?? true
+    }
+    guard !asked.isEmpty else { return }
+    let generation = searchGeneration
+    Task { [weak self] in
+      // A share that does not answer says nothing about its items.
+      let gone = try? await NetworkIO.run(timeout: NetworkIO.statTimeout) {
+        Set(asked.filter { FSIdentity.isGone($0) }.map(\.path))
+      }
+      guard let self, let gone, !gone.isEmpty, generation == self.searchGeneration else { return }
+      self.searchHits.remove(gone)
+      self.showSearchHits()
+    }
+  }
+
   /// Search on a server = the current listing narrowed by the query.
   private func searchListing(_ query: SearchQuery) {
     let matcher = SearchMatcher(query: query)
@@ -127,9 +199,7 @@ extension PaneModel {
   private func beginSearchSession() {
     isSearchRunning = true
     searchCapped = false
-    searchResults = []
-    searchMatchSources = [:]
-    searchResultIDs = []
+    searchHits = SearchHits()
     searchScanned = 0
     items = []
     selection = []
@@ -140,28 +210,39 @@ extension PaneModel {
     case .progress(let scanned):
       searchScanned = scanned
     case .matches(let batch, let source):
-      let fresh = merge(batch, from: source)
-      guard !fresh.isEmpty else { return }
-      searchResults += fresh
-      if searchResults.count >= Self.maxSearchResults {
-        searchResults = Array(searchResults.prefix(Self.maxSearchResults))
-        searchCapped = true
-      }
-      items = sortSpec.sorted(searchResults)  // ≤ 2 000 rows: cheap enough to sort in place
+      guard searchHits.add(batch, from: source) else { return }
+      searchCapped = searchHits.isFull
+      showSearchHits()
     }
   }
+}
 
-  /// Two engines may report the same file: keep one row, remember both sources.
-  private func merge(_ batch: [FileItem], from source: SearchMatchSource) -> [FileItem] {
-    var fresh: [FileItem] = []
+/// What a search found so far, at most `PaneModel.maxSearchResults` items.
+struct SearchHits {
+  private(set) var items: [FileItem] = []
+  /// id → which engine found it (name walk, Spotlight contents, or both).
+  private(set) var sources: [FileItem.ID: SearchMatchSource] = [:]
+
+  var isFull: Bool { items.count >= PaneModel.maxSearchResults }
+
+  /// Two engines may report the same file: one row, with both sources.
+  /// Returns whether a row was added.
+  @discardableResult
+  mutating func add(_ batch: [FileItem], from source: SearchMatchSource) -> Bool {
+    let before = items.count
     for item in batch {
-      if searchResultIDs.insert(item.id).inserted {
-        fresh.append(item)
-        searchMatchSources[item.id] = source
-      } else if let existing = searchMatchSources[item.id], existing != source {
-        searchMatchSources[item.id] = .both
+      if let existing = sources[item.id] {
+        if existing != source { sources[item.id] = .both }
+      } else if !isFull {
+        items.append(item)
+        sources[item.id] = source
       }
     }
-    return fresh
+    return items.count > before
+  }
+
+  mutating func remove(_ ids: Set<FileItem.ID>) {
+    items.removeAll { ids.contains($0.id) }
+    for id in ids { sources[id] = nil }
   }
 }

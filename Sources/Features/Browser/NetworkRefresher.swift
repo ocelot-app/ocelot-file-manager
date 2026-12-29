@@ -12,7 +12,9 @@ protocol NetworkRefreshSubscriber: AnyObject {
   /// The folder itself was renamed, deleted or became unreachable.
   func networkFolderLost()
   /// A check found the folder changed (or it is time for a full listing).
-  func refreshFromNetworkCheck() async
+  /// False when it cannot list now (an operation runs, a name is being
+  /// typed): the change then still counts as new at the next check.
+  func refreshFromNetworkCheck() async -> Bool
 }
 
 /// Keeps folders on network volumes and servers fresh: ONE watch per folder, however many panes show
@@ -206,8 +208,12 @@ final class NetworkRefresher {
     guard
       folder.policy.needsListing(stamp: current, previous: folder.lastStamp, sinceListing: since)
     else { return }
+    var everyoneListed = true
+    for subscriber in wanting {
+      if await !subscriber.refreshFromNetworkCheck() { everyoneListed = false }
+    }
+    guard everyoneListed else { return }
     folder.lastStamp = current
     folder.lastListing = now
-    for subscriber in wanting { await subscriber.refreshFromNetworkCheck() }
   }
 }

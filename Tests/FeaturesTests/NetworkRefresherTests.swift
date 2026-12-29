@@ -26,7 +26,12 @@ final class NetworkRefresherTests: XCTestCase {
     private(set) var refreshes = 0
     func networkFolderChanged() { changes += 1 }
     func networkFolderLost() { losses += 1 }
-    func refreshFromNetworkCheck() async { refreshes += 1 }
+    /// False stands for a pane in the middle of an operation.
+    var canList = true
+    func refreshFromNetworkCheck() async -> Bool {
+      if canList { refreshes += 1 }
+      return canList
+    }
   }
 
   /// The folder stamp the checks see; tests move it.
@@ -67,6 +72,29 @@ final class NetworkRefresherTests: XCTestCase {
     hooks.folderStamp = { _ in stamp.read() }
     hooks.timing = Self.timing
     return NetworkRefresher(hooks: hooks)
+  }
+
+  /// A change seen while the pane could not list must not be ticked off.
+  func testAChangeSeenDuringAnOperationIsListedAfterIt() async throws {
+    let stamp = Stamp()
+    let refresher = refresher(notify: false, stamp: stamp)
+    let pane = Subscriber()
+    refresher.subscribe(pane, to: sandbox)
+    let first = await waitUntil { pane.refreshes == 1 }
+    XCTAssertTrue(first, "the first check lists")
+    pane.canList = false
+    stamp.set("2000")
+    let reads = stamp.count
+    let checked = await waitUntil { stamp.count > reads + 2 }
+    XCTAssertTrue(checked)
+    XCTAssertEqual(pane.refreshes, 1)
+    pane.canList = true
+    let listed = await waitUntil { pane.refreshes == 2 }
+    XCTAssertTrue(listed, "the change is still new once the operation is over")
+    let after = stamp.count
+    _ = await waitUntil { stamp.count > after + 2 }
+    XCTAssertEqual(pane.refreshes, 2, "and is listed once")
+    refresher.unsubscribe(pane)
   }
 
   func testTwoPanesShareOneWatchAndTheLastOneTakesItDown() async throws {

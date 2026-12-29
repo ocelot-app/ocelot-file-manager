@@ -33,14 +33,9 @@ final class PaneModel {
 
   /// Keystrokes closer than this restart the search once, not per character.
   static let searchDebounce: Duration = .milliseconds(150)
-  /// Watcher events are coalesced for this long…
-  static let watchDebounce = DirectoryWatcher.debounce
-  /// …but never longer than this while events keep streaming (a long copy
-  /// into the folder would otherwise starve the refresh).
-  static let watchMaxLatency: TimeInterval = 1.0
   /// A load waiting longer than this flags the volume as slow.
   nonisolated static let slowThreshold: Duration = .milliseconds(1500)
-  static let maxSearchResults = 2_000
+  nonisolated static let maxSearchResults = 2_000
 
   // MARK: Wiring
 
@@ -94,6 +89,10 @@ final class PaneModel {
     didSet { if includeHidden != oldValue { reload() } }
   }
   var isLoading = false
+  /// The location `items` belong to; differs from `currentURL` while a new
+  /// location is being read.
+  @ObservationIgnored var listedURL: URL?
+  @ObservationIgnored var staleListingTask: Task<Void, Never>?
   var loadError: LoadError?
   var directoryWritable = false
   /// Free space on the current folder's volume — shown only at a volume root.
@@ -223,8 +222,7 @@ final class PaneModel {
   @ObservationIgnored var quickLookTask: Task<Void, Never>?
   /// Tags extraction progress so a late update from a finished run is dropped.
   @ObservationIgnored var localCopyGeneration = 0
-  var debounceTask: Task<Void, Never>?
-  var pendingSince: Date?
+  @ObservationIgnored let pacer = ReloadPacer()
   var reloadDeferredByRename = false
   @ObservationIgnored var resortDeferredByRename = false
   /// Current folder lives on a network file system: listings run with a
@@ -243,10 +241,8 @@ final class PaneModel {
     didSet { if searchFilters != oldValue, showsSearchResults { restartSearch(debounce: false) } }
   }
   var resultGrouping: ResultGrouping = .none
-  var searchResults: [FileItem] = []
-  /// id → which engine found it (name walk, Spotlight contents, or both).
-  var searchMatchSources: [FileItem.ID: SearchMatchSource] = [:]
-  @ObservationIgnored var searchResultIDs: Set<FileItem.ID> = []
+  var searchHits = SearchHits()
+  var searchResults: [FileItem] { searchHits.items }
   /// Entries examined so far by the running search (progress for long walks).
   var searchScanned = 0
   var isSearchRunning = false
@@ -341,7 +337,9 @@ final class PaneModel {
     loadGeneration += 1
     columnGeneration &+= 1
     resortGeneration &+= 1
-    for task in [searchTask, tagBackfillTask, slowTask, slowClickRenameTask, quickLookTask] {
+    for task in [
+      searchTask, tagBackfillTask, slowTask, staleListingTask, slowClickRenameTask, quickLookTask,
+    ] {
       task?.cancel()
     }
     references?.cancel()

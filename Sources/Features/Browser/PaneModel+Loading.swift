@@ -83,9 +83,10 @@ extension PaneModel {
     // local components, so it runs with the listing, off the main actor.
     let volumeProbe = Self.archiveFolder(of: url) ?? url
 
+    pacer.listingBegan()
     guard let provider = providers.resolve(url) else {
-      rawItems = []
-      items = []
+      forgetListing()
+      pacer.listingEnded()
       isLoading = false
       loadError = .noProvider(url.scheme ?? "file")
       return Task {}
@@ -94,6 +95,7 @@ extension PaneModel {
     if !silent {
       isLoading = true
       loadError = nil
+      forgetListingOfAnotherPlace(generation: generation)
     }
     startSlowTimer(generation: generation)
 
@@ -110,6 +112,7 @@ extension PaneModel {
         : provider.isRemote
       if let self, generation == self.loadGeneration {
         self.isNetworkVolume = network
+        if !network { self.watchBeforeListing(url) }
       }
       do {
         let result = try await provider.listing(url, includeHidden: hidden, options: options)
@@ -120,7 +123,38 @@ extension PaneModel {
       } catch {
         self?.listingFailed(error, generation: generation)
       }
+      if let self, generation == self.loadGeneration { self.pacer.listingEnded() }
     }
+  }
+
+  /// Reading a big archive or a slow disk takes long enough to click a row,
+  /// and the rows on screen are still those of the previous place under the
+  /// name of the new one. Past the moment a quick listing needs, they go.
+  private func forgetListingOfAnotherPlace(generation: Int) {
+    staleListingTask?.cancel()
+    guard listedURL != currentURL else { return }
+    staleListingTask = Task { [weak self] in
+      try? await Task.sleep(for: Timing.spinnerDelay)
+      guard !Task.isCancelled, let self, generation == self.loadGeneration, self.isLoading else {
+        return
+      }
+      self.forgetListing()
+    }
+  }
+
+  private func forgetListing() {
+    resortGeneration &+= 1  // a re-sort of the old rows must not bring them back
+    listedURL = nil
+    rawItems = []
+    if !showsSearchResults { items = [] }
+    directoryWritable = false
+    showSpace(FSAccess.DirectoryStats())
+  }
+
+  private func showSpace(_ stats: FSAccess.DirectoryStats) {
+    isVolumeRoot = stats.isVolumeRoot
+    freeSpace = stats.availableCapacity
+    totalSpace = stats.totalCapacity
   }
 
   private func listingLoaded(
@@ -134,9 +168,7 @@ extension PaneModel {
       noteSameLookingNames(result.items.count - listing.count, in: url)
     }
     clearSlow()
-    isVolumeRoot = stats.isVolumeRoot
-    freeSpace = stats.availableCapacity
-    totalSpace = stats.totalCapacity
+    showSpace(stats)
     if silent { loadError = nil }
     if result.tagsDeferred { backfillTags(listing, generation: generation) }
     let spec = sortSpec
@@ -150,14 +182,15 @@ extension PaneModel {
         listing, by: spec, folderSizes: knownSizes, pluginSort: pluginSort, values: snapshot)
     }.value
     guard generation == loadGeneration else { return }
-    applyListing(listing, sorted: sorted, stats: stats)
+    applyListing(listing, sorted: sorted, stats: stats, silent: silent)
+    listedURL = url
     relocationStreak = 0
     isLoading = false
     folderSizesListingLoaded(listing)
     if isLive {
       if network {
         startWatching()
-      } else if watcher == nil || watcher?.url != url {
+      } else if !isWatching(url) {
         startWatching()
       }
     }
@@ -167,32 +200,40 @@ extension PaneModel {
   private func listingFailed(_ error: Error, generation: Int) {
     guard generation == loadGeneration else { return }
     clearSlow()
-    applyListing([], sorted: [], stats: FSAccess.DirectoryStats())
+    applyListing([], sorted: [], stats: FSAccess.DirectoryStats(), silent: true)
+    showSpace(FSAccess.DirectoryStats())
+    listedURL = currentURL
     loadError = Self.classify(error)
     isLoading = false
     if case .notFound = loadError { relocate() }
   }
 
   private func applyListing(
-    _ listing: [FileItem], sorted: [FileItem], stats: FSAccess.DirectoryStats
+    _ listing: [FileItem], sorted: [FileItem], stats: FSAccess.DirectoryStats, silent: Bool
   ) {
     resortGeneration &+= 1  // a re-sort started before this load must not overwrite it
     directoryWritable = stats.isWritable
     refreshNetworkConnection()
     rawItems = listing
     attachment?.listingChanged(in: self)
-    guard !showsSearchResults else { return }
+    if showsSearchResults {
+      // A silent listing follows a change somebody else made.
+      if silent && !listsVirtually { dropVanishedResults() } else { refreshSearchResults() }
+      return
+    }
     let visible = visibleItems(sorted)
     if visible != items { items = visible }  // .DS_Store churn must not re-render
-    // What a filter hides is not selected: the status bar and the commands
-    // count only items the user can see.
-    let shown = Set(visible.map(\.id))
-    let kept = selection.filter { shown.contains($0) }
-    if kept != selection {
-      suppressActivation = true
-      selection = kept
-      suppressActivation = false
-    }
+    keepSelection(within: Set(visible.map(\.id)))
+  }
+
+  /// What the list does not show is not selected: the status bar and the
+  /// commands count only items the user can see.
+  func keepSelection(within shown: Set<FileItem.ID>) {
+    let kept = selection.intersection(shown)
+    guard kept != selection else { return }
+    suppressActivation = true
+    selection = kept
+    suppressActivation = false
   }
 
   /// Writable/root/capacity probes, off the main actor; with a timeout on network volumes.

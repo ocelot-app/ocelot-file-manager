@@ -34,8 +34,7 @@ extension PaneModel {
   /// Shows `url` (history already updated by the caller): pending watcher work
   /// and any running search belong to the old folder and are dropped.
   private func show(_ url: URL) {
-    debounceTask?.cancel()
-    pendingSince = nil
+    pacer.forgetChanges()
     dropFolderSizeRequests()  // the old folder's walks are nobody's business now
     currentURL = url
     selection = []

@@ -74,6 +74,14 @@ public enum FSIdentity {
       || (try? url.checkResourceIsReachable()) == true
   }
 
+  /// The entry is known to be gone. Any other failure — no permission, a
+  /// server that does not answer — says nothing about it.
+  public static func isGone(_ url: URL) -> Bool {
+    var status = stat()
+    guard lstat(url.path, &status) != 0 else { return false }
+    return errno == ENOENT || errno == ENOTDIR
+  }
+
   /// The items of a list that lie inside no other item of it, each once: an
   /// operation on a folder covers everything below it, and a second pass over
   /// a child (or over the same item named twice) would only find it gone.
