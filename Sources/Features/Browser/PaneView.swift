@@ -120,18 +120,22 @@ struct PaneView: View {
         VStack(spacing: 12) {
           ProgressView()
             .controlSize(.large)
-          if model.isSlowVolume {
+          if model.isInsideArchive {
+            Text("Reading the archive…")
+          } else if model.isSlowVolume {
             if let name = model.networkVolumeName {
               Text("Waiting for “\(NameDirection.isolated(name))”…")
             } else {
               Text("Waiting for the server…")
             }
-            Text("Still trying. The rest of Ocelot stays usable; you can go back or disconnect.")
-              .font(.caption)
-              .foregroundStyle(.secondary)
-              .multilineTextAlignment(.center)
-              .frame(maxWidth: 260)
-            Button("Disconnect") { model.disconnectCurrentVolume() }
+            if model.volumeToDisconnect != nil {
+              Text("Still trying. The rest of Ocelot stays usable; you can go back or disconnect.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 260)
+              Button("Disconnect") { model.disconnectCurrentVolume() }
+            }
           }
         }
         .padding(24)
@@ -228,7 +232,9 @@ struct PaneView: View {
       } actions: {
         Button("Retry") { model.reload() }
           .keyboardShortcut(.defaultAction)
-        Button("Disconnect") { model.disconnectCurrentVolume() }
+        if model.volumeToDisconnect != nil {
+          Button("Disconnect") { model.disconnectCurrentVolume() }
+        }
         Button("Go Back") { model.goBack() }
           .disabled(!model.canGoBack)
       }

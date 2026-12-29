@@ -213,12 +213,18 @@ extension PaneModel {
     return FSAccess.directoryStats(url)
   }
 
+  /// Whether a slow listing here is a server's doing. An archive takes long
+  /// because it is big: there is no server to wait for, nothing to disconnect.
+  var waitsForServer: Bool { !isInsideArchive && (isNetworkVolume || isNetworkServerView) }
+
   /// Flags the pane as waiting on a slow server once a load outlasts `slowThreshold`.
-  private func startSlowTimer(generation: Int) {
+  func startSlowTimer(generation: Int, after delay: Duration = PaneModel.slowThreshold) {
     slowTask?.cancel()
     slowTask = Task { [weak self] in
-      try? await Task.sleep(for: Self.slowThreshold)
-      guard !Task.isCancelled, let self, generation == self.loadGeneration else { return }
+      try? await Task.sleep(for: delay)
+      guard !Task.isCancelled, let self, generation == self.loadGeneration,
+        self.waitsForServer
+      else { return }
       self.isSlowVolume = true
     }
   }

@@ -39,7 +39,7 @@ final class PaneModel {
   /// into the folder would otherwise starve the refresh).
   static let watchMaxLatency: TimeInterval = 1.0
   /// A load waiting longer than this flags the volume as slow.
-  static let slowThreshold: Duration = .milliseconds(1500)
+  nonisolated static let slowThreshold: Duration = .milliseconds(1500)
   static let maxSearchResults = 2_000
 
   // MARK: Wiring

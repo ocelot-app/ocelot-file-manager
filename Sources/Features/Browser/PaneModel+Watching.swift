@@ -262,11 +262,20 @@ extension PaneModel {
     }
   }
 
+  /// The mounted share "Disconnect" ejects, or nil where there is none: an
+  /// archive, a local folder, a server listed without a mount. The button is
+  /// shown only with it, or a click would do nothing.
+  var volumeToDisconnect: URL? {
+    guard currentURL.isFileURL,
+      let mount = MountTable.shared.networkMountPoint(for: currentURL)
+    else { return nil }
+    return URL(fileURLWithPath: mount, isDirectory: true)
+  }
+
   /// "Disconnect" on a dead share: unmount off the main actor (it may wait for
   /// the server too) and go Home meanwhile.
   func disconnectCurrentVolume() {
-    guard let mount = MountTable.shared.networkMountPoint(for: currentURL) else { return }
-    let volume = URL(fileURLWithPath: mount, isDirectory: true)
+    guard let volume = volumeToDisconnect else { return }
     navigate(to: StandardLocations.home)
     Task.detached(priority: .userInitiated) {
       do { try await WorkspaceService.eject(volume) } catch {
