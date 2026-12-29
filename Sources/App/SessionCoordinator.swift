@@ -207,6 +207,22 @@ final class SessionCoordinator: ModuleListStorage {
     windows.removeAll { $0.window == nil || $0.window === window }
   }
 
+  /// The window closed, or SwiftUI only closed it to open it again: it leaves
+  /// the list at once and stops its work a little later.
+  func windowDisappeared(
+    _ window: WindowState, grace: Duration = WindowState.returnGrace
+  ) {
+    unregister(window)
+    window.retireUnlessShownAgain(within: grace)
+  }
+
+  /// A window that disappeared is on the screen again, with the same state.
+  func windowReappeared(_ window: WindowState) {
+    window.cancelRetirement()
+    guard !orderedWindows.contains(where: { $0 === window }) else { return }
+    register(window)
+  }
+
   func moduleList(_ key: String) -> [BookmarkedPath] { moduleLists[key] ?? [] }
 
   func setModuleList(_ list: [BookmarkedPath], for key: String) {

@@ -261,6 +261,30 @@ final class WindowState {
     }
   }
 
+  /// How long a window that went away may take to come back. SwiftUI needs
+  /// some milliseconds; the rest is for a busy main thread.
+  nonisolated static let returnGrace: Duration = .seconds(2)
+  @ObservationIgnored private var retirement: Task<Void, Never>?
+
+  /// The window went off the screen. SwiftUI may show it again at once with
+  /// the same state (it does when another app hands over a file), and a
+  /// retired window cannot be revived: so the work stops only after `grace`.
+  /// The task holds the sidebar too, which by then may have no other owner.
+  func retireUnlessShownAgain(within grace: Duration = WindowState.returnGrace) {
+    retirement?.cancel()
+    retirement = Task { [self, sidebar] in
+      try? await Task.sleep(for: grace)
+      guard !Task.isCancelled else { return }
+      retire()
+      withExtendedLifetime(sidebar) {}
+    }
+  }
+
+  func cancelRetirement() {
+    retirement?.cancel()
+    retirement = nil
+  }
+
   /// The window closed: every tab's panes stop their work (searches, sizes,
   /// network checks) and the sidebar lets go of its browsers and watchers.
   /// `close(_:)` keeps the last tab, so nothing else would retire them.

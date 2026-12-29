@@ -125,7 +125,10 @@ struct WindowRootView: View {
       }
     }
     .onAppear {
-      guard window == nil else { return }
+      if let window {
+        services.session.windowReappeared(window)
+        return
+      }
       let sidebar = SidebarModel(
         registry: services.providers, favorites: services.session.favorites)
       let window = WindowState(id: windowID, startURL: startURL) { services.makePane(at: $0) }
@@ -146,8 +149,7 @@ struct WindowRootView: View {
     }
     .onDisappear {
       guard let window else { return }
-      services.session.unregister(window)
-      window.retire()
+      services.session.windowDisappeared(window)
     }
     .onChange(of: activeState, initial: true) { _, state in window?.setKey(state == .key) }
     .onChange(of: activeState) { _, state in
