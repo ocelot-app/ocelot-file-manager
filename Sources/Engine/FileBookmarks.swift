@@ -8,6 +8,8 @@ public enum FileBookmarks {
   public struct Resolved: Equatable, Sendable {
     public var url: URL
     public var exists: Bool
+    /// Not where it was because it is in a Trash; `exists` is false then.
+    public var isInTrash = false
     public var bookmark: Data?
   }
 
@@ -21,17 +23,23 @@ public enum FileBookmarks {
 
   /// Where the item is now. A bookmark that resolves to a live file wins (and
   /// is refreshed when the system says it went stale); otherwise the saved
-  /// path is probed as is. Items that landed in a Trash count as missing.
+  /// path is probed as is. Items that landed in a Trash do not exist here and
+  /// are marked as such.
   public static func resolve(path: String, bookmark: Data?) -> Resolved {
-    if let bookmark, bookmark.count <= maxBookmarkBytes, let url = resolveURL(bookmark) {
-      let stale = !FileManager.default.fileExists(atPath: url.path) || FileReference.isInTrash(url)
-      if !stale {
+    var wentToTrash = false
+    if let bookmark, bookmark.count <= maxBookmarkBytes, let url = resolveURL(bookmark),
+      FileManager.default.fileExists(atPath: url.path)
+    {
+      wentToTrash = FileReference.isInTrash(url)
+      if !wentToTrash {
         return Resolved(url: url.standardizedFileURL, exists: true, bookmark: make(url) ?? bookmark)
       }
     }
     let url = URL(fileURLWithPath: path)
-    let exists = FileManager.default.fileExists(atPath: path) && !FileReference.isInTrash(url)
-    return Resolved(url: url, exists: exists, bookmark: bookmark)
+    let isThere = FileManager.default.fileExists(atPath: path)
+    let exists = isThere && !FileReference.isInTrash(url)
+    return Resolved(
+      url: url, exists: exists, isInTrash: !exists && (isThere || wentToTrash), bookmark: bookmark)
   }
 
   private static func resolveURL(_ bookmark: Data) -> URL? {
