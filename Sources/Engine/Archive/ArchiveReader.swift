@@ -51,7 +51,7 @@ enum ArchiveReaders {
     switch format.backend {
     case .zip: return (format, try ZipReader(fileURL: fileURL))
     case .tar: return (format, try TarReader(fileURL: fileURL, format: format))
-    case .tool: return (format, try ProcessArchiveReader(fileURL: fileURL))
+    case .tool: return (format, try ProcessArchiveReader(fileURL: fileURL, format: format))
     }
   }
 }

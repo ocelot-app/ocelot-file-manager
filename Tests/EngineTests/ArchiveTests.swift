@@ -665,6 +665,105 @@ final class ArchiveTests: XCTestCase {
     XCTAssertNotNil(entries[2].modified)
   }
 
+  // MARK: Quick listing
+
+  /// A big archive is listed without its data: the same names and sizes, and
+  /// dates to the minute or the day.
+  func testTheQuickListingNamesWhatTheExactOneDoes() throws {
+    let tree = sandbox.root.appendingPathComponent("names", isDirectory: true)
+    let inner = tree.appendingPathComponent("sub dir", isDirectory: true)
+    try FileManager.default.createDirectory(at: inner, withIntermediateDirectories: true)
+    let names = [
+      "plain.txt", "a -> b", "a link to b", "back\\slash", "new\nline", "tab\tname", " around ",
+      "кирилл é.txt", "we*ird?[x]",
+    ]
+    for (index, name) in names.enumerated() {
+      try Data(repeating: 65, count: index + 1).write(to: inner.appendingPathComponent(name))
+    }
+    let old = inner.appendingPathComponent("old.txt")
+    try Data("old".utf8).write(to: old)
+    try FileManager.default.setAttributes(
+      [.modificationDate: Date(timeIntervalSince1970: 1_000_000_000)], ofItemAtPath: old.path)
+    try FileManager.default.createSymbolicLink(
+      at: inner.appendingPathComponent("link"), withDestinationURL: old)
+    try FileManager.default.linkItem(at: old, to: inner.appendingPathComponent("second name"))
+    for format in ["7zip", "cpio", "xar", "iso9660"] {
+      let archive = sandbox.root.appendingPathComponent("names.\(format)")
+      try runTool("/usr/bin/tar", ["--format", format, "-cf", archive.path, "."], cwd: tree)
+      let reader = try ProcessArchiveReader(fileURL: archive)
+      let exact = ArchiveIndex(rawEntries: try reader.readEntries()).entries
+      let quick = ArchiveIndex(rawEntries: try reader.readTable()).entries
+      XCTAssertEqual(Set(quick.map(\.path)), Set(exact.map(\.path)), format)
+      for entry in exact {
+        let same = try XCTUnwrap(quick.first { $0.path == entry.path }, "\(format) \(entry.path)")
+        XCTAssertEqual(same.isDirectory, entry.isDirectory, "\(format) \(entry.path)")
+        XCTAssertEqual(same.size, entry.size, "\(format) \(entry.path)")
+        guard let exactDate = entry.modified else { continue }  // a folder the format left out
+        let quickDate = try XCTUnwrap(same.modified, "\(format) \(entry.path)")
+        let off = abs(quickDate.timeIntervalSince(exactDate))
+        let isOld = exactDate < Date(timeIntervalSince1970: 1_100_000_000)
+        XCTAssertLessThan(off, isOld ? 86_400 : 60, "\(format) \(entry.path)")
+      }
+    }
+  }
+
+  func testAnArchiveTooBigForTheExactListingOpensWithTheQuickOne() throws {
+    let tree = sandbox.root.appendingPathComponent("quick", isDirectory: true)
+    try FileManager.default.createDirectory(at: tree, withIntermediateDirectories: true)
+    try Data("12345".utf8).write(to: tree.appendingPathComponent("a.txt"))
+    let archive = sandbox.root.appendingPathComponent("quick.7z")
+    try runTool("/usr/bin/tar", ["--format", "7zip", "-cf", archive.path, "a.txt"], cwd: tree)
+    var reader = try ProcessArchiveReader(fileURL: archive, format: .sevenZip)
+    reader.exactListingBudget = 0  // every archive is too big for this
+    let entries = try reader.readEntries()
+    XCTAssertEqual(entries.map(\.path), ["a.txt"])
+    let out = sandbox.root.appendingPathComponent("out.txt")
+    try reader.extract(try XCTUnwrap(entries.first), to: out, password: nil, progress: { _ in })
+    XCTAssertEqual(try Data(contentsOf: out), Data("12345".utf8))
+  }
+
+  /// An archive that is saved into is compared with its listing: one way only.
+  func testACompressedTarIsAlwaysListedExactly() throws {
+    let file = sandbox.root.appendingPathComponent("any")
+    XCTAssertNil(try ProcessArchiveReader(fileURL: file, format: .tarBzip2).exactListingBudget)
+    XCTAssertNotNil(try ProcessArchiveReader(fileURL: file, format: .rar).exactListingBudget)
+  }
+
+  func testTableDatesTakeTheNearestYear() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+    func at(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date? {
+      calendar.date(
+        from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))
+    }
+    let now = try XCTUnwrap(at(2027, 1, 10))
+    func date(_ month: String, _ day: String, _ rest: String) -> Date? {
+      ProcessArchiveReader.date(
+        month: month, day: day, yearOrTime: rest, now: now, calendar: calendar)
+    }
+    XCTAssertEqual(date("Dec", "29", "23:15"), at(2026, 12, 29, 23, 15), "last year's December")
+    XCTAssertEqual(date("Jan", "9", "01:02"), at(2027, 1, 9, 1, 2))
+    XCTAssertEqual(date("Jul", "1", "2021"), at(2021, 7, 1))
+    XCTAssertNil(date("Foo", "1", "2021"))
+    XCTAssertNil(date("Jul", "1", "x:y"))
+  }
+
+  /// The table is the tool's word about a hostile file: what does not read as
+  /// a file or a folder is no entry.
+  func testATableThatDoesNotAddUpGivesNoEntries() {
+    let names = Data("a\nb\nc\n".utf8)
+    let table = Data(
+      """
+      -rw-r--r--  0 0      0          -5 Jul  1  2021 a
+      crw-r--r--  0 0      0         1,2 Jul  1  2021 b
+      -rw-r--r--
+
+      """.utf8)
+    XCTAssertEqual(ProcessArchiveReader.parseTable(table, names: names, now: Date()).count, 0)
+    XCTAssertEqual(
+      ProcessArchiveReader.parseTable(table, names: Data("a\n".utf8), now: Date()).count, 0)
+  }
+
   // MARK: Batch extraction (G5, 2.2 #15)
 
   /// A folder from a solid 7z extracts in one pass: hundreds of files in

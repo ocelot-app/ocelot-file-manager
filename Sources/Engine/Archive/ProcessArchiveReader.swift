@@ -19,9 +19,24 @@ struct ProcessArchiveReader: ArchiveReader {
   /// listing's create mode it applies to the archive being written).
   static let passphrasePrompt = "Enter passphrase"
 
-  private let fileURL: URL
+  /// How long the exact listing may take before the quick one replaces it: a
+  /// small archive is read whole in this time.
+  static let exactListingBudget: TimeInterval = 1.5
+
+  let fileURL: URL
+  /// Nil: only the exact listing will do, however long it takes. An archive
+  /// that is saved into is compared with its listing, dates included, so two
+  /// looks at it must never list it in two ways.
+  var exactListingBudget: TimeInterval?
   /// A batch the tool writes itself is watched through the disk's free space.
   var reserve = StartupDiskReserve.system
+
+  /// For a file of `format`: a compressed tar has to be unpacked for any
+  /// listing, and it can be saved into; the others can be listed quickly.
+  init(fileURL: URL, format: ArchiveFormat) throws {
+    try self.init(fileURL: fileURL)
+    if format != .tarBzip2 { exactListingBudget = Self.exactListingBudget }
+  }
 
   init(fileURL: URL) throws {
     self.fileURL = fileURL
@@ -33,6 +48,15 @@ struct ProcessArchiveReader: ArchiveReader {
   // MARK: Listing
 
   func readEntries() throws -> [ArchiveEntry] {
+    if let exact = try readExactEntries(within: exactListingBudget ?? Self.listingTimeout) {
+      return exact
+    }
+    guard exactListingBudget != nil else { throw ArchiveReadError.timedOut }
+    return try readTable()
+  }
+
+  /// Nil when the archive is too big to be read whole in `budget`.
+  private func readExactEntries(within budget: TimeInterval) throws -> [ArchiveEntry]? {
     // Converting to mtree reads every entry's data, so an encrypted archive
     // fails right here and is reported as such.
     let command = try ArchiveToolSandbox.command(
@@ -43,8 +67,8 @@ struct ProcessArchiveReader: ArchiveReader {
       ])
     let result = try ToolRunner.run(
       command.executable, arguments: command.arguments,
-      timeout: Self.listingTimeout, stopWhenStderrContains: Self.passphrasePrompt)
-    if result.timedOut { throw ArchiveReadError.timedOut }
+      timeout: budget, stopWhenStderrContains: Self.passphrasePrompt)
+    if result.timedOut { return nil }
     if result.status != 0 { throw Self.classify(result) }
     return Self.parseMtree(result.stdout)
   }
@@ -290,7 +314,7 @@ struct ProcessArchiveReader: ArchiveReader {
     return out
   }
 
-  private static func classify(_ result: ToolRunner.Result) -> ArchiveReadError {
+  static func classify(_ result: ToolRunner.Result) -> ArchiveReadError {
     let message = result.stderr.lowercased()
     if message.contains("passphrase") || message.contains("encrypt") {
       return .encryptedUnsupported
