@@ -414,6 +414,93 @@ final class AppLayerTests: XCTestCase {
     for tab in window.tabs { tab.retire() }
   }
 
+  /// The app runs on after its last window closes; the next window shows
+  /// what the closed one showed, every time, not only at launch.
+  func testAWindowOpenedWhenNoneIsLeftShowsTheClosedOnesTabs() async throws {
+    let coordinator = SessionCoordinator(persistence: try harness.makePersistence())
+    coordinator.startupMode = { .restoreSession }
+    var window = openWindow(in: coordinator)
+    for name in ["first", "second"] {
+      let folder = try harness.dir(name)
+      window.newTab(startingAt: folder)
+      let expected = window.tabs.map(\.url)
+      coordinator.unregister(window)
+      window.retire()
+
+      window = openWindow(in: coordinator)
+      let restored = await waitUntil { window.tabs.map(\.url) == expected }
+      XCTAssertTrue(restored, "\(window.tabs.map(\.url))")
+      XCTAssertEqual(window.activeTab.url, folder.standardizedFileURL)
+    }
+    window.retire()
+  }
+
+  func testAWindowBesideAnOpenOneOrAskedToShowAFolderKeepsItsFolder() async throws {
+    let coordinator = SessionCoordinator(persistence: try harness.makePersistence())
+    coordinator.startupMode = { .restoreSession }
+    let probes = ProbeCounter()
+    coordinator.isReachable = { _ in
+      await probes.count()
+      return true
+    }
+    let first = openWindow(in: coordinator)
+    first.newTab(startingAt: try harness.dir("work"))
+    coordinator.save()
+    let beside = openWindow(in: coordinator)
+    coordinator.unregister(beside)
+    coordinator.unregister(first)
+    let asked = openWindow(in: coordinator, isUnspecified: false)
+
+    // A restore probes its folders first: no probe, no restore on the way.
+    try await Task.sleep(for: .milliseconds(100))
+    let probed = await probes.total
+    XCTAssertEqual(probed, 0)
+    XCTAssertEqual(beside.tabs.count, 1)
+    XCTAssertEqual(asked.tabs.count, 1)
+    for window in [first, beside, asked] { window.retire() }
+  }
+
+  func testAReopenedWindowFollowsTheStartupSetting() async throws {
+    let coordinator = SessionCoordinator(persistence: try harness.makePersistence())
+    let custom = try harness.dir("custom")
+    coordinator.customStartPath = { custom.path }
+    coordinator.startupMode = { .custom }
+    let first = openWindow(in: coordinator)
+    let opened = await waitUntil { first.activePane.currentURL == custom.standardizedFileURL }
+    XCTAssertTrue(opened)
+    first.activePane.navigate(to: try harness.dir("elsewhere"))
+    coordinator.unregister(first)
+    first.retire()
+
+    let second = openWindow(in: coordinator)
+    let reopened = await waitUntil { second.activePane.currentURL == custom.standardizedFileURL }
+    XCTAssertTrue(reopened)
+    second.retire()
+  }
+
+  /// macOS decodes the requests of windows that an older version left open.
+  func testAWindowRequestOfAnOlderVersionStillDecodes() throws {
+    let request = WindowRequest(folder: harness.root)
+    let data = try JSONEncoder().encode(request)
+    XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("isUnspecified"))
+    XCTAssertEqual(try JSONDecoder().decode(WindowRequest.self, from: data), request)
+  }
+
+  /// What the window's root view does when a window appears.
+  private func openWindow(
+    in coordinator: SessionCoordinator, isUnspecified: Bool = true
+  ) -> WindowState {
+    let window = WindowState(startURL: harness.root) { [harness] url in harness!.makePane(at: url) }
+    coordinator.register(window)
+    coordinator.restoreIfNeeded(into: window, isUnspecified: isUnspecified)
+    return window
+  }
+
+  private actor ProbeCounter {
+    private(set) var total = 0
+    func count() { total += 1 }
+  }
+
   /// A saved folder whose volume never answers (a dead share, an unplugged
   /// disk) costs one timeout: the other tabs are restored, that one shows
   /// Home, and the banner names it.

@@ -36,9 +36,11 @@ protected folder and raise those questions one after another; the switch in
 Settings ▸ General is grey until the access is granted.
 
 The first window opens at your Home folder. From then on the app opens the
-windows and tabs you had when you quit. Settings ▸ General ▸ "Open at
-launch" has the other choices: "Home folder", or "Custom folder" with a
-folder of your own. A saved folder that is unreachable, such as a share on a
+windows and tabs you had when you quit. If you close the last window and the
+app continues to run, the next window opens with the tabs of the window you
+closed. A new window (⌘N) beside an open one starts at Home. Settings ▸
+General ▸ "Open at launch" has the other choices: "Home folder", or "Custom
+folder" with a folder of your own. A saved folder that is unreachable, such as a share on a
 computer that is off, does not hold up the launch: the window opens at Home
 and a banner says which folder was skipped.
 

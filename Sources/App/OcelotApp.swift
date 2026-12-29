@@ -102,7 +102,7 @@ struct OcelotApp: App {
   @MainActor
   private func installWindowActions(_ open: OpenWindowAction, settings: OpenSettingsAction) {
     OpenRequestDelegate.openHomeWindow = {
-      open(value: WindowRequest(folder: Self.defaultStartURL))
+      open(value: WindowRequest.unspecified(startingAt: Self.defaultStartURL))
     }
     OpenRequestDelegate.openPluginsSettings = {
       UserDefaults.standard.set(
@@ -140,18 +140,20 @@ struct OcelotApp: App {
 
   var body: some Scene {
     let _ = installWindowActions(openWindow, settings: openSettings)
-    // ⌘N → the default request (Home); "Open in New Window" passes the folder.
+    // ⌘N → the default request: Home, or the last session when no window is
+    // open. "Open in New Window" passes the folder.
     WindowGroup(for: WindowRequest.self) { $request in
       WindowRootView(
         services: services, startURL: DebugProbes.startPath ?? request.folder,
-        windowID: request.token, initialSelection: request.selection
+        windowID: request.token, initialSelection: request.selection,
+        isUnspecified: request.isUnspecified ?? false
       )
       .environment(registry)
       .environment(plugins)
       .environment(proExtensions)
       .environment(services.servers)
     } defaultValue: {
-      WindowRequest(folder: Self.defaultStartURL)
+      WindowRequest.unspecified(startingAt: Self.defaultStartURL)
     }
     .commands {
       AppCommands(registry: registry, undo: undo)

@@ -215,12 +215,12 @@ final class SessionCoordinator: ModuleListStorage {
   }
 
   func save() {
-    guard !isReadOnly else { return }
     let live = windows.compactMap(\.window)
     var state = AppSaveState(
       favorites: favorites.paths, windows: live.map { $0.snapshot() }, moduleLists: moduleLists)
     if state.windows.isEmpty, let previous = saved?.windows { state.windows = previous }
     saved = state
+    guard !isReadOnly else { return }  // kept in memory only, for a window reopened in this run
     do { try persistence.save(state) } catch {
       NSLog("SessionCoordinator: save failed: %@", error.localizedDescription)
     }
@@ -229,8 +229,12 @@ final class SessionCoordinator: ModuleListStorage {
   /// The first window restores the saved session (or the custom folder) WITHOUT
   /// blocking launch: the window shows Home at once, paths are validated with a
   /// 2 s reachability race, and unreachable ones fall back to Home with a banner.
-  func restoreIfNeeded(into window: WindowState) {
-    guard !restoredOnce else { return }
+  /// The app outlives its last window, so a window opened when none is left does
+  /// the same: closing the window and opening it again must not lose the place.
+  /// `isUnspecified` is false for a window that was asked to show Home itself.
+  func restoreIfNeeded(into window: WindowState, isUnspecified: Bool = false) {
+    let isOnlyWindow = orderedWindows.allSatisfy { $0 === window }
+    guard !restoredOnce || (isUnspecified && isOnlyWindow) else { return }
     restoredOnce = true
     // Probe runs hook the start pane; the saved session must not replace it.
     if DebugProbes.startPath != nil { return }

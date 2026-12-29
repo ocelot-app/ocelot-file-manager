@@ -7,6 +7,14 @@ struct WindowRequest: Codable, Hashable {
   var folder: URL
   var selection: Set<FileItem.ID> = []
   var token = UUID()
+  /// A window nobody named a folder for (⌘N, the Dock icon): it may show the
+  /// last session instead of Home. Optional, because macOS keeps the requests of
+  /// open windows across launches, and those of older versions lack the key.
+  var isUnspecified: Bool?
+
+  static func unspecified(startingAt folder: URL) -> WindowRequest {
+    WindowRequest(folder: folder, isUnspecified: true)
+  }
 }
 
 /// Opens windows from non-view code: the registry handler calls `open`, which
@@ -82,6 +90,8 @@ struct WindowRootView: View {
   var windowID = UUID()
   /// Selected once the first listing has landed (Open in New Window from search results).
   var initialSelection: Set<FileItem.ID> = []
+  /// No folder was asked for (`WindowRequest.isUnspecified`).
+  var isUnspecified = false
   // Created lazily: `@State(initialValue:)` in an init re-runs on every
   // re-evaluation of the WindowGroup closure, which built extra WindowStates —
   // each starting a full directory load.
@@ -125,7 +135,9 @@ struct WindowRootView: View {
       self.window = window
       services.session.register(window)
       if !initialSelection.isEmpty { window.activePane.selectWhenListed(initialSelection) }
-      if startURL == StandardLocations.home { services.session.restoreIfNeeded(into: window) }
+      if startURL == StandardLocations.home {
+        services.session.restoreIfNeeded(into: window, isUnspecified: isUnspecified)
+      }
     }
     .task {
       // A probe run drives the window itself: no welcome window in front of it.
