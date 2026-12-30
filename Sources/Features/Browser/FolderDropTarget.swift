@@ -67,6 +67,7 @@ extension View {
   func transferDrop(into destination: URL?, pane: PaneModel, targeted: Binding<Bool>) -> some View {
     onDrop(
       of: DragDrop.fileTypes,
-      delegate: TransferDropDelegate(pane: pane, destination: destination, targeted: targeted))
+      delegate: TransferDropDelegate(pane: pane, destination: destination, targeted: targeted),
+      highlight: targeted)
   }
 }

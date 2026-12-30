@@ -201,7 +201,7 @@ private struct TabDropSlot: View {
       ) { folders in
         let index = window.index(of: tab.id) ?? window.tabs.count
         TabBarView.openTabs(window, at: folders, from: index)
-      })
+      }, highlight: $targeted)
   }
 }
 
@@ -231,7 +231,7 @@ private struct PlusDropSlot: View {
         targeted: $targeted, moveTab: { window.moveToEnd($0) }
       ) { folders in
         TabBarView.openTabs(window, at: folders, from: window.tabs.count)
-      })
+      }, highlight: $targeted)
   }
 }
 
