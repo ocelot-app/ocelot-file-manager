@@ -189,7 +189,8 @@ final class FolderSizeService {
         self.cache.store(
           FolderSizeCache.Entry(
             mtime: row.mtime, bytes: row.bytes, files: row.files,
-            folders: row.folders, complete: row.complete), for: row.path)
+            folders: row.folders, complete: row.complete, hasUnreadable: row.hasUnreadable),
+          for: row.path)
         landed.insert(row.path)
       }
       guard !landed.isEmpty else { return }

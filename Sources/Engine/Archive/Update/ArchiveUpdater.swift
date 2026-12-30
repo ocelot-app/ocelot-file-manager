@@ -200,8 +200,10 @@ public struct ArchiveUpdater: Sendable {
         // The new archive gets the old one's permissions at the end: until
         // then nobody else may look into a private one.
         attributes: [.posixPermissions: 0o700])
-    } catch {
+    } catch CocoaError.fileWriteNoPermission, CocoaError.fileWriteVolumeReadOnly {
       throw ArchiveUpdateError.readOnlyFolder
+    } catch {
+      throw Self.refusal(for: error, need: need, folder: folder)
     }
     let new = staging.appendingPathComponent(Self.newArchiveName)
     // Each byte is written once and compared once.
@@ -288,21 +290,23 @@ public struct ArchiveUpdater: Sendable {
   }
 
   /// What a failure while building means for the user: a full disk is
-  /// "no space", a structure the readers refuse is "cannot write"; the
-  /// rest is reported as it is.
+  /// "no space", an entry of a kind the readers do not know is "cannot
+  /// write"; the rest, a damaged archive too, is reported as it is.
   private static func refusal(for error: Error, need: SpaceNeed, folder: URL) -> Error {
     if error is ArchiveUpdateError || error is CancellationError { return error }
-    if let read = error as? ArchiveReadError { return ArchiveUpdateError.unsupported("\(read)") }
+    if case ArchiveReadError.unsupportedEntry(let what) = error {
+      return ArchiveUpdateError.unsupported(what)
+    }
     let nsError = error as NSError
     let isFull =
       (nsError.domain == NSPOSIXErrorDomain && nsError.code == Int(ENOSPC))
       || (nsError.domain == NSCocoaErrorDomain && nsError.code == NSFileWriteOutOfSpaceError)
       || (nsError.userInfo[NSUnderlyingErrorKey] as? NSError)?.code == Int(ENOSPC)
-    guard isFull else { return error }
+    guard isFull, let available = SpaceCheck.available(at: folder) else { return error }
     return ArchiveUpdateError.noSpace(
       SpaceShortfall(
         volumeName: (try? folder.resourceValues(forKeys: [.volumeNameKey]))?.volumeName,
-        needed: need.onDisk, available: SpaceCheck.available(at: folder) ?? 0))
+        needed: need.onDisk, available: available))
   }
 }
 

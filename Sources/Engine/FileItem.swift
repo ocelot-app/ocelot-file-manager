@@ -49,9 +49,11 @@ public struct FileItem: Identifiable, Hashable, Sendable {
   /// Real folders on disk. Packages (`.app`, `.rtfd`) are leaves for the UI.
   /// Drops, merges, sizes and watchers rely on this meaning — never widen it.
   public var isNavigable: Bool { isDirectory && !isPackage }
-  /// A zip/tar/7z/… file Ocelot can browse like a folder.
+  /// A zip/tar/7z/… file Ocelot can browse like a folder. Only one on a disk:
+  /// the reader opens a path, so an archive on a server or inside another
+  /// archive opens as a file, through a local copy.
   public var isArchive: Bool {
-    !isDirectory && !isSymlink
+    url.isFileURL && !isDirectory && !isSymlink
       && ArchiveFormat.isSupportedArchive(name: name, contentTypeIdentifier: contentTypeIdentifier)
   }
   /// A link (symlink or alias) whose target is a real folder: entered like one,
@@ -59,7 +61,9 @@ public struct FileItem: Identifiable, Hashable, Sendable {
   public var isLinkToFolder: Bool { link?.target == .folder }
   /// A link whose target is an archive Ocelot can browse.
   public var isLinkToArchive: Bool {
-    guard let link, link.target == .file, let name = link.targetURL?.lastPathComponent else {
+    guard url.isFileURL, let link, link.target == .file,
+      let name = link.targetURL?.lastPathComponent
+    else {
       return false
     }
     return ArchiveFormat.isSupportedArchive(
@@ -179,7 +183,8 @@ public struct FileItem: Identifiable, Hashable, Sendable {
       kind = FileItem.kindDescription(
         forType: info.targetContentType, isDirectory: false, isPackage: false)
     case .missing, .cycle: kind = FileItem.brokenLinkKind
-    case .unreachable, .remote: kind = info.kind == .alias ? FileItem.aliasKind : FileItem.linkKind
+    case .unreachable, .remote, .notConnected:
+      kind = info.kind == .alias ? FileItem.aliasKind : FileItem.linkKind
     }
     var item = self
     item.size = info.targetSize

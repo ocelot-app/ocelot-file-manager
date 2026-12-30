@@ -102,9 +102,13 @@ extension PaneModel {
 
   // MARK: Clipboard
 
+  /// Whether a command may put new items "here". Search results lie in many
+  /// folders: an item made in the searched one would show in no row.
+  var takesNewItems: Bool { directoryWritable && !showsSearchResults }
+
   /// While a copy runs, Paste stays on: the paste waits its turn.
   var canPaste: Bool {
-    clipboard.hasFileURLs && directoryWritable && !isMutating
+    clipboard.hasFileURLs && takesNewItems && !isMutating
       && operations.acceptsTransfer(into: currentURL)
   }
 

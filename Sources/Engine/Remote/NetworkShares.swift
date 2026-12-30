@@ -34,18 +34,17 @@ public enum NetworkGuestAccess: Equatable, Sendable {
 }
 
 public enum NetworkServerError: Error, Equatable, LocalizedError {
-  /// The server wants a name and password (`rejected`: the last ones were
-  /// wrong; `canUseAppleAccount`: the system could sign in with the Apple Account).
-  case signInRequired(guest: NetworkGuestAccess, rejected: Bool, canUseAppleAccount: Bool)
+  /// The server wants a name and password (`refused`: the status the last
+  /// account got; `canUseAppleAccount`: the system could sign in with the Apple Account).
+  case signInRequired(guest: NetworkGuestAccess, refused: Int32?, canUseAppleAccount: Bool)
   /// Any other failure, as the system's status code.
   case failed(status: Int32)
 
   public var errorDescription: String? {
     switch self {
-    case .signInRequired(_, let rejected, _):
-      return rejected
-        ? String(localized: "The name or password is wrong.")
-        : String(localized: "Sign in to see this computer’s shared folders.")
+    case .signInRequired(_, let refused, _):
+      return refused.map(NetworkStatus.message(for:))
+        ?? String(localized: "Sign in to see this computer’s shared folders.")
     case .failed(let status):
       return NetworkStatus.message(for: status)
     }
@@ -60,7 +59,11 @@ public enum NetworkStatus {
     status == userCancelled || status == ECANCELED
   }
 
-  /// Wrong or missing credentials.
+  /// The server knows this name and password and does not take them. An
+  /// account that is let in but may not list the shares is not one of these.
+  public static func isWrongPassword(_ status: Int32) -> Bool { status == EAUTH }
+
+  /// Another account can help: wrong or missing credentials, or no right.
   public static func isAuthentication(_ status: Int32) -> Bool {
     status == EAUTH || status == EACCES || status == EPERM || status == needsPasswordChange
   }

@@ -410,6 +410,7 @@ final class OperationCenter {
   }
 
   static func describe(rejected: [Rejection]) -> String {
-    String(localized: "Some items were not transferred:\n\(Rejection.summaryLines(rejected))")
+    String(
+      localized: "Some items were not transferred as asked:\n\(Rejection.summaryLines(rejected))")
   }
 }

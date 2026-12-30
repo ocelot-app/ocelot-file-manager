@@ -147,7 +147,7 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
           bytes, of: streamed, upTo: maxBytes, describing: url.path)
       }
     } catch let error as URLError where error.code == .userCancelledAuthentication {
-      throw RemoteError.authenticationFailed(host)
+      throw signInError(asked: url, failing: error.failingURL)
     } catch let error as URLError where error.code == .timedOut {
       throw FileSystemError.timedOut(path: url.path)
     }
@@ -155,10 +155,18 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
       throw RemoteError.malformedResponse("no HTTP status")
     }
     guard data.count <= maxBytes else { throw RemoteError.tooLarge("\(data.count) bytes") }
-    if http.statusCode == 401 || http.statusCode == 407 {
-      throw RemoteError.authenticationFailed(host)
-    }
+    if http.statusCode == 407 { throw RemoteError.proxySignIn }
+    if http.statusCode == 401 { throw signInError(asked: url, failing: http.url) }
     return Response(status: http.statusCode, headers: http.lowercasedHeaders, body: data)
+  }
+
+  /// Why no sign-in took place. The password goes only to the address the
+  /// user saved, so after a redirect to another one nothing was sent.
+  private func signInError(asked: URL, failing: URL?) -> RemoteError {
+    if let failing, failing.scheme?.lowercased() != asked.scheme?.lowercased() {
+      return .server(status: 401, message: "Redirected to \(failing.absoluteString)")
+    }
+    return user.isEmpty ? .signInMissing(host) : .authenticationFailed(host)
   }
 
   private func check(_ response: Response, _ url: URL, allowing: Set<Int> = []) throws {
@@ -174,7 +182,12 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
 
   /// For DELETE, MOVE and COPY: on a folder the server answers 207 when it
   /// could not change a member, so the request did only a part of its work.
-  private func checkWhole(_ response: Response, _ url: URL) throws {
+  /// `source` is what a MOVE or COPY takes: a 404 is about that item, while
+  /// a clash is about the name it goes to.
+  private func checkWhole(_ response: Response, _ url: URL, source: URL? = nil) throws {
+    if response.status == 404, let source {
+      throw RemoteError.notFound(source.lastPathComponent)
+    }
     try check(response, url)
     guard response.status == 207,
       let failure = try WebDAVMultistatus.firstFailure(in: response.body)
@@ -301,13 +314,13 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
   func move(_ url: URL, to destination: URL) async throws {
     let response = try await request(
       "MOVE", url, headers: ["Destination": destination.absoluteString, "Overwrite": "F"])
-    try checkWhole(response, destination)
+    try checkWhole(response, destination, source: url)
   }
 
   func copy(_ url: URL, to destination: URL) async throws {
     let response = try await request(
       "COPY", url, headers: ["Destination": destination.absoluteString, "Overwrite": "F"])
-    try checkWhole(response, destination)
+    try checkWhole(response, destination, source: url)
   }
 
   func delete(_ url: URL) async throws {

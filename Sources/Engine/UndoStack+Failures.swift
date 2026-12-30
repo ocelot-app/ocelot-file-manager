@@ -28,9 +28,21 @@ extension UndoStack {
     guard FSIdentity.exists(url) else { return missing(url) }
     guard fingerprint.stillSameEntry(at: url) else {
       return Failure(
-        reason: String(localized: "Another item has taken its place since."), retry: false)
+        reason: String(localized: "The item was changed or replaced since."), retry: false)
     }
     return nil
+  }
+
+  /// `work` on one item; when it fails, the step leaves the stack unless the
+  /// cause may pass: one that stays blocks every step below it.
+  static func orDropping(_ op: FileOp, at url: URL, _ work: () throws -> FileOp) throws -> FileOp {
+    do {
+      return try work()
+    } catch {
+      let failure = failure(error, at: url)
+      throw UndoError.partial(
+        inverse: nil, remaining: failure.retry ? op : nil, failed: url, reason: failure.reason)
+    }
   }
 
   /// Nothing at `url`: gone for good, or on a disk that is not connected now.

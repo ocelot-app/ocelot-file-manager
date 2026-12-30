@@ -80,7 +80,11 @@ struct GroupedResultsView: View {
       }
     }
     .contextMenu(forSelectionType: FileItem.ID.self) { ids in
-      SelectionContextMenu(model: pane, ids: ids)
+      if ids.isEmpty {
+        BackgroundContextMenu(model: pane)
+      } else {
+        SelectionContextMenu(model: pane, ids: ids)
+      }
     } primaryAction: { ids in
       pane.primaryAction(ids)
     }

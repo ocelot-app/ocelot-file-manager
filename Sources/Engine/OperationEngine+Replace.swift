@@ -61,9 +61,7 @@ extension OperationEngine {
     // Only what the sheet showed is destroyed: checked here, before any
     // work, and again when the item is set aside.
     guard item.shown?.stillMatches(item.existing) ?? true else {
-      state.fail(
-        item.source,
-        OperationEngineError.replacedItemChanged(name: item.existing.lastPathComponent))
+      state.fail(item.source, OperationEngineError.replacedItem(at: item.existing))
       return .settled
     }
     state.begin(item.source.lastPathComponent)
@@ -182,7 +180,7 @@ extension OperationEngine {
   private func setAside(_ item: Replacement, agreed: Bool) throws -> Aside {
     // The copy may have taken minutes.
     guard item.shown?.stillMatches(item.existing) ?? true else {
-      throw OperationEngineError.replacedItemChanged(name: item.existing.lastPathComponent)
+      throw OperationEngineError.replacedItem(at: item.existing)
     }
     do {
       return .trashed(try fileOperations.trash([item.existing]))

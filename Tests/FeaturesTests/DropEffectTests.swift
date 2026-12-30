@@ -130,15 +130,27 @@ final class DropEffectTests: XCTestCase {
     let folder = URL(fileURLWithPath: "/tmp/folder")
     board.clearContents()
     let first = DropVolumes.Drag(board)
-    XCTAssertNil(volumes.sameVolume(file, folder, drag: first), "never waits for the disk")
-    XCTAssertNil(volumes.sameVolume(file, folder, drag: first))
-    let answered = await waitUntil { volumes.sameVolume(file, folder, drag: first) == false }
+    XCTAssertNil(volumes.sameVolume([file], folder, drag: first), "never waits for the disk")
+    XCTAssertNil(volumes.sameVolume([file], folder, drag: first))
+    let answered = await waitUntil { volumes.sameVolume([file], folder, drag: first) == false }
     XCTAssertTrue(answered)
     XCTAssertEqual(asked.value, 1)
 
     board.clearContents()
     XCTAssertNil(
-      volumes.sameVolume(file, folder, drag: DropVolumes.Drag(board)), "a new drag asks again")
+      volumes.sameVolume([file], folder, drag: DropVolumes.Drag(board)), "a new drag asks again")
+  }
+
+  /// The drop copies everything when one item is on another disk, so the
+  /// badge may not go by the first item alone.
+  func testOneItemFromAnotherDiskMakesTheWholeDropACopy() async {
+    let volumes = DropVolumes { item, _ in !item.path.hasPrefix("/Volumes/") }
+    let items = [URL(fileURLWithPath: "/tmp/a"), URL(fileURLWithPath: "/Volumes/X/b")]
+    board.clearContents()
+    let drag = DropVolumes.Drag(board)
+    let folder = URL(fileURLWithPath: "/tmp/folder")
+    let answered = await waitUntil { volumes.sameVolume(items, folder, drag: drag) == false }
+    XCTAssertTrue(answered)
   }
 
   func testADiskThatNeverAnswersCountsAsAnother() async {
@@ -152,7 +164,7 @@ final class DropEffectTests: XCTestCase {
     let drag = DropVolumes.Drag(board)
     let gaveUp = await waitUntil {
       volumes.sameVolume(
-        URL(fileURLWithPath: "/tmp/a"), URL(fileURLWithPath: "/tmp/b"), drag: drag) == false
+        [URL(fileURLWithPath: "/tmp/a")], URL(fileURLWithPath: "/tmp/b"), drag: drag) == false
     }
     XCTAssertTrue(gaveUp)
   }

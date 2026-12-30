@@ -13,6 +13,11 @@ enum DeletionPreflight {
       case locked
       /// Permissions or an access-control entry, on the entry or its folder.
       case noPermission
+      /// Refused with no lock on it: a folder macOS protects.
+      case protected
+      case readOnlyDisk
+      /// Its contents could not be read; the system's own words.
+      case unreadable(String)
     }
 
     let url: URL
@@ -24,6 +29,11 @@ enum DeletionPreflight {
       case .locked: return String(localized: "“\(name)” is locked.")
       case .noPermission:
         return String(localized: "You don’t have permission to delete “\(name)”.")
+      case .protected:
+        return String(localized: "macOS does not allow “\(name)” to be deleted.")
+      case .readOnlyDisk:
+        return String(localized: "“\(name)” is on a read-only disk.")
+      case .unreadable(let text): return text
       }
     }
   }
@@ -47,7 +57,7 @@ enum DeletionPreflight {
       names = try FileManager.default.contentsOfDirectory(atPath: url.path)
     } catch {
       // Not listable: what is inside cannot be removed, so neither can it.
-      throw Blocked(url: url, reason: .noPermission)
+      throw Blocked(url: url, reason: Self.reason(unreadable: error))
     }
     for name in names {
       if Task.isCancelled { throw CancellationError() }
@@ -64,9 +74,26 @@ enum DeletionPreflight {
     }
     switch code {
     case 0, ENOENT: return  // gone already: the deletion says so itself
-    case EPERM: throw Blocked(url: url, reason: .locked)
-    case EACCES, EROFS: throw Blocked(url: url, reason: .noPermission)
+    case EPERM: throw Blocked(url: url, reason: isLocked(url) ? .locked : .protected)
+    case EACCES: throw Blocked(url: url, reason: .noPermission)
+    case EROFS: throw Blocked(url: url, reason: .readOnlyDisk)
     default: return  // no verdict (a file system without the call): try as before
     }
+  }
+
+  /// The system answers "not permitted" for a lock and for its own
+  /// protection alike: only the flags tell them apart.
+  private static func isLocked(_ url: URL) -> Bool {
+    let locks = UInt32(UF_IMMUTABLE | UF_APPEND) | UInt32(SF_IMMUTABLE | SF_APPEND)
+    return [url, url.deletingLastPathComponent()].contains { entry in
+      var status = stat()
+      return lstat(entry.path, &status) == 0 && status.st_flags & locks != 0
+    }
+  }
+
+  private static func reason(unreadable error: Error) -> Blocked.Reason {
+    let underlying = (error as NSError).userInfo[NSUnderlyingErrorKey] as? NSError
+    return underlying?.domain == NSPOSIXErrorDomain && underlying?.code == Int(EACCES)
+      ? .noPermission : .unreadable((error as NSError).localizedDescription)
   }
 }

@@ -50,7 +50,7 @@ public struct OperationEngine: Sendable {
     guard let planned = plan.destinationIdentity, !planned.isStill(at: plan.destination) else {
       return true
     }
-    state.fail(source, OperationEngineError.destinationChanged)
+    state.fail(source, OperationEngineError.destination(at: plan.destination))
     return false
   }
 
@@ -59,8 +59,7 @@ public struct OperationEngine: Sendable {
   /// A step without a clash: refused when the source changed since the scan.
   private func run(_ step: TransferStep, state: inout RunState) {
     guard step.sourceFingerprint?.stillSameEntry(at: step.source) ?? true else {
-      let name = step.source.lastPathComponent
-      state.fail(step.source, OperationEngineError.sourceChanged(name: name))
+      state.fail(step.source, OperationEngineError.source(at: step.source))
       return
     }
     let target =
@@ -85,8 +84,7 @@ public struct OperationEngine: Sendable {
       resolution == .skip
         || conflict.sourceFingerprint?.stillSameEntry(at: conflict.source) ?? true
     else {
-      let name = conflict.source.lastPathComponent
-      state.fail(conflict.source, OperationEngineError.sourceChanged(name: name))
+      state.fail(conflict.source, OperationEngineError.source(at: conflict.source))
       return false
     }
     switch resolution {

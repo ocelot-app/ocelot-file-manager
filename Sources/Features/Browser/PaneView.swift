@@ -44,7 +44,10 @@ struct PaneView: View {
   /// "N items · M selected · X free": the status bar.
   private var statusBar: some View {
     HStack(spacing: 6) {
-      Text(model.showsSearchResults ? "\(model.items.count) results" : "\(model.items.count) items")
+      if PlaceURL.place(of: model.currentURL) != .airDrop {  // a drop zone lists nothing
+        Text(
+          model.showsSearchResults ? "\(model.items.count) results" : "\(model.items.count) items")
+      }
       if !model.selection.isEmpty {
         Text("·")
         Text("\(model.selection.count) selected")
@@ -63,7 +66,9 @@ struct PaneView: View {
       } else if model.isRemote {
         Label(RemoteURL.host(of: model.currentURL), systemImage: "server.rack")
           .help(
-            "A folder on a server: listed every few seconds, files are downloaded when opened. Deleting is permanent."
+            model.renamesAndDeletesItems
+              ? "A folder on a server: listed every few seconds, files are downloaded when opened. Deleting is permanent."
+              : "A folder on a server: listed every few seconds, files are downloaded when opened."
           )
       } else if model.isInsideArchive {
         Label("Read-only archive", systemImage: "lock")
@@ -77,9 +82,9 @@ struct PaneView: View {
           .help(
             "The server is taking long to answer. Ocelot keeps the app responsive and polls the folder every few seconds."
           )
-      } else if model.isNetworkVolume {
+      } else if model.isNetworkVolume, !model.isRemote {  // a server has its own label
         Image(systemName: "network")
-          .help("Network volume: the listing refreshes by polling every 4 s.")
+          .help("Network volume: Ocelot checks the folder for changes.")
       }
     }
     .font(.caption)
@@ -199,7 +204,17 @@ struct PaneView: View {
   @ViewBuilder
   private func errorState(_ error: PaneModel.LoadError) -> some View {
     switch error {
-    case .noPermission:
+    case .noPermission(let text):
+      ContentUnavailableView {
+        Label("No Access", systemImage: "lock.folder")
+      } description: {
+        Text(text)
+      } actions: {
+        Button("Go Up") { model.goUp() }
+          .disabled(!model.canGoUp)
+        Button("Retry") { model.reload() }
+      }
+    case .privacyDenied:
       ContentUnavailableView {
         Label("No Access", systemImage: "lock.folder")
       } description: {
@@ -228,7 +243,11 @@ struct PaneView: View {
       ContentUnavailableView {
         Label("Server Not Responding", systemImage: "wifi.exclamationmark")
       } description: {
-        Text(error.message)
+        if model.volumeToDisconnect == nil {
+          Text("The server did not answer in time.")
+        } else {
+          Text(error.message)
+        }
       } actions: {
         Button("Retry") { model.reload() }
           .keyboardShortcut(.defaultAction)
@@ -238,10 +257,19 @@ struct PaneView: View {
         Button("Go Back") { model.goBack() }
           .disabled(!model.canGoBack)
       }
-    case .signInRequired(let guest, let rejected, let canUseAppleAccount):
+    case .signInRequired(let guest, let refused, let canUseAppleAccount):
       NetworkSignInView(
-        model: model, guest: guest, rejected: rejected, canUseAppleAccount: canUseAppleAccount)
-    case .noProvider, .other:
+        model: model, guest: guest, refused: refused, canUseAppleAccount: canUseAppleAccount)
+    case .noProvider, .unsupported:
+      ContentUnavailableView {
+        Label("Cannot Show Folder", systemImage: "exclamationmark.triangle")
+      } description: {
+        Text(error.message)
+      } actions: {
+        Button("Go Back") { model.goBack() }
+          .disabled(!model.canGoBack)
+      }
+    case .other:
       ContentUnavailableView {
         Label("Cannot Show Folder", systemImage: "exclamationmark.triangle")
       } description: {

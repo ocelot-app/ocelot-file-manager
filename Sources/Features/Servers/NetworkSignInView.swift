@@ -6,7 +6,8 @@ import SwiftUI
 struct NetworkSignInView: View {
   let model: PaneModel
   let guest: NetworkGuestAccess
-  let rejected: Bool
+  /// The status the last account typed here got; nil before one was tried.
+  let refused: Int32?
   var canUseAppleAccount = false
   /// Shown as Connect As… over the shares: it can be closed without connecting.
   var asSheet = false
@@ -20,8 +21,8 @@ struct NetworkSignInView: View {
         .font(.system(size: 34))
         .foregroundStyle(.secondary)
       Text("Sign in to “\(NameDirection.isolated(model.title))”").font(.headline)
-      if rejected {
-        Text("The name or password is wrong.")
+      if let refused {
+        Text(NetworkStatus.message(for: refused))
           .foregroundStyle(.red)
       } else if case .refused(let status) = guest {
         Text(
@@ -90,7 +91,7 @@ struct NetworkServerBar: View {
     .sheet(isPresented: $model.networkSignInShown) {
       let guest: NetworkGuestAccess = model.networkConnection == .guest ? .unavailable : .offered
       NetworkSignInView(
-        model: model, guest: guest, rejected: false, canUseAppleAccount: offersAppleAccount,
+        model: model, guest: guest, refused: nil, canUseAppleAccount: offersAppleAccount,
         asSheet: true)
     }
   }

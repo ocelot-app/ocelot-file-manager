@@ -61,6 +61,9 @@ struct UpdateView: View {
     case .installing(let feed):
       offer(feed)
       progressLine(Text("Installing…"))
+    case .checkFailed(let reason):
+      headline(Text("Couldn’t check for updates"), detail: nil)
+      Text(verbatim: reason).fixedSize(horizontal: false, vertical: true)
     case .failed(let reason):
       headline(Text("Ocelot was not updated"), detail: nil)
       Text(verbatim: reason).fixedSize(horizontal: false, vertical: true)
@@ -74,7 +77,7 @@ struct UpdateView: View {
     HStack {
       Spacer()
       switch model.phase {
-      case .idle, .checking, .upToDate:
+      case .idle, .checking, .upToDate, .checkFailed:
         Button("OK") { close() }.keyboardShortcut(.defaultAction)
       case .available:
         Button("Later") { close() }.keyboardShortcut(.cancelAction)

@@ -28,6 +28,7 @@ public struct PermissionsSummary: Equatable, Sendable {
   /// "rwxr-xr-x (755)" when every item has the same mode, nil otherwise.
   public let modeDescription: String?
   public let canChange: Bool
+  public let isOnReadOnlyDisk: Bool
   public let containsDirectory: Bool
   public let volumeSupportsACL: Bool
   private let bits: [PermissionClass: [PermissionBit: TriState]]
@@ -43,6 +44,7 @@ public struct PermissionsSummary: Equatable, Sendable {
     let modes = Set(permissions.map(\.mode))
     octal = modes.count == 1 ? permissions.first?.mode.octal : nil
     modeDescription = modes.count == 1 ? permissions.first?.mode.described : nil
+    isOnReadOnlyDisk = permissions.contains(where: \.isOnReadOnlyDisk)
     canChange = !permissions.isEmpty && permissions.allSatisfy(\.canChange)
     containsDirectory = permissions.contains(where: \.isDirectory)
     volumeSupportsACL = !permissions.isEmpty && permissions.allSatisfy(\.volumeSupportsACL)

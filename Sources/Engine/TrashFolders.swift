@@ -17,6 +17,16 @@ public enum TrashFolders {
     return isVolumeTrash(url)
   }
 
+  /// True when `url` lies in a Trash: a deletion there is for good.
+  static func holds(_ url: URL) -> Bool {
+    var folder = url.deletingLastPathComponent()
+    while folder.path != "/" {
+      if folder.lastPathComponent.hasPrefix(".Trash"), contains(folder) { return true }
+      folder = folder.deletingLastPathComponent()
+    }
+    return false
+  }
+
   /// `~/.Trash`, and the folder file operations trash into instead (a test's).
   private static func homeTrashes() -> [FSIdentity.Fingerprint] {
     var folders = [StandardLocations.trash]

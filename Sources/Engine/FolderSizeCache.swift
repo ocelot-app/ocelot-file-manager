@@ -12,19 +12,24 @@ public final class FolderSizeCache: @unchecked Sendable {
     public var folders: Int
     /// False when the walk stopped at its budget: `bytes` is a lower bound.
     public var complete: Bool
+    /// The walk finished, but some folder below could not be read.
+    public var hasUnreadable: Bool
+    /// The number is the folder's size, not a lower bound of it.
+    public var isExact: Bool { complete && !hasUnreadable }
     /// Something below changed since: the number is still shown, and the folder
     /// is measured again when it is on screen and its turn comes (rate-limited).
     public var stale: Bool
 
     public init(
       mtime: TimeInterval, bytes: Int64, files: Int, folders: Int, complete: Bool = true,
-      stale: Bool = false
+      hasUnreadable: Bool = false, stale: Bool = false
     ) {
       self.mtime = mtime
       self.bytes = bytes
       self.files = files
       self.folders = folders
       self.complete = complete
+      self.hasUnreadable = hasUnreadable
       self.stale = stale
     }
   }
@@ -69,7 +74,7 @@ public final class FolderSizeCache: @unchecked Sendable {
       Entry(
         mtime: Self.seconds(mtime), bytes: result.bytes, files: result.files,
         folders: result.folders,
-        complete: result.complete), for: path)
+        complete: result.complete, hasUnreadable: result.hasUnreadable), for: path)
   }
 
   public func store(_ entry: Entry, for path: String) {

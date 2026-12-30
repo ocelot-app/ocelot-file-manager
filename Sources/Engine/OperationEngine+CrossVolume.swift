@@ -202,9 +202,10 @@ struct CopiedEntries {
       return
     }
     if FileOperations.removeEmptyFolder(entry.url) { return }
-    // Held by an entry kept above, or by one that appeared: a failure
-    // already explains the first, so only the second counts as a change.
-    if leftovers.failure == nil { leftovers.changed = true }
+    // Held by an entry kept above, or by one that appeared: a failure or a
+    // copy that does not match already explains the first, so only the
+    // second counts as a change.
+    if leftovers.failure == nil, leftovers.unmatched == 0 { leftovers.changed = true }
   }
 }
 

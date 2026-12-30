@@ -226,7 +226,7 @@ final class CommandRegistry {
     guard
       command.descriptor.availability.allows(
         selection: selected,
-        directoryWritable: pane.directoryWritable)
+        directoryWritable: pane.takesNewItems)
     else { return false }
     return command.applicable?(pane, selected) ?? true
   }

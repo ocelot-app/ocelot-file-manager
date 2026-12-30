@@ -169,10 +169,11 @@ extension PaneModel {
     guard relocationStreak <= Self.maxRelocationStreak else {
       relocationStreak = 0
       navigate(to: StandardLocations.home)
-      alertMessage = String(
-        localized:
-          "“\(NameDirection.isolated(lost.lastPathComponent))” keeps disappearing. Showing Home instead."
-      )
+      showNotice(
+        String(
+          localized:
+            "“\(NameDirection.isolated(lost.lastPathComponent))” keeps disappearing. Showing Home instead."
+        ))
       return
     }
     let pendingReferences = self.references
@@ -192,17 +193,23 @@ extension PaneModel {
   private func leaveVanishedRemoteOrArchive(_ lost: URL) -> Bool {
     if RemoteURL.isRemote(lost) {
       navigate(to: RemoteURL.parent(of: lost) ?? StandardLocations.home)
-      alertMessage = String(
-        localized: "“\(NameDirection.isolated(lost.lastPathComponent))” is no longer on the server."
-      )
+      showNotice(
+        String(
+          localized: "“\(NameDirection.isolated(lost.lastPathComponent))” is not on the server."))
       return true
     }
-    guard let folder = Self.archiveFolder(of: lost) else { return false }
-    navigate(to: folder)
-    let name =
-      ArchiveURL.location(of: lost)?.archiveFile.lastPathComponent ?? lost.lastPathComponent
-    alertMessage = String(
-      localized: "“\(NameDirection.isolated(name))” is no longer available.")
+    guard let location = ArchiveURL.location(of: lost) else { return false }
+    // A folder gone from inside an archive leaves the archive open: its top
+    // folder is listed, and only if that fails too is the archive itself gone.
+    let missing = location.isRoot ? location.archiveFile : lost
+    navigate(
+      to: location.isRoot
+        ? location.archiveFile.deletingLastPathComponent()
+        : ArchiveURL.root(of: location.archiveFile))
+    showNotice(
+      String(
+        localized: "“\(NameDirection.isolated(missing.lastPathComponent))” is no longer available."
+      ))
     return true
   }
 
@@ -217,10 +224,11 @@ extension PaneModel {
     case .ancestor(let resolved):
       navigate(to: resolved)
       guard !undo.wasRemovedHere(lost) else { return }
-      alertMessage = String(
-        localized:
-          "“\(NameDirection.isolated(lost.lastPathComponent))” is no longer available. Moved to “\(NameDirection.isolated(resolved.lastPathComponent))”."
-      )
+      showNotice(
+        String(
+          localized:
+            "“\(NameDirection.isolated(lost.lastPathComponent))” is no longer available. Showing “\(NameDirection.isolated(resolved.lastPathComponent))” instead."
+        ))
     }
   }
 

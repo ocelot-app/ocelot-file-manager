@@ -25,10 +25,18 @@ extension PaneModel {
 
   func changeIcon(of item: FileItem, toImageAt imageURL: URL) {
     Task {
-      let data = await Task.detached(priority: .userInitiated) { () -> Data? in
+      let isTooBig = await Task.detached(priority: .userInitiated) {
         let size = (try? imageURL.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-        guard size <= CustomIconService.maxImageBytes else { return nil }
-        return try? Data(contentsOf: imageURL)
+        return size > CustomIconService.maxImageBytes
+      }.value
+      guard !isTooBig else {
+        let limit = Formatters.fileSize.string(
+          fromByteCount: Int64(CustomIconService.maxImageBytes))
+        alertMessage = String(localized: "The picture is larger than \(limit).")
+        return
+      }
+      let data = await Task.detached(priority: .userInitiated) {
+        try? Data(contentsOf: imageURL)
       }.value
       applyIcon(data, to: item, title: "Change Icon", emptyMeansFailure: true)
     }

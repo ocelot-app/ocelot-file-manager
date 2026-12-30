@@ -85,7 +85,9 @@ extension FolderSizeService {
         let entry = cache.entry(for: subfolder, mtime: Date(timeIntervalSinceReferenceDate: mtime)),
         entry.complete
       else { return nil }
-      return FolderSizer.Totals(bytes: entry.bytes, files: entry.files, folders: entry.folders)
+      return FolderSizer.Totals(
+        bytes: entry.bytes, files: entry.files, folders: entry.folders,
+        hasUnreadable: entry.hasUnreadable)
     }
     let started = Date()
     let outcome = await FolderSizer.size(
@@ -126,7 +128,8 @@ extension FolderSizeService {
         cache.store(
           FolderSizeCache.Entry(
             mtime: FolderSizeCache.seconds(job.mtime), bytes: total.bytes, files: total.files,
-            folders: total.folders, complete: total.complete, stale: true), for: path)
+            folders: total.folders, complete: total.complete,
+            hasUnreadable: total.hasUnreadable, stale: true), for: path)
       }
       scheduleRevisit()
     } else {
@@ -154,7 +157,7 @@ extension FolderSizeService {
       FolderSizeStore.Row(
         path: path, volume: volume, mtime: FolderSizeCache.seconds(mtime),
         bytes: result.bytes, files: result.files, folders: result.folders,
-        complete: result.complete))
+        complete: result.complete, hasUnreadable: result.hasUnreadable))
     scheduleFlush()
   }
 

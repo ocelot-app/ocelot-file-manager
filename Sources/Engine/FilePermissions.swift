@@ -142,6 +142,8 @@ public struct FilePermissions: Equatable, Sendable {
   public var snapshot: PermissionSnapshot
   /// Only the owner (or root) may change mode, flags and ACL.
   public var canChange: Bool
+  /// Nobody can change anything on this disk, its owner included.
+  public var isOnReadOnlyDisk = false
   /// False on volumes without ACL support (FAT, some network shares): no Sharing & Permissions table.
   public var volumeSupportsACL: Bool
   /// What this user may actually do, as the kernel decides it (mode, ACL,

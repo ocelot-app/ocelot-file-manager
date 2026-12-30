@@ -30,7 +30,11 @@ private struct PermissionPrompts: ViewModifier {
         }
         Button("Cancel", role: .cancel) { decide(.cancel) }
       } message: {
-        Text("Locked items can’t be renamed, moved or deleted. Undo locks them again.")
+        if model.lockedItemsPrompt?.canUndo == false {
+          Text("Locked items can’t be renamed, moved or deleted.")
+        } else {
+          Text("Locked items can’t be renamed, moved or deleted. Undo locks them again.")
+        }
       }
   }
 

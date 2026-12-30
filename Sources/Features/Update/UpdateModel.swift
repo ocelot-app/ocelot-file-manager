@@ -17,12 +17,14 @@ final class UpdateModel {
     case ready(StagedUpdate)
     case installing(UpdateFeed)
     case failed(String)
+    /// The site was not reached or gave no answer: there may be no new version.
+    case checkFailed(String)
 
     /// A check started by the schedule must not take the window away from
     /// an update the user is in the middle of.
     var allowsScheduledCheck: Bool {
       switch self {
-      case .idle, .upToDate, .available, .failed: return true
+      case .idle, .upToDate, .available, .failed, .checkFailed: return true
       case .checking, .downloading, .verifying, .ready, .installing: return false
       }
     }
@@ -213,7 +215,7 @@ final class UpdateModel {
         // The site will not answer this copy tomorrow either.
         if error as? UpdateError == .notOfficialBuild { scheduleAllowed = false }
         if showingProgress {
-          phase = .failed(error.localizedDescription)
+          phase = .checkFailed(error.localizedDescription)
         } else {
           NSLog("Update: the scheduled check failed: %@", String(describing: error))
         }

@@ -46,7 +46,7 @@ final class UndoStackTests: XCTestCase {
       guard case UndoError.partial(nil, _, _, let reason)? = error as? UndoError else {
         return XCTFail("\(error)")
       }
-      XCTAssertTrue(reason.contains("taken its place"), reason)
+      XCTAssertTrue(reason.contains("changed or replaced"), reason)
     }
     XCTAssertEqual(try names(), ["b.txt", "elsewhere"], "the newcomer keeps its name")
     XCTAssertFalse(stack.canUndo, "it cannot be carried out: it does not block the steps below")
@@ -278,7 +278,7 @@ final class UndoStackTests: XCTestCase {
       guard case UndoError.partial(_, _, _, let reason)? = error as? UndoError else {
         return XCTFail("\(error)")
       }
-      XCTAssertTrue(reason.contains("taken its place"), reason)
+      XCTAssertTrue(reason.contains("changed or replaced"), reason)
     }
     XCTAssertTrue(sandbox.exists(dst.appendingPathComponent("a.txt")), "the newcomer stays")
     XCTAssertFalse(sandbox.exists(src.appendingPathComponent("a.txt")))

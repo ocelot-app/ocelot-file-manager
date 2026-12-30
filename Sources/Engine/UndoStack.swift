@@ -247,8 +247,9 @@ public struct UndoStack: Sendable, Equatable {
         throw UndoError.partial(
           inverse: nil, remaining: failure.retry ? op : nil, failed: to, reason: failure.reason)
       }
-      let restored = try operations.rename(to, to: from.lastPathComponent)
-      return .renamed(from: to, to: restored)
+      return try orDropping(op, at: to) {
+        .renamed(from: to, to: try operations.rename(to, to: from.lastPathComponent))
+      }
     case .trash(let records):
       return try restoreFromTrash(records, using: operations)
     case .copy(let created):
@@ -274,8 +275,10 @@ public struct UndoStack: Sendable, Equatable {
     case .customIcon(let title, let url, let state):
       // Symmetric: what is there now becomes the redo.
       let current = try CustomIcons.snapshot(url)
-      try CustomIcons.restore(state, to: url)
-      return .customIcon(title: title, url: url, state: current)
+      return try orDropping(op, at: url) {
+        try CustomIcons.restore(state, to: url)
+        return .customIcon(title: title, url: url, state: current)
+      }
     case .composite(let title, let parts):
       return try invertComposite(parts, title: title, using: operations)
     }

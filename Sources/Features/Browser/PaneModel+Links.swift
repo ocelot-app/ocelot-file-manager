@@ -1,9 +1,54 @@
 import Foundation
 
-/// A link whose target is gone: the user decides what to do with it.
+/// A link that leads nowhere: the user decides what to do with it.
 struct BrokenLinkPrompt: Identifiable {
+  enum Problem: Equatable {
+    case originalGone(String)
+    /// The original comes back with its disk: nothing to repair or throw away.
+    case diskAway(String)
+    case cycle(String)
+    /// An alias the system cannot follow, without a word where it led.
+    case unknown
+  }
+
   let id = UUID()
   let item: FileItem
+  let problem: Problem
+
+  /// `link` as the disk has it now; the listing's may be older.
+  init(item: FileItem, link: LinkInfo?) {
+    self.item = item
+    let target = link?.targetURL?.path ?? link?.rawTarget ?? ""
+    switch link?.target {
+    case .notConnected?: problem = .diskAway(target)
+    case .cycle?: problem = .cycle(target)
+    case .missing? where !target.isEmpty: problem = .originalGone(target)
+    default: problem = .unknown
+    }
+  }
+
+  var message: String {
+    switch problem {
+    case .originalGone(let target):
+      return String(
+        localized: "The original “\(NameDirection.isolated(target))” no longer exists.")
+    case .diskAway(let target):
+      return String(
+        localized:
+          "The original “\(NameDirection.isolated(target))” is on a disk that is not connected.")
+    case .cycle(let target):
+      return String(
+        localized:
+          "The link points to itself through a chain of links (“\(NameDirection.isolated(target))”)."
+      )
+    case .unknown: return String(localized: "The original of this link cannot be found.")
+    }
+  }
+
+  var offersRepair: Bool {
+    if case .diskAway = problem { return false }
+    return true
+  }
 }
 
 /// "Edit Link Target…": the symlink being re-pointed and the text being edited.
@@ -34,8 +79,8 @@ extension PaneModel {
     switch (link.kind, link.target) {
     case (.alias, _), (_, .remote):
       resolveThenOpen(item)
-    case (_, .missing), (_, .cycle):
-      brokenLink = BrokenLinkPrompt(item: item)
+    case (_, .missing), (_, .cycle), (_, .notConnected):
+      brokenLink = BrokenLinkPrompt(item: item, link: link)
     case (_, .unreachable):
       alertMessage = String(
         localized:
@@ -53,7 +98,7 @@ extension PaneModel {
     Task {
       await performMutation(title: String(localized: "Open"), changesFiles: false) {
         guard let resolved = try await Self.resolveTarget(of: item) else {
-          self.brokenLink = BrokenLinkPrompt(item: item)
+          self.brokenLink = BrokenLinkPrompt(item: item, link: await Self.currentLink(of: item))
           return
         }
         self.open(resolved, through: item)
@@ -83,6 +128,17 @@ extension PaneModel {
       return isMissing(underlying)
     }
     return false
+  }
+
+  /// What the link says now. A disk can go away after the folder was listed.
+  private nonisolated static func currentLink(of item: FileItem) async -> LinkInfo? {
+    let url = item.url
+    let kind = item.link?.kind
+    let read = try? await NetworkIO.run(timeout: NetworkIO.statTimeout, path: url.path) {
+      kind == .alias
+        ? LinkResolver.readAlias(at: url, fileSize: nil) : LinkResolver.resolveSymlink(at: url)
+    }
+    return read ?? item.link
   }
 
   /// Nil when the original is gone. Throws `FileSystemError.timedOut` when a server does not answer,
@@ -137,7 +193,7 @@ extension PaneModel {
     Task {
       await performMutation(title: String(localized: "Show Original"), changesFiles: false) {
         guard let resolved = try await Self.resolveTarget(of: item) else {
-          self.brokenLink = BrokenLinkPrompt(item: item)
+          self.brokenLink = BrokenLinkPrompt(item: item, link: await Self.currentLink(of: item))
           return
         }
         self.reveal(resolved.url)

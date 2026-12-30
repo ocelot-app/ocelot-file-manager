@@ -127,11 +127,16 @@ public enum OperationEngineError: Error, Equatable, LocalizedError {
   /// its parent): trashing it would trash the arriving item with it.
   case replacedItemHoldsSource(name: String)
   /// The item to replace is no longer the one the conflict sheet showed:
-  /// replaced, rewritten or gone while the user decided.
+  /// replaced or rewritten while the user decided.
   case replacedItemChanged(name: String)
+  /// Nothing to replace any more: deleted meanwhile, or its disk went away.
+  case replacedItemGone(name: String)
   /// The item to transfer is no longer the one planned (an earlier step put
   /// another item at its path, or it changed meanwhile).
   case sourceChanged(name: String)
+  /// The item to transfer is not there any more, and why.
+  case sourceAbsent(ItemAbsence)
+  case destinationAbsent(ItemAbsence)
   /// Another folder stands at the destination's path than the one planned for.
   case destinationChanged
 
@@ -148,6 +153,10 @@ public enum OperationEngineError: Error, Equatable, LocalizedError {
         localized:
           "“\(NameDirection.isolated(name))” changed after the operation was planned, so it was not replaced."
       )
+    case .replacedItemGone(let name):
+      return String(localized: "“\(NameDirection.isolated(name))” is no longer available.")
+    case .sourceAbsent(let absence): return absence.reason
+    case .destinationAbsent(let absence): return absence.destinationReason
     case .destinationChanged:
       return String(
         localized:
@@ -159,5 +168,23 @@ public enum OperationEngineError: Error, Equatable, LocalizedError {
           "“\(NameDirection.isolated(name))” changed after the operation was planned, so it was not transferred."
       )
     }
+  }
+}
+
+extension OperationEngineError {
+  /// Why the item at `url` is not the one planned: not there, or another.
+  static func source(at url: URL) -> OperationEngineError {
+    ItemAbsence.of(url).map(OperationEngineError.sourceAbsent)
+      ?? .sourceChanged(name: url.lastPathComponent)
+  }
+
+  static func destination(at url: URL) -> OperationEngineError {
+    ItemAbsence.of(url).map(OperationEngineError.destinationAbsent) ?? .destinationChanged
+  }
+
+  static func replacedItem(at url: URL) -> OperationEngineError {
+    let name = url.lastPathComponent
+    return ItemAbsence.of(url) == nil
+      ? .replacedItemChanged(name: name) : .replacedItemGone(name: name)
   }
 }

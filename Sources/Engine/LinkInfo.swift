@@ -16,6 +16,8 @@ public struct LinkInfo: Hashable, Sendable {
     case file
     /// Broken: the target does not exist.
     case missing
+    /// Its volume is not mounted: the original may be there, on its disk.
+    case notConnected
     /// Broken: the chain of links never ends (`a → b → a`).
     case cycle
     /// A folder on the way cannot be searched (permissions).
@@ -51,7 +53,8 @@ public struct LinkInfo: Hashable, Sendable {
     self.targetSize = targetSize
   }
 
-  public var isBroken: Bool { target == .missing || target == .cycle }
+  /// Leads nowhere now.
+  public var isBroken: Bool { target == .missing || target == .cycle || target == .notConnected }
 }
 
 /// Reads links found in a listing. Every disk access goes through
@@ -102,8 +105,14 @@ public enum LinkResolver {
       return LinkInfo(kind: kind, rawTarget: raw, targetURL: shown, target: .remote)
     }
     if let failure = resolution.failure {
-      let target: LinkInfo.Target =
-        failure == .cycle ? .cycle : (failure == .missing ? .missing : .unreachable)
+      let target: LinkInfo.Target
+      switch failure {
+      case .cycle: target = .cycle
+      case .missing:
+        let isAway = UndoStack.isAway(URL(fileURLWithPath: resolution.path))
+        target = isAway ? .notConnected : .missing
+      case .unreachable: target = .unreachable
+      }
       return LinkInfo(kind: kind, rawTarget: raw, targetURL: shown, target: target)
     }
     let physical = URL(fileURLWithPath: resolution.path)

@@ -36,7 +36,7 @@ enum ScreenSharingService {
   static func failure(host: String) -> String {
     String(
       localized:
-        "Can’t share the screen of “\(NameDirection.isolated(host))”: it is not reachable on the network."
+        "The screen of “\(NameDirection.isolated(host))” could not be opened."
     )
   }
 }

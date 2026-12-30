@@ -189,6 +189,8 @@ struct ToolbarViewSwitcher: View {
 
   private struct Look: Equatable {
     var choice: ToolbarViewChoice
+    /// Grouped search results are one list of their own: no mode shows there.
+    var isEnabled: Bool
     var tooltips: [ToolbarViewChoice: String]
   }
 
@@ -199,6 +201,7 @@ struct ToolbarViewSwitcher: View {
       let pane = window.activePane
       return Look(
         choice: ToolbarViewChoice(pane.viewMode),
+        isEnabled: !pane.showsGroupedResults,
         tooltips: Dictionary(
           uniqueKeysWithValues: Self.choices.map { choice in
             (choice, toolbarTooltip(choice.command, registry: registry, pane: pane))
@@ -213,6 +216,7 @@ struct ToolbarViewSwitcher: View {
       }
     }
     .pickerStyle(.segmented)
+    .disabled(!look.isEnabled)
     .help("View")
   }
 }

@@ -14,10 +14,14 @@ struct FolderInfo: View {
           if let kind = InfoPanelText.locationKind(of: pane.currentURL) {
             Text(kind).foregroundStyle(.secondary)
           }
-          Text("\(pane.items.count) items").foregroundStyle(.secondary)
+          if PlaceURL.place(of: pane.currentURL) != .airDrop {
+            Text("\(pane.items.count) items").foregroundStyle(.secondary)
+          }
         }
       }
-      Text(pane.currentURL.path).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+      if let address = LocationText.address(of: pane.currentURL) {
+        Text(address).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+      }
       if !permissions.permissions.isEmpty {
         ModeLine(editor: permissions)
       }

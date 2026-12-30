@@ -25,6 +25,12 @@ extension PaneModel {
     Task {
       await performMutation(title: title) {
         let provider = try self.providers.require(self.currentURL)
+        guard !self.isRemote else {
+          // The server's own copy takes a server's item: a file of this Mac is uploaded.
+          let created = try await provider.upload(template, into: self.currentURL) { _, _ in }
+          await self.didCreate(created, title: title)
+          return
+        }
         guard let created = try await provider.copy([template], into: self.currentURL).first else {
           return
         }

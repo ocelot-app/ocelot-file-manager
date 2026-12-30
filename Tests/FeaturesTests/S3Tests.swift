@@ -352,6 +352,32 @@ final class S3Tests: XCTestCase {
     XCTAssertNil(S3XML.error(in: Data("<html>".utf8)))
   }
 
+  /// Only a wrong key is "the user name or password": a key without a right,
+  /// a clock that is off and a missing bucket each have their own text.
+  func testEachRefusalNamesItsOwnCause() async throws {
+    let cases: [(Int, String, RemoteError)] = [
+      (403, "AccessDenied", .forbidden),
+      (403, "RequestTimeTooSkewed", .clocksDiffer),
+      (403, "SignatureDoesNotMatch", .authenticationFailed(root.host ?? "")),
+    ]
+    for (status, code, expected) in cases {
+      StubURLProtocol.install { _ in
+        StubURLProtocol.Reply(
+          status, xml: "<Error><Code>\(code)</Code><Message>x</Message></Error>")
+      }
+      do {
+        _ = try await provider.list(root, includeHidden: false)
+        XCTFail(code)
+      } catch let error as RemoteError {
+        if case .authenticationFailed = expected {
+          guard case .authenticationFailed = error else { return XCTFail("\(code): \(error)") }
+        } else {
+          XCTAssertEqual(error, expected, code)
+        }
+      }
+    }
+  }
+
   /// The signature covers the host, so no redirect can succeed: none is
   /// followed, and no request, upload body or download goes to the other host.
   func testARedirectIsNeverFollowedAndNothingGoesToTheOtherHost() async throws {

@@ -19,11 +19,14 @@ public actor FolderSizeStore {
     public var folders: Int
     /// False when the walk hit its budget: `bytes` is then a lower bound.
     public var complete: Bool
+    /// The walk finished, but some folder below could not be read.
+    public var hasUnreadable: Bool
     public var used: TimeInterval
 
     public init(
       path: String, volume: String, mtime: TimeInterval, bytes: Int64, files: Int, folders: Int,
-      complete: Bool, used: TimeInterval = Date().timeIntervalSinceReferenceDate
+      complete: Bool, hasUnreadable: Bool = false,
+      used: TimeInterval = Date().timeIntervalSinceReferenceDate
     ) {
       self.path = path
       self.parent = (path as NSString).deletingLastPathComponent
@@ -33,8 +36,13 @@ public actor FolderSizeStore {
       self.files = files
       self.folders = folders
       self.complete = complete
+      self.hasUnreadable = hasUnreadable
       self.used = used
     }
+
+    /// The `complete` column: 0 a lower bound, 1 the whole folder, 2 a
+    /// finished walk past folders that could not be read.
+    fileprivate var completeness: Int64 { complete ? (hasUnreadable ? 2 : 1) : 0 }
   }
 
   static let table = "folder_sizes"
@@ -96,6 +104,7 @@ public actor FolderSizeStore {
         Row(
           path: row.text(0), volume: row.text(1), mtime: row.double(2), bytes: row.int(3),
           files: Int(row.int(4)), folders: Int(row.int(5)), complete: row.int(6) != 0,
+          hasUnreadable: row.int(6) == 2,
           used: row.double(7)))
     }
     return found
@@ -125,7 +134,7 @@ public actor FolderSizeStore {
           [
             .text(row.path), .text(row.parent), .text(row.volume), .double(row.mtime),
             .int(row.bytes),
-            .int(Int64(row.files)), .int(Int64(row.folders)), .int(row.complete ? 1 : 0),
+            .int(Int64(row.files)), .int(Int64(row.folders)), .int(row.completeness),
             .double(row.used),
           ])
       }

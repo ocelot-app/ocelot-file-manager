@@ -67,7 +67,8 @@ private struct PendingChangesBar: View {
         .help(
           canChange
             ? String(localized: "You can make changes.")
-            : String(localized: "Only the owner can change permissions."))
+            : PermissionsReadOnlyReason.text(
+              isOnReadOnlyDisk: editor.permissions.contains(where: \.isOnReadOnlyDisk)))
     }
     .font(.callout)
     .controlSize(.small)
@@ -118,13 +119,21 @@ struct ModeValue: View {
 struct PermissionsReadOnlyReason: View {
   let isOnNetwork: Bool
   let canChange: Bool
+  let isOnReadOnlyDisk: Bool
+
+  static func text(isOnReadOnlyDisk: Bool) -> String {
+    isOnReadOnlyDisk
+      ? String(localized: "The disk is read-only.")
+      : String(localized: "Only the owner can change permissions.")
+  }
 
   var body: some View {
     if isOnNetwork {
       Text("Shown as the server reports them; change them on the server.").font(.caption)
         .foregroundStyle(.secondary)
     } else if !canChange {
-      Text("Only the owner can change permissions.").font(.caption).foregroundStyle(.secondary)
+      Text(Self.text(isOnReadOnlyDisk: isOnReadOnlyDisk)).font(.caption)
+        .foregroundStyle(.secondary)
     }
   }
 }
@@ -138,7 +147,9 @@ private struct FlagsSection: View {
 
   var body: some View {
     Text("Flags").font(.subheadline.bold())
-    PermissionsReadOnlyReason(isOnNetwork: isOnNetwork, canChange: summary.canChange)
+    PermissionsReadOnlyReason(
+      isOnNetwork: isOnNetwork, canChange: summary.canChange,
+      isOnReadOnlyDisk: summary.isOnReadOnlyDisk)
     // One row while it fits, else one per line: checkboxes never shrink, and
     // a row wider than the panel spills over the file area beside it.
     ViewThatFits(in: .horizontal) {

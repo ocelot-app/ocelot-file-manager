@@ -5,7 +5,8 @@ public enum FileSystemError: Error, Equatable, Sendable {
   /// The provider cannot do this at all (e.g. read-only VFS).
   case unsupported(String)
   case noProvider(scheme: String)
-  /// A network volume did not answer within the budget (NetworkIO).
+  /// No answer within the budget (NetworkIO, BoundedWait). It may be a server
+  /// or a disk of this Mac: the text names neither, a caller that knows does.
   case timedOut(path: String)
   /// A protected zip entry: the UI asks for the password and retries.
   case passwordRequired(path: String)
@@ -19,7 +20,7 @@ extension FileSystemError: LocalizedError {
     case .unsupported(let reason): return reason
     case .noProvider(let scheme):
       return String(localized: "No provider for “\(NameDirection.isolated(scheme))” locations.")
-    case .timedOut: return String(localized: "The server did not answer in time.")
+    case .timedOut: return String(localized: "There was no answer in time.")
     case .passwordRequired(let path):
       return String(
         localized:

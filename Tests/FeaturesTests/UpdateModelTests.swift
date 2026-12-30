@@ -122,7 +122,7 @@ final class UpdateModelTests: XCTestCase {
     let model = try makeModel()  // the site answers 404
     model.checkNow()
     await model.work?.value
-    guard case .failed(let reason) = model.phase else { return XCTFail("\(model.phase)") }
+    guard case .checkFailed(let reason) = model.phase else { return XCTFail("\(model.phase)") }
     XCTAssertFalse(reason.isEmpty)
   }
 
@@ -215,7 +215,7 @@ final class UpdateModelTests: XCTestCase {
     XCTAssertEqual(windowsPresented, 0)
     model.checkNow()
     await model.work?.value
-    XCTAssertEqual(model.phase, .failed(UpdateError.notOfficialBuild.localizedDescription))
+    XCTAssertEqual(model.phase, .checkFailed(UpdateError.notOfficialBuild.localizedDescription))
   }
 
   func testACopyBuiltFromSourceNeverAsksByItself() async throws {

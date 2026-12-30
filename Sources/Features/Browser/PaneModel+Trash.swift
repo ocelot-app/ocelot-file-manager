@@ -15,11 +15,46 @@ extension PaneModel {
       askToDeletePermanently(targets, message: Self.deletedImmediately(targets.count))
       return
     }
-    if asksBeforeTrash() {
-      ask(toTrash: targets, fromTree: false)
-    } else {
+    guard asksBeforeTrash() else {
       trash(targets)
+      return
     }
+    ask(toTrashIfAny: targets, fromTree: false)
+  }
+
+  /// "You can put it back" only where there is a Trash to put it back from:
+  /// a share, some disks and the Trash itself have none, and there the one
+  /// question is whether to delete for good.
+  private func ask(toTrashIfAny targets: [FileItem], fromTree: Bool) {
+    guard targets.contains(where: { Self.mayLackTrash($0.url) }) else {
+      ask(toTrash: targets, fromTree: fromTree)
+      return
+    }
+    let urls = targets.map(\.url)
+    let place = currentURL
+    Task {
+      // No answer in time: the Trash finds out itself.
+      let anyTrash =
+        (try? await NetworkIO.run(timeout: NetworkIO.statTimeout) {
+          urls.contains { !TrashFolders.holds($0) && FileOperations.hasTrash(for: $0) }
+        }) ?? true
+      // A refresh of the folder meanwhile is no reason to forget the key press.
+      guard fromTree || currentURL == place, pendingTrash == nil, pendingPermanentDelete == nil
+      else { return }
+      if anyTrash {
+        ask(toTrash: targets, fromTree: fromTree)
+      } else {
+        askToDeletePermanently(
+          targets, message: Self.deletedImmediately(targets.count), fromTree: fromTree)
+      }
+    }
+  }
+
+  /// The startup disk has a Trash: only another volume, or a Trash folder, is asked.
+  private static func mayLackTrash(_ url: URL) -> Bool {
+    let path = url.path
+    return path.hasPrefix("/Volumes/") || path.contains("/.Trash")
+      || MountTable.shared.isNetwork(url)
   }
 
   /// Shows the question and fingerprints the items it shows: another item
@@ -38,7 +73,7 @@ extension PaneModel {
     let item = subject.item
     guard !refusesEssential([item]), subject.mayGo else { return }
     if asksBeforeTrash() {
-      ask(toTrash: [item], fromTree: true)
+      ask(toTrashIfAny: [item], fromTree: true)
     } else {
       trash([item], fromTree: true)
     }
@@ -55,7 +90,7 @@ extension PaneModel {
       let outcome = await Task.detached(priority: .userInitiated) {
         await check.value.sort(targets.map(\.url))
       }.value
-      if !outcome.changed.isEmpty { reportChangedBeforeDeletion(outcome.changed) }
+      reportLeft(outcome)
       let same = Set(outcome.deletable)
       trash(targets.filter { same.contains($0.url) }, fromTree: fromTree)
     }
@@ -261,11 +296,12 @@ extension PaneModel {
       let outcome = await Task.detached(priority: .userInitiated) {
         await check.value.sort(asked)
       }.value
-      defer { if !outcome.changed.isEmpty { self.reportChangedBeforeDeletion(outcome.changed) } }
+      defer { self.reportLeft(outcome) }
       // Checked before unlocking: an item that took another's place is not unlocked either.
       // Nothing to undo after a permanent deletion, so the unlocking is not registered.
       guard !outcome.deletable.isEmpty,
-        let (urls, _) = await unlockingIfNeeded(outcome.deletable, title: title), !urls.isEmpty
+        let (urls, _) = await unlockingIfNeeded(
+          outcome.deletable, title: title, canUndo: false), !urls.isEmpty
       else { return }
       await performMutation(title: title) {
         let provider = try self.provider(changing: targets, fromTree: fromTree)
@@ -277,8 +313,19 @@ extension PaneModel {
   }
 
   /// Said after the deletion, unless its own failure is being said already.
-  private func reportChangedBeforeDeletion(_ changed: [URL]) {
+  private func reportLeft(_ outcome: DeletionCheck.Outcome) {
     guard alertMessage == nil else { return }
+    if !outcome.changed.isEmpty {
+      reportChangedBeforeDeletion(outcome.changed)
+    } else if outcome.gone.count == 1, let name = outcome.gone.first?.lastPathComponent {
+      showNotice(
+        String(localized: "“\(NameDirection.isolated(name))” is no longer available."))
+    } else if !outcome.gone.isEmpty {
+      showNotice(String(localized: "Some items are no longer available."))
+    }
+  }
+
+  private func reportChangedBeforeDeletion(_ changed: [URL]) {
     if changed.count == 1, let name = changed.first?.lastPathComponent {
       alertMessage = String(
         localized:

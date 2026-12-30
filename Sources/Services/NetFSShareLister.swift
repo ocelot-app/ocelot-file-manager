@@ -89,11 +89,17 @@ enum NetFSShareLister {
     }
     let canUseAppleAccount = offersAppleAccount(serverInfo)
     if case .user = signIn, NetworkStatus.isAuthentication(lastStatus) {
-      return .signInRequired(guest: guest, rejected: true, canUseAppleAccount: canUseAppleAccount)
+      return .signInRequired(
+        guest: guest, refused: lastStatus, canUseAppleAccount: canUseAppleAccount)
     }
-    let guestTurnedAway = signIn == .guest && lastStatus == NetworkStatus.accountRestricted
-    if signIn == .automatic || guestTurnedAway || NetworkStatus.isAuthentication(lastStatus) {
-      return .signInRequired(guest: guest, rejected: false, canUseAppleAccount: canUseAppleAccount)
+    // A password helps only where the server turned someone away: a server
+    // that broke off or refused the connection does so for every account.
+    let turnedAway = failures.contains {
+      NetworkStatus.isAuthentication($0.status)
+        || ($0.connectedAs == .guest && $0.status == NetworkStatus.accountRestricted)
+    }
+    if failures.isEmpty || turnedAway {
+      return .signInRequired(guest: guest, refused: nil, canUseAppleAccount: canUseAppleAccount)
     }
     return .failed(status: lastStatus)
   }

@@ -43,12 +43,20 @@ public struct PermissionService: Sendable {
       flags: FileFlags(rawValue: info.st_flags),
       hidesExtension: hidesExtension,
       acl: isLink ? .empty : readACL(path))
-    return FilePermissions(
+    let isOnReadOnlyDisk = Self.isOnReadOnlyDisk(path)
+    var permissions = FilePermissions(
       url: url, isDirectory: (info.st_mode & S_IFMT) == S_IFDIR, isSymbolicLink: isLink,
       ownerID: info.st_uid, ownerName: PrincipalNames.user(info.st_uid) ?? String(info.st_uid),
       groupID: info.st_gid, groupName: PrincipalNames.group(info.st_gid) ?? String(info.st_gid),
-      snapshot: snapshot, canChange: euid == 0 || euid == info.st_uid,
+      snapshot: snapshot, canChange: !isOnReadOnlyDisk && (euid == 0 || euid == info.st_uid),
       volumeSupportsACL: supportsACL, access: Self.access(path, isLink: isLink))
+    permissions.isOnReadOnlyDisk = isOnReadOnlyDisk
+    return permissions
+  }
+
+  private static func isOnReadOnlyDisk(_ path: String) -> Bool {
+    var volume = statfs()
+    return statfs(path, &volume) == 0 && volume.f_flags & UInt32(MNT_RDONLY) != 0
   }
 
   /// Asks the kernel, so ACL entries and group membership count. `access(2)`

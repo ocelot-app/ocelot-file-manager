@@ -13,6 +13,9 @@ struct ArchivePasswordSheet: View {
         .font(.headline)
       Text("The password is kept only while Ocelot is running.").font(.callout).foregroundStyle(
         .secondary)
+      if prompt.wasTried {
+        Text("The password is wrong, or the item is damaged.").foregroundStyle(.red)
+      }
       SecureField("Password", text: $password)
         .textFieldStyle(.roundedBorder)
         .onSubmit { if !password.isEmpty { submit(password) } }

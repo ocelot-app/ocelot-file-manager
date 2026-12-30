@@ -49,7 +49,13 @@ extension PaneModel {
       let folders = enclosingFolders(of: items)
       return !folders.isEmpty && folders.count <= Self.maxEnclosingFoldersToOpen
     }
-    return items.contains(where: \.canEnter)
+    return canRead(items) && items.contains(where: \.canEnter)
+  }
+
+  /// False for a share in a server's list that is not mounted: there is no
+  /// folder yet, only its name. Opening it alone mounts it.
+  func canRead(_ items: [FileItem]) -> Bool {
+    !isNetworkServerView || items.allSatisfy(\.url.isFileURL)
   }
 
   func searchTextChanged() {
@@ -110,7 +116,8 @@ extension PaneModel {
     }
   }
 
-  private var currentSearchQuery: SearchQuery {
+  /// What is searched for now, the typed text included.
+  var currentSearchQuery: SearchQuery {
     var query = searchFilters
     query.text = searchText
     // Spotlight does not index archives or servers
@@ -201,6 +208,7 @@ extension PaneModel {
     searchCapped = false
     searchHits = SearchHits()
     searchScanned = 0
+    searchSkippedContents = false
     items = []
     selection = []
   }
@@ -209,6 +217,8 @@ extension PaneModel {
     switch event {
     case .progress(let scanned):
       searchScanned = scanned
+    case .contentsUnavailable:
+      searchSkippedContents = true
     case .matches(let batch, let source):
       guard searchHits.add(batch, from: source) else { return }
       searchCapped = searchHits.isFull

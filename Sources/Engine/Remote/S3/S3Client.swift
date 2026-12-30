@@ -159,12 +159,18 @@ final class S3Client: Sendable {
     return urlRequest
   }
 
-  func check(_ response: Response, name: String) throws {
+  func check(_ response: Response, name: String, bucket: String? = nil) throws {
     guard !(200..<300).contains(response.status) else { return }
     let error = S3XML.error(in: response.body)
     switch (response.status, error?.code) {
-    case (403, _), (401, _): throw RemoteError.authenticationFailed(endpoint.host ?? "S3")
-    case (404, _), (_, "NoSuchKey"), (_, "NoSuchBucket"): throw RemoteError.notFound(name)
+    case (_, "RequestTimeTooSkewed"): throw RemoteError.clocksDiffer
+    case (401, _), (_, "InvalidAccessKeyId"), (_, "SignatureDoesNotMatch"):
+      throw RemoteError.authenticationFailed(endpoint.host ?? "S3")
+    // A good key without the right for this bucket or action; a HEAD has
+    // no body, so its 403 says no more than this.
+    case (403, _): throw RemoteError.forbidden
+    case (_, "NoSuchBucket"): throw RemoteError.notFound(bucket ?? name)
+    case (404, _), (_, "NoSuchKey"): throw RemoteError.notFound(name)
     default:
       var message = error.map { "\($0.code): \($0.message)" } ?? ""
       if (300..<400).contains(response.status), let location = response.headers["location"] {
@@ -178,7 +184,7 @@ final class S3Client: Sendable {
 
   func listBuckets() async throws -> [String] {
     let response = try await request("GET", bucket: nil, key: "")
-    try check(response, name: "buckets")
+    try check(response, name: endpoint.host ?? "S3")
     return try S3XML.buckets(in: response.body)
   }
 
@@ -239,7 +245,8 @@ final class S3Client: Sendable {
       var query = query
       if let token { query.append(("continuation-token", token)) }
       let response = try await request("GET", bucket: bucket, key: "", query: query)
-      try check(response, name: name)
+      // The top of a bucket has no name of its own.
+      try check(response, name: name.isEmpty ? bucket : name, bucket: bucket)
       let page = try S3XML.listing(in: response.body)
       let collected = consume(page)
       pages += 1
@@ -349,8 +356,11 @@ final class S3Client: Sendable {
   /// appeared meanwhile, or a source written anew. The target decides which.
   private func refusedCopy(bucket: String, from source: String, to key: String) async -> Error {
     let target = try? await request("HEAD", bucket: bucket, key: key)
-    if target?.status == 200 { return RemoteError.exists(S3Provider.lastComponent(of: key)) }
-    return RemoteError.changedMeanwhile(source)
+    switch target?.status {
+    case 200: return RemoteError.exists(S3Provider.lastComponent(of: key))
+    case 404: return RemoteError.changedMeanwhile(source)
+    default: return RemoteError.server(status: 412, message: "")
+    }
   }
 
   /// The object's ETag, nil when the server sends none.

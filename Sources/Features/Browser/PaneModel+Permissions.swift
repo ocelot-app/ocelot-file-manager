@@ -10,13 +10,19 @@ struct LockedItemsPrompt: Identifiable {
   let title: String
   /// Skipping only makes sense while something unlocked remains.
   let canSkip: Bool
+  /// Undo locks them again; after a permanent deletion there is nothing to lock.
+  let canUndo: Bool
   private let gate = OneShotGate()
   private let callback: (Choice) -> Void
 
-  init(locked: [URL], title: String, canSkip: Bool, decide: @escaping (Choice) -> Void) {
+  init(
+    locked: [URL], title: String, canSkip: Bool, canUndo: Bool = true,
+    decide: @escaping (Choice) -> Void
+  ) {
     self.locked = locked
     self.title = title
     self.canSkip = canSkip
+    self.canUndo = canUndo
     self.callback = decide
   }
 
@@ -135,7 +141,9 @@ extension PaneModel {
   /// contain any, asks: unlock and go on, skip them, or cancel. Returns the
   /// urls to proceed with and the unlocking as an undo op (so Undo re-locks),
   /// or nil when the user cancelled.
-  func unlockingIfNeeded(_ urls: [URL], title: String) async -> (urls: [URL], unlock: FileOp?)? {
+  func unlockingIfNeeded(_ urls: [URL], title: String, canUndo: Bool = true) async
+    -> (urls: [URL], unlock: FileOp?)?
+  {
     let locked = await Task.detached(priority: .userInitiated) {
       PermissionService.lockedItems(among: urls)
     }.value
@@ -143,7 +151,8 @@ extension PaneModel {
     // One question at a time: a second prompt would replace the first and leave
     // its caller suspended forever (Backspace held down repeats the command).
     guard lockedItemsPrompt == nil else { return nil }
-    switch await askAboutLocked(locked, title: title, canSkip: locked.count < urls.count) {
+    let canSkip = locked.count < urls.count
+    switch await askAboutLocked(locked, title: title, canSkip: canSkip, canUndo: canUndo) {
     case .cancel:
       return nil
     case .skip:
@@ -164,12 +173,13 @@ extension PaneModel {
     }
   }
 
-  private func askAboutLocked(_ locked: [URL], title: String, canSkip: Bool) async
+  private func askAboutLocked(_ locked: [URL], title: String, canSkip: Bool, canUndo: Bool) async
     -> LockedItemsPrompt.Choice
   {
     await withCheckedContinuation { continuation in
-      lockedItemsPrompt = LockedItemsPrompt(locked: locked, title: title, canSkip: canSkip) {
-        choice in
+      lockedItemsPrompt = LockedItemsPrompt(
+        locked: locked, title: title, canSkip: canSkip, canUndo: canUndo
+      ) { choice in
         continuation.resume(returning: choice)
       }
     }

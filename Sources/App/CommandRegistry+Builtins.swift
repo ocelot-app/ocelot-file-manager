@@ -103,10 +103,10 @@ extension CommandRegistry {
       execute: { _, pane in
         pane.openSelectionInNewTabs()
       })
-    register(Self.contextMenu(.open, "Open", .primary, Rule.atLeastOne), enabled: Self.ready) {
-      _, pane in
-      pane.openSelection()
-    }
+    register(
+      Self.contextMenu(.open, "Open", .primary, Rule.atLeastOne),
+      applicable: { pane, items in items.count == 1 || pane.canRead(items) }, enabled: Self.ready,
+      execute: { _, pane in pane.openSelection() })
     register(
       Self.menuBar(.openInNewWindow, "Open in New Window", Rule.atLeastOne),
       applicable: { pane, items in pane.canOpenElsewhere(items) }, enabled: Self.ready,
@@ -166,14 +166,16 @@ extension CommandRegistry {
     register(
       Self.contextMenu(.addToFavorites, "Add to Favorites", .favorites),
       applicable: { pane, items in
-        let target = pane.favoriteTarget(for: items)
-        return target.isFileURL && items.allSatisfy(\.isNavigable) && !pane.isFavorite(target)
+        let targets = pane.favoriteTargets(for: items)
+        return targets.allSatisfy(\.isFileURL) && items.allSatisfy(\.isNavigable)
+          && !targets.allSatisfy(pane.isFavorite)
       },
       execute: { _, pane in
         pane.addSelectionToFavorites()
       })
     register(
       Self.contextMenu(.quickLook, "Quick Look", .primary, Rule.atLeastOne),
+      applicable: { pane, items in pane.canRead(items) },
       enabled: { !$0.isEditingField }, execute: { _, pane in pane.toggleQuickLook() })
     // Lock/Unlock: File menu only (Properties ▸ Flags has the same switch). Info section: Properties, Tags ▸ (bespoke)
     register(
@@ -249,17 +251,23 @@ extension CommandRegistry {
 
   private func registerViewCommands() {
     register(Self.menuBar(.reload, "Reload")) { _, pane in pane.hardReload() }
-    register(Self.menuBar(.viewGridSmall, "as Icons (Small)")) { _, pane in
-      pane.setViewMode(.gridSmall)
-    }
-    register(Self.menuBar(.viewGridMedium, "as Icons (Medium)")) { _, pane in
-      pane.setViewMode(.gridMedium)
-    }
-    register(Self.menuBar(.viewGridLarge, "as Icons (Large)")) { _, pane in
-      pane.setViewMode(.gridLarge)
-    }
-    register(Self.menuBar(.viewList, "as List")) { _, pane in pane.setViewMode(.list) }
-    register(Self.menuBar(.viewGallery, "as Gallery")) { _, pane in pane.setViewMode(.gallery) }
+    // Grouped search results are one list of their own: no view mode shows in them.
+    let showsModes: PanePredicate = { !$0.showsGroupedResults }
+    register(
+      Self.menuBar(.viewGridSmall, "as Icons (Small)"), enabled: showsModes,
+      execute: { _, pane in pane.setViewMode(.gridSmall) })
+    register(
+      Self.menuBar(.viewGridMedium, "as Icons (Medium)"), enabled: showsModes,
+      execute: { _, pane in pane.setViewMode(.gridMedium) })
+    register(
+      Self.menuBar(.viewGridLarge, "as Icons (Large)"), enabled: showsModes,
+      execute: { _, pane in pane.setViewMode(.gridLarge) })
+    register(
+      Self.menuBar(.viewList, "as List"), enabled: showsModes,
+      execute: { _, pane in pane.setViewMode(.list) })
+    register(
+      Self.menuBar(.viewGallery, "as Gallery"), enabled: showsModes,
+      execute: { _, pane in pane.setViewMode(.gallery) })
     register(
       Self.menuBar(.zoomIn, "Zoom In"),
       enabled: { $0.viewMode.isGrid && $0.iconSide < ViewMode.maxIconSide },
@@ -325,9 +333,13 @@ extension CommandRegistry {
       window.activate(tab.id)  // the breadcrumb of a background tab is not on screen
       pane.isEditingPath = true
     }
-    register(Self.tabMenu(.copyTabPath, "Copy Path", .info)) { _, pane in
-      PasteboardService.shared.copyString(pane.currentURL.path)
-    }
+    register(
+      Self.tabMenu(.copyTabPath, "Copy Path", .info),
+      applicable: { pane, _ in LocationText.address(of: pane.currentURL) != nil },
+      execute: { _, pane in
+        guard let address = LocationText.address(of: pane.currentURL) else { return }
+        PasteboardService.shared.copyString(address)
+      })
     register(Self.tabMenu(.closeOtherTabs, "Close Other Tabs", .destructive), enabled: severalTabs)
     { _, pane in
       if let (window, tab) = Self.owningTab(pane) { window.closeOtherTabs(keeping: tab) }
@@ -372,10 +384,10 @@ extension CommandRegistry {
       Self.contextMenu(.cut, "Cut", .clipboard, Rule.atLeastOne), applicable: Self.onDisk,
       enabled: Self.ready
     ) { _, pane in pane.cutSelection() }
-    register(Self.contextMenu(.copy, "Copy", .clipboard, Rule.atLeastOne), enabled: Self.ready) {
-      _, pane in
-      pane.copySelection()
-    }
+    register(
+      Self.contextMenu(.copy, "Copy", .clipboard, Rule.atLeastOne),
+      applicable: { pane, items in pane.canRead(items) }, enabled: Self.ready,
+      execute: { _, pane in pane.copySelection() })
     register(
       Self.contextMenu(.paste, "Paste", .clipboard, Rule.inWritableFolder),
       applicable: { pane, _ in Self.hasFilesToPaste(pane) },
@@ -402,8 +414,11 @@ extension CommandRegistry {
     register(
       Self.contextMenu(.moveToTrash, "Move to Trash", .destructive, Rule.atLeastOne),
       applicable: Self.whereItemsChange,
-      enabled: Self.ready
-    ) { _, pane in pane.requestTrash() }
+      enabled: Self.ready,
+      title: { pane, _ in
+        pane.isRemote ? String(localized: "Delete") : String(localized: "Move to Trash")
+      },
+      execute: { _, pane in pane.requestTrash() })
     register(
       Self.menuBar(.deletePermanently, "Delete Permanently…", Rule.atLeastOne),
       applicable: Self.whereItemsChange,

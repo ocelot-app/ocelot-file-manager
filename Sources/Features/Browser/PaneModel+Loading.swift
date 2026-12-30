@@ -4,28 +4,34 @@ import Foundation
 extension PaneModel {
   /// Why a folder could not be listed; the pane shows `message` in its place.
   enum LoadError: Equatable {
-    case noPermission
+    /// macOS keeps the folder from Ocelot (its privacy protection).
+    case privacyDenied
+    /// The permissions of the item or its server's rules; the text says which item.
+    case noPermission(String)
     case notFound
     case noProvider(String)
+    /// Nothing the user can do here changes it: no Retry.
+    case unsupported(String)
     /// A network volume did not answer within NetworkIO's budget.
     case serverNotResponding
     /// A file server listed as a place wants a name and password.
-    case signInRequired(guest: NetworkGuestAccess, rejected: Bool, canUseAppleAccount: Bool)
+    case signInRequired(guest: NetworkGuestAccess, refused: Int32?, canUseAppleAccount: Bool)
     case other(String)
 
     var message: String {
       switch self {
-      case .noPermission: return String(localized: "No permission to access this folder.")
-      case .notFound: return String(localized: "This folder no longer exists.")
+      case .privacyDenied: return String(localized: "No permission to access this folder.")
+      case .noPermission(let text), .unsupported(let text): return text
+      case .notFound: return String(localized: "This folder does not exist.")
       case .noProvider(let scheme):
         return String(localized: "No provider for “\(NameDirection.isolated(scheme))” locations.")
       case .serverNotResponding:
         return String(
           localized:
             "The server isn’t responding. Check the connection, retry, or disconnect the volume.")
-      case .signInRequired(let guest, let rejected, let canUseAppleAccount):
+      case .signInRequired(let guest, let refused, let canUseAppleAccount):
         return NetworkServerError.signInRequired(
-          guest: guest, rejected: rejected, canUseAppleAccount: canUseAppleAccount
+          guest: guest, refused: refused, canUseAppleAccount: canUseAppleAccount
         )
         .localizedDescription
       case .other(let text): return text
@@ -203,7 +209,7 @@ extension PaneModel {
     applyListing([], sorted: [], stats: FSAccess.DirectoryStats(), silent: true)
     showSpace(FSAccess.DirectoryStats())
     listedURL = currentURL
-    loadError = Self.classify(error)
+    loadError = classify(error)
     isLoading = false
     if case .notFound = loadError { relocate() }
   }
@@ -241,15 +247,19 @@ extension PaneModel {
   private nonisolated static func stats(
     for url: URL, network: Bool, provider: any FileSystemProvider
   ) async -> FSAccess.DirectoryStats {
+    // A server that lists the folder but does not say what may be done in it
+    // refuses the change itself, with its reason: the commands stay on.
+    let unanswered = FSAccess.DirectoryStats(isWritable: true)
     if !url.isFileURL {
-      return (try? await provider.directoryStats(url)) ?? FSAccess.DirectoryStats()
+      return (try? await provider.directoryStats(url))
+        ?? (provider.isRemote ? unanswered : FSAccess.DirectoryStats())
     }
     if network {
       return
         (try? await NetworkIO.run(timeout: NetworkIO.statTimeout, path: url.path) {
           FSAccess.directoryStats(url)
         })
-        ?? FSAccess.DirectoryStats()
+        ?? unanswered
     }
     return FSAccess.directoryStats(url)
   }
@@ -292,36 +302,60 @@ extension PaneModel {
     }
   }
 
-  private static func classify(_ error: Error) -> LoadError {
+  private func classify(_ error: Error) -> LoadError {
     if let fsError = error as? FileSystemError, case .timedOut = fsError {
-      return .serverNotResponding
+      return waitsForServer || isRemote
+        ? .serverNotResponding : .other(ErrorText.message(for: error))
+    }
+    if case ArchiveReadError.encryptedUnsupported = error {
+      return .unsupported(ErrorText.message(for: error))
     }
     if let archiveError = error as? ArchiveReadError {
       return .other(ErrorText.message(for: archiveError))
     }
     if let serverError = error as? NetworkServerError {
-      if case .signInRequired(let guest, let rejected, let canUseAppleAccount) = serverError {
+      if case .signInRequired(let guest, let refused, let canUseAppleAccount) = serverError {
         return .signInRequired(
-          guest: guest, rejected: rejected, canUseAppleAccount: canUseAppleAccount)
+          guest: guest, refused: refused, canUseAppleAccount: canUseAppleAccount)
       }
       return .other(serverError.localizedDescription)
     }
     let nsError = error as NSError
     if nsError.domain == NSCocoaErrorDomain {
       switch nsError.code {
-      case NSFileReadNoPermissionError: return .noPermission
+      case NSFileReadNoPermissionError: return permissionError(nsError)
       case NSFileReadNoSuchFileError, NSFileNoSuchFileError: return .notFound
       default: break
       }
     }
     if nsError.domain == NSPOSIXErrorDomain {
       switch nsError.code {
-      case Int(EACCES), Int(EPERM): return .noPermission
+      case Int(EACCES), Int(EPERM): return permissionError(nsError)
       case Int(ENOENT): return .notFound
       default: break
       }
     }
     return .other(nsError.localizedDescription)
+  }
+
+  /// macOS answers "not permitted" for a folder it protects, and "access
+  /// denied" for ordinary permissions. Only the first is changed in System
+  /// Settings, and only for a folder of this Mac.
+  private func permissionError(_ error: NSError) -> LoadError {
+    guard !isInsideArchive else { return .noPermission(error.localizedDescription) }
+    guard currentURL.isFileURL, !isNetworkVolume, Self.posixCode(of: error) == EPERM else {
+      return .noPermission(String(localized: "No permission to access this folder."))
+    }
+    return .privacyDenied
+  }
+
+  private static func posixCode(of error: NSError) -> Int32? {
+    var current: NSError? = error
+    while let nsError = current {
+      if nsError.domain == NSPOSIXErrorDomain { return Int32(exactly: nsError.code) }
+      current = nsError.userInfo[NSUnderlyingErrorKey] as? NSError
+    }
+    return nil
   }
 
   /// A server may hold two names that differ only in their Unicode form

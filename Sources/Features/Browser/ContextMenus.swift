@@ -151,12 +151,12 @@ struct OpenWithMenu: View {
           if let openWithOther {
             openWithOther()
           } else {
-            registry.perform(.openWithOther, pane: model)
+            // The items of this menu, which a right-click does not always select.
+            model.openWithOther(selection.filter { model.canChooseApp(for: $0) })
           }
         }
         .disabled(
-          openWithOther == nil
-            && !registry.isEnabled(.openWithOther, pane: model, selection: selection))
+          openWithOther == nil && !selection.contains { model.canChooseApp(for: $0) })
       }
     }
   }

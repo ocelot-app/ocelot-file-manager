@@ -24,7 +24,7 @@ enum InfoPanelText {
   @MainActor
   private static func sizeText(_ entry: FolderSizeCache.Entry) -> String {
     let text = Formatters.fileSize.string(fromByteCount: entry.bytes)
-    return entry.complete ? text : String(localized: "> \(text)")
+    return entry.isExact ? text : String(localized: "> \(text)")
   }
 
   /// Archives say so, with their format ("Archive (ZIP)"), instead of the

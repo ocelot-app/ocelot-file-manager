@@ -10,7 +10,8 @@ extension PaneModel {
     case unavailable
     case unknown
     case computing
-    /// `complete == false`: the walk stopped at its budget, the number is a lower bound.
+    /// `complete == false`: the walk stopped at its budget or met folders it
+    /// could not read, so the number is a lower bound.
     case known(Int64, complete: Bool)
   }
 
@@ -33,15 +34,21 @@ extension PaneModel {
         "Folder sizes are off until Ocelot has Full Disk Access (Settings ▸ Access & Startup).")
   }
 
+  /// Properties can show an item from elsewhere (a result, a sidebar row):
+  /// its own place decides, not the folder of the pane.
+  private func measures(_ item: FileItem) -> Bool {
+    item.isNavigable && item.url.isFileURL && !MountTable.shared.isNetwork(item.url)
+  }
+
   func folderSizeState(for item: FileItem) -> FolderSizeState {
-    guard item.isNavigable, item.url.isFileURL, folderSizesEnabled, let folderSizes else {
+    guard measures(item), let folderSizes else {
       return .unavailable
     }
     let computing = folderSizes.isComputing(item.id)
     if let entry = folderSizes.cachedEntry(for: item) {
       // Without background sizes nobody will re-measure a changed folder: no stale number.
       if entry.stale, !folderSizes.backgroundEnabled, !computing { return .unknown }
-      return .known(entry.bytes, complete: entry.complete)
+      return .known(entry.bytes, complete: entry.isExact)
     }
     return computing ? .computing : .unknown
   }
@@ -76,7 +83,7 @@ extension PaneModel {
 
   /// Properties show `item`: measure it to the end, with a live total.
   func measureForProperties(_ item: FileItem) {
-    guard folderSizesEnabled, let folderSizes else { return }
+    guard measures(item), let folderSizes else { return }
     folderSizes.measure(item, owner: propertiesSizeOwner)
   }
 

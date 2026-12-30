@@ -40,7 +40,8 @@ struct BreadcrumbView: View {
         .help("Edit Path (⌘L)")
         .padding(.trailing, 6)
         Button {
-          PasteboardService.shared.copyString(pane.currentURL.path)
+          guard let address = LocationText.address(of: pane.currentURL) else { return }
+          PasteboardService.shared.copyString(address)
           copied = true
           Task {
             try? await Task.sleep(for: Timing.copiedFeedback)
@@ -52,6 +53,7 @@ struct BreadcrumbView: View {
         .buttonStyle(HoverIconButtonStyle())
         .foregroundStyle(copied ? .green : .secondary)
         .help("Copy Path")
+        .disabled(LocationText.address(of: pane.currentURL) == nil)
       }
     }
     .padding(.horizontal, 8)
@@ -194,7 +196,8 @@ struct BreadcrumbView: View {
         FeedbackService.beep()
         return
       }
-      let ok = await pane.isValidDirectory(url)
+      // A folder that is there but may not be read is entered too: the pane says why.
+      let ok = await pane.isDirectory(url)
       if ok {
         pane.navigate(to: url)
         pane.isEditingPath = false

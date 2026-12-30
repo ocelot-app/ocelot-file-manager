@@ -50,7 +50,10 @@ struct SidebarRowMenu: View {
           sidebar.removeFavorite(subject.item.url.standardizedFileURL.path)
         }
       }
-      Button("Copy Path") { PasteboardService.shared.copyString(subject.entry.path) }
+      Button("Copy Path") {
+        PasteboardService.shared.copyString(
+          LocationText.address(of: subject.entry) ?? subject.entry.path)
+      }
     }
     if let screen = sidebar.screenSharingName(forShareAt: subject.entry) {
       Section {

@@ -4,6 +4,8 @@ import Foundation
 struct PasswordPrompt: Identifiable {
   let id = UUID()
   let archive: URL
+  /// A password was already given for this archive and did not open the item.
+  var wasTried = false
   let retry: () -> Void
 }
 
@@ -105,7 +107,7 @@ extension PaneModel {
           : extracted
         for (url, local) in zip(archived, handedOut) { replacements[url] = local }
       } catch FileSystemError.passwordRequired(let path) {
-        passwordPrompt = PasswordPrompt(archive: URL(fileURLWithPath: path), retry: retry)
+        askForPassword(of: URL(fileURLWithPath: path), then: retry)
         return nil
       }
     }
@@ -208,6 +210,13 @@ extension PaneModel {
       await MainActor.run { self.window?.postRenamedDownloads(copy.renamed) }
     }
     return copy.url
+  }
+
+  /// Asked again after a password: it was wrong, or the data is damaged,
+  /// which reads the same once it is decrypted.
+  private func askForPassword(of archive: URL, then retry: @escaping () -> Void) {
+    let wasTried = archiveProvider?.hasPassword(for: archive) ?? false
+    passwordPrompt = PasswordPrompt(archive: archive, wasTried: wasTried, retry: retry)
   }
 
   func submitPassword(_ password: String, for prompt: PasswordPrompt) {
@@ -346,7 +355,7 @@ extension PaneModel {
       let isRemoved = await Task.detached { FileOperations.removeEmptyFolder(folder) }.value
       if !isRemoved { _ = try? await local.trash([folder]) }
       guard case FileSystemError.passwordRequired(let path) = error else { throw error }
-      passwordPrompt = PasswordPrompt(archive: URL(fileURLWithPath: path)) { [weak self] in
+      askForPassword(of: URL(fileURLWithPath: path)) { [weak self] in
         self?.extract([archive], into: destination, whenMade: whenMade)
       }
       return

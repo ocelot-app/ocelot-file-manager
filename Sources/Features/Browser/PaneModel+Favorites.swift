@@ -4,10 +4,10 @@ import Foundation
 extension PaneModel {
   // MARK: Favorites
 
-  /// The folder Add to Favorites acts on: the single folder among `items`, else the current one.
-  func favoriteTarget(for items: [FileItem]) -> URL {
-    let folders = items.filter(\.isNavigable)
-    return folders.count == 1 ? folders[0].url : currentURL
+  /// The folders Add to Favorites acts on: those among `items`, else the current one.
+  func favoriteTargets(for items: [FileItem]) -> [URL] {
+    let folders = items.filter(\.isNavigable).map(\.url)
+    return folders.isEmpty ? [currentURL] : folders
   }
 
   func isFavorite(_ url: URL) -> Bool {
@@ -15,9 +15,8 @@ extension PaneModel {
   }
 
   func addSelectionToFavorites() {
-    let folders = selectedItems.filter(\.isNavigable).map(\.url)
-    let targets = folders.isEmpty ? [currentURL] : folders
-    for target in targets where window?.sidebar?.addFavorite(target) == false {
+    for target in favoriteTargets(for: selectedItems)
+    where window?.sidebar?.addFavorite(target) == false {
       alertMessage = Self.favoritesFullMessage
       return
     }

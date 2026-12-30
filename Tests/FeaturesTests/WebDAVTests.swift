@@ -327,6 +327,16 @@ final class WebDAVTests: XCTestCase {
     XCTAssertNil(failed, "a failed check stamps nothing: the listing will tell what is wrong")
   }
 
+  /// The proxy's sign-in is not the server's: its password is not wrong.
+  func testAProxyThatAsksForASignInIsNamed() async throws {
+    StubURLProtocol.install { _ in StubURLProtocol.Reply(407) }
+    do {
+      _ = try await provider.list(root, includeHidden: false)
+      XCTFail()
+    } catch RemoteError.proxySignIn {
+    }
+  }
+
   func testErrorsAreMappedAndInsecureServersRefused() async throws {
     StubURLProtocol.install { _ in StubURLProtocol.Reply(401) }
     do {

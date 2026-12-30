@@ -43,11 +43,15 @@ struct PaneDialogs: ViewModifier {
           set: { if !$0 { model.brokenLink = nil } }),
         presenting: model.brokenLink
       ) { prompt in
-        Button("Move Link to Trash", role: .destructive) { model.trashBrokenLink(prompt) }
-        Button("Edit Link Target…") { model.beginEditingLinkTarget(prompt.item) }
-        Button("Cancel", role: .cancel) { model.brokenLink = nil }
+        if prompt.offersRepair {
+          Button("Move Link to Trash", role: .destructive) { model.trashBrokenLink(prompt) }
+          Button("Edit Link Target…") { model.beginEditingLinkTarget(prompt.item) }
+          Button("Cancel", role: .cancel) { model.brokenLink = nil }
+        } else {
+          Button("OK", role: .cancel) { model.brokenLink = nil }
+        }
       } message: { prompt in
-        Text(Self.brokenLinkMessage(prompt))
+        Text(prompt.message)
       }
       .background { TrashConfirmation(model: model) }
       .confirmationDialog(
@@ -77,7 +81,7 @@ struct PaneDialogs: ViewModifier {
         )
       }
       .alert(
-        "Operation Failed",
+        model.alertIsNotice ? Text(verbatim: "Ocelot") : Text("Operation Failed"),
         isPresented: Binding(
           get: { model.alertMessage != nil },
           set: { if !$0 { model.alertMessage = nil } })
@@ -91,17 +95,6 @@ struct PaneDialogs: ViewModifier {
   private var brokenLinkTitle: String {
     guard let name = model.brokenLink?.item.name else { return "" }
     return String(localized: "“\(NameDirection.isolated(name))” can’t be opened")
-  }
-
-  static func brokenLinkMessage(_ prompt: BrokenLinkPrompt) -> String {
-    let target = prompt.item.link?.targetURL?.path ?? prompt.item.link?.rawTarget ?? ""
-    if prompt.item.link?.target == .cycle {
-      return String(
-        localized:
-          "The link points to itself through a chain of links (“\(NameDirection.isolated(target))”)."
-      )
-    }
-    return String(localized: "The original “\(NameDirection.isolated(target))” no longer exists.")
   }
 
   private var deleteTitle: String {

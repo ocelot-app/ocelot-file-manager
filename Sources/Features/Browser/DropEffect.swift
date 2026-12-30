@@ -69,9 +69,10 @@ extension PaneModel {
     let origin = DragDrop.origin(of: pasteboard)
     guard takesDrop(into: destination, fromServer: origin == .ownServer) else { return .refused }
     var sameVolume: Bool?
-    if case .ownFiles(let first) = origin, destination.isFileURL {
+    if case .ownFiles = origin, destination.isFileURL {
       sameVolume = dropVolumes.sameVolume(
-        first, destination, drag: DropVolumes.Drag(pasteboard))
+        DragDrop.ownFilesByFolder(on: pasteboard), destination,
+        drag: DropVolumes.Drag(pasteboard))
     }
     return DragDrop.effect(
       of: origin, into: destination, keys: input(), sameVolume: sameVolume)
@@ -127,8 +128,10 @@ final class DropVolumes {
     self.probe = probe
   }
 
-  /// Nil until the disk has answered.
-  func sameVolume(_ item: URL, _ folder: URL, drag: Drag) -> Bool? {
+  /// Whether every item is on the folder's disk, as the drop itself asks:
+  /// one item from another disk makes the whole drop a copy. Nil until the
+  /// disk has answered. `items` is read only the first time.
+  func sameVolume(_ items: @autoclosure () -> [URL], _ folder: URL, drag: Drag) -> Bool? {
     if drag != self.drag {
       self.drag = drag
       answers = [:]
@@ -138,15 +141,16 @@ final class DropVolumes {
     case .pending: return nil
     case nil:
       answers[folder] = .pending
-      Task { await ask(item, folder, drag: drag) }
+      let items = items()
+      Task { await ask(items, folder, drag: drag) }
       return nil
     }
   }
 
-  private func ask(_ item: URL, _ folder: URL, drag: Drag) async {
+  private func ask(_ items: [URL], _ folder: URL, drag: Drag) async {
     let probe = probe
     let same = try? await NetworkIO.run(timeout: Self.timeout, path: folder.path) {
-      probe(item, folder)
+      items.allSatisfy { probe($0, folder) }
     }
     guard drag == self.drag else { return }  // the answer is for a drag that is over
     // No answer in time counts as another disk, as it does for the drop itself.

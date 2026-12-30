@@ -134,7 +134,7 @@ public struct ConflictScanner: Sendable {
     // operation that ran first): every item would fail with a misleading
     // "no such file" naming the source, so the plan says what happened.
     guard Self.isFolder(destination) else {
-      let reason = String(localized: "The destination folder no longer exists.")
+      let reason = (ItemAbsence.of(destination) ?? .gone).destinationReason
       return OperationPlan(
         kind: kind, destination: destination, steps: [], conflicts: [],
         rejected: sources.map { Rejection(source: $0, reason: reason) }, totalItems: 0)
@@ -207,9 +207,8 @@ public struct ConflictScanner: Sendable {
   private static func rejection(of source: URL, into destination: URL, kind: OperationKind)
     -> String?
   {
-    guard FSIdentity.exists(source) else {  // a broken link is still an item to copy
-      return String(localized: "The item no longer exists.")
-    }
+    // A broken link is still an item to copy.
+    if let absence = ItemAbsence.of(source) { return absence.reason }
     // Copying the Trash or an essential folder out is harmless; moving one
     // would take the Trash, a disk or the account's folders with it.
     if kind == .move, let refusal = EssentialFolders.refusal(of: [source]) {

@@ -113,6 +113,14 @@ struct RemoteServer: Codable, Identifiable, Equatable, Sendable {
 enum RemoteError: Error, Equatable, LocalizedError {
   case insecureRefused(String)
   case authenticationFailed(String)
+  /// The server knows the account and does not let it do this.
+  case forbidden
+  /// The server asks for a name and password, and none is saved for it.
+  case signInMissing(String)
+  /// A proxy on the way asks for a sign-in; the server was not reached.
+  case proxySignIn
+  /// Signed requests are good for minutes: the two clocks differ by more.
+  case clocksDiffer
   case server(status: Int, message: String)
   case malformedResponse(String)
   case notFound(String)
@@ -135,6 +143,19 @@ enum RemoteError: Error, Equatable, LocalizedError {
       return String(
         localized:
           "“\(NameDirection.isolated(host))” did not accept the user name or password. Change the password from the server’s menu in the sidebar."
+      )
+    case .forbidden: return String(localized: "The server does not let this account do this.")
+    case .signInMissing(let host):
+      return String(
+        localized:
+          "“\(NameDirection.isolated(host))” asks for a user name and password. Edit the server to enter them."
+      )
+    case .proxySignIn:
+      return String(localized: "The proxy server asks for a user name and password.")
+    case .clocksDiffer:
+      return String(
+        localized:
+          "The server refused the request because its clock and this Mac’s clock differ. Check the date and time of this Mac."
       )
     case .server(let status, let message):
       return message.isEmpty

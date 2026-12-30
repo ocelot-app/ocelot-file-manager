@@ -411,7 +411,9 @@ final class PaneModelTests: XCTestCase {
     chmod(locked.path, 0)
     defer { chmod(locked.path, 0o755) }
     let pane = await harness.pane(at: locked)
-    XCTAssertEqual(pane.loadError, .noPermission)
+    XCTAssertEqual(
+      pane.loadError, .noPermission("No permission to access this folder."),
+      "the folder's own permissions, which System Settings do not change")
     XCTAssertTrue(pane.items.isEmpty)
   }
 

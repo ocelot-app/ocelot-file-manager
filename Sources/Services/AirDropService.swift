@@ -6,15 +6,14 @@ import AppKit
 /// is the system's too (files land in Downloads).
 @MainActor
 enum AirDropService {
-  /// False when AirDrop is not available here or cannot take these items.
-  @discardableResult
-  static func send(_ urls: [URL]) -> Bool {
-    guard !urls.isEmpty, let service = NSSharingService(named: .sendViaAirDrop),
-      service.canPerform(withItems: urls)
-    else {
-      return false
-    }
+  enum Outcome { case sent, unavailable, itemsRefused }
+
+  static func send(_ urls: [URL]) -> Outcome {
+    guard let service = NSSharingService(named: .sendViaAirDrop),
+      service.canPerform(withItems: nil)
+    else { return .unavailable }
+    guard !urls.isEmpty, service.canPerform(withItems: urls) else { return .itemsRefused }
     service.perform(withItems: urls)
-    return true
+    return .sent
   }
 }

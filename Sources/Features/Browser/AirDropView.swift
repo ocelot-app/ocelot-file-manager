@@ -46,10 +46,16 @@ struct AirDropView: View {
     guard !urls.isEmpty else { return }
     problem = nil
     do {
-      guard let local = try await model.localURLs(for: urls, retry: {}) else { return }
-      if !AirDropService.send(local) {
+      // After the password of a protected archive the same items are sent.
+      let retry = { _ = Task { await send(urls) } }
+      guard let local = try await model.localURLs(for: urls, retry: retry) else { return }
+      switch AirDropService.send(local) {
+      case .sent: break
+      case .unavailable:
         problem = String(
           localized: "AirDrop is not available. Check that Wi-Fi and Bluetooth are on.")
+      case .itemsRefused:
+        problem = String(localized: "These items cannot be sent with AirDrop.")
       }
     } catch {
       problem = String(localized: "Couldn’t prepare the files: \(ErrorText.message(for: error))")

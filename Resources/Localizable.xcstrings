@@ -4514,6 +4514,208 @@
         }
       }
     },
+    "%@ · names only": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · الأسماء فقط"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · només noms"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · pouze názvy"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · kun navne"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · nur Namen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · μόνο ονόματα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · solo nombres"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · sólo nombres"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · vain nimet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · noms uniquement"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · שמות בלבד"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · केवल नाम"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · samo nazivi"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · csak nevek"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · hanya nama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · solo nomi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · 名前のみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · 이름만"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · nama sahaja"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · kun navn"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · alleen namen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · tylko nazwy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · somente nomes"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · doar nume"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · только имена"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · iba názvy"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · endast namn"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · เฉพาะชื่อ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · yalnızca adlar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · лише імена"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · chỉ tên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · 仅名称"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · 僅名稱"
+          }
+        }
+      }
+    },
     "%@ · Spotlight": {
       "localizations": {
         "ar": {
@@ -17116,6 +17318,208 @@
         }
       }
     },
+    "A folder on a server: listed every few seconds, files are downloaded when opened.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مجلد على خادم: يتم تحديث القائمة كل بضع ثوانٍ، ويتم تنزيل الملفات عند فتحها."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Una carpeta en un servidor: el contingut s’actualitza cada pocs segons i els arxius es descarreguen en obrir-los."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Složka na serveru: obsah se načítá každých několik sekund, soubory se stahují při otevření."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En mappe på en server: opdateres med få sekunders mellemrum, og arkiver hentes, når de åbnes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Ordner auf einem Server: wird alle paar Sekunden aufgelistet, Dateien werden beim Öffnen geladen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Φάκελος σε διακομιστή: η λίστα ανανεώνεται κάθε λίγα δευτερόλεπτα και τα αρχεία λαμβάνονται όταν ανοίγουν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Una carpeta de un servidor: se actualiza cada pocos segundos y los archivos se descargan al abrirlos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Una carpeta en un servidor: se actualiza cada pocos segundos y los archivos se descargan al abrirlos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Palvelimella oleva kansio: sisältö luetellaan muutaman sekunnin välein, ja tiedostot ladataan avattaessa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un dossier sur un serveur : la liste est actualisée à quelques secondes d’intervalle, les fichiers sont téléchargés à l’ouverture."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "תיקיה בשרת: הרשימה מתעדכנת כל כמה שניות, וקבצים מורדים כשהם נפתחים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "सर्वर पर फ़ोल्डर : सूची हर कुछ सेकंड में अपडेट होती है, फ़ाइलें खोलने पर डाउनलोड होती हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mapa na poslužitelju: popis se osvježava svakih nekoliko sekundi, datoteke se preuzimaju pri otvaranju."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Szerveren lévő mappa: a listája néhány másodpercenként frissül, a fájlok megnyitáskor töltődnek le."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder di server: daftarnya dimuat ulang setiap beberapa detik, file diunduh saat dibuka."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Una cartella su un server: l’elenco si aggiorna ogni pochi secondi e i file vengono scaricati all’apertura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "サーバ上のフォルダ: 数秒ごとに一覧を更新し、開くときにファイルをダウンロードします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "서버의 폴더: 몇 초마다 목록이 갱신되며 파일은 열 때 다운로드됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder pada pelayan: disenaraikan setiap beberapa saat, fail dimuat turun apabila dibuka."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En mappe på en tjener: listen oppdateres med noen sekunders mellomrom, og filer lastes ned når de åpnes."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Een map op een server: wordt om de paar seconden opnieuw opgevraagd, bestanden worden bij het openen gedownload."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder na serwerze: lista jest odświeżana co kilka sekund, pliki są pobierane przy otwieraniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uma pasta em um servidor: listada a cada poucos segundos; os arquivos são baixados ao abrir."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un dosar de pe un server: lista se actualizează la câteva secunde, iar fișierele se descarcă la deschidere."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Папка на сервере: список обновляется каждые несколько секунд, файлы загружаются при открытии."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Priečinok na serveri: zoznam sa obnovuje každých pár sekúnd, súbory sa sťahujú pri otvorení."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En mapp på en server: listas med några sekunders mellanrum, filer hämtas när de öppnas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "โฟลเดอร์บนเซิร์ฟเวอร์: แสดงรายการใหม่ทุกๆ สองสามวินาที ไฟล์จะถูกดาวน์โหลดเมื่อเปิด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sunucudaki bir klasör: Birkaç saniyede bir listelenir, dosyalar açıldığında indirilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Папка на сервері: список оновлюється кожні кілька секунд, файли завантажуються під час відкриття."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thư mục trên máy chủ: danh sách được cập nhật vài giây một lần, tệp được tải về khi mở."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "服务器上的文件夹：每隔几秒列出一次，打开时才下载文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "伺服器上的檔案夾：每隔幾秒列出一次，打開時才下載檔案。"
+          }
+        }
+      }
+    },
     "A folder on a server: listed every few seconds, files are downloaded when opened. Deleting is permanent.": {
       "localizations": {
         "ar": {
@@ -24390,208 +24794,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "該處已有另一個檔案，並保持原樣。請改為拷貝工序指令。"
-          }
-        }
-      }
-    },
-    "Another item has taken its place since.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "حلّ عنصر آخر محله منذ ذلك الحين."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Des d’aleshores, un altre ítem n’ha ocupat el lloc."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Její místo mezitím zaujala jiná položka."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Et andet emne har siden taget dets plads."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ein anderes Objekt hat inzwischen seinen Platz eingenommen."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Στο μεταξύ τη θέση του έχει πάρει άλλο στοιχείο."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Otro ítem ha ocupado su lugar desde entonces."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Otro elemento ocupó su lugar desde entonces."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Sen paikalle on sittemmin tullut toinen kohde."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Un autre élément a pris sa place depuis."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "פריט אחר תפס את מקומו מאז."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "तब से उसकी जगह किसी अन्य आइटम ने ले ली है।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "U međuvremenu je njezino mjesto zauzela druga stavka."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Azóta egy másik elem került a helyére."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Item lain telah menempati tempatnya sejak itu."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Nel frattempo un altro elemento ha preso il suo posto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "その後、別の項目がその場所に置かれました。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "그 후 다른 항목이 그 자리를 차지했습니다."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Item lain telah mengambil tempatnya sejak itu."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Et annet objekt har tatt plassen siden."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Een ander onderdeel heeft inmiddels de plaats ervan ingenomen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "W międzyczasie jego miejsce zajęła inna rzecz."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Outro item ocupou o lugar desde então."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Între timp, un alt articol i-a luat locul."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "С тех пор его место занял другой объект."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Medzitým jej miesto zaujala iná položka."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ett annat objekt har tagit dess plats sedan dess."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "มีรายการอื่นมาแทนที่ตำแหน่งนั้นแล้ว"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "O zamandan beri yerini başka bir öğe aldı."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Відтоді його місце зайняв інший елемент."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Từ đó đến nay đã có một mục khác chiếm chỗ của mục này."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "此后有另一个项目取代了它的位置。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "之後有另一個項目佔用了它的位置。"
           }
         }
       }
@@ -33896,208 +34098,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "目前無法瀏覽區域網路（%@）。"
-          }
-        }
-      }
-    },
-    "Can’t share the screen of “%@”: it is not reachable on the network.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "تعذرت مشاركة شاشة \"%@\": لا يمكن الوصول إليه عبر الشبكة."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "No es pot compartir la pantalla de “%@”: no és accessible a la xarxa."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Obrazovku „%@“ nelze sdílet: počítač není v síti dostupný."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Kan ikke dele skærmen på “%@”: den kan ikke nås på netværket."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Bildschirmfreigabe für „%@“ nicht möglich: Der Computer ist im Netzwerk nicht erreichbar."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Δεν είναι δυνατή η κοινή χρήση οθόνης του «%@»: δεν είναι προσβάσιμο στο δίκτυο."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "No se puede compartir la pantalla de “%@”: no es accesible en la red."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "No se puede compartir la pantalla de “%@”: no está accesible en la red."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Kohteen ”%@” näyttöä ei voi jakaa: se ei ole tavoitettavissa verkossa."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Impossible de partager l’écran de « %@ » : il n’est pas joignable sur le réseau."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "לא ניתן לשתף את המסך של ״%@״: הוא אינו זמין ברשת."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” की स्क्रीन शेयर नहीं की जा सकती : वह नेटवर्क पर उपलब्ध नहीं है।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Zaslon uređaja “%@” ne može se dijeliti: nije dostupan na mreži."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Nem lehet megosztani a(z) „%@” nevű gép képernyőjét: nem érhető el a hálózaton."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tidak dapat berbagi layar “%@”: komputer tidak dapat dijangkau di jaringan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Impossibile condividere lo schermo di “%@”: non è raggiungibile in rete."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@”の画面を共有できません: ネットワーク上で見つかりません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@”의 화면을 공유할 수 없습니다. 네트워크에서 접근할 수 없습니다."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tidak dapat berkongsi skrin “%@”: ia tidak boleh dicapai pada rangkaian."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Kan ikke dele skjermen til «%@»: den kan ikke nås på nettverket."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Kan het scherm van '%@' niet delen: de computer is niet bereikbaar via het netwerk."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Nie można udostępnić ekranu „%@”: komputer jest nieosiągalny w sieci."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Não é possível compartilhar a tela de “%@”: ele não está acessível na rede."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ecranul computerului „%@” nu poate fi partajat: nu este accesibil în rețea."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Не удаётся открыть общий экран «%@»: он недоступен в сети."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Obrazovku počítača „%@“ nie je možné zdieľať: počítač nie je dostupný v sieti."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Det går inte att dela skärmen på ”%@”: datorn går inte att nå på nätverket."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ไม่สามารถแชร์หน้าจอของ “%@” ได้: ไม่สามารถเข้าถึงบนเครือข่ายได้"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” ekranı paylaşılamıyor: Ağda erişilebilir değil."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Не вдається поділитися екраном «%@»: його не видно в мережі."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Không thể chia sẻ màn hình của “%@”: không thể truy cập máy này qua mạng."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "无法共享“%@”的屏幕：无法在网络上访问它。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "無法共享「%@」的螢幕：在網路上無法連到它。"
           }
         }
       }
@@ -47436,6 +47436,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "無法更改「%1$@」：%2$@"
+          }
+        }
+      }
+    },
+    "Couldn’t check for updates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعذّر التحقق من وجود تحديثات"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No s’han pogut buscar actualitzacions"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizace nelze vyhledat"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kunne ikke søge efter opdateringer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suche nach Updates nicht möglich"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Αδυναμία ελέγχου για ενημερώσεις"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se han podido buscar actualizaciones"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudieron buscar actualizaciones"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Päivityksiä ei voitu etsiä"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de rechercher des mises à jour"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן היה לחפש עדכונים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "अपडेट की जाँच नहीं हो सकी"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Traženje ažuriranja nije uspjelo"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nem sikerült frissítéseket keresni"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tidak dapat memeriksa pembaruan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossibile cercare aggiornamenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アップデートを確認できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "업데이트를 확인할 수 없음"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tidak dapat menyemak kemas kini"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kunne ikke se etter oppdateringer"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kan niet zoeken naar updates"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można sprawdzić uaktualnień"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível buscar atualizações"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualizările nu au putut fi căutate"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не удалось проверить обновления"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualizácie sa nepodarilo vyhľadať"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det gick inte att söka efter uppdateringar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถตรวจหารายการอัปเดตได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Güncellemeler denetlenemedi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не вдалося перевірити оновлення"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể kiểm tra bản cập nhật"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法检查更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法檢查更新項目"
           }
         }
       }
@@ -71562,6 +71764,618 @@
         }
       }
     },
+    "“%@” asks for a user name and password. Edit the server to enter them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يطلب \"%@\" اسم مستخدم وكلمة سر. حرّر الخادم لإدخالهما."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” demana un nom d’usuari i una contrasenya. Edita el servidor per introduir-los."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ vyžaduje uživatelské jméno a heslo. Zadejte je v úpravách serveru."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” beder om et brugernavn og en adgangskode. Rediger serveren for at skrive dem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ verlangt einen Benutzernamen und ein Passwort. Bearbeite den Server, um sie einzugeben."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο διακομιστής «%@» ζητά όνομα χρήστη και συνθηματικό. Επεξεργαστείτε τον διακομιστή για να τα εισαγάγετε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” pide un nombre de usuario y una contraseña. Edita el servidor para introducirlos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” solicita un nombre de usuario y una contraseña. Edita el servidor para ingresarlos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” pyytää käyttäjätunnusta ja salasanaa. Syötä ne muokkaamalla palvelinta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %@ » demande un nom d’utilisateur et un mot de passe. Modifiez le serveur pour les saisir."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%@״ מבקש שם משתמש וסיסמה. יש לערוך את השרת כדי להזין אותם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” यूज़र नाम और पासवर्ड माँगता है। इन्हें दर्ज करने के लिए सर्वर संपादित करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” traži korisničko ime i lozinku. Uredite poslužitelj da biste ih unijeli."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” felhasználónevet és jelszót kér. A megadásukhoz szerkessze a szervert."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” meminta nama pengguna dan kata sandi. Edit server untuk memasukkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” richiede un nome utente e una password. Modifica il server per inserirli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”はユーザ名とパスワードを要求しています。サーバを編集して入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”에서 사용자 이름과 암호를 요구합니다. 입력하려면 서버를 편집하십시오."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” meminta nama pengguna dan kata laluan. Edit pelayan untuk memasukkannya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» ber om brukernavn og passord. Rediger tjeneren for å oppgi dem."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%@' vraagt om een gebruikersnaam en wachtwoord. Bewerk de server om ze in te voeren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” wymaga nazwy użytkownika i hasła. Edytuj serwer, aby je podać."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” pede um nome de usuário e uma senha. Edite o servidor para digitá-los."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” cere un nume de utilizator și o parolă. Editați serverul pentru a le introduce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» запрашивает имя пользователя и пароль. Введите их в настройках сервера."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ žiada používateľské meno a heslo. Zadajte ich v úpravách servera."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” ber om användarnamn och lösenord. Redigera servern om du vill ange dem."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” ขอชื่อผู้ใช้และรหัสผ่าน แก้ไขเซิร์ฟเวอร์เพื่อป้อน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” kullanıcı adı ve parola istiyor. Girmek için sunucuyu düzenleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» запитує ім’я користувача та пароль. Введіть їх у параметрах сервера."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” yêu cầu tên người dùng và mật khẩu. Sửa máy chủ để nhập."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”要求输入用户名和密码。请编辑服务器以输入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」要求輸入使用者名稱和密碼。請編輯伺服器來輸入。"
+          }
+        }
+      }
+    },
+    "“%@” is no longer available. Showing “%@” instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يعد \"%1$@\" متاحًا. يظهر \"%2$@\" بدلاً منه."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” ja no està disponible. Es mostra “%2$@” en el seu lloc."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ již není k dispozici. Místo toho se zobrazuje „%2$@“."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” er ikke længere tilgængelig. Viser “%2$@” i stedet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@“ ist nicht mehr verfügbar. Stattdessen wird „%2$@“ angezeigt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το στοιχείο «%1$@» δεν είναι πλέον διαθέσιμο. Αντί αυτού εμφανίζεται το «%2$@»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” is no longer available. Showing “%2$@” instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” ya no está disponible. Se muestra “%2$@” en su lugar."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” ya no está disponible. Se muestra “%2$@” en su lugar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” ei ole enää käytettävissä. Sen sijaan näytetään ”%2$@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %1$@ » n’est plus disponible. « %2$@ » s’affiche à la place."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%1$@״ כבר אינו זמין. במקומו מוצג ״%2$@״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” अब उपलब्ध नहीं है। इसकी जगह “%2$@” दिखाया जा रहा है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavka “%1$@” više nije dostupna. Umjesto nje prikazuje se “%2$@”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%1$@” már nem érhető el. Helyette ez látható: „%2$@”."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” sudah tidak tersedia. “%2$@” ditampilkan sebagai gantinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” non è più disponibile. Al suo posto viene mostrato “%2$@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”は利用できなくなりました。代わりに“%2$@”を表示しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”을(를) 더 이상 사용할 수 없습니다. 대신 “%2$@”을(를) 표시합니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” tidak lagi tersedia. “%2$@” ditunjukkan sebagai ganti."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» er ikke lenger tilgjengelig. Viser «%2$@» i stedet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%1$@' is niet meer beschikbaar. In plaats daarvan wordt '%2$@' weergegeven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@” nie jest już dostępny. Zamiast niego wyświetlany jest „%2$@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” não está mais disponível. Mostrando “%2$@” no lugar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%1$@” nu mai este disponibil. În loc este afișat „%2$@”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» больше недоступна. Вместо неё показана «%2$@»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka „%1$@“ už nie je k dispozícii. Namiesto nej sa zobrazuje „%2$@“."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%1$@” är inte längre tillgängligt. Visar ”%2$@” istället."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” ไม่มีให้ใช้งานแล้ว กำลังแสดง “%2$@” แทน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” artık kullanılamıyor. Bunun yerine “%2$@” gösteriliyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%1$@» більше не доступна. Натомість показано «%2$@»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@” không còn khả dụng. Đang hiển thị “%2$@” thay thế."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%1$@”已不可用。现改为显示“%2$@”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%1$@」已無法使用。現改為顯示「%2$@」。"
+          }
+        }
+      }
+    },
+    "“%@” is on a read-only disk.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "\"%@\" موجود على قرص للقراءة فقط."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” és en un disc només de lectura."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ je na disku pouze pro čtení."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” ligger på en skrivebeskyttet disk."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@“ befindet sich auf einem schreibgeschützten Datenträger."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το στοιχείο «%@» βρίσκεται σε δίσκο μόνο για ανάγνωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” está en un disco de solo lectura."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” está en un disco de sólo lectura."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” on levyllä, jota voi vain lukea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "« %@ » se trouve sur un disque en lecture seule."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "״%@״ נמצא בדיסק לקריאה בלבד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” रीड ओनली डिस्क पर है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavka “%@” nalazi se na disku koji je samo za čitanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A(z) „%@” csak olvasható lemezen van."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” berada di disk hanya baca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” si trova su un disco di sola lettura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”は読み出し専用のディスクにあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”이(가) 읽기 전용 디스크에 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” berada pada cakera baca sahaja."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» ligger på en disk som bare kan leses."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "'%@' staat op een schijf die alleen-lezen is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” znajduje się na dysku tylko do odczytu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” está em um disco somente leitura."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "„%@” se află pe un disc doar pentru citire."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» находится на диске, доступном только для чтения."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka „%@“ je na disku iba na čítanie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "”%@” ligger på en skrivskyddad skiva."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” อยู่บนดิสก์ที่อ่านได้อย่างเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” salt okunur bir diskte."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "«%@» розташовано на диску, доступному лише для читання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” nằm trên ổ đĩa chỉ đọc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”位于只读磁盘上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」位於唯讀磁碟上。"
+          }
+        }
+      }
+    },
     "“Show in Finder” requests (browsers, editors, Xcode…) open in Ocelot. Folders opened by other apps do too, if macOS allows it. Finder keeps the Desktop, its Dock icon and Dock folders, the Open and Save dialogs, and Spotlight’s “Show in Finder”.": {
       "localizations": {
         "ar": {
@@ -87340,6 +88154,208 @@
         }
       }
     },
+    "Locked items can’t be renamed, moved or deleted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يمكن إعادة تسمية العناصر المقفلة أو نقلها أو حذفها."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Els ítems bloquejats no es poden canviar de nom, traslladar ni eliminar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zamknuté položky nelze přejmenovat, přesunout ani smazat."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Låste emner kan ikke omdøbes, flyttes eller slettes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geschützte Objekte können nicht umbenannt, bewegt oder gelöscht werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Τα κλειδωμένα στοιχεία δεν μπορούν να μετονομαστούν, να μετακινηθούν ή να διαγραφούν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los ítems bloqueados no se pueden renombrar, trasladar ni eliminar."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los elementos bloqueados no se pueden renombrar, transferir ni eliminar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lukittuja kohteita ei voi nimetä uudelleen, siirtää tai poistaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les éléments verrouillés ne peuvent pas être renommés, déplacés ni supprimés."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן לשנות את השם של פריטים נעולים, להעביר אותם או למחוק אותם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "लॉक किए गए आइटम का नाम बदला, मूव या डिलीट नहीं किया जा सकता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zaključane stavke ne mogu se preimenovati, premjestiti ni obrisati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A zárolt elemek nem nevezhetők át, nem helyezhetők át és nem törölhetők."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item yang terkunci tidak dapat diubah namanya, dipindahkan, atau dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gli elementi bloccati non possono essere rinominati, spostati o eliminati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ロックされた項目は、名前の変更、移動、削除ができません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "잠긴 항목은 이름을 변경하거나 이동하거나 삭제할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item yang dikunci tidak boleh dinamakan semula, dialihkan atau dipadamkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Låste objekter kan ikke gis nytt navn, flyttes eller slettes."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beveiligde onderdelen kunnen niet van naam worden gewijzigd, worden verplaatst of worden verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zablokowanych rzeczy nie można przemianować, przenieść ani usunąć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Itens bloqueados não podem ser renomeados, movidos nem apagados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Articolele blocate nu pot fi redenumite, mutate sau șterse."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Заблокированные объекты нельзя переименовать, переместить или удалить."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zamknuté položky nie je možné premenovať, presunúť ani vymazať."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Låsta objekt kan inte byta namn, flyttas eller raderas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถเปลี่ยนชื่อ ย้าย หรือลบรายการที่ล็อคอยู่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kilitli öğelerin adı değiştirilemez, taşınamaz veya silinemez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Замкнені елементи не можна перейменувати, перемістити чи видалити."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể đổi tên, di chuyển hoặc xóa các mục đã khóa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已锁定的项目无法重新命名、移动或删除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已鎖定的項目無法重新命名、搬移或刪除。"
+          }
+        }
+      }
+    },
     "Locked items can’t be renamed, moved or deleted. Undo locks them again.": {
       "localizations": {
         "ar": {
@@ -87942,6 +88958,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "正在區域網路上尋找檔案伺服器⋯"
+          }
+        }
+      }
+    },
+    "macOS does not allow “%@” to be deleted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يسمح macOS بحذف \"%@\"."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El macOS no permet eliminar “%@”."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nedovoluje smazat „%@“."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS tillader ikke, at “%@” slettes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS erlaubt nicht, „%@“ zu löschen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το macOS δεν επιτρέπει τη διαγραφή του «%@»."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS no permite eliminar “%@”."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS no permite eliminar “%@”."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS ei salli kohteen ”%@” poistamista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS n’autorise pas la suppression de « %@ »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS לא מאפשר למחוק את ״%@״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS “%@” को डिलीट करने की अनुमति नहीं देता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS ne dopušta brisanje stavke “%@”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A macOS nem engedi törölni a következőt: „%@”."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS tidak mengizinkan “%@” dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS non consente di eliminare “%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOSでは“%@”を削除できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS에서 “%@”의 삭제를 허용하지 않습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS tidak membenarkan “%@” dipadamkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS tillater ikke at «%@» slettes."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS staat niet toe dat '%@' wordt verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nie pozwala usunąć „%@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O macOS não permite apagar “%@”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nu permite ștergerea „%@”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS не разрешает удалить «%@»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS nedovoľuje vymazať „%@“."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS tillåter inte att ”%@” raderas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS ไม่อนุญาตให้ลบ “%@”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS “%@” öğesinin silinmesine izin vermiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS не дозволяє видалити «%@»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS không cho phép xóa “%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS 不允许删除“%@”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS不允許刪除「%@」。"
           }
         }
       }
@@ -95222,204 +96440,204 @@
         }
       }
     },
-    "Network volume: the listing refreshes by polling every 4 s.": {
+    "Network volume: Ocelot checks the folder for changes.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "وحدة تخزين شبكية: يتم تحديث القائمة بالاستطلاع كل ٤ ثوانٍ."
+            "value": "وحدة تخزين شبكية: يتحقق Ocelot من التغييرات في المجلد."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volum de xarxa: la llista s’actualitza consultant-la cada 4 s."
+            "value": "Volum de xarxa: l’Ocelot comprova si hi ha canvis a la carpeta."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Síťový svazek: obsah se obnovuje dotazem každé 4 s."
+            "value": "Síťový svazek: Ocelot kontroluje změny ve složce."
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Netværksenhed: listen opdateres ved at spørge hvert 4. sekund."
+            "value": "Netværksenhed: Ocelot tjekker mappen for ændringer."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Netzwerkvolume: Die Liste wird alle 4 s per Abfrage aktualisiert."
+            "value": "Netzwerkvolume: Ocelot prüft den Ordner auf Änderungen."
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Τόμος δικτύου: η λίστα ανανεώνεται με έλεγχο κάθε 4 δευτ."
+            "value": "Τόμος δικτύου: το Ocelot ελέγχει τον φάκελο για αλλαγές."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volumen de red: el listado se actualiza consultando cada 4 s."
+            "value": "Volumen de red: Ocelot comprueba si hay cambios en la carpeta."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volumen de red: el listado se actualiza consultándolo cada 4 s."
+            "value": "Volumen de red: Ocelot verifica si hay cambios en la carpeta."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Verkkotaltio: luettelo päivitetään kyselemällä 4 sekunnin välein."
+            "value": "Verkkotaltio: Ocelot tarkistaa kansion muutokset."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volume réseau : la liste s’actualise par interrogation toutes les 4 s."
+            "value": "Volume réseau : Ocelot vérifie si le dossier a changé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "אמצעי אחסון ברשת: הרשימה מתרעננת בבדיקה כל 4 שנ׳."
+            "value": "אמצעי אחסון ברשת: Ocelot בודק אם יש שינויים בתיקיה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "नेटवर्क वॉल्यूम : सूची हर 4 सेकंड में जाँच करके रीफ़्रेश होती है।"
+            "value": "नेटवर्क वॉल्यूम : Ocelot फ़ोल्डर में बदलावों की जाँच करता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mrežna jedinica: popis se osvježava provjerom svake 4 s."
+            "value": "Mrežna jedinica: Ocelot provjerava ima li promjena u mapi."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hálózati kötet: a lista 4 másodpercenként, lekérdezéssel frissül."
+            "value": "Hálózati kötet: az Ocelot ellenőrzi a mappa változásait."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volume jaringan: daftar diperbarui dengan memeriksa setiap 4 dtk."
+            "value": "Volume jaringan: Ocelot memeriksa perubahan di folder."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volume di rete: l’elenco si aggiorna con un controllo ogni 4 s."
+            "value": "Volume di rete: Ocelot controlla se la cartella è cambiata."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ネットワークボリューム: 4秒ごとのポーリングで一覧を更新します。"
+            "value": "ネットワークボリューム: Ocelotがフォルダの変更を確認します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "네트워크 볼륨: 4초마다 폴링하여 목록을 갱신합니다."
+            "value": "네트워크 볼륨: Ocelot이 폴더의 변경 사항을 확인합니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volum rangkaian: senarai disegarkan dengan meninjau setiap 4 s."
+            "value": "Volum rangkaian: Ocelot menyemak perubahan dalam folder."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nettverksvolum: listen oppdateres ved å sjekke hvert 4. sekund."
+            "value": "Nettverksvolum: Ocelot ser etter endringer i mappen."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Netwerkvolume: de lijst wordt elke 4 s opnieuw opgevraagd."
+            "value": "Netwerkvolume: Ocelot controleert de map op wijzigingen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Wolumin sieciowy: lista jest odświeżana przez odpytywanie co 4 s."
+            "value": "Wolumin sieciowy: Ocelot sprawdza zmiany w folderze."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volume de rede: a listagem é atualizada consultando a cada 4 s."
+            "value": "Volume de rede: o Ocelot verifica se há alterações na pasta."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Volum de rețea: lista se actualizează prin interogare la fiecare 4 s."
+            "value": "Volum de rețea: Ocelot verifică dacă dosarul s-a modificat."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Сетевой том: список обновляется опросом каждые 4 с."
+            "value": "Сетевой том: Ocelot проверяет изменения в папке."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sieťový oddiel: zoznam sa obnovuje kontrolou každé 4 s."
+            "value": "Sieťový oddiel: Ocelot kontroluje zmeny v priečinku."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nätverksvolym: listan uppdateras genom avfrågning var 4:e sekund."
+            "value": "Nätverksvolym: Ocelot söker efter ändringar i mappen."
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ดิสก์โวลุ่มเครือข่าย: รายการจะรีเฟรชโดยการตรวจสอบทุก 4 วินาที"
+            "value": "ดิสก์โวลุ่มเครือข่าย: Ocelot ตรวจสอบการเปลี่ยนแปลงในโฟลเดอร์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ağ disk bölümü: Liste her 4 saniyede bir yoklanarak yenilenir."
+            "value": "Ağ disk bölümü: Ocelot klasördeki değişiklikleri denetler."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Мережевий том: список оновлюється опитуванням кожні 4 с."
+            "value": "Мережевий том: Ocelot перевіряє зміни в папці."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ổ đĩa mạng: danh sách được làm mới bằng cách kiểm tra mỗi 4 giây."
+            "value": "Ổ đĩa mạng: Ocelot kiểm tra các thay đổi trong thư mục."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "网络宗卷：列表每 4 秒轮询刷新一次。"
+            "value": "网络宗卷：Ocelot 会检查文件夹的更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "網路卷宗：列表每4秒輪詢一次來更新。"
+            "value": "網路卷宗：Ocelot會檢查檔案夾的更動。"
           }
         }
       }
@@ -141500,6 +142718,410 @@
         }
       }
     },
+    "Some folders inside could not be read.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعذّرت قراءة بعض المجلدات في الداخل."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No s’han pogut llegir algunes carpetes de dins."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Některé složky uvnitř nebylo možné přečíst."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nogle mapper indeni kunne ikke læses."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Einige Ordner darin konnten nicht gelesen werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν ήταν δυνατή η ανάγνωση ορισμένων φακέλων στο εσωτερικό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se han podido leer algunas carpetas del interior."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudieron leer algunas carpetas del interior."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Joitakin sisällä olevia kansioita ei voitu lukea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Certains dossiers à l’intérieur n’ont pas pu être lus."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן היה לקרוא חלק מהתיקיות שבפנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "अंदर के कुछ फ़ोल्डर पढ़े नहीं जा सके।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neke mape unutar ove nije bilo moguće pročitati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Néhány belső mappát nem lehetett beolvasni."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beberapa folder di dalamnya tidak dapat dibaca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non è stato possibile leggere alcune cartelle all’interno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "中の一部のフォルダを読み込めませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "내부의 일부 폴더를 읽을 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sesetengah folder di dalamnya tidak dapat dibaca."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noen av mappene inni kunne ikke leses."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sommige mappen erin konden niet worden gelezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie udało się odczytać niektórych folderów wewnątrz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível ler algumas pastas internas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Unele dosare din interior nu au putut fi citite."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Некоторые вложенные папки не удалось прочитать."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niektoré priečinky vnútri sa nepodarilo prečítať."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vissa mappar inuti kunde inte läsas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถอ่านบางโฟลเดอร์ที่อยู่ภายในได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "İçerideki bazı klasörler okunamadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Деякі вкладені папки не вдалося прочитати."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể đọc một số thư mục bên trong."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法读取其中的部分文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法讀取其中的部分檔案夾。"
+          }
+        }
+      }
+    },
+    "Some items are no longer available.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم تعد بعض العناصر متاحة."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alguns ítems ja no estan disponibles."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Některé položky již nejsou k dispozici."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nogle emner er ikke længere tilgængelige."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Einige Objekte sind nicht mehr verfügbar."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ορισμένα στοιχεία δεν είναι πλέον διαθέσιμα."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Algunos ítems ya no están disponibles."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Algunos elementos ya no están disponibles."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jotkin kohteet eivät ole enää käytettävissä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Certains éléments ne sont plus disponibles."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "חלק מהפריטים כבר אינם זמינים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कुछ आइटम अब उपलब्ध नहीं हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neke stavke više nisu dostupne."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Néhány elem már nem érhető el."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beberapa item sudah tidak tersedia."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alcuni elementi non sono più disponibili."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "一部の項目は利用できなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "일부 항목을 더 이상 사용할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sesetengah item tidak lagi tersedia."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noen objekter er ikke lenger tilgjengelige."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sommige onderdelen zijn niet meer beschikbaar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niektóre rzeczy nie są już dostępne."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alguns itens não estão mais disponíveis."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Unele articole nu mai sunt disponibile."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Некоторые объекты больше недоступны."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niektoré položky už nie sú k dispozícii."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vissa objekt är inte längre tillgängliga."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "บางรายการไม่มีให้ใช้งานแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bazı öğeler artık kullanılamıyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Деякі елементи більше не доступні."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Một số mục không còn khả dụng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "部分项目已不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "部分項目已無法使用。"
+          }
+        }
+      }
+    },
     "Some items were not renamed:\n%@": {
       "localizations": {
         "ar": {
@@ -141702,204 +143324,204 @@
         }
       }
     },
-    "Some items were not transferred:\n%@": {
+    "Some items were not transferred as asked:\n%@": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "لم يتم نقل بعض العناصر:\n%@"
+            "value": "لم يتم نقل بعض العناصر كما طُلب:\n%@"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No s’han transferit alguns ítems:\n%@"
+            "value": "No s’han transferit alguns ítems com s’havia demanat:\n%@"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Některé položky nebyly přeneseny:\n%@"
+            "value": "Některé položky nebyly přeneseny podle zadání:\n%@"
           }
         },
         "da": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nogle emner blev ikke overført:\n%@"
+            "value": "Nogle emner blev ikke overført som ønsket:\n%@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Einige Objekte wurden nicht übertragen:\n%@"
+            "value": "Einige Objekte wurden nicht wie gewünscht übertragen:\n%@"
           }
         },
         "el": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ορισμένα στοιχεία δεν μεταφέρθηκαν:\n%@"
+            "value": "Ορισμένα στοιχεία δεν μεταφέρθηκαν όπως ζητήθηκε:\n%@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No se han transferido algunos ítems:\n%@"
+            "value": "Algunos ítems no se han transferido como se pidió:\n%@"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "No se transfirieron algunos elementos:\n%@"
+            "value": "Algunos elementos no se transfirieron como se solicitó:\n%@"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Joitakin kohteita ei siirretty:\n%@"
+            "value": "Joitakin kohteita ei siirretty pyydetyllä tavalla:\n%@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Certains éléments n’ont pas été transférés :\n%@"
+            "value": "Certains éléments n’ont pas été transférés comme demandé :\n%@"
           }
         },
         "he": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "חלק מהפריטים לא הועברו:\n%@"
+            "value": "חלק מהפריטים לא הועברו כמבוקש:\n%@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "कुछ आइटम ट्रांसफ़र नहीं किए गए :\n%@"
+            "value": "कुछ आइटम अनुरोध के अनुसार ट्रांसफ़र नहीं किए गए :\n%@"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Neke stavke nisu prenesene:\n%@"
+            "value": "Neke stavke nisu prenesene kako je zatraženo:\n%@"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Néhány elem nem lett átvive:\n%@"
+            "value": "Néhány elem nem a kért módon lett átvive:\n%@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Beberapa item tidak ditransfer:\n%@"
+            "value": "Beberapa item tidak ditransfer seperti yang diminta:\n%@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Alcuni elementi non sono stati trasferiti:\n%@"
+            "value": "Alcuni elementi non sono stati trasferiti come richiesto:\n%@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "一部の項目が転送されませんでした:\n%@"
+            "value": "一部の項目が指定どおりに転送されませんでした:\n%@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "일부 항목이 전송되지 않았습니다:\n%@"
+            "value": "일부 항목이 요청한 대로 전송되지 않았습니다:\n%@"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sesetengah item tidak dipindahkan:\n%@"
+            "value": "Sesetengah item tidak dipindahkan seperti yang diminta:\n%@"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Noen objekter ble ikke overført:\n%@"
+            "value": "Noen objekter ble ikke overført slik du ba om:\n%@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sommige onderdelen zijn niet overgezet:\n%@"
+            "value": "Sommige onderdelen zijn niet overgezet zoals gevraagd:\n%@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nie skopiowano ani nie przeniesiono niektórych rzeczy:\n%@"
+            "value": "Niektórych rzeczy nie przeniesiono zgodnie z żądaniem:\n%@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Alguns itens não foram transferidos:\n%@"
+            "value": "Alguns itens não foram transferidos como solicitado:\n%@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Unele articole nu au fost transferate:\n%@"
+            "value": "Unele articole nu au fost transferate așa cum s-a cerut:\n%@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Некоторые объекты не переданы:\n%@"
+            "value": "Некоторые объекты переданы не так, как запрошено:\n%@"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Niektoré položky neboli prenesené:\n%@"
+            "value": "Niektoré položky neboli prenesené podľa zadania:\n%@"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Vissa objekt överfördes inte:\n%@"
+            "value": "Vissa objekt överfördes inte som begärt:\n%@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "บางรายการไม่ได้ถูกถ่ายโอน:\n%@"
+            "value": "บางรายการไม่ได้ถูกถ่ายโอนตามที่ขอ:\n%@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bazı öğeler aktarılmadı:\n%@"
+            "value": "Bazı öğeler istendiği gibi aktarılmadı:\n%@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Деякі елементи не передано:\n%@"
+            "value": "Деякі елементи передано не так, як запитано:\n%@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Một số mục chưa được truyền:\n%@"
+            "value": "Một số mục chưa được truyền như yêu cầu:\n%@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "部分项目未传输：\n%@"
+            "value": "部分项目未按要求传输：\n%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "部分項目未傳送：\n%@"
+            "value": "部分項目未按要求傳送：\n%@"
           }
         }
       }
@@ -147972,6 +149594,612 @@
         }
       }
     },
+    "The disk is read-only.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "القرص للقراءة فقط."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El disc és només de lectura."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk je pouze pro čtení."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disken er skrivebeskyttet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Datenträger ist schreibgeschützt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο δίσκος είναι μόνο για ανάγνωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El disco es de solo lectura."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El disco es de sólo lectura."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Levyä voi vain lukea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le disque est en lecture seule."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הדיסק הוא לקריאה בלבד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "डिस्क रीड ओनली है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk je samo za čitanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A lemez csak olvasható."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk bersifat hanya baca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il disco è di sola lettura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ディスクは読み出し専用です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "디스크가 읽기 전용입니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cakera adalah baca sahaja."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disken kan bare leses."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De schijf is alleen-lezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dysk jest tylko do odczytu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O disco é somente leitura."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Discul este doar pentru citire."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Диск доступен только для чтения."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk je iba na čítanie."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skivan är skrivskyddad."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ดิสก์เป็นแบบอ่านได้อย่างเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk salt okunur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Диск доступний лише для читання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ổ đĩa là chỉ đọc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "磁盘为只读。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "磁碟為唯讀。"
+          }
+        }
+      }
+    },
+    "The disk of the destination folder is not connected.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قرص المجلد الوجهة غير متصل."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El disc de la carpeta de destinació no està connectat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk cílové složky není připojen."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Destinationsmappens disk er ikke tilsluttet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Datenträger des Zielordners ist nicht verbunden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο δίσκος του φακέλου προορισμού δεν είναι συνδεδεμένος."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El disco de la carpeta de destino no está conectado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El disco de la carpeta de destino no está conectado."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kohdekansion levy ei ole liitettynä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le disque du dossier de destination n’est pas connecté."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הדיסק של תיקיית היעד אינו מחובר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "गंतव्य फ़ोल्डर की डिस्क कनेक्टेड नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk odredišne mape nije spojen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A célmappa lemeze nincs csatlakoztatva."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk folder tujuan tidak terhubung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il disco della cartella di destinazione non è collegato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存先フォルダのディスクが接続されていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "대상 폴더의 디스크가 연결되어 있지 않습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cakera folder destinasi tidak disambungkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disken til målmappen er ikke tilkoblet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De schijf van de bestemmingsmap is niet verbonden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dysk folderu docelowego nie jest podłączony."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O disco da pasta de destino não está conectado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Discul dosarului destinație nu este conectat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Диск папки назначения не подключён."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disk cieľového priečinka nie je pripojený."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Målmappens skiva är inte ansluten."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ดิสก์ของโฟลเดอร์ปลายทางไม่ได้เชื่อมต่ออยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hedef klasörün diski bağlı değil."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Диск папки призначення не під’єднано."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ổ đĩa của thư mục đích chưa được kết nối."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "目标文件夹所在的磁盘未连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "目標檔案夾所在的磁碟未連接。"
+          }
+        }
+      }
+    },
+    "The item was changed or replaced since.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم تغيير العنصر أو استبداله منذ ذلك الحين."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’ítem s’ha modificat o substituït des de llavors."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka byla mezitím změněna nebo nahrazena."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Emnet er blevet ændret eller erstattet siden da."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Objekt wurde seitdem geändert oder ersetzt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το στοιχείο άλλαξε ή αντικαταστάθηκε στο μεταξύ."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ítem se ha modificado o sustituido desde entonces."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El elemento se modificó o reemplazó desde entonces."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kohdetta on muutettu tai se on korvattu sen jälkeen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’élément a été modifié ou remplacé depuis."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הפריט השתנה או הוחלף מאז."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आइटम तब से बदल दिया गया है या उसकी जगह दूसरा आइटम आ गया है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavka je u međuvremenu promijenjena ili zamijenjena."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az elemet azóta módosították vagy lecserélték."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item telah diubah atau diganti sejak saat itu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’elemento è stato modificato o sostituito nel frattempo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "項目はその後変更されたか、置き換えられました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "그 이후 항목이 변경되었거나 대치되었습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item telah diubah atau digantikan sejak itu."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Objektet er endret eller erstattet siden den gang."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het onderdeel is sindsdien gewijzigd of vervangen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rzecz została od tego czasu zmieniona lub zastąpiona."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O item foi alterado ou substituído desde então."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Articolul a fost modificat sau înlocuit între timp."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Объект с тех пор изменён или заменён."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položka bola medzitým zmenená alebo nahradená."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Objektet har ändrats eller ersatts sedan dess."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "รายการถูกเปลี่ยนแปลงหรือแทนที่ตั้งแต่นั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Öğe o zamandan beri değiştirildi veya yerine başka öğe kondu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Відтоді елемент змінено або замінено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mục đã bị thay đổi hoặc thay thế kể từ đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此后该项目已被更改或替换。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此後該項目已更動或被取代。"
+          }
+        }
+      }
+    },
     "The Keychain refused: %@": {
       "localizations": {
         "ar": {
@@ -148170,6 +150398,1622 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "鑰匙圈拒絕了要求：%@"
+          }
+        }
+      }
+    },
+    "The original of this link cannot be found.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يتعذر العثور على أصل هذا الرابط."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No es pot trobar l’original d’aquest enllaç."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originál tohoto odkazu nelze najít."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originalen til dette link kan ikke findes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Original dieses Links kann nicht gefunden werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν είναι δυνατή η εύρεση του πρωτοτύπου αυτού του συνδέσμου."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se encuentra el original de este enlace."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se encuentra el original de este enlace."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tämän linkin alkuperäistä kohdetta ei löydy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’original de ce lien est introuvable."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן למצוא את המקור של קישור זה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "इस लिंक का मूल आइटम नहीं मिल रहा है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Izvornik ove poveznice nije moguće pronaći."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A hivatkozás eredetije nem található."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item asli tautan ini tidak dapat ditemukan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossibile trovare l’originale di questo link."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このリンクのオリジナルが見つかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 링크의 원본을 찾을 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item asal pautan ini tidak dapat ditemui."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Finner ikke originalen til denne lenken."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het origineel van deze koppeling is niet te vinden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie można znaleźć oryginału tego łącza."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O original deste link não foi encontrado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originalul acestui link nu poate fi găsit."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не удаётся найти оригинал этой ссылки."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originál tohto odkazu sa nedá nájsť."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originalet till den här länken kan inte hittas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่พบต้นฉบับของลิงก์นี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu bağlantının özgün öğesi bulunamıyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не вдається знайти оригінал цього посилання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không tìm thấy bản gốc của liên kết này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "找不到此链接的原身。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "找不到此連結的原始項目。"
+          }
+        }
+      }
+    },
+    "The original “%@” is on a disk that is not connected.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأصل \"%@\" موجود على قرص غير متصل."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’original “%@” és en un disc que no està connectat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originál „%@“ je na disku, který není připojen."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originalen “%@” ligger på en disk, der ikke er tilsluttet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Original „%@“ befindet sich auf einem Datenträger, der nicht verbunden ist."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το πρωτότυπο «%@» βρίσκεται σε δίσκο που δεν είναι συνδεδεμένος."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El original “%@” está en un disco que no está conectado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El original “%@” está en un disco que no está conectado."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alkuperäinen kohde ”%@” on levyllä, joka ei ole liitettynä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’original « %@ » se trouve sur un disque qui n’est pas connecté."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "המקור ״%@״ נמצא בדיסק שאינו מחובר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "मूल आइटम “%@” ऐसी डिस्क पर है जो कनेक्टेड नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Izvornik “%@” nalazi se na disku koji nije spojen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az eredeti elem („%@”) olyan lemezen van, amely nincs csatlakoztatva."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item asli “%@” berada di disk yang tidak terhubung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’originale “%@” si trova su un disco che non è collegato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "オリジナル“%@”は接続されていないディスクにあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "원본 “%@”이(가) 연결되지 않은 디스크에 있습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item asal “%@” berada pada cakera yang tidak disambungkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originalen «%@» ligger på en disk som ikke er tilkoblet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het origineel '%@' staat op een schijf die niet is verbonden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oryginał „%@” znajduje się na dysku, który nie jest podłączony."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O original “%@” está em um disco que não está conectado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originalul „%@” se află pe un disc care nu este conectat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оригинал «%@» находится на диске, который не подключён."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originál „%@“ je na disku, ktorý nie je pripojený."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Originalet ”%@” ligger på en skiva som inte är ansluten."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ต้นฉบับ “%@” อยู่บนดิสก์ที่ไม่ได้เชื่อมต่ออยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Özgün öğe “%@” bağlı olmayan bir diskte."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Оригінал «%@» розташований на диску, який не під’єднано."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bản gốc “%@” nằm trên ổ đĩa chưa được kết nối."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "原身“%@”位于未连接的磁盘上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "原始項目「%@」位於未連接的磁碟上。"
+          }
+        }
+      }
+    },
+    "The password is wrong, or the item is damaged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "كلمة السر غير صحيحة أو العنصر تالف."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La contrasenya és incorrecta o l’ítem està malmès."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Heslo je nesprávné nebo je položka poškozená."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adgangskoden er forkert, eller emnet er beskadiget."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Passwort ist falsch oder das Objekt ist beschädigt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Το συνθηματικό είναι λανθασμένο ή το στοιχείο έχει υποστεί ζημιά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La contraseña es incorrecta o el ítem está dañado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La contraseña es incorrecta o el elemento está dañado."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salasana on väärä tai kohde on vahingoittunut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le mot de passe est incorrect ou l’élément est endommagé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "הסיסמה שגויה או שהפריט פגום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "पासवर्ड ग़लत है या आइटम क्षतिग्रस्त है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lozinka je pogrešna ili je stavka oštećena."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A jelszó helytelen, vagy az elem sérült."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kata sandi salah atau item rusak."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La password è errata o l’elemento è danneggiato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パスワードが間違っているか、項目が破損しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "암호가 잘못되었거나 항목이 손상되었습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kata laluan salah atau item rosak."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passordet er feil, eller objektet er skadet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het wachtwoord is onjuist of het onderdeel is beschadigd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hasło jest nieprawidłowe lub rzecz jest uszkodzona."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A senha está incorreta ou o item está danificado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parola este incorectă sau articolul este deteriorat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Пароль неверен, или объект повреждён."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Heslo je nesprávne alebo je položka poškodená."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lösenordet är fel eller så är objektet skadat."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "รหัสผ่านไม่ถูกต้องหรือรายการเสียหาย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parola yanlış veya öğe hasarlı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Пароль неправильний, або елемент пошкоджено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mật khẩu sai hoặc mục bị hỏng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "密码错误，或项目已损坏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "密碼錯誤，或項目已損毀。"
+          }
+        }
+      }
+    },
+    "The picture is larger than %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الصورة أكبر من %@."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La imatge supera els %@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obrázek je větší než %@."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Billedet er større end %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Bild ist größer als %@."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Η εικόνα είναι μεγαλύτερη από %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La imagen ocupa más de %@."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La imagen ocupa más de %@."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kuva on suurempi kuin %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’image dépasse %@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "התמונה גדולה מ-%@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "तस्वीर %@ से बड़ी है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Slika je veća od %@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A kép nagyobb, mint %@."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gambar lebih besar dari %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’immagine supera %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ピクチャが%@を超えています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "그림이 %@보다 큽니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gambar lebih besar daripada %@."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bildet er større enn %@."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De afbeelding is groter dan %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obrazek jest większy niż %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A imagem é maior que %@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Imaginea depășește %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Картинка больше %@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obrázok je väčší ako %@."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilden är större än %@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "รูปภาพมีขนาดใหญ่กว่า %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Resim, %@ boyutundan büyük."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Зображення більше ніж %@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ảnh lớn hơn %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "图片大于 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "圖片大於%@。"
+          }
+        }
+      }
+    },
+    "The proxy server asks for a user name and password.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يطلب الخادم الوكيل اسم مستخدم وكلمة سر."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor intermediari demana un nom d’usuari i una contrasenya."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proxy server vyžaduje uživatelské jméno a heslo."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proxyserveren beder om et brugernavn og en adgangskode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Proxy-Server verlangt einen Benutzernamen und ein Passwort."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο διακομιστής μεσολάβησης ζητά όνομα χρήστη και συνθηματικό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor proxy pide un nombre de usuario y una contraseña."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor proxy solicita un nombre de usuario y una contraseña."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Välipalvelin pyytää käyttäjätunnusta ja salasanaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le serveur proxy demande un nom d’utilisateur et un mot de passe."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "שרת ה-Proxy מבקש שם משתמש וסיסמה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "प्रॉक्सी सर्वर यूज़र नाम और पासवर्ड माँगता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proxy poslužitelj traži korisničko ime i lozinku."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A proxyszerver felhasználónevet és jelszót kér."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server proxy meminta nama pengguna dan kata sandi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il server proxy richiede un nome utente e una password."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プロキシサーバがユーザ名とパスワードを要求しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "프록시 서버에서 사용자 이름과 암호를 요구합니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pelayan proksi meminta nama pengguna dan kata laluan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proxy-tjeneren ber om brukernavn og passord."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De proxyserver vraagt om een gebruikersnaam en wachtwoord."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serwer proxy wymaga nazwy użytkownika i hasła."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O servidor proxy pede um nome de usuário e uma senha."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serverul proxy cere un nume de utilizator și o parolă."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Прокси-сервер запрашивает имя пользователя и пароль."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proxy server žiada používateľské meno a heslo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proxyservern ber om användarnamn och lösenord."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "พร็อกซีเซิร์ฟเวอร์ขอชื่อผู้ใช้และรหัสผ่าน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proxy sunucusu kullanıcı adı ve parola istiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Проксі-сервер запитує ім’я користувача та пароль."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Máy chủ proxy yêu cầu tên người dùng và mật khẩu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "代理服务器要求输入用户名和密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "代理伺服器要求輸入使用者名稱和密碼。"
+          }
+        }
+      }
+    },
+    "The screen of “%@” could not be opened.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعذّر فتح شاشة \"%@\"."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No s’ha pogut obrir la pantalla de “%@”."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obrazovku počítače „%@“ se nepodařilo otevřít."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skærmen på “%@” kunne ikke åbnes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Bildschirm von „%@“ konnte nicht geöffnet werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν ήταν δυνατό το άνοιγμα της οθόνης του «%@»."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se ha podido abrir la pantalla de “%@”."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudo abrir la pantalla de “%@”."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tietokoneen ”%@” näyttöä ei voitu avata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’ouvrir l’écran de « %@ »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן היה לפתוח את המסך של ״%@״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” की स्क्रीन खोली नहीं जा सकी।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nije bilo moguće otvoriti zaslon računala “%@”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nem sikerült megnyitni a(z) „%@” képernyőjét."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Layar “%@” tidak dapat dibuka."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossibile aprire lo schermo di “%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”の画面を開けませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@”의 화면을 열 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skrin “%@” tidak dapat dibuka."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kunne ikke åpne skjermen til «%@»."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Het scherm van '%@' kon niet worden geopend."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nie udało się otworzyć ekranu komputera „%@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível abrir a tela de “%@”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ecranul „%@” nu a putut fi deschis."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не удалось открыть экран «%@»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obrazovku počítača „%@“ sa nepodarilo otvoriť."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det gick inte att öppna skärmen på ”%@”."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถเปิดหน้าจอของ “%@” ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“%@” ekranı açılamadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Не вдалося відкрити екран «%@»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể mở màn hình của “%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法打开“%@”的屏幕。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法打開「%@」的螢幕。"
+          }
+        }
+      }
+    },
+    "The server does not let this account do this.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يسمح الخادم لهذا الحساب بذلك."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor no permet que aquest compte faci això."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server to tomuto účtu nedovoluje."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serveren tillader ikke denne konto at gøre dette."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Server erlaubt diesem Account diese Aktion nicht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο διακομιστής δεν επιτρέπει αυτήν την ενέργεια σε αυτόν τον λογαριασμό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor no permite que esta cuenta haga esto."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor no permite que esta cuenta haga esto."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Palvelin ei salli tätä tälle tilille."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le serveur n’autorise pas ce compte à effectuer cette action."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "השרת אינו מאפשר לחשבון זה לעשות זאת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "सर्वर इस खाते को ऐसा करने की अनुमति नहीं देता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Poslužitelj ovom računu to ne dopušta."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A szerver ezt nem engedélyezi ennek a fióknak."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server tidak mengizinkan akun ini melakukan hal ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il server non consente a questo account di eseguire l’operazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "サーバはこのアカウントにこの操作を許可していません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "서버에서 이 계정에 이 작업을 허용하지 않습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pelayan tidak membenarkan akaun ini melakukan perkara ini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tjeneren lar ikke denne kontoen gjøre dette."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De server staat dit niet toe voor deze account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serwer nie pozwala na to temu kontu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O servidor não permite que esta conta faça isso."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serverul nu îi permite acestui cont să facă acest lucru."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сервер не разрешает это действие для данной учётной записи."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server to tomuto účtu nedovoľuje."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Servern tillåter inte att det här kontot gör detta."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "เซิร์ฟเวอร์ไม่อนุญาตให้บัญชีนี้ทำสิ่งนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sunucu bu hesabın bunu yapmasına izin vermiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сервер не дозволяє цьому обліковому запису цю дію."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Máy chủ không cho phép tài khoản này làm việc này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "服务器不允许此账户执行此操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "伺服器不允許此帳號執行此操作。"
+          }
+        }
+      }
+    },
+    "The server refused the request because its clock and this Mac’s clock differ. Check the date and time of this Mac.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "رفض الخادم الطلب لأن ساعته تختلف عن ساعة هذا الـ Mac. تحقق من التاريخ والوقت على هذا الـ Mac."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor ha rebutjat la sol·licitud perquè el seu rellotge i el d’aquest Mac no coincideixen. Comprova la data i l’hora d’aquest Mac."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server odmítl požadavek, protože se jeho hodiny a hodiny tohoto Macu liší. Zkontrolujte datum a čas na tomto Macu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serveren afviste anmodningen, fordi dens ur og uret på denne Mac ikke stemmer overens. Kontroller dato og tid på denne Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Server hat die Anfrage abgelehnt, weil seine Uhr und die Uhr dieses Mac voneinander abweichen. Prüfe Datum und Uhrzeit dieses Mac."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ο διακομιστής απέρριψε το αίτημα επειδή το ρολόι του και το ρολόι αυτού του Mac διαφέρουν. Ελέγξτε την ημερομηνία και την ώρα αυτού του Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor ha rechazado la solicitud porque su reloj y el de este Mac no coinciden. Comprueba la fecha y la hora de este Mac."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El servidor rechazó la solicitud porque su reloj y el de esta Mac no coinciden. Verifica la fecha y la hora de esta Mac."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Palvelin hylkäsi pyynnön, koska sen kello ja tämän Macin kello eroavat toisistaan. Tarkista tämän Macin päivämäärä ja aika."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le serveur a refusé la demande, car son horloge et celle de ce Mac ne correspondent pas. Vérifiez la date et l’heure de ce Mac."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "השרת דחה את הבקשה מכיוון שהשעון שלו שונה מהשעון של ה-Mac הזה. יש לבדוק את התאריך והשעה ב-Mac הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "सर्वर ने अनुरोध अस्वीकार किया क्योंकि उसकी घड़ी और इस Mac की घड़ी में अंतर है। इस Mac की तिथि और समय जाँचें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Poslužitelj je odbio zahtjev jer se njegov sat i sat ovog Maca razlikuju. Provjerite datum i vrijeme na ovom Macu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A szerver elutasította a kérést, mert az órája eltér ennek a Macnek az órájától. Ellenőrizze a Mac dátumát és idejét."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server menolak permintaan karena jamnya berbeda dengan jam Mac ini. Periksa tanggal dan waktu Mac ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il server ha rifiutato la richiesta perché il suo orologio e quello di questo Mac non coincidono. Controlla la data e l’ora di questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "サーバの時計とこのMacの時計が異なるため、サーバが要求を拒否しました。このMacの日付と時刻を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "서버의 시계와 이 Mac의 시계가 달라 서버에서 요청을 거부했습니다. 이 Mac의 날짜와 시간을 확인하십시오."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pelayan menolak permintaan kerana jamnya berbeza daripada jam Mac ini. Semak tarikh dan masa Mac ini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tjeneren avviste forespørselen fordi klokken på tjeneren og på denne Macen er forskjellige. Kontroller dato og tid på denne Macen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De server heeft het verzoek geweigerd omdat de klok van de server en die van deze Mac verschillen. Controleer de datum en tijd van deze Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serwer odrzucił żądanie, ponieważ jego zegar różni się od zegara tego Maca. Sprawdź datę i czas na tym Macu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O servidor recusou a solicitação porque o relógio dele e o deste Mac são diferentes. Verifique a data e a hora deste Mac."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serverul a refuzat solicitarea deoarece ceasul său diferă de ceasul acestui Mac. Verificați data și ora acestui Mac."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сервер отклонил запрос: его часы и часы этого Mac расходятся. Проверьте дату и время на этом Mac."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Server odmietol požiadavku, pretože jeho hodiny a hodiny tohto Macu sa líšia. Skontrolujte dátum a čas na tomto Macu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Servern nekade begäran eftersom dess klocka och klockan på den här datorn skiljer sig åt. Kontrollera datum och tid på den här datorn."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "เซิร์ฟเวอร์ปฏิเสธคำขอเนื่องจากนาฬิกาของเซิร์ฟเวอร์กับนาฬิกาของ Mac เครื่องนี้ไม่ตรงกัน ตรวจสอบวันที่และเวลาของ Mac เครื่องนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sunucunun saati ile bu Mac’in saati farklı olduğu için sunucu isteği reddetti. Bu Mac’in tarihini ve saatini denetleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Сервер відхилив запит, бо його годинник і годинник цього Mac різняться. Перевірте дату й час на цьому Mac."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Máy chủ từ chối yêu cầu vì đồng hồ của máy chủ và đồng hồ của máy Mac này khác nhau. Kiểm tra ngày và giờ của máy Mac này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "服务器拒绝了请求，因为其时钟与此 Mac 的时钟不一致。请检查此 Mac 的日期和时间。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "伺服器拒絕了要求，因為其時鐘與這部Mac的時鐘不一致。請檢查這部Mac的日期和時間。"
           }
         }
       }
@@ -171642,6 +175486,208 @@
         }
       }
     },
+    "There was no answer in time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يصل أي رد في الوقت المناسب."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No hi ha hagut resposta a temps."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odpověď nepřišla včas."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der kom ikke noget svar i tide."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es kam keine rechtzeitige Antwort."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν υπήρξε έγκαιρη απάντηση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No ha habido respuesta a tiempo."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No hubo respuesta a tiempo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vastausta ei saatu ajoissa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune réponse n’a été reçue à temps."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא התקבלה תשובה בזמן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "समय पर कोई जवाब नहीं मिला।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odgovor nije stigao na vrijeme."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nem érkezett időben válasz."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tidak ada jawaban tepat waktu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non è arrivata una risposta in tempo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "時間内に応答がありませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "제시간에 응답이 없었습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tiada jawapan dalam masa yang ditetapkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Det kom ikke noe svar i tide."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Er kwam niet op tijd een antwoord."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odpowiedź nie nadeszła na czas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não houve resposta a tempo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nu s-a primit niciun răspuns la timp."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ответ не пришёл вовремя."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odpoveď neprišla včas."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inget svar kom i tid."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่มีการตอบกลับทันเวลา"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zamanında yanıt gelmedi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Відповідь не надійшла вчасно."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không có phản hồi kịp thời."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "未及时收到响应。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "未及時收到回應。"
+          }
+        }
+      }
+    },
     "These files were opened from a server and saved on this Mac. The server does not have the changes until they are uploaded.": {
       "localizations": {
         "ar": {
@@ -171844,6 +175890,208 @@
         }
       }
     },
+    "These items cannot be sent with AirDrop.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يمكن إرسال هذه العناصر باستخدام AirDrop."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aquests ítems no es poden enviar amb l’AirDrop."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tyto položky nelze odeslat přes AirDrop."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disse emner kan ikke sendes med AirDrop."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Objekte können nicht mit AirDrop gesendet werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Δεν είναι δυνατή η αποστολή αυτών των στοιχείων με το AirDrop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Estos ítems no se pueden enviar con AirDrop."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Estos elementos no se pueden enviar con AirDrop."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Näitä kohteita ei voi lähettää AirDropilla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ces éléments ne peuvent pas être envoyés avec AirDrop."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "לא ניתן לשלוח פריטים אלה באמצעות AirDrop."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ये आइटम AirDrop से भेजे नहीं जा सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ove stavke nije moguće poslati putem AirDropa."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ezek az elemek nem küldhetők el AirDroppal."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item ini tidak dapat dikirim dengan AirDrop."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questi elementi non possono essere inviati con AirDrop."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "これらの項目はAirDropで送信できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 항목은 AirDrop으로 보낼 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item ini tidak boleh dihantar dengan AirDrop."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disse objektene kan ikke sendes med AirDrop."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze onderdelen kunnen niet met AirDrop worden verstuurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tych rzeczy nie można wysłać przez AirDrop."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Estes itens não podem ser enviados com o AirDrop."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aceste articole nu pot fi trimise cu AirDrop."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Эти объекты нельзя отправить через AirDrop."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tieto položky sa nedajú odoslať cez AirDrop."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De här objekten kan inte skickas med AirDrop."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่สามารถส่งรายการเหล่านี้ด้วย AirDrop ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu öğeler AirDrop ile gönderilemez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ці елементи не можна надіслати через AirDrop."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Không thể gửi các mục này bằng AirDrop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法使用隔空投送发送这些项目。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無法使用AirDrop傳送這些項目。"
+          }
+        }
+      }
+    },
     "This Folder": {
       "localizations": {
         "ar": {
@@ -172042,6 +176290,208 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "此檔案夾"
+          }
+        }
+      }
+    },
+    "This folder does not exist.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هذا المجلد غير موجود."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aquesta carpeta no existeix."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tato složka neexistuje."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Denne mappe findes ikke."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Ordner existiert nicht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Αυτός ο φάκελος δεν υπάρχει."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta carpeta no existe."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta carpeta no existe."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tätä kansiota ei ole olemassa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce dossier n’existe pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "תיקיה זו אינה קיימת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "यह फ़ोल्डर मौजूद नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ova mapa ne postoji."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ez a mappa nem létezik."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder ini tidak ada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questa cartella non esiste."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このフォルダは存在しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이 폴더가 존재하지 않습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folder ini tidak wujud."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Denne mappen finnes ikke."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deze map bestaat niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ten folder nie istnieje."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta pasta não existe."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Acest dosar nu există."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этой папки не существует."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tento priečinok neexistuje."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mappen finns inte."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไม่มีโฟลเดอร์นี้อยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu klasör yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Цієї папки не існує."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Thư mục này không tồn tại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此文件夹不存在。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此檔案夾不存在。"
           }
         }
       }
@@ -174466,208 +178916,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "此檔案夾已在「外掛模組」檔案夾中。"
-          }
-        }
-      }
-    },
-    "This folder no longer exists.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "لم يعد هذا المجلد موجودًا."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Aquesta carpeta ja no existeix."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tato složka již neexistuje."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Denne mappe findes ikke længere."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Dieser Ordner existiert nicht mehr."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Αυτός ο φάκελος δεν υπάρχει πλέον."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Esta carpeta ya no existe."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Esta carpeta ya no existe."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tätä kansiota ei ole enää olemassa."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ce dossier n’existe plus."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "תיקיה זו כבר אינה קיימת."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "यह फ़ोल्डर अब मौजूद नहीं है।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ova mapa više ne postoji."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ez a mappa már nem létezik."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Folder ini sudah tidak ada."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Questa cartella non esiste più."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "このフォルダは存在しません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "이 폴더가 더 이상 존재하지 않습니다."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Folder ini tidak lagi wujud."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Denne mappen finnes ikke lenger."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Deze map bestaat niet meer."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ten folder już nie istnieje."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Esta pasta não existe mais."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Acest dosar nu mai există."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Этой папки больше не существует."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tento priečinok už neexistuje."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Mappen finns inte längre."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "โฟลเดอร์นี้ไม่มีอยู่แล้ว"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Bu klasör artık yok."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Цієї папки більше не існує."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Thư mục này không còn tồn tại."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "此文件夹已不存在。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "此檔案夾已不存在。"
           }
         }
       }
@@ -201188,416 +205436,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "「%@」已無法使用。"
-          }
-        }
-      }
-    },
-    "“%@” is no longer available. Moved to “%@”.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "لم يعد \"%1$@\" متاحًا. تم الانتقال إلى \"%2$@\"."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” ja no està disponible. S’ha traslladat a “%2$@”."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "„%1$@“ již není k dispozici. Přesunuto do „%2$@“."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” er ikke længere tilgængelig. Flyttet til “%2$@”."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "„%1$@“ ist nicht mehr verfügbar. Bewegt nach „%2$@“."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Το στοιχείο «%1$@» δεν είναι πλέον διαθέσιμο. Εμφανίζεται το «%2$@»."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "“%1$@” is no longer available. Moved to “%2$@”."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” ya no está disponible. Trasladado a “%2$@”."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” ya no está disponible. Se transfirió a “%2$@”."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "”%1$@” ei ole enää käytettävissä. Siirrettiin kohteeseen ”%2$@”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "« %1$@ » n’est plus disponible. Déplacé vers « %2$@ »."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "״%1$@״ כבר אינו זמין. הועבר אל ״%2$@״."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” अब उपलब्ध नहीं है। “%2$@” में मूव किया गया।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Stavka “%1$@” više nije dostupna. Premještena je u “%2$@”."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "A(z) „%1$@” már nem érhető el. Ugrás ide: „%2$@”."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” sudah tidak tersedia. Dipindahkan ke “%2$@”."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” non è più disponibile. Spostato in “%2$@”."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@”は利用できなくなりました。“%2$@”に移動しました。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@”을(를) 더 이상 사용할 수 없습니다. “%2$@”(으)로 이동되었습니다."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” tidak lagi tersedia. Dialihkan ke “%2$@”."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%1$@» er ikke lenger tilgjengelig. Flyttet til «%2$@»."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "'%1$@' is niet meer beschikbaar. Verplaatst naar '%2$@'."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "„%1$@” nie jest już dostępny. Przeniesiono do „%2$@”."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” não está mais disponível. Movido para “%2$@”."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Dosarul „%1$@” nu mai este disponibil. A fost mutat în „%2$@”."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%1$@» больше недоступна. Перемещена в «%2$@»."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Položka „%1$@“ už nie je k dispozícii. Bola presunutá do „%2$@“."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "”%1$@” är inte längre tillgängligt. Flyttade till ”%2$@”."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” ไม่มีให้ใช้งานแล้ว ย้ายไปยัง “%2$@” แล้ว"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” artık kullanılamıyor. “%2$@” konumuna taşındı."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%1$@» більше не доступна. Переміщено до «%2$@»."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@” không còn khả dụng. Đã chuyển đến “%2$@”."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%1$@”已不可用。已移到“%2$@”。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "「%1$@」已無法使用。已移到「%2$@」。"
-          }
-        }
-      }
-    },
-    "“%@” is no longer on the server.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "لم يعد \"%@\" موجودًا على الخادم."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” ja no és al servidor."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "„%@“ již na serveru není."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” er ikke længere på serveren."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "„%@“ ist nicht mehr auf dem Server."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Το στοιχείο «%@» δεν υπάρχει πλέον στον διακομιστή."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” ya no está en el servidor."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” ya no está en el servidor."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "”%@” ei ole enää palvelimella."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "« %@ » n’est plus sur le serveur."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "״%@״ כבר אינו נמצא בשרת."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” अब सर्वर पर नहीं है।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Stavka “%@” više nije na poslužitelju."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "A(z) „%@” már nincs a szerveren."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” sudah tidak ada di server."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” non è più sul server."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@”はサーバ上にありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@”이(가) 더 이상 서버에 없습니다."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Item “%@” tidak lagi ada pada pelayan."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%@» er ikke lenger på tjeneren."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "'%@' staat niet meer op de server."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "„%@” nie ma już na serwerze."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” não está mais no servidor."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Dosarul „%@” nu mai este pe server."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%@» больше нет на сервере."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Položka „%@“ už nie je na serveri."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "”%@” finns inte längre på servern."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” ไม่ได้อยู่บนเซิร์ฟเวอร์แล้ว"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” artık sunucuda değil."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "«%@» більше немає на сервері."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@” không còn trên máy chủ."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "“%@”已不在服务器上。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "「%@」已不在伺服器上。"
           }
         }
       }

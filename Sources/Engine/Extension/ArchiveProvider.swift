@@ -177,6 +177,10 @@ public struct ArchiveProvider: FileSystemProvider {
     return total
   }
 
+  public func hasPassword(for archiveFile: URL) -> Bool {
+    passwords.password(for: archiveFile) != nil
+  }
+
   public func setPassword(_ password: String?, for archiveFile: URL) {
     passwords.set(password, for: archiveFile)
   }

@@ -15,12 +15,15 @@ struct SearchFilterBar: View {
     HStack(spacing: 10) {
       fieldPicker
 
-      Picker("Scope", selection: $pane.searchFilters.deep) {
-        Text("This Folder").tag(false)
-        Text("Include Subfolders").tag(true)
+      // A server, a tag or Recents is searched as it is listed: no subfolders.
+      if !pane.listsVirtually {
+        Picker("Scope", selection: $pane.searchFilters.deep) {
+          Text("This Folder").tag(false)
+          Text("Include Subfolders").tag(true)
+        }
+        .labelsHidden()
+        .frame(width: 160)
       }
-      .labelsHidden()
-      .frame(width: 160)
 
       picker("Kind", $pane.searchFilters.kind, SearchKind.allCases) { $0.title }
       picker("Date", $pane.searchFilters.date, SearchDate.allCases) { $0.title }
@@ -108,13 +111,15 @@ struct SearchFilterBar: View {
     let n = pane.searchResults.count
     if pane.searchCapped { return String(localized: "\(n)+ results — refine your search") }
     let results = n == 1 ? String(localized: "1 result") : String(localized: "\(n) results")
-    let plan = pane.searchFilters.plan
+    let plan = pane.currentSearchQuery.plan
     if plan == .contents || plan == .both(intersect: true) {
       return pane.isSearchRunning
         ? String(localized: "Searching with Spotlight…")
         : String(localized: "\(results) · Spotlight")
     }
-    guard pane.isSearchRunning else { return results }
+    guard pane.isSearchRunning else {
+      return pane.searchSkippedContents ? String(localized: "\(results) · names only") : results
+    }
     let scanned = pane.searchScanned.formatted()
     return n == 0
       ? String(localized: "Searching… \(scanned) items checked")

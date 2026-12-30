@@ -187,6 +187,19 @@ extension DragDrop {
     return RemoteURL.isRemote(first) ? .ownServer : .ownArchive
   }
 
+  /// The files on disk an Ocelot drag carries, one per folder they lie in:
+  /// enough to know their disks. Read once per drag and target folder.
+  static func ownFilesByFolder(on pasteboard: NSPasteboard) -> [URL] {
+    let type = NSPasteboard.PasteboardType(pathsType.identifier)
+    guard let data = pasteboard.data(forType: type), let own = decodeInternal(data) else {
+      return []
+    }
+    var folders = Set<String>()
+    return own.filter {
+      $0.isFileURL && folders.insert($0.deletingLastPathComponent().path).inserted
+    }
+  }
+
   /// What the source of the drag on `pasteboard` allows, for a target SwiftUI
   /// does not tell. Another app is only known to allow a copy.
   static func allowedOperations(on pasteboard: NSPasteboard) -> NSDragOperation {

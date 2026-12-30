@@ -77,7 +77,7 @@ the folder by name. Large downloads go to a file, not to memory. A folder
 download stops at 32 levels and 100 000 items, so a server that never ends
 its listing cannot fill the disk.
 
-A server has no Trash: Move to Trash (⌘⌫) and Delete Permanently… ask one
+A server has no Trash: Delete (⌘⌫) and Delete Permanently… ask one
 time and delete at once, with no Undo. Rename (F2, the context menu or a
 slow second click on the name) renames one item. Batch Rename, Cut and
 Duplicate are not offered on a server. The buckets of an S3 server are not

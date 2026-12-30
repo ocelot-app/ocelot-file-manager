@@ -51,11 +51,15 @@ public enum FSAccess {
 
   /// Existing, readable directory (follows symlinks). Used to validate typed paths.
   public static func isReadableDirectory(_ url: URL) -> Bool {
+    isDirectory(url)
+      && FileManager.default.isReadableFile(atPath: url.standardizedFileURL.path)
+  }
+
+  /// A folder, or a link to one, whether or not it may be read.
+  public static func isDirectory(_ url: URL) -> Bool {
     var isDir: ObjCBool = false
     let path = url.standardizedFileURL.path
-    guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue
-    else { return false }
-    return FileManager.default.isReadableFile(atPath: path)
+    return FileManager.default.fileExists(atPath: path, isDirectory: &isDir) && isDir.boolValue
   }
 
   /// The folders a pane can be opened at. A package (an app, an .rtfd) is a
@@ -101,7 +105,7 @@ public enum FSAccess {
     public var isVolumeRoot = false
     public var availableCapacity: Int64?
     public var totalCapacity: Int64?
-    public init() {}
+    public init(isWritable: Bool = false) { self.isWritable = isWritable }
   }
 
   public static func directoryStats(_ url: URL) -> DirectoryStats {

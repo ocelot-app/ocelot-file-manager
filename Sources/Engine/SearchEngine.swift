@@ -6,6 +6,8 @@ import Foundation
 public enum SearchEvent: Sendable, Equatable {
   case matches([FileItem], source: SearchMatchSource)
   case progress(scanned: Int)
+  /// Only names were searched: the text index does not answer for this folder.
+  case contentsUnavailable
 }
 
 /// Streams matches while a deep walk of a big tree is still running.
@@ -58,8 +60,8 @@ public struct SearchEngine: Sendable {
   }
 
   /// Union of the name walk and Spotlight. The walk's errors are the stream's
-  /// errors; Spotlight failing (unindexed volume) silently degrades to names
-  /// only. Spotlight's progress is dropped (it would confuse the scanned count).
+  /// errors; Spotlight failing (unindexed volume) degrades to names only and
+  /// says so. Spotlight's progress is dropped (it would confuse the scanned count).
   private func mergedResults(
     for query: SearchQuery, in root: URL, includeHidden: Bool,
     batchSize: Int
@@ -81,7 +83,8 @@ public struct SearchEngine: Sendable {
                   if case .matches = event { continuation.yield(event) }
                 }
               } catch {
-                // Degrade silently: names still answer.
+                // Names still answer; the pane says that contents did not.
+                if !Task.isCancelled { continuation.yield(.contentsUnavailable) }
               }
             }
             try await group.waitForAll()

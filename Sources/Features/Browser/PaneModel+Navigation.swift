@@ -89,6 +89,8 @@ extension PaneModel {
   func selectLast() { if let last = items.last { selection = [last.id] } }
 
   /// Cheap stat off the main actor; used by the breadcrumb before navigating.
+  nonisolated func isDirectory(_ url: URL) async -> Bool { FSAccess.isDirectory(url) }
+
   nonisolated func isValidDirectory(_ url: URL) async -> Bool {
     FSAccess.isReadableDirectory(url)
   }

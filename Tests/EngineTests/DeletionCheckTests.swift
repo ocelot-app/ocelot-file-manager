@@ -34,7 +34,8 @@ final class DeletionCheckTests: XCTestCase {
     try FileManager.default.removeItem(at: folder)
     try sandbox.file("Album")
     try FileManager.default.removeItem(at: gone)
-    XCTAssertEqual(check.sort([folder, gone]), DeletionCheck.Outcome(changed: [folder, gone]))
+    XCTAssertEqual(
+      check.sort([folder, gone]), DeletionCheck.Outcome(changed: [folder], gone: [gone]))
   }
 
   func testAFolderWhoseContentsChangedIsStillTheOneAsked() throws {

@@ -20,7 +20,8 @@ struct SharingPermissionsSection: View {
         if let line = SharingRow.accessSummary(permissions) { Text(line) }
         PermissionsReadOnlyReason(
           isOnNetwork: pane.isOnNetwork(permissions.map(\.url)),
-          canChange: permissions.allSatisfy(\.canChange))
+          canChange: permissions.allSatisfy(\.canChange),
+          isOnReadOnlyDisk: permissions.contains(where: \.isOnReadOnlyDisk))
         SharingTable(
           rows: rows, pending: SharingRow.pendingIDs(for: permissions, draft: draft),
           selection: $selectedRowID, isEditable: isEditable,

@@ -167,6 +167,9 @@ final class S3ConditionsTests: XCTestCase {
         return StubURLProtocol.Reply(
           200, xml: request.query.contains("delimiter") ? Self.emptyFolder : Self.trip)
       }
+      if request.method == "HEAD", request.path.hasSuffix("Journey/b.jpg") {
+        return StubURLProtocol.Reply(404)  // the new key is free, so the source is what changed
+      }
       return request.path.hasSuffix("b.jpg")
         ? StubURLProtocol.Reply(412) : StubURLProtocol.Reply(200)
     }

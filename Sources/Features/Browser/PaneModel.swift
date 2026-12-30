@@ -155,7 +155,15 @@ final class PaneModel {
   var quickLookItems: [URL]?
   /// Bumped on every open and close, so a late extraction cannot reopen the panel.
   var quickLookGeneration = 0
-  var alertMessage: String?
+  var alertMessage: String? {
+    didSet { alertIsNotice = false }
+  }
+  /// The alert tells of something that happened, not of a failure.
+  private(set) var alertIsNotice = false
+  func showNotice(_ text: String) {
+    alertMessage = text
+    alertIsNotice = true
+  }
   /// Sign-ins of the file servers this pane lists (PaneModel+NetworkServers).
   @ObservationIgnored var networkSignIns: NetworkSignIns = .shared
   /// Connect As… is open over a server's shares.
@@ -245,6 +253,8 @@ final class PaneModel {
   var searchResults: [FileItem] { searchHits.items }
   /// Entries examined so far by the running search (progress for long walks).
   var searchScanned = 0
+  /// The search in "Everything" went through names alone: no text index here.
+  var searchSkippedContents = false
   var isSearchRunning = false
   var searchCapped = false
   /// Bound to the native toolbar search field (`.searchable(isPresented:)`):

@@ -14,6 +14,8 @@ public struct DeletionCheck: Sendable {
   public struct Outcome: Sendable, Equatable {
     public var deletable: [URL] = []
     public var changed: [URL] = []
+    /// Not there any more: deleted meanwhile, or its disk went away.
+    public var gone: [URL] = []
   }
 
   /// One `lstat` per local item: call it off the main actor.
@@ -25,8 +27,8 @@ public struct DeletionCheck: Sendable {
     return DeletionCheck(fingerprints: fingerprints)
   }
 
-  /// A local item missing at the question (already gone then) counts as
-  /// changed: there is nothing that can be the one the user meant.
+  /// A local item missing at the question (already gone then) is never
+  /// deleted: what stands at its path now cannot be the one the user meant.
   public func sort(_ urls: [URL]) -> Outcome {
     var outcome = Outcome()
     for url in urls {
@@ -36,6 +38,8 @@ public struct DeletionCheck: Sendable {
       }
       if fingerprints[url.path]?.stillSameEntry(at: url) == true {
         outcome.deletable.append(url)
+      } else if ItemAbsence.of(url) != nil {
+        outcome.gone.append(url)
       } else {
         outcome.changed.append(url)
       }

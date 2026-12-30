@@ -196,6 +196,8 @@ final class SelectionMenuLayoutTests: XCTestCase {
       is: [[.command(.open), .command(.quickLook)], [.command(.copy)], [.command(.getInfo)]])
   }
 
+  /// Compress and Make Alias would put the new item into the folder that
+  /// was searched, where the results do not show it: they are not offered.
   func testASearchResultOpensItsFolderAndKeepsOpenWith() async throws {
     try harness.file("hit-1.txt", in: try harness.dir("one"))
     try harness.file("hit-2.txt", in: try harness.dir("two"))
@@ -208,6 +210,7 @@ final class SelectionMenuLayoutTests: XCTestCase {
     XCTAssertTrue(found)
     var expected = Self.fileMenu
     expected[0] = [.command(.openInNewTab), .command(.open), .openWith, .command(.quickLook)]
+    expected.removeAll { $0.contains(.command(.compress)) }
     assertMenu(for: try items(["hit-1.txt"], in: pane), in: pane, is: expected)
   }
 

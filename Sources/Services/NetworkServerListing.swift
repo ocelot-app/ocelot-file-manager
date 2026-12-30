@@ -27,18 +27,19 @@ enum NetworkServerListing {
         signIns.noteConnected(listing.connectedAs, scheme: scheme, host: host)
         await memory.remember(listing.shares.map(\.name), of: key)
         return listing.shares.compactMap { $0.item(onServer: server) }
-      } catch NetworkServerError.signInRequired(let guest, let rejected, let canUseAppleAccount) {
-        // A rejected password is forgotten; guest access the server turned
-        // away is not tried again by itself, but a remembered password stays.
-        if rejected {
+      } catch NetworkServerError.signInRequired(let guest, let refused, let canUseAppleAccount) {
+        // A wrong password is forgotten; guest access the server turned
+        // away is not tried again by itself, but a remembered password stays,
+        // and so does the one of an account that has no right here.
+        if let refused, NetworkStatus.isWrongPassword(refused) {
           signIns.forget(scheme: scheme, host: host)
         } else if signIn == .guest {
           signIns.clearChoice(scheme: scheme, host: host)
         }
-        let remembered = rejected || signIn != .automatic ? [] : await memory.shares(of: key)
+        let remembered = refused != nil || signIn != .automatic ? [] : await memory.shares(of: key)
         guard !remembered.isEmpty else {
           throw NetworkServerError.signInRequired(
-            guest: guest, rejected: rejected, canUseAppleAccount: canUseAppleAccount)
+            guest: guest, refused: refused, canUseAppleAccount: canUseAppleAccount)
         }
         signIns.noteConnected(
           .notConnected(canUseAppleAccount: canUseAppleAccount), scheme: scheme, host: host)

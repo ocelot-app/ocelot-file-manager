@@ -20,12 +20,19 @@ public enum FolderSizer {
     public var folders: Int
     /// False when the budget stopped the walk: the numbers are a lower bound.
     public var complete: Bool
+    /// Some folder below could not be read: a finished walk, yet the numbers
+    /// are a lower bound, and another walk would find no more.
+    public var hasUnreadable: Bool
 
-    public init(bytes: Int64 = 0, files: Int = 0, folders: Int = 0, complete: Bool = true) {
+    public init(
+      bytes: Int64 = 0, files: Int = 0, folders: Int = 0, complete: Bool = true,
+      hasUnreadable: Bool = false
+    ) {
       self.bytes = bytes
       self.files = files
       self.folders = folders
       self.complete = complete
+      self.hasUnreadable = hasUnreadable
     }
   }
 
@@ -213,6 +220,7 @@ private struct Walker {
     frame.result.bytes += known.bytes
     frame.result.files += known.files
     frame.result.folders += known.folders + 1
+    if known.hasUnreadable { frame.result.hasUnreadable = true }
     counted.bytes += known.bytes
     counted.files += known.files
     return true
@@ -221,6 +229,7 @@ private struct Walker {
   /// A finished folder's totals join its parent's.
   private static func fold(_ child: Frame, into parent: inout Frame) {
     parent.result.bytes += child.result.bytes
+    if child.result.hasUnreadable { parent.result.hasUnreadable = true }
     if child.isPackage && !parent.isPackage {
       parent.result.files += 1  // the package itself, its contents as bytes only
     } else {
@@ -236,6 +245,7 @@ private struct Walker {
       sum.bytes += frame.result.bytes
       sum.files += frame.result.files
       sum.folders += frame.result.folders
+      if frame.result.hasUnreadable { sum.hasUnreadable = true }
     }
     return sum
   }
@@ -250,10 +260,11 @@ private struct Walker {
   }
 
   /// Reads one directory: files and links are added to `result`, plain
-  /// subfolders are returned to be walked. Unreadable folders add nothing.
+  /// subfolders are returned to be walked. An unreadable folder adds nothing
+  /// and is noted.
   private mutating func read(_ path: String, into result: inout FolderSizer.Totals) -> [Child] {
     var children: [Child] = []
-    BulkDirectoryReader.forEachEntry(in: path) { entry in
+    let failure = BulkDirectoryReader.forEachEntry(in: path) { entry in
       entries += 1
       let childPath = path == "/" ? "/" + entry.name : path + "/" + entry.name
       switch entry.kind {
@@ -273,6 +284,7 @@ private struct Walker {
       reportProgress()
       return !stop.isStopped
     }
+    if failure == EACCES || failure == EPERM { result.hasUnreadable = true }
     return children
   }
 
@@ -316,10 +328,10 @@ enum BulkDirectoryReader {
   }
 
   /// Calls `body` for every entry; `body` returns false to stop early.
-  /// Errors (unreadable folder, vanished folder) end the reading silently.
-  static func forEachEntry(in path: String, _ body: (Entry) -> Bool) {
+  /// Returns why the folder could not be opened, else 0.
+  static func forEachEntry(in path: String, _ body: (Entry) -> Bool) -> Int32 {
     let fd = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
-    guard fd >= 0 else { return }
+    guard fd >= 0 else { return errno }
     defer { close(fd) }
     var request = attrlist()
     request.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
@@ -333,12 +345,12 @@ enum BulkDirectoryReader {
     defer { buffer.deallocate() }
     while true {
       let count = getattrlistbulk(fd, &request, buffer, bufferSize, UInt64(FSOPT_PACK_INVAL_ATTRS))
-      guard count > 0 else { return }
+      guard count > 0 else { return 0 }
       var cursor = buffer
       let end = buffer + bufferSize
       for _ in 0..<count {
-        guard let (entry, length) = parse(cursor, end: end) else { return }
-        if let entry, !body(entry) { return }
+        guard let (entry, length) = parse(cursor, end: end) else { return 0 }
+        if let entry, !body(entry) { return 0 }
         cursor += length
       }
     }

@@ -23,7 +23,7 @@ final class NetworkServerPlaceTests: XCTestCase {
       lock.unlock()
       guard signIn == wanted else {
         throw NetworkServerError.signInRequired(
-          guest: .offered, rejected: signIn != .automatic, canUseAppleAccount: false)
+          guest: .offered, refused: signIn == .automatic ? nil : EAUTH, canUseAppleAccount: false)
       }
       let server = try XCTUnwrap(NetworkServer.serverURL(scheme: "smb", host: "nas.local"))
       return [
@@ -86,7 +86,7 @@ final class NetworkServerPlaceTests: XCTestCase {
 
     answers.set(
       .failure(
-        .signInRequired(guest: .refused(status: -5999), rejected: false, canUseAppleAccount: true))
+        .signInRequired(guest: .refused(status: -5999), refused: nil, canUseAppleAccount: true))
     )
     let remembered = try await lister("smb", "mac.local")
     XCTAssertEqual(remembered.map(\.name), ["member", "Photos"])
@@ -98,7 +98,7 @@ final class NetworkServerPlaceTests: XCTestCase {
   /// Memory never hides a wrong password or a server never seen: the form shows.
   func testRememberedSharesNeverHideARejectedSignInOrAnUnseenServer() async throws {
     let refused = NetworkServerError.signInRequired(
-      guest: .offered, rejected: false, canUseAppleAccount: false)
+      guest: .offered, refused: nil, canUseAppleAccount: false)
     let answers = Answers(.failure(refused))
     let signIns = NetworkSignIns(credentials: InMemoryCredentialStore())
     let memory = NetworkShareMemory(fileURL: nil)
@@ -114,7 +114,7 @@ final class NetworkServerPlaceTests: XCTestCase {
     signIns.set(
       .user(name: "a", password: "wrong"), scheme: "smb", host: "mac.local", remember: false)
     let wrong = NetworkServerError.signInRequired(
-      guest: .offered, rejected: true, canUseAppleAccount: true)
+      guest: .offered, refused: EAUTH, canUseAppleAccount: true)
     answers.set(.failure(wrong))
     do {
       _ = try await lister("smb", "mac.local")
@@ -135,7 +135,7 @@ final class NetworkServerPlaceTests: XCTestCase {
       serverInfo: ["SupportsGuest": true])
     XCTAssertEqual(
       turnedAway,
-      .signInRequired(guest: .refused(status: -5999), rejected: false, canUseAppleAccount: false))
+      .signInRequired(guest: .refused(status: -5999), refused: nil, canUseAppleAccount: false))
 
     let credentials = InMemoryCredentialStore()
     let signIns = NetworkSignIns(credentials: credentials)
@@ -159,7 +159,7 @@ final class NetworkServerPlaceTests: XCTestCase {
     signIns.forget(scheme: "smb", host: "mac.local")
     answers.set(
       .failure(
-        .signInRequired(guest: .refused(status: -5999), rejected: false, canUseAppleAccount: true))
+        .signInRequired(guest: .refused(status: -5999), refused: nil, canUseAppleAccount: true))
     )
     let next = try await lister("smb", "mac.local")
     XCTAssertEqual(next.map(\.name), ["member"], "the next listing is automatic")
@@ -243,17 +243,17 @@ final class NetworkServerPlaceTests: XCTestCase {
     let pane = try await paneOnServer(stub, signIns: signIns)
     defer { pane.retire() }
     let asked = await waitUntil {
-      pane.loadError == .signInRequired(guest: .offered, rejected: false, canUseAppleAccount: false)
+      pane.loadError == .signInRequired(guest: .offered, refused: nil, canUseAppleAccount: false)
     }
     XCTAssertTrue(asked)
     XCTAssertEqual(pane.title, "nas.local")
     XCTAssertTrue(pane.isNetworkServerView)
 
     pane.signIn(name: "member", password: "wrong", remember: false)
-    let rejected = await waitUntil {
-      pane.loadError == .signInRequired(guest: .offered, rejected: true, canUseAppleAccount: false)
+    let refused = await waitUntil {
+      pane.loadError == .signInRequired(guest: .offered, refused: EAUTH, canUseAppleAccount: false)
     }
-    XCTAssertTrue(rejected, "a wrong password says so")
+    XCTAssertTrue(refused, "a wrong password says so")
 
     pane.signIn(name: " member ", password: "pw", remember: false)
     let listed = await waitUntil { pane.loadError == nil && pane.items.count == 2 }
@@ -400,26 +400,56 @@ final class NetworkServerPlaceTests: XCTestCase {
       signIn: .automatic, serverInfo: guestOK)
     XCTAssertEqual(
       refused,
-      .signInRequired(guest: .refused(status: EACCES), rejected: false, canUseAppleAccount: false))
+      .signInRequired(guest: .refused(status: EACCES), refused: nil, canUseAppleAccount: false))
     let guestButtonFailed = NetFSShareLister.error(
       after: [Failure(connectedAs: .guest, status: EAUTH)], signIn: .guest, serverInfo: guestOK)
     XCTAssertEqual(
       guestButtonFailed,
-      .signInRequired(guest: .refused(status: EAUTH), rejected: false, canUseAppleAccount: false))
+      .signInRequired(guest: .refused(status: EAUTH), refused: nil, canUseAppleAccount: false))
     let wrongPassword = NetFSShareLister.error(
       after: [Failure(connectedAs: .user("a"), status: EAUTH)],
       signIn: .user(name: "a", password: "b"), serverInfo: guestOK)
     XCTAssertEqual(
-      wrongPassword, .signInRequired(guest: .offered, rejected: true, canUseAppleAccount: false))
+      wrongPassword, .signInRequired(guest: .offered, refused: EAUTH, canUseAppleAccount: false))
     let noGuests = NetFSShareLister.error(
       after: [Failure(connectedAs: .user("a"), status: EAUTH)],
       signIn: .user(name: "a", password: "b"), serverInfo: [:])
     XCTAssertEqual(
-      noGuests, .signInRequired(guest: .unavailable, rejected: true, canUseAppleAccount: false))
+      noGuests, .signInRequired(guest: .unavailable, refused: EAUTH, canUseAppleAccount: false))
     let dropped = NetFSShareLister.error(
       after: [Failure(connectedAs: .user("a"), status: EPIPE)],
       signIn: .user(name: "a", password: "b"), serverInfo: guestOK)
     XCTAssertEqual(dropped, .failed(status: EPIPE), "a network failure is not a wrong password")
+    let noRight = NetFSShareLister.error(
+      after: [Failure(connectedAs: .user("a"), status: EACCES)],
+      signIn: .user(name: "a", password: "b"), serverInfo: guestOK)
+    XCTAssertEqual(
+      noRight, .signInRequired(guest: .offered, refused: EACCES, canUseAppleAccount: false),
+      "the right password of an account without the right")
+    XCTAssertEqual(
+      noRight.errorDescription, NetworkStatus.message(for: EACCES), "and the text says so")
+    let sharingOff = NetFSShareLister.error(
+      after: [Failure(connectedAs: .account, status: ECONNREFUSED)], signIn: .automatic,
+      serverInfo: guestOK)
+    XCTAssertEqual(sharingOff, .failed(status: ECONNREFUSED), "no password helps here")
+  }
+
+  /// Only a wrong password is forgotten: an account that may not list the
+  /// shares today keeps its secret.
+  func testAnAccountWithoutTheRightKeepsItsRememberedPassword() async throws {
+    for (status, isKept) in [(EACCES, true), (EPERM, true), (EAUTH, false)] {
+      let signIns = NetworkSignIns(credentials: InMemoryCredentialStore())
+      signIns.set(.user(name: "a", password: "b"), scheme: "smb", host: "nas", remember: true)
+      let lister = NetworkServerListing.lister(
+        signIns: signIns, memory: NetworkShareMemory(fileURL: nil)
+      ) { _, signIn in
+        throw NetFSShareLister.error(
+          after: [.init(connectedAs: .user("a"), status: status)], signIn: signIn, serverInfo: [:])
+      }
+      _ = try? await lister("smb", "nas")
+      let kept = signIns.signIn(scheme: "smb", host: "nas") != .automatic
+      XCTAssertEqual(kept, isKept, "status \(status)")
+    }
   }
 
   func testChoosingAWayInClosesConnectAs() async throws {

@@ -150,7 +150,9 @@ public struct FileCopier: Sendable {
     case EEXIST:
       return CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: target.path])
     case ENOENT:
-      return CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: source.path])
+      // The one that is not there: the item, or the folder it goes to.
+      let missing = FSIdentity.exists(source) ? target.deletingLastPathComponent() : source
+      return CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: missing.path])
     default:
       return posixError(code, source)
     }

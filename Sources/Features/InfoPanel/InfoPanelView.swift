@@ -154,7 +154,7 @@ private struct SingleItemInfo: View {
     GridRow {
       Text("Where").foregroundStyle(.secondary)
       Button {
-        PasteboardService.shared.copyString(item.url.path)
+        PasteboardService.shared.copyString(LocationText.address(of: item.url) ?? item.url.path)
         copied = true
         Task {
           try? await Task.sleep(for: Timing.copiedFeedback)
@@ -203,6 +203,7 @@ private struct SingleItemInfo: View {
   static func linkStatus(_ link: LinkInfo) -> String? {
     switch link.target {
     case .missing: return String(localized: "Broken: the original no longer exists.")
+    case .notConnected: return String(localized: "The disk it is on is not connected.")
     case .cycle: return String(localized: "Broken: the link points to itself.")
     case .unreachable: return String(localized: "A folder on the way is not accessible.")
     case .remote: return String(localized: "On a network volume; checked when opened.")
@@ -259,6 +260,7 @@ private struct SingleItemInfo: View {
         InfoPanelText.folderSize(
           known: entry, counting: counting, live: pane.liveFolderSize(for: item))
       )
+      .help(entry?.hasUnreadable == true ? "Some folders inside could not be read." : "")
       .foregroundStyle(counting ? .secondary : .primary)
     }
   }
