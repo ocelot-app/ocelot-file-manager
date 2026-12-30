@@ -111,6 +111,11 @@ final class PaneHarness {
   private var sessionSuites: [String] = []
 
   func tearDown() {
+    // XCTest keeps every test case until the process ends, and so its panes.
+    // One left alive moves up to the shared temp folder once `root` is gone
+    // and lists it on every change that any test process makes there.
+    for pane in panes { pane.retire() }
+    panes = []
     clipboard.pasteboard.releaseGlobally()
     folderViews?.retire()
     templates.retire()
