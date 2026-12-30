@@ -54,6 +54,21 @@ final class FreshListingTests: XCTestCase {
     XCTAssertEqual(reloads, 1)
   }
 
+  /// A folder that takes long to read and never stops changing leaves the
+  /// processor free for as long as it kept it busy.
+  func testALongListingIsFollowedByARestAsLong() async {
+    let pacer = ReloadPacer(debounce: .milliseconds(10), maxLatency: .milliseconds(50))
+    pacer.listingBegan()
+    try? await Task.sleep(for: .milliseconds(400))
+    pacer.listingEnded()
+    let ended = ContinuousClock.now
+    var reloaded: ContinuousClock.Instant?
+    pacer.changed { reloaded = .now }
+    let done = await waitUntil { reloaded != nil }
+    XCTAssertTrue(done)
+    XCTAssertGreaterThanOrEqual(ended.duration(to: reloaded ?? ended), .milliseconds(390))
+  }
+
   func testALeftFolderAsksForNothing() async {
     let pacer = ReloadPacer(debounce: .milliseconds(10), maxLatency: .milliseconds(50))
     var reloads = 0

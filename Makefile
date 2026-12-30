@@ -83,7 +83,8 @@ build: gen
 # machine busy with other test processes stretches every delay they measure.
 TIMING_TESTS := FeaturesTests/FileSystemEventsTests FeaturesTests/BusyFolderSizeTests \
   FeaturesTests/FolderSizesTests FeaturesTests/FolderSizeFinishingTests \
-  FeaturesTests/FileGridViewClickTests PluginHostTests/ColumnRefreshWatchersTests
+  FeaturesTests/FileGridViewClickTests FeaturesTests/FreshListingTests \
+  PluginHostTests/ColumnRefreshWatchersTests
 # Load tests: speed at volume (thousands of files, time limits). They are
 # not part of `make test` / `make check`: they compete for the disk with the
 # parallel batch and say nothing about whether a feature works. Every class

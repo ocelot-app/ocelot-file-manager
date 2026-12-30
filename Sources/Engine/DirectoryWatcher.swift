@@ -49,9 +49,11 @@ public final class DirectoryWatcher {
   /// actor with a deadline, as on a share); the watcher owns and closes it.
   public init(descriptor fd: Int32, url: URL, handler: @escaping @Sendable (Event) -> Void) {
     self.url = url.standardizedFileURL
+    // Somebody waits for the new file to appear: at utility priority a busy
+    // Mac holds the event back. The handler only passes it on.
     let source = DispatchSource.makeFileSystemObjectSource(
       fileDescriptor: fd, eventMask: [.write, .rename, .delete, .link, .revoke],
-      queue: DispatchQueue.global(qos: .utility))
+      queue: DispatchQueue.global(qos: .userInitiated))
     // Weak capture: a strong one would form a cycle through the source's own handler.
     source.setEventHandler { [weak source] in
       guard let source else { return }
