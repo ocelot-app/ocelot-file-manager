@@ -265,6 +265,44 @@ final class WebDAVTests: XCTestCase {
     XCTAssertThrowsError(try WebDAVMultistatus.firstFailure(in: Data("<D:multistatus".utf8)))
   }
 
+  /// A file that came down short is no copy: a move would delete the
+  /// original next, an edit would send the short one back.
+  func testADownloadCutShortIsRefused() async throws {
+    let file = root.appendingPathComponent("Café notes.txt")
+    StubURLProtocol.install { request in
+      guard request.method == "GET" else { return WebDAVTests.listingHandler(request) }
+      return StubURLProtocol.Reply(
+        200, headers: ["Content-Length": "9"], body: Data("file".utf8))
+    }
+    await assertCutShort(file)
+
+    // The answer names no length: the size the server lists is what counts.
+    let listing = """
+      <D:multistatus xmlns:D="DAV:"><D:response><D:href>/dav/files/me/Album/plan.txt</D:href>
+        <D:propstat><D:prop><D:resourcetype/><D:getcontentlength>9</D:getcontentlength></D:prop>
+        <D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>
+      """
+    StubURLProtocol.install { request in
+      guard request.method == "GET" else { return StubURLProtocol.Reply(207, xml: listing) }
+      var reply = StubURLProtocol.Reply(200, body: Data("file".utf8))
+      reply.namesLength = false
+      return reply
+    }
+    await assertCutShort(root.appendingPathComponent("Album", isDirectory: true))
+    await assertCutShort(root.appendingPathComponent("Album/plan.txt"))
+  }
+
+  private func assertCutShort(_ url: URL, line: UInt = #line) async {
+    do {
+      _ = try await provider.localCopy(url)
+      XCTFail("a short download counts as whole", line: line)
+    } catch RemoteError.malformedResponse(let detail) {
+      XCTAssertTrue(detail.contains("incomplete"), detail, line: line)
+    } catch {
+      XCTFail("\(error)", line: line)
+    }
+  }
+
   func testDownloadLandsInTheCacheAndUploadWalksAFolder() async throws {
     StubURLProtocol.install { request in
       request.method == "GET"

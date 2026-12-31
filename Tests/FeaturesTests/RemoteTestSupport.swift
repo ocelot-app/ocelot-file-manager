@@ -16,6 +16,8 @@ final class StubURLProtocol: URLProtocol {
     var status: Int
     var headers: [String: String] = [:]
     var body: Data = Data()
+    /// Servers name the length of a body; false for one that does not.
+    var namesLength = true
     init(_ status: Int, headers: [String: String] = [:], body: Data = Data()) {
       self.status = status
       self.headers = headers
@@ -70,9 +72,13 @@ final class StubURLProtocol: URLProtocol {
     let handler = Self.handler
     Self.lock.unlock()
     let reply = handler(recorded)
+    var fields = reply.headers
+    if reply.namesLength, recorded.method == "GET", fields["Content-Length"] == nil {
+      fields["Content-Length"] = String(reply.body.count)
+    }
     guard
       let response = HTTPURLResponse(
-        url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: reply.headers)
+        url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: fields)
     else { return }
     // A 3xx with a Location is a redirect: the session asks its delegate
     // whether to follow, exactly as it does for a real server.

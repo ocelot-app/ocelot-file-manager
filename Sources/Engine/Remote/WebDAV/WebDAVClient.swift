@@ -252,7 +252,8 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
     }
   }
 
-  func download(_ url: URL, to local: URL) async throws {
+  /// True when the answer named the file's length and all of it came.
+  func download(_ url: URL, to local: URL) async throws -> Bool {
     var request = URLRequest(url: url)
     request.httpMethod = "GET"
     let (temp, response): (URL, URLResponse)
@@ -273,8 +274,10 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
       try check(Response(status: http.statusCode, headers: [:], body: Data()), url)
       throw RemoteError.server(status: http.statusCode, message: "no file body")
     }
+    let isWhole = try RemoteTransfers.isWhole(temp, of: http, name: url.lastPathComponent)
     try? FileManager.default.removeItem(at: local)
     try FileManager.default.moveItem(at: temp, to: local)
+    return isWhole
   }
 
   /// PUT creates only (`If-None-Match: *`): a file that appeared under the

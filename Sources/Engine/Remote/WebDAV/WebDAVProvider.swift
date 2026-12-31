@@ -218,7 +218,7 @@ struct WebDAVProvider: FileSystemProvider {
       url, to: local, walk: &walk, list: { try await list($0, includeHidden: true) },
       fetchFile: { remote, local in
         try await client.download(try Self.httpURL(for: remote), to: local)
-      })
+      }, sizeOnServer: { try await version(of: $0).size })
     // A server is the internet's: Gatekeeper checks what comes from it.
     try QuarantineMark.put(QuarantineMark.download(from: url), onTree: local)
     return LocalCopy(url: local, renamed: walk.renamed)

@@ -294,8 +294,9 @@ final class S3Client: Sendable {
     return response.headers["etag"]
   }
 
-  /// Straight to a file: an object may be larger than memory.
-  func download(bucket: String, key: String, to local: URL) async throws {
+  /// Straight to a file: an object may be larger than memory. True when the
+  /// answer named the object's length and all of it came.
+  func download(bucket: String, key: String, to local: URL) async throws -> Bool {
     let urlRequest = try signedRequest("GET", bucket: bucket, key: key)
     let (temp, response): (URL, URLResponse)
     do {
@@ -307,17 +308,20 @@ final class S3Client: Sendable {
     guard let http = response as? HTTPURLResponse else {
       throw RemoteError.malformedResponse("no HTTP status")
     }
-    guard (200..<300).contains(http.statusCode) else {
+    // Only 200 carries the whole object.
+    guard http.statusCode == 200 else {
       // The error body (if any) is short XML; read only as much as a reason needs.
       let body = (try? FileHandle(forReadingFrom: temp))?.readData(ofLength: Self.maxErrorBodyBytes)
       try? FileManager.default.removeItem(at: temp)
       try check(
         Response(status: http.statusCode, headers: http.lowercasedHeaders, body: body ?? Data()),
         name: key)
-      return
+      throw RemoteError.server(status: http.statusCode, message: "no file body")
     }
+    let isWhole = try RemoteTransfers.isWhole(temp, of: http, name: key)
     try? FileManager.default.removeItem(at: local)
     try FileManager.default.moveItem(at: temp, to: local)
+    return isWhole
   }
 
   static let maxErrorBodyBytes = 4_096

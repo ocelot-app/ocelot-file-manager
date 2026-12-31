@@ -73,14 +73,21 @@ enum RemoteTransfers {
   /// listing it and downloading each item, within the walk's bounds. A name
   /// never writes outside its folder, whatever the server lists, and an
   /// item whose name is taken on a Mac by an earlier one comes down under a
-  /// free name (`localNames`), noted in the walk.
+  /// free name (`localNames`), noted in the walk. `fetchFile` returns
+  /// whether the answer named the file's length and all of it came; without
+  /// that the file is compared with the size listed, or the one
+  /// `sizeOnServer` finds.
   static func download(
     _ url: URL, to local: URL, walk: inout DownloadWalk,
     list: (URL) async throws -> [FileItem],
-    fetchFile: (_ remote: URL, _ local: URL) async throws -> Void
+    fetchFile: (_ remote: URL, _ local: URL) async throws -> Bool,
+    sizeOnServer: (URL) async throws -> Int64?, listedSize: Int64? = nil
   ) async throws {
     guard url.hasDirectoryPath else {
-      try await fetchFile(url, local)
+      guard try await !fetchFile(url, local) else { return }
+      var size = listedSize
+      if size == nil { size = try await sizeOnServer(url) }
+      if let size { try refuseCutShort(local, expected: size, name: url.lastPathComponent) }
       return
     }
     try walk.enter(url)
@@ -99,8 +106,35 @@ enum RemoteTransfers {
         throw RemoteError.malformedResponse(
           "“\(NameDirection.isolated(item.name))” leaves its folder")
       }
-      try await download(item.url, to: child, walk: &walk, list: list, fetchFile: fetchFile)
+      try await download(
+        item.url, to: child, walk: &walk, list: list, fetchFile: fetchFile,
+        sizeOnServer: sizeOnServer, listedSize: item.size)
     }
+  }
+
+  /// A download with fewer bytes than the server has is no copy: the
+  /// original may be deleted next, or the copy edited and sent back. More
+  /// bytes are a file that grew meanwhile.
+  static func refuseCutShort(_ file: URL, expected: Int64, name: String) throws {
+    var status = stat()
+    guard lstat(file.path, &status) == 0 else { throw CocoaError(.fileReadNoSuchFile) }
+    guard Int64(status.st_size) >= expected else {
+      throw RemoteError.malformedResponse(
+        "“\(NameDirection.isolated(name))” came down incomplete: "
+          + "\(status.st_size) of \(expected) bytes")
+    }
+  }
+
+  /// Checks a downloaded body against the length its answer named. False
+  /// when it named none, or names the length of a packed form of the file.
+  static func isWhole(_ file: URL, of response: HTTPURLResponse, name: String) throws -> Bool {
+    let headers = response.lowercasedHeaders
+    let encoding = headers["content-encoding"] ?? "identity"
+    guard encoding.lowercased() == "identity",
+      let expected = headers["content-length"].flatMap({ Int64($0) }), expected >= 0
+    else { return false }
+    try refuseCutShort(file, expected: expected, name: name)
+    return true
   }
 
   /// A listed item's name in the local copy, and who kept its own name.

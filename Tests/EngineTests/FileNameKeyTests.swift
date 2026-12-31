@@ -85,7 +85,8 @@ final class FileNameKeyTests: XCTestCase {
       fetchFile: { remote, target in
         // Each file holds its server name: a replaced one would show.
         try Data(remote.lastPathComponent.utf8).write(to: target, options: .withoutOverwriting)
-      })
+        return true
+      }, sizeOnServer: { _ in nil })
 
     XCTAssertEqual(
       walk.renamed,

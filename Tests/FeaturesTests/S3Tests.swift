@@ -280,6 +280,24 @@ final class S3Tests: XCTestCase {
       ["/photos/2026/Trip/", "/photos/2026/Trip/x.jpg", "/photos/2026/Trip/deep/y.jpg"])
   }
 
+  /// Without a length in the answer the object is asked for its size.
+  func testAnObjectCutShortIsRefused() async throws {
+    StubURLProtocol.install { request in
+      guard request.method == "GET" else {
+        return StubURLProtocol.Reply(200, headers: ["Content-Length": "20", "ETag": "\"1\""])
+      }
+      var reply = StubURLProtocol.Reply(200, body: Data("object body".utf8))
+      reply.namesLength = false
+      return reply
+    }
+    do {
+      _ = try await provider.localCopy(root.appendingPathComponent("a.jpg"))
+      XCTFail("a short download counts as whole")
+    } catch RemoteError.malformedResponse(let detail) {
+      XCTAssertTrue(detail.contains("11 of 20 bytes"), detail)
+    }
+  }
+
   func testUploadDownloadAndMultipart() async throws {
     stubBucket()
     let small = try harness.file("small.bin", bytes: 10)
