@@ -159,18 +159,44 @@ final class ScriptingTests: XCTestCase {
     XCTAssertNil(container.item(named: ".."))
   }
 
-  func testElementsComeFromTheLoadedPaneWithoutTheDisk() async throws {
+  func testElementsComeFromTheLoadedPaneAndNamesFromTheDisk() async throws {
     try harness.file("a.txt")
     try harness.dir("Sub")
     await window.activePane.reloadAndWait()
+    window.activePane.watcher?.cancel()
     let late = try harness.file("late.txt")  // on disk, not yet in the pane's listing
     let container = ScriptableItem.folder(root)
     XCTAssertEqual(Set(container.scriptItems.map(\.name)), ["a.txt", "Sub"])
     XCTAssertEqual(container.scriptFolders.map(\.name), ["Sub"])
     XCTAssertEqual(container.scriptFiles.map(\.name), ["a.txt"])
-    XCTAssertNil(container.item(named: late.lastPathComponent), "what the user sees")
+    XCTAssertNotNil(container.item(named: late.lastPathComponent), "a script asks if it exists")
+    try FileManager.default.removeItem(at: late)
+    XCTAssertNil(container.item(named: late.lastPathComponent))
     XCTAssertNotNil(container.file(named: "a.txt"))
     XCTAssertNil(container.folder(named: "a.txt"))
+  }
+
+  /// A tab in the background does not follow its folder: its old listing
+  /// must not tell a script that a file is not there.
+  func testABackgroundTabsListingIsNotUsed() async throws {
+    try harness.file("a.txt")
+    let pane = window.activePane
+    await pane.reloadAndWait()
+    window.newTab(startingAt: try harness.dir("Other"))
+    XCTAssertFalse(pane.isLive)
+    try harness.file("late.txt")
+    let names = ScriptableItem.folder(root).scriptItems.map(\.name)
+    XCTAssertEqual(Set(names), ["a.txt", "late.txt", "Other"])
+    XCTAssertNotNil(ScriptableItem.folder(root).file(named: "late.txt"))
+  }
+
+  /// Between a change and the listing that shows it the disk is asked.
+  func testAListingWithAChangeOnItsWayIsNotUsed() async throws {
+    let pane = window.activePane
+    await pane.reloadAndWait()
+    XCTAssertNotNil(ScriptingContext.loadedPane(showing: root))
+    pane.pacer.changed {}
+    XCTAssertNil(ScriptingContext.loadedPane(showing: root))
   }
 
   func testAFolderNoPaneShowsIsReadFromDisk() throws {

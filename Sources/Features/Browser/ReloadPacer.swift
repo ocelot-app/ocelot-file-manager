@@ -29,6 +29,9 @@ final class ReloadPacer {
     self.maxLatency = maxLatency
   }
 
+  /// The disk changed and no listing has shown it yet.
+  var hasUnlistedChanges: Bool { waiting != nil || afterListing != nil }
+
   /// Something changed: `reload` runs once the burst is over, or due.
   func changed(_ reload: @escaping @MainActor () -> Void) {
     guard !isListing else {

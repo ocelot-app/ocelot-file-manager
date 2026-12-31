@@ -137,13 +137,11 @@ class ScriptableContainer: ScriptableItem {
     return ScriptableItem.make(entry)
   }
 
-  /// One entry by name: from the pane's listing when there is one, else one stat.
+  /// One entry by name, always from the disk: a script decides by the answer
+  /// whether to write a file, and a listing can be a moment old.
   private func child(named name: String) -> FileItem? {
     guard let component = ScriptName.posixComponent(fromScripted: name) else { return nil }
     let childURL = url.appendingPathComponent(component)
-    if let pane = ScriptingContext.loadedPane(showing: url) {
-      return pane.item(withID: childURL.path)
-    }
     do {
       return try ScriptFileSystem.item(at: childURL)
     } catch {

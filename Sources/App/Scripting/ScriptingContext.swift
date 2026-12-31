@@ -26,8 +26,8 @@ enum ScriptingContext {
   static var windows: [WindowState] { session?.orderedWindows ?? [] }
   static var frontPane: PaneModel? { windows.first?.activePane }
 
-  /// A pane that shows `folder` with its listing complete: scripts read
-  /// items from it instead of the disk.
+  /// A pane that shows `folder` with its listing complete and up to date:
+  /// scripts read items from it instead of the disk.
   static func loadedPane(showing folder: URL) -> PaneModel? {
     let wanted = folder.standardizedFileURL
     for window in windows {
@@ -41,8 +41,11 @@ enum ScriptingContext {
     return nil
   }
 
+  /// A pane in a background tab watches nothing: its listing is as old as
+  /// the last look at the tab.
   private static func isComplete(_ pane: PaneModel) -> Bool {
-    !pane.isLoading && pane.loadError == nil && !pane.showsSearchResults
+    pane.isLive && !pane.needsReload && !pane.pacer.hasUnlistedChanges
+      && !pane.isLoading && pane.loadError == nil && !pane.showsSearchResults
   }
 
   /// The folder a pane shows as a script item; nil for servers, archives and lists.
