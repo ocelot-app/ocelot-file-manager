@@ -209,8 +209,12 @@ public struct OperationEngine: Sendable {
 
     guard FSIdentity.exists(target) else {
       transfer(child, to: target, isDirectory: childIsDir, sameVolume: sameVolume, state: &state)
+      state.placed.insert(target)
       return
     }
+    // What this run brought is never replaced by another item of the run.
+    var policy = policy
+    if policy == .replace, state.placed.contains(target) { policy = .keepBoth }
     let existing = try target.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
     let existingIsDir = (existing.isDirectory ?? false) && !(existing.isPackage ?? false)
     if childIsDir && existingIsDir {
@@ -222,7 +226,6 @@ public struct OperationEngine: Sendable {
     // under a policy the user set for files — both are kept.
     // Nor is a package that holds the child (a folder merged out of a
     // package into the folder above it): the Trash would take the child along.
-    var policy = policy
     if policy == .replace, childIsDir != existingIsDir || FSIdentity.holds(target, child) {
       policy = .keepBoth
     }
@@ -241,11 +244,13 @@ public struct OperationEngine: Sendable {
       guard install(replacement, state: &state) == .settled else {
         throw FileOperationError.untrashable(done: [], items: [target])
       }
+      state.placed.insert(target)
     case .keepBoth:
       let unique = KeepBothNamer.uniqueURL(for: target, in: destination, isDirectory: childIsDir) {
         FSIdentity.exists($0)
       }
       transfer(child, to: unique, isDirectory: childIsDir, sameVolume: sameVolume, state: &state)
+      state.placed.insert(unique)
     }
   }
 
@@ -278,6 +283,7 @@ public struct OperationEngine: Sendable {
     /// Set while a move to another volume copies: what it read, so that
     /// only that is removed from the original afterwards.
     var copied: CopiedEntries?
+    var placed = PlacedItems()
     private var done = 0
     private var current = ""
 

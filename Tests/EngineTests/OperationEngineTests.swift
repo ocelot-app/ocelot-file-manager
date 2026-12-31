@@ -175,6 +175,58 @@ final class OperationEngineTests: XCTestCase {
     XCTAssertTrue(sandbox.exists(outer.appendingPathComponent("Tool 2.app")), "the file keeps both")
   }
 
+  /// "Replace" is about what was in the folder before. Two arriving items
+  /// that want one name are both kept, also inside a folder the first one
+  /// brought: otherwise one of them would land in the Trash with no word.
+  func testReplaceInAMergeNeverTakesWhatTheSameRunBrought() async throws {
+    for kind in [OperationKind.copy, .move] {
+      let base = try sandbox.dir("\(kind)")
+      let dest = try sandbox.dir("dest", in: base)
+      let docs = try sandbox.dir("Docs", in: dest)
+      try sandbox.file("a.txt", bytes: 1, in: docs)
+      var sources: [URL] = []
+      for index in 0..<2 {
+        let source = try sandbox.dir("Docs", in: try sandbox.dir("from\(index)", in: base))
+        try sandbox.file("a.txt", bytes: 10 + index, in: source)
+        try sandbox.file("b.txt", bytes: 20 + index, in: source)
+        try sandbox.file("c.txt", bytes: 30 + index, in: try sandbox.dir("new", in: source))
+        sources.append(source)
+      }
+      // Two folders that merge into one, as "Docs" and "docs" from a volume
+      // that tells case apart; the scan gives equal names a number, so the
+      // plan is put together from two scans.
+      let conflicts = sources.flatMap {
+        scanner.scan(kind: kind, sources: [$0], destination: dest).conflicts
+      }
+      XCTAssertEqual(conflicts.count, 2)
+      let plan = scanner.scan(kind: kind, sources: sources, destination: dest)
+        .replacing(conflicts)
+      let answers = Dictionary(uniqueKeysWithValues: conflicts.map { ($0.id, Resolution.merge) })
+      let record = try await run(plan, answers, mergePolicy: .replace)
+      XCTAssertEqual(record.failures, [], "\(kind)")
+      XCTAssertEqual(record.trashed.count, 1, "\(kind): only the file that was there before")
+      XCTAssertEqual(
+        try sizes(in: docs).filter { (10..<30).contains($0) }, [10, 11, 20, 21], "\(kind)")
+      XCTAssertEqual(try sizes(in: docs.appendingPathComponent("new")), [30, 31], "\(kind)")
+    }
+  }
+
+  /// A second Replace over a file that was there before still replaces it.
+  func testReplaceInAMergeStillReplacesWhatWasThere() async throws {
+    let dest = try sandbox.dir("dest")
+    let docs = try sandbox.dir("Docs", in: dest)
+    let source = try sandbox.dir("Docs", in: try sandbox.dir("from"))
+    for name in ["a.txt", "b.txt", "c.txt"] {
+      try sandbox.file(name, bytes: 0, in: docs)
+      try sandbox.file(name, bytes: 5, in: source)
+    }
+    let plan = scanner.scan(kind: .copy, sources: [source], destination: dest)
+    let conflict = try XCTUnwrap(plan.conflicts.first)
+    let record = try await run(plan, [conflict.id: .merge], mergePolicy: .replace)
+    XCTAssertEqual(record.trashed.count, 3)
+    XCTAssertEqual(try sizes(in: docs), [5, 5, 5])
+  }
+
   /// The sizes of a folder's entries, smallest first.
   private func sizes(in folder: URL) throws -> [Int] {
     try FileManager.default.contentsOfDirectory(
