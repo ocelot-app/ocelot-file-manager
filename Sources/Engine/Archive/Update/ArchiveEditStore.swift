@@ -44,9 +44,9 @@ struct ArchiveEditStore: Sendable {
     var baseline: Stamp
     /// The last time the file was opened from the archive.
     var opened: Date
-    /// The user chose not to update the archive: no question until the file
-    /// is opened from the archive again.
-    var declined = false
+    /// The save the user chose not to put into the archive. The answer is
+    /// about that save alone: what the app saves afterwards is new work.
+    var declinedSave: Stamp?
     /// The copy's changes were saved to a file outside the archive: the
     /// copy is settled, and it is not what the entry holds.
     var differsFromEntry = false
@@ -54,6 +54,9 @@ struct ArchiveEditStore: Sendable {
     var key: String { ArchiveEditStore.key(archive: archive, entryPath: entryPath) }
     var archiveFile: URL { URL(fileURLWithPath: archive) }
     var name: String { ArchiveEditStore.fileName(for: entryPath) }
+
+    /// Whether the user gave up the save with `stamp`.
+    func isDeclined(_ stamp: Stamp?) -> Bool { stamp != nil && stamp == declinedSave }
   }
 
   enum CopyState: Equatable {
@@ -174,17 +177,16 @@ struct ArchiveEditStore: Sendable {
       baseline: Stamp(size: 0, seconds: 0, nanoseconds: 0), opened: now)
     let target = fileURL(for: record)
     if let known = self.record(forKey: key) {
-      switch state(of: known) {
-      case .changed where !known.declined:
-        return Adoption(file: target, record: known, holdsChanges: true)
-      case .unchanged where known.entry.isSameEntry(as: mark) && !known.differsFromEntry:
+      let state = state(of: known)
+      if state == .unchanged, known.entry.isSameEntry(as: mark), !known.differsFromEntry {
         var reopened = known
         reopened.opened = now
-        reopened.declined = false
+        reopened.declinedSave = nil
         try save(reopened)
         return Adoption(file: target, record: reopened, holdsChanges: false)
-      case .changed, .unchanged, .missing:
-        Self.removeLocked(target)
+      }
+      guard removeSettledCopy(of: known, state: state) else {
+        return Adoption(file: target, record: known, holdsChanges: true)
       }
     } else if FSIdentity.exists(target) {
       try keepUnknown(target, unlessSameAs: extracted)
@@ -199,6 +201,20 @@ struct ArchiveEditStore: Sendable {
     record.baseline = stamp
     try save(record)
     return Adoption(file: target, record: record, holdsChanges: false)
+  }
+
+  /// Removes a copy with nothing to lose: unchanged, or as it was when the
+  /// user gave its changes up. False when it holds other changes and stays,
+  /// also when the app saved them this very moment.
+  private func removeSettledCopy(of record: Record, state: CopyState) -> Bool {
+    switch state {
+    case .missing: return true
+    case .unchanged:
+      return RemoteEditStore.removeUnchanged(fileURL(for: record), since: record.baseline)
+    case .changed(let stamp):
+      guard let stamp, record.isDeclined(stamp) else { return false }
+      return RemoteEditStore.removeUnchanged(fileURL(for: record), since: stamp)
+    }
   }
 
   /// A file at the copy's place that no record names (the record was lost,
@@ -284,14 +300,15 @@ struct ArchiveEditStore: Sendable {
     settled.baseline = stamp
     if let entry { settled.entry = entry }
     settled.differsFromEntry = entry == nil
+    settled.declinedSave = nil
     try save(settled)
   }
 
-  /// The user chose not to keep the changes.
-  func decline(_ record: Record) throws {
+  /// The user chose not to keep the save with `stamp`.
+  func decline(_ record: Record, at stamp: Stamp) throws {
     guard isCurrent(record) else { return }
     var declined = record
-    declined.declined = true
+    declined.declinedSave = stamp
     try save(declined)
   }
 
@@ -309,8 +326,8 @@ struct ArchiveEditStore: Sendable {
   }
 
   /// Launch-time cleanup. A copy nobody used for `age` is removed when it
-  /// holds nothing to lose: it is unchanged, or the user chose not to keep
-  /// its changes. Its record and folder go after `recordKept`. A changed
+  /// holds nothing to lose: it is unchanged, or as it was when the user
+  /// chose not to keep its changes. Its record and folder go after `recordKept`. A changed
   /// copy without an answer stays however old it is. Whatever else a folder
   /// holds (an export an app saved beside the copy) is the user's: such a
   /// folder is left where it is, and so is a folder no record names.
@@ -320,19 +337,17 @@ struct ArchiveEditStore: Sendable {
     for record in records() {
       let state = state(of: record)
       var stamp: Stamp?
-      var isChanged = false
       if case .changed(let found) = state {
+        // Changes nobody answered about: the only place they exist.
+        guard record.isDeclined(found) else {
+          kept.insert(record.key)
+          continue
+        }
         stamp = found
-        isChanged = true
       }
       let idle = now.timeIntervalSince(lastUse(of: record, stamp: stamp))
-      // Changes nobody answered about: the only place they exist.
-      if isChanged, !record.declined {
-        kept.insert(record.key)
-        continue
-      }
-      if idle > age { unlink(fileURL(for: record).path) }
-      if idle > Self.recordKept {
+      let isGone = idle > age && removeSettledCopy(of: record, state: state)
+      if isGone, idle > Self.recordKept {
         retire(record)
       } else {
         kept.insert(record.key)

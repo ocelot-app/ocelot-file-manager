@@ -10,7 +10,7 @@ extension ArchiveEdits {
     let store = store
     let found = await Self.offMain { store.record(forKey: key).map { ($0, store.state(of: $0)) } }
     guard !isRetired, let (record, state) = found, case .changed(let stamp?) = state,
-      !record.declined
+      !record.isDeclined(stamp)
     else { return nil }
     return (record, stamp)
   }
@@ -145,10 +145,14 @@ extension ArchiveEdits {
     }
   }
 
+  /// The answer is about the save the question was put about. Later ones
+  /// are kept, and asked about at the next Open or launch, not at once: an
+  /// app that saves by itself would bring the question up again and again.
   func decline(_ record: Record, stamp: Stamp) async {
     let store = store
+    silenced.insert(record.key)
     do {
-      try await Self.offMain { try store.decline(record) }
+      try await Self.offMain { try store.decline(record, at: stamp) }
     } catch {
       leftForLater[record.key] = stamp
     }

@@ -121,16 +121,49 @@ final class ArchiveEditStoreTests: XCTestCase {
     XCTAssertEqual(third.record, second.record)
   }
 
+  /// Gives up the save the copy holds now.
+  private func decline(_ opened: ArchiveEditStore.Adoption) throws {
+    let record = try XCTUnwrap(store.record(forKey: opened.record.key))
+    try store.decline(record, at: try XCTUnwrap(RemoteEditStore.stamp(of: opened.file)))
+  }
+
   func testOpeningAgainAfterDontUpdateStartsOver() throws {
     let first = try open("a.txt")
     try save("edits to give up", into: first.file)
-    try store.decline(first.record)
-    XCTAssertEqual(store.record(forKey: first.record.key)?.declined, true)
+    try decline(first)
+    XCTAssertNotNil(store.record(forKey: first.record.key)?.declinedSave)
     let second = try open("a.txt")
     XCTAssertFalse(second.holdsChanges)
-    XCTAssertFalse(second.record.declined)
+    XCTAssertNil(second.record.declinedSave)
     XCTAssertEqual(try Data(contentsOf: second.file), Data("12345".utf8))
     XCTAssertEqual(try state(second), .unchanged)
+  }
+
+  /// "Don't Update" gives up one save. What the app saves afterwards is new
+  /// work: neither an Open nor the cleanup removes it.
+  func testSavesAfterDontUpdateAreKept() throws {
+    let first = try open("a.txt")
+    try save("edits to give up", into: first.file)
+    try decline(first)
+    try save("an hour of later work", into: first.file)
+    store.sweep(now: Date() + 90 * day)
+    let second = try open("a.txt")
+    XCTAssertTrue(second.holdsChanges)
+    XCTAssertEqual(try Data(contentsOf: second.file), Data("an hour of later work".utf8))
+  }
+
+  /// A record of an earlier version says only that there was an answer, not
+  /// about which save: the copy is kept and asked about once more.
+  func testAnAnswerOfAnEarlierVersionGivesNothingUp() throws {
+    let opened = try open("a.txt")
+    try save("perhaps later work", into: opened.file)
+    let file = store.root.appendingPathComponent(opened.record.key).appendingPathExtension("json")
+    var json = try XCTUnwrap(
+      try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+    json["declined"] = true
+    try JSONSerialization.data(withJSONObject: json).write(to: file)
+    store.sweep(now: Date() + 90 * day)
+    XCTAssertTrue(try open("a.txt").holdsChanges)
   }
 
   /// Changes saved to a file of their own are settled, but the copy is
@@ -245,7 +278,7 @@ final class ArchiveEditStoreTests: XCTestCase {
     let new = try store.adopt(
       try extracted("new entry", for: entry), archive: archive, entry: entry, now: Date() + 60)
     XCTAssertNotEqual(old, new.record)
-    try store.decline(old)
+    try store.decline(old, at: old.baseline)
     try store.settle(old, at: old.baseline, entry: nil)
     XCTAssertEqual(store.record(forKey: old.key), new.record)
   }
@@ -299,13 +332,15 @@ final class ArchiveEditStoreTests: XCTestCase {
   func testSweepRemovesADeclinedCopy() throws {
     let opened = try open("a.txt")
     try save("edits given up", into: opened.file)
-    try store.decline(try XCTUnwrap(store.record(forKey: opened.record.key)))
+    try decline(opened)
     store.sweep(now: Date().addingTimeInterval(day / 2))
     XCTAssertTrue(FileManager.default.fileExists(atPath: opened.file.path))
     store.sweep(now: Date().addingTimeInterval(2 * day))
     XCTAssertFalse(FileManager.default.fileExists(atPath: opened.file.path))
-    // Still declined: a late save of the app that holds the file asks nothing.
-    XCTAssertEqual(store.record(forKey: opened.record.key)?.declined, true)
+    // The app may still hold the file: a late save is new work, and stays.
+    try save("a late save", into: opened.file)
+    store.sweep(now: Date().addingTimeInterval(60 * day))
+    XCTAssertEqual(try Data(contentsOf: opened.file), Data("a late save".utf8))
   }
 
   func testSweepKeepsAFolderWithOtherFiles() throws {

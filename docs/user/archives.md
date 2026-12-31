@@ -26,9 +26,10 @@ it in “documents.zip”?"
 - **Update** writes the file into the archive. Later saves of that file go
   into the archive without a question until you quit Ocelot. The update
   shows in the operations list and can be cancelled.
-- **Don't Update** leaves the archive as it is. Ocelot does not ask about
-  this file again until you open it from the archive again; the next Open
-  gives a fresh copy.
+- **Don't Update** leaves the archive as it is and gives up that save. The
+  next Open from the archive gives a fresh copy. If you go on and save the
+  same copy again, Ocelot keeps the new save and does not interrupt you: it
+  asks when you open the file from the archive again, or at the next launch.
 
 Ocelot asks when the file is quiet for two seconds, so an app that saves
 several times makes one question. If you do not answer, or you save while

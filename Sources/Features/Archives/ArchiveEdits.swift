@@ -4,8 +4,9 @@ import Foundation
 /// kept in the app's data folder; when the app saves it, the user is asked
 /// once whether the archive gets the change. After "Update" later saves of
 /// that file go in without a question until Ocelot quits; after "Don't
-/// Update" nothing is asked until the file is opened from the archive
-/// again. A changed copy without an answer is asked about at the next
+/// Update" that save is given up, and later ones are kept without a
+/// question until the file is opened from the archive again or Ocelot
+/// starts again. A changed copy without an answer is asked about at the next
 /// launch. Where the archive cannot be written, the changed file can be
 /// saved beside it instead.
 @MainActor
@@ -72,6 +73,9 @@ final class ArchiveEdits {
   private var sightings: [String: Sighting] = [:]
   /// Copies the user said "Update" about since launch.
   var updatesWithoutAsking: Set<String> = []
+  /// Copies the user said "Don't Update" about since launch: later saves
+  /// stay in the copy, and nothing is asked until the next Open.
+  var silenced: Set<String> = []
   /// Copies with a question or an update under way: looked at again when it ends.
   private var busy: Set<String> = []
   /// Saves left as they are for now (an update cancelled, no folder
@@ -118,11 +122,11 @@ final class ArchiveEdits {
   private func leaveThoseOnAbsentDisks() async {
     let store = store
     let absent = await Self.offMain {
-      store.records().filter { !$0.declined && Self.isOnAbsentDisk($0.archive) }
+      store.records().filter { Self.isOnAbsentDisk($0.archive) }
         .map { ($0, store.state(of: $0)) }
     }
     for (record, state) in absent {
-      guard case .changed(let stamp?) = state else { continue }
+      guard case .changed(let stamp?) = state, !record.isDeclined(stamp) else { continue }
       leftForLater[record.key] = stamp
       waitingForDisk[record.key] = record.archive
     }
@@ -214,6 +218,7 @@ final class ArchiveEdits {
     }
     let key = adoption.record.key
     leftForLater[key] = nil
+    silenced.remove(key)
     // A fresh copy is the start of other work: it must not replace a file
     // that holds the earlier one.
     if !adoption.holdsChanges { savedOutside[key] = nil }
@@ -235,7 +240,8 @@ final class ArchiveEdits {
     for (record, state) in found {
       let key = record.key
       // A folder or a link at the copy's place is nothing to put into an archive.
-      guard case .changed(let stamp?) = state, !record.declined else {
+      guard case .changed(let stamp?) = state, !record.isDeclined(stamp), !silenced.contains(key)
+      else {
         sightings[key] = nil
         continue
       }

@@ -164,14 +164,41 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertEqual(user.updateQuestions.count, 1)
     XCTAssertEqual(try Data(contentsOf: zip), before)
     XCTAssertTrue(user.saveQuestions.isEmpty)
-    // Opened from the archive again: the archive's content, and a new question.
+    // Opened from the archive again: the later save is there, with a question.
     let again = try await open("a.txt")
-    XCTAssertEqual(try String(contentsOf: again, encoding: .utf8), "AAAAA")
+    XCTAssertEqual(try String(contentsOf: again, encoding: .utf8), "more of them")
+    let askedAgain = await waitUntil { self.user.updateQuestions.count == 2 }
+    XCTAssertTrue(askedAgain)
+    await edits.idle()
+    // Given up as well: now the archive's content, and a question for a new save.
+    let fresh = try await open("a.txt")
+    XCTAssertEqual(try String(contentsOf: fresh, encoding: .utf8), "AAAAA")
     user.updates = .confirmed
-    try await save("kept this time", into: again)
+    try await save("kept this time", into: fresh)
     let updated = await waitForContent("kept this time", of: "a.txt")
     XCTAssertTrue(updated)
-    XCTAssertEqual(user.updateQuestions.count, 2)
+    XCTAssertEqual(user.updateQuestions.count, 3)
+  }
+
+  func testASaveAfterDontUpdateIsAskedAboutAtTheNextLaunch() async throws {
+    user.updates = .refused
+    let local = try await open("a.txt")
+    try await save("edits to give up", into: local)
+    let asked = await waitUntil { self.user.updateQuestions.count == 1 }
+    XCTAssertTrue(asked)
+    await edits.idle()
+    edits.retire()
+    edits = makeEdits()
+    await edits.start()
+    await edits.idle()
+    XCTAssertEqual(user.updateQuestions.count, 1, "the save given up is not asked about again")
+    edits.retire()
+    try Data("later work".utf8).write(to: local)
+    user.updates = .confirmed
+    edits = makeEdits()
+    await edits.start()
+    let updated = await waitForContent("later work", of: "a.txt")
+    XCTAssertTrue(updated)
   }
 
   func testAChangeFoundAtLaunchIsAsked() async throws {
@@ -326,7 +353,7 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertEqual(user.saveQuestions.count, 1)
     XCTAssertFalse(
       FileManager.default.fileExists(atPath: harness.root.appendingPathComponent("a.txt").path))
-    XCTAssertEqual(store.records().first?.declined, true)
+    XCTAssertNotNil(store.records().first?.declinedSave)
     // The copy itself is still there until the cleanup of a later launch.
     XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "given up")
   }
@@ -362,7 +389,7 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertEqual(
       user.saveQuestions.first?.reason, ArchiveUpdateError.archiveMissing.errorDescription)
     XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "my changes")
-    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertNil(try XCTUnwrap(store.records().first).declinedSave)
     await quietTime()
     XCTAssertEqual(user.saveQuestions.count, 1, "not asked again before the next launch")
     // The next launch asks again; this time a folder is chosen.
@@ -568,7 +595,7 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertTrue(asked)
     await quietTime()
     XCTAssertEqual(user.updateQuestions.count, 1, "not again and again")
-    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertNil(try XCTUnwrap(store.records().first).declinedSave)
     XCTAssertEqual(try Data(contentsOf: zip), before)
     // The next save asks; so does the next launch.
     try await save("no answer to this either", into: local)
@@ -594,7 +621,7 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertTrue(asked)
     await quietTime()
     XCTAssertEqual(user.saveQuestions.count, 1)
-    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertNil(try XCTUnwrap(store.records().first).declinedSave)
     XCTAssertTrue(user.folderRequests.isEmpty)
   }
 
@@ -724,7 +751,7 @@ final class ArchiveEditsTests: XCTestCase {
     await edits.idle()
     XCTAssertTrue(user.saveQuestions.isEmpty)
     XCTAssertTrue(user.updateQuestions.isEmpty)
-    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertNil(try XCTUnwrap(store.records().first).declinedSave)
   }
 
   func testRetireCancelsARunningUpdate() async throws {
@@ -747,7 +774,7 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertEqual(names.filter { $0.hasPrefix(".ocelot-") }, [])
     // The copy keeps the changes for the next launch.
     XCTAssertEqual(try String(contentsOf: local, encoding: .utf8), "never lands")
-    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertNil(try XCTUnwrap(store.records().first).declinedSave)
   }
 
   /// Quitting with the question open: a click that comes after it changes nothing.
@@ -760,7 +787,7 @@ final class ArchiveEditsTests: XCTestCase {
     XCTAssertTrue(asked)
     await edits.idle()
     XCTAssertEqual(try Data(contentsOf: zip), before)
-    XCTAssertEqual(store.records().first?.declined, false)
+    XCTAssertNil(try XCTUnwrap(store.records().first).declinedSave)
   }
 
   /// Quitting must not wait for a question nobody answers.
