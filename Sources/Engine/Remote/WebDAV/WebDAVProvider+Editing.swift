@@ -13,13 +13,16 @@ extension WebDAVProvider: RemoteEditingProvider {
     return RemoteVersion(etag: entry.etag, size: entry.size, modified: entry.modified)
   }
 
-  func store(_ local: URL, at url: URL, when condition: RemoteWriteCondition) async throws {
+  @discardableResult
+  func store(_ local: URL, at url: URL, when condition: RemoteWriteCondition) async throws
+    -> String?
+  {
     let client = try clients.client(for: url)
     let target = try Self.httpURL(for: url)
     switch condition {
-    case .absent: try await client.upload(local, to: target)
+    case .absent: return try await client.upload(local, to: target)
     case .unchanged(let version):
-      try await client.replace(target, with: local, ifMatch: version.strongETag)
+      return try await client.replace(target, with: local, ifMatch: version.strongETag)
     }
   }
 }

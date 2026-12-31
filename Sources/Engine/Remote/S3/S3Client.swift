@@ -276,19 +276,22 @@ final class S3Client: Sendable {
 
   /// Creates the object by default; with `.unchanged` it replaces the
   /// object only while it still has that ETag (`RemoteError.changedMeanwhile`),
-  /// and with nil whatever is there.
+  /// and with nil whatever is there. Returns the ETag the answer names; an
+  /// upload in parts names none here.
+  @discardableResult
   func putFile(
     bucket: String, key: String, file: URL, precondition: Precondition? = .absent
-  ) async throws {
+  ) async throws -> String? {
     let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
     if size > Self.multipartThreshold {
       try await multipartUpload(
         bucket: bucket, key: key, file: file, size: size, precondition: precondition)
-      return
+      return nil
     }
     let response = try await send(
       "PUT", bucket: bucket, key: key, bodyFile: file, precondition: precondition)
     try checkWritten(response, name: key, precondition: precondition)
+    return response.headers["etag"]
   }
 
   /// Straight to a file: an object may be larger than memory.

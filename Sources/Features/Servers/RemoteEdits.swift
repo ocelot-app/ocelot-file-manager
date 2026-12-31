@@ -268,66 +268,6 @@ final class RemoteEdits {
     for item in items where item.status == .changed { await upload(item.id) }
   }
 
-  /// Nil when the changes are on the server; the server's version when it
-  /// is not the one the copy was made from (nothing was sent).
-  private func send(
-    _ remote: URL, after status: Status, to provider: any RemoteEditingProvider
-  ) async throws -> RemoteVersion? {
-    let store = store
-    guard let record = await Self.offMain({ store.record(for: remote) }) else {
-      throw RemoteEditStore.Failure.notAFile(RemoteEditStore.fileName(for: remote))
-    }
-    let condition: RemoteWriteCondition
-    switch status {
-    case .conflict(let shown):
-      // A conflict that came without the server's version (the request for
-      // it failed): read it now, so that Replace still names what it replaces.
-      let replaced = shown.tellsNothing ? try await provider.version(of: remote) : shown
-      condition = .unchanged(replaced)
-    case .gone: condition = .absent
-    case .changed, .failed, .uploading:
-      let current = try await provider.version(of: remote)
-      if current.differs(from: record.server) { return current }
-      condition = .unchanged(current)
-    }
-    let sent = try await withSnapshot(of: record) { file, stamp in
-      try await provider.store(file, at: remote, when: condition)
-      return stamp
-    }
-    // What the server holds now is the copy's new origin. An answer that
-    // names another size is someone else's write (or a cut-short upload):
-    // the record keeps the old version, so the next upload asks.
-    let after = try? await provider.version(of: remote)
-    if let size = after?.size, size != sent.size {
-      throw Failure.sizeDiffers(RemoteEditStore.fileName(for: remote))
-    }
-    var updated = record
-    updated.baseline = sent
-    if let after { updated.server = after }
-    try await Self.offMain { [updated] in try store.save(updated) }
-    return nil
-  }
-
-  /// Runs `body` on a snapshot of the copy, and removes the snapshot before
-  /// returning, whatever `body` did. The removal is awaited: the next upload
-  /// of the file (Try Again) takes its snapshot at the same path, and a
-  /// removal that came late would take that one away while it is sent.
-  private func withSnapshot<T>(
-    of record: RemoteEditStore.Record,
-    _ body: (_ file: URL, _ stamp: RemoteEditStore.Stamp) async throws -> T
-  ) async throws -> T {
-    let store = store
-    let snapshot = try await Self.offMain { try store.snapshot(of: record) }
-    do {
-      let result = try await body(snapshot.file, snapshot.stamp)
-      await Self.offMain { store.removeSnapshot(of: record) }
-      return result
-    } catch {
-      await Self.offMain { store.removeSnapshot(of: record) }
-      throw error
-    }
-  }
-
   /// Leaves the server's file as it is and uploads the changes beside it
   /// under a free name: both versions are kept.
   func uploadAsCopy(_ id: Item.ID) async {
@@ -384,11 +324,11 @@ final class RemoteEdits {
     items[index].status = status
   }
 
-  private static func offMain<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+  static func offMain<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
     await Task.detached(priority: .userInitiated) { work() }.value
   }
 
-  private static func offMain<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws
+  static func offMain<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws
     -> T
   {
     try await Task.detached(priority: .userInitiated) { try work() }.value

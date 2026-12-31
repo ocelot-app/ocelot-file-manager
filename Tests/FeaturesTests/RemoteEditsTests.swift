@@ -10,6 +10,7 @@ final class FakeDAVFile: @unchecked Sendable {
   private var body: Data?
   private var revision = 1
   private var honoursConditions = true
+  private var namesTheWrittenVersion = false
 
   init(_ text: String) { body = Data(text.utf8) }
 
@@ -40,6 +41,13 @@ final class FakeDAVFile: @unchecked Sendable {
     honoursConditions = false
   }
 
+  /// The answer to a PUT names the ETag of the file it wrote.
+  func nameTheWrittenVersion() {
+    lock.lock()
+    defer { lock.unlock() }
+    namesTheWrittenVersion = true
+  }
+
   private var etag: String { "\"v\(revision)\"" }
 
   func answer(_ request: StubURLProtocol.Recorded) -> StubURLProtocol.Reply {
@@ -64,7 +72,8 @@ final class FakeDAVFile: @unchecked Sendable {
       }
       body = request.body ?? Data()
       revision += 1
-      return StubURLProtocol.Reply(204)
+      let headers = namesTheWrittenVersion ? ["ETag": etag] : [:]
+      return StubURLProtocol.Reply(204, headers: headers)
     default: return StubURLProtocol.Reply(405)
     }
   }
@@ -290,6 +299,64 @@ final class RemoteEditsTests: XCTestCase {
       return XCTFail("the newer write is a conflict of its own")
     }
     XCTAssertEqual(found.etag, "\"v3\"")
+  }
+
+  /// Not every server checks `If-Match`: Ocelot looks at the file itself.
+  func testReplaceNeedsNoHelpOfTheServerToSpareALaterWrite() async throws {
+    server.ignoreConditions()
+    try await openAndSave("my edit")
+    server.write("their edit")
+    await edits.upload(remote.absoluteString)
+    server.write("their second edit")
+    await edits.upload(remote.absoluteString)
+    XCTAssertEqual(server.text, "their second edit")
+    XCTAssertEqual(requests("PUT").count, 0)
+    guard case .conflict(let found) = edits.items.first?.status else {
+      return XCTFail("the newer write is a conflict of its own")
+    }
+    XCTAssertEqual(found.etag, "\"v3\"")
+    // Shown now, and nothing newer came: the user's word counts.
+    await edits.upload(remote.absoluteString)
+    XCTAssertEqual(server.text, "my edit")
+    XCTAssertEqual(edits.items, [])
+  }
+
+  func testAFilePutBackBySomeoneElseIsNotReplacedByAServerThatIgnoresConditions() async throws {
+    server.ignoreConditions()
+    try await openAndSave("my edit")
+    server.delete()
+    await edits.upload(remote.absoluteString)
+    XCTAssertEqual(edits.items.map(\.status), [.gone])
+    server.write("put back by them")
+    await edits.upload(remote.absoluteString)
+    XCTAssertEqual(server.text, "put back by them")
+    guard case .conflict = edits.items.first?.status else {
+      return XCTFail("the file is there again: a conflict")
+    }
+  }
+
+  /// Somebody writes as many bytes right after the upload: the next save
+  /// must meet that write, not take it for its own.
+  func testAWriteRightAfterTheUploadIsNotTakenForTheUpload() async throws {
+    server.nameTheWrittenVersion()
+    let local = try await openAndSave("my edit")
+    let file = try XCTUnwrap(server)
+    StubURLProtocol.install { request in
+      let reply = file.answer(request)
+      if request.method == "PUT" { file.write("MY EDIT") }
+      return reply
+    }
+    await edits.upload(remote.absoluteString)
+    XCTAssertEqual(edits.items, [], "the upload itself went well")
+    StubURLProtocol.install { file.answer($0) }
+
+    try save("my second edit", to: local)
+    await edits.check(settled: true)
+    await edits.upload(remote.absoluteString)
+    XCTAssertEqual(server.text, "MY EDIT")
+    guard case .conflict = edits.items.first?.status else {
+      return XCTFail("their write is a conflict")
+    }
   }
 
   func testUploadAsCopyKeepsBothVersions() async throws {

@@ -166,6 +166,28 @@ struct RemoteEditStore: Sendable {
     return stamp == record.baseline ? .unchanged : .changed(stamp)
   }
 
+  /// Removes the copy at `file` only while it is still the save `baseline`
+  /// names. The app that has it open can save at any moment, so the copy
+  /// first moves out of that app's reach and is looked at there; a save
+  /// found then goes back to its place. False when the copy was kept.
+  @discardableResult
+  static func removeUnchanged(_ file: URL, since baseline: Stamp) -> Bool {
+    guard FSIdentity.exists(file) else { return true }
+    let fm = FileManager.default
+    let aside = file.deletingLastPathComponent().appendingPathComponent(
+      StagingLedger.stagingName())
+    lchflags(file.path, 0)  // a locked file cannot be renamed
+    guard (try? fm.moveItem(at: file, to: aside)) != nil else { return false }
+    if stamp(of: aside) == baseline {
+      unlink(aside.path)
+      return true
+    }
+    // Saved once more meanwhile: that newer save has the place, and this
+    // one goes where it can be had back.
+    if FileCopier.placeExclusively(aside, at: file) != 0 { try? trash(aside) }
+    return false
+  }
+
   // MARK: Downloads
 
   /// Takes a fresh download in as the copy of `remote` and records it. A
@@ -181,7 +203,9 @@ struct RemoteEditStore: Sendable {
       if case .changed = state(of: known) {
         throw Failure.hasChanges(Self.fileName(for: remote))
       }
-      try? fm.removeItem(at: target)
+      guard Self.removeUnchanged(target, since: known.baseline) else {
+        throw Failure.hasChanges(Self.fileName(for: remote))
+      }
     } else if FSIdentity.exists(target) {
       try Self.trash(target)
     }
@@ -251,23 +275,21 @@ struct RemoteEditStore: Sendable {
     removeSnapshot(of: record)
   }
 
-  /// Removes an unchanged copy. Other files an app saved into its folder
-  /// (an export beside the original) are the user's: then the folder goes
-  /// to the Trash instead.
+  /// Lets go of a record whose copy is gone. Other files an app saved into
+  /// its folder (an export beside the original, a save made this moment) are
+  /// the user's: then the folder goes to the Trash.
   private func retire(_ record: Record) {
-    let folder = folder(for: record.remote)
-    removeOrTrash(folder, keeping: Self.fileName(for: record.remote))
+    removeOrTrash(folder(for: record.remote))
     forget(record)
   }
 
-  /// An empty folder (or one holding only `ours`) is removed; anything else
-  /// may be the user's and goes to the Trash. Hidden files count: a copy
-  /// may itself have a hidden name.
-  private func removeOrTrash(_ item: URL, keeping ours: String?) {
+  /// An empty folder is removed; anything in it may be the user's and goes
+  /// to the Trash. Hidden files count: a copy may itself have a hidden name.
+  private func removeOrTrash(_ item: URL) {
     let fm = FileManager.default
     let isFolder = (try? item.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
     let names = (try? fm.contentsOfDirectory(atPath: item.path)) ?? []
-    if isFolder, names.allSatisfy({ $0 == ours || $0 == Self.folderViewFile }) {
+    if isFolder, names.allSatisfy({ $0 == Self.folderViewFile }) {
       try? fm.removeItem(at: item)
     } else {
       try? Self.trash(item)
@@ -299,11 +321,13 @@ struct RemoteEditStore: Sendable {
       let state = state(of: record)
       let idle = now.timeIntervalSince(lastUse(of: record))
       if state == .missing || state == .unchanged, idle > Self.recordKept {
-        retire(record)
-        continue
-      }
-      if state == .unchanged, idle > age {
-        try? fm.removeItem(at: fileURL(for: record.remote))
+        // Kept when a save landed since the state was read.
+        if Self.removeUnchanged(fileURL(for: record.remote), since: record.baseline) {
+          retire(record)
+          continue
+        }
+      } else if state == .unchanged, idle > age {
+        Self.removeUnchanged(fileURL(for: record.remote), since: record.baseline)
       }
       kept.insert(Self.key(for: record.remote))
     }
@@ -316,7 +340,7 @@ struct RemoteEditStore: Sendable {
       // No upload runs at launch: a snapshot here was left by a run that ended.
       case Self.snapshotExtension: try? fm.removeItem(at: entry)
       case Self.recordExtension: if !kept.contains(key) { try? fm.removeItem(at: entry) }
-      default: if !kept.contains(key) { removeOrTrash(entry, keeping: nil) }
+      default: if !kept.contains(key) { removeOrTrash(entry) }
       }
     }
   }

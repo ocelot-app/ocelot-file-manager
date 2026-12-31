@@ -284,9 +284,11 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
     "Content-Type": "application/octet-stream", "If-None-Match": "*",
   ]
 
-  func upload(_ local: URL, to url: URL) async throws {
+  @discardableResult
+  func upload(_ local: URL, to url: URL) async throws -> String? {
     let response = try await request("PUT", url, headers: Self.createOnly, bodyFile: local)
     try check(response, url)
+    return response.headers["etag"]
   }
 
   func put(_ data: Data, to url: URL) async throws {
@@ -296,12 +298,14 @@ final class WebDAVClient: NSObject, Sendable, URLSessionTaskDelegate {
 
   /// PUT over the file at `url`: with `etag`, only while the file still has
   /// it (`If-Match`), so a file someone wrote meanwhile answers 412 and stays.
-  func replace(_ url: URL, with local: URL, ifMatch etag: String?) async throws {
+  /// Returns the new file's ETag, when the answer names it.
+  func replace(_ url: URL, with local: URL, ifMatch etag: String?) async throws -> String? {
     var headers = ["Content-Type": "application/octet-stream"]
     if let etag { headers["If-Match"] = etag }
     let response = try await request("PUT", url, headers: headers, bodyFile: local)
     if response.status == 412 { throw RemoteError.changedMeanwhile(url.lastPathComponent) }
     try check(response, url)
+    return response.headers["etag"]
   }
 
   func makeCollection(_ url: URL) async throws {

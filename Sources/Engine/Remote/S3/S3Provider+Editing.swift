@@ -11,14 +11,17 @@ extension S3Provider: RemoteEditingProvider {
   /// every other write of this client is, and so is a version that came
   /// without an ETag: the caller's own check of the version just before is
   /// then the only guard.
-  func store(_ local: URL, at url: URL, when condition: RemoteWriteCondition) async throws {
+  @discardableResult
+  func store(_ local: URL, at url: URL, when condition: RemoteWriteCondition) async throws
+    -> String?
+  {
     let location = try location(of: url)
     let bucket = try needBucket(location)
     switch condition {
     case .absent:
-      try await location.client.putFile(bucket: bucket, key: location.key, file: local)
+      return try await location.client.putFile(bucket: bucket, key: location.key, file: local)
     case .unchanged(let version):
-      try await location.client.putFile(
+      return try await location.client.putFile(
         bucket: bucket, key: location.key, file: local,
         precondition: version.etag.map { .unchanged(etag: $0) })
     }

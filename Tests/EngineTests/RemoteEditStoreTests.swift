@@ -168,6 +168,21 @@ final class RemoteEditStoreTests: XCTestCase {
 
   // MARK: Letting go
 
+  /// The app that holds the copy saves between the look and the removal.
+  func testRemovingAnUnchangedCopySparesASaveMadeMeanwhile() throws {
+    let record = try store.adopt(try download("hello"), of: remote, version: version)
+    let copy = store.fileURL(for: remote)
+    try save("saved a moment ago", to: copy)
+    XCTAssertFalse(RemoteEditStore.removeUnchanged(copy, since: record.baseline))
+    XCTAssertEqual(text(at: copy), "saved a moment ago")
+    let folder = copy.deletingLastPathComponent().path
+    XCTAssertEqual(
+      try FileManager.default.contentsOfDirectory(atPath: folder), [copy.lastPathComponent])
+    let saved = try XCTUnwrap(RemoteEditStore.stamp(of: copy))
+    XCTAssertTrue(RemoteEditStore.removeUnchanged(copy, since: saved))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
+  }
+
   func testDiscardMovesTheChangedCopyToTheTrash() throws {
     let record = try store.adopt(try download("hello"), of: remote, version: version)
     try save("my edit", to: store.fileURL(for: remote))

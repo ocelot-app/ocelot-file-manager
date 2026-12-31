@@ -50,6 +50,10 @@ protocol RemoteEditingProvider: FileSystemProvider {
   /// Writes `local` to `url`. A condition that does not hold throws
   /// `RemoteError.changedMeanwhile` (the file was written since) or
   /// `RemoteError.exists` (the address was free and no longer is), and the
-  /// server keeps what it has.
+  /// server keeps what it has. A server may not check the condition, so the
+  /// caller reads the version first. Returns the ETag the server gave the
+  /// file written, when its answer names one.
+  @discardableResult
   func store(_ local: URL, at url: URL, when condition: RemoteWriteCondition) async throws
+    -> String?
 }
