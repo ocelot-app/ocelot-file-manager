@@ -76,7 +76,8 @@ public enum ZipUnpacker {
     var folders: Set<String> = []
     var budget = Budget(limits: limits)
     for entry in raw {
-      guard let path = ArchiveIndex.normalize(entry.path) else {
+      let isAbsolute = entry.path.hasPrefix("/") || entry.path.hasPrefix("\\")
+      guard !isAbsolute, let path = ArchiveIndex.normalize(entry.path) else {
         throw Failure.unsafeName(entry.path)
       }
       guard keeps(path) else { continue }

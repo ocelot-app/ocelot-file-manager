@@ -7,13 +7,15 @@ import Foundation
 extension ArchiveMaterializer {
   /// `folder` is new and empty; it stays the caller's to keep or remove.
   /// A failed or cancelled run removes what it wrote there, so a half
-  /// extraction never passes for a whole one.
+  /// extraction never passes for a whole one. Returns what the archive holds
+  /// and the folder does not: links and devices, and names not safe to use.
+  @discardableResult
   public func extractAll(
     from opened: ArchiveIndexCache.Opened, into folder: URL, password: String?,
     progress: (_ done: Int64, _ total: Int64) -> Void = { _, _ in }
-  ) throws {
+  ) throws -> LeftOutItems {
     let entries = opened.index.entries
-    let files = entries.filter { !$0.isDirectory }
+    let files = entries.filter { !$0.isDirectory && $0.special == nil }
     let folders = entries.filter(\.isDirectory)
     try Self.checkNamesAreDistinctOnDisk(files, folders: folders)
     let total = ArchiveEntry.totalFileSize(of: files)
@@ -39,6 +41,9 @@ extension ArchiveMaterializer {
       throw error
     }
     for file in files { Self.stamp(folder.appendingPathComponent(file.path), for: file) }
+    var leftOut = LeftOutItems(among: entries)
+    leftOut.unsafeNames = opened.index.rejectedNames
+    return leftOut
   }
 
   /// Only the archive's own top-level names: the folder was empty, and

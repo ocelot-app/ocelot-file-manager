@@ -99,7 +99,10 @@ extension PaneModel {
       do {
         let before = editing ? try await entries(of: archived, provider: provider) : []
         let extracted = try await provider.materialize(
-          archived, progress: report, keptEdits: reportKeptEdits())
+          archived, progress: report, keptEdits: reportKeptEdits(),
+          leftOut: { [weak self] left in
+            Task { @MainActor [weak self] in self?.reportLeftOut(left) }
+          })
         let handedOut =
           editing
           ? try await editableCopies(
@@ -209,6 +212,7 @@ extension PaneModel {
     if !copy.renamed.isEmpty {
       await MainActor.run { self.window?.postRenamedDownloads(copy.renamed) }
     }
+    if !copy.leftOut.isEmpty { await MainActor.run { self.reportLeftOut(copy.leftOut) } }
     return copy.url
   }
 
@@ -350,7 +354,7 @@ extension PaneModel {
     let report = beginLocalCopyProgress(.extracting)
     defer { endLocalCopyProgress() }
     do {
-      try await provider.extractAll(archive, into: folder, progress: report)
+      reportLeftOut(try await provider.extractAll(archive, into: folder, progress: report))
     } catch {
       let isRemoved = await Task.detached { FileOperations.removeEmptyFolder(folder) }.value
       if !isRemoved { _ = try? await local.trash([folder]) }

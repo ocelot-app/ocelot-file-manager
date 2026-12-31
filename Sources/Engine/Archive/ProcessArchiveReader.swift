@@ -70,10 +70,30 @@ struct ProcessArchiveReader: ArchiveReader {
       timeout: budget, stopWhenStderrContains: Self.passphrasePrompt)
     if result.timedOut { return nil }
     if result.status != 0 { throw Self.classify(result) }
-    return Self.parseMtree(result.stdout)
+    let entries = Self.parseMtree(result.stdout)
+    guard result.stderr.contains(Self.strippedRootNotice) else { return entries }
+    return Self.namingRoots(entries, names: try readNames())
   }
 
-  /// `./a\040b time=1.5 type=file size=5`; types other than file/dir (links, devices) are skipped.
+  /// bsdtar says this when it prints `/a/b` as `./a/b`. An extraction finds
+  /// such an entry only by the name the archive has.
+  private static let strippedRootNotice = "Removing leading '/'"
+
+  /// `entries` with the full paths among `names` as the names to extract by.
+  private static func namingRoots(_ entries: [ArchiveEntry], names: [String]) -> [ArchiveEntry] {
+    var fullPaths: [String: String] = [:]
+    for name in names where name.hasPrefix("/") {
+      if let path = ArchiveIndex.normalize(name) { fullPaths[path] = name }
+    }
+    return entries.map { entry in
+      guard let path = ArchiveIndex.normalize(entry.path), let full = fullPaths[path] else {
+        return entry
+      }
+      return entry.with(locator: .tool(rawName: full))
+    }
+  }
+
+  /// `./a\040b time=1.5 type=file size=5`; links, pipes and devices are listed as `special`.
   static func parseMtree(_ data: Data) -> [ArchiveEntry] {
     var entries: [ArchiveEntry] = []
     for line in data.split(separator: UInt8(ascii: "\n")) {
@@ -100,16 +120,48 @@ struct ProcessArchiveReader: ArchiveReader {
           time = Double(text.dropFirst(5)).flatMap { $0.isFinite ? $0 : nil }
         }
       }
-      guard type == "file" || type == "dir" else { continue }
+      guard !type.isEmpty else { continue }
       let name = unescapeMtree(rawName)
       if name == "." || name == "./" { continue }
       entries.append(
-        ArchiveEntry(
-          path: name, isDirectory: type == "dir", size: type == "dir" ? 0 : size,
-          modified: time.map { Date(timeIntervalSince1970: $0) },
-          locator: .tool(rawName: name)))
+        entry(
+          name, kind: kind(ofMtreeType: type), size: size,
+          modified: time.map { Date(timeIntervalSince1970: $0) }))
     }
     return entries
+  }
+
+  enum Kind {
+    case file
+    case folder
+    case special(ArchiveEntry.Special)
+  }
+
+  private static func kind(ofMtreeType type: String) -> Kind {
+    switch type {
+    case "file": return .file
+    case "dir": return .folder
+    case "link": return .special(.link)
+    default: return .special(.device)
+    }
+  }
+
+  static func entry(_ name: String, kind: Kind, size: Int64, modified: Date?) -> ArchiveEntry {
+    let locator = ArchiveEntry.Locator.tool(rawName: name)
+    switch kind {
+    case .file:
+      return ArchiveEntry(
+        path: name, isDirectory: false, size: size, modified: modified, locator: locator)
+    case .folder:
+      return ArchiveEntry(
+        path: name, isDirectory: true, size: 0, modified: modified, locator: locator)
+    case .special(let special):
+      var entry = ArchiveEntry(
+        path: name, isDirectory: false, size: 0, modified: modified, isExtractable: false,
+        locator: locator)
+      entry.special = special
+      return entry
+    }
   }
 
   /// mtree escapes bytes outside printable ASCII as `\ooo` (octal); `\\` is a backslash.

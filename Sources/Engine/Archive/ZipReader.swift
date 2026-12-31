@@ -220,6 +220,7 @@ struct ZipReader: ArchiveReader {
         crc32: crc, compressedSize: fields.compressedSize, dosTime: dosTime))
     if isAES { entry.aesStrength = fields.aesStrength }
     entry.isSymbolicLink = unixMode == Self.modeSymbolicLink
+    if !isRegular { entry.special = entry.isSymbolicLink ? .link : .device }
     entry.isExecutable =
       !isDirectory && isRegular
       && Self.permissionBits(versionMadeBy: versionMadeBy, externalAttributes: externalAttributes)

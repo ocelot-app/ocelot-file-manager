@@ -184,10 +184,13 @@ public struct LocalFileSystemProvider: FileSystemProvider {
 public struct LocalCopy: Sendable, Equatable {
   public let url: URL
   public let renamed: [RenamedItem]
+  /// What the item holds in its archive and the copy does not.
+  public let leftOut: LeftOutItems
 
-  public init(url: URL, renamed: [RenamedItem] = []) {
+  public init(url: URL, renamed: [RenamedItem] = [], leftOut: LeftOutItems = LeftOutItems()) {
     self.url = url
     self.renamed = renamed
+    self.leftOut = leftOut
   }
 }
 

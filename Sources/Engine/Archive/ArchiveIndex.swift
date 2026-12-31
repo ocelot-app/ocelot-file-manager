@@ -6,8 +6,9 @@ import Foundation
 public struct ArchiveIndex: Sendable {
   /// Accepted entries (files and directories, implied directories included), sorted by path.
   public let entries: [ArchiveEntry]
-  /// Entries dropped for an unsafe or malformed name.
-  public let rejectedCount: Int
+  /// The names of entries dropped because they lead out of the archive or
+  /// cannot name a file: whoever extracts the archive says so.
+  public let rejectedNames: [String]
   public let totalSize: Int64
   public let hasEncryptedEntries: Bool
 
@@ -16,10 +17,10 @@ public struct ArchiveIndex: Sendable {
 
   public init(rawEntries: [ArchiveEntry]) {
     var byPath: [String: ArchiveEntry] = [:]
-    var rejected = 0
+    var rejected: [String] = []
     for raw in rawEntries {
       guard let normalized = Self.normalize(raw.path) else {
-        rejected += 1
+        rejected.append(raw.path)
         continue
       }
       let isDirectory = raw.isDirectory || raw.path.hasSuffix("/")
@@ -51,7 +52,7 @@ public struct ArchiveIndex: Sendable {
     var children: [String: [ArchiveEntry]] = [:]
     for entry in all { children[entry.parentPath, default: []].append(entry) }
     self.entries = all
-    self.rejectedCount = rejected
+    self.rejectedNames = rejected
     self.children = children
     self.byPath = byPath
     self.totalSize = ArchiveEntry.totalFileSize(of: all)
@@ -75,12 +76,13 @@ public struct ArchiveIndex: Sendable {
     return entries.filter { $0.path.hasPrefix(prefix) }
   }
 
-  /// `./a//b\\c/` → `a/b/c`. Nil for anything that could leave the extraction
-  /// folder or cannot be a file name: `..` components, absolute paths, NUL, empty.
+  /// `./a//b\\c/` → `a/b/c`, and `/a/b` → `a/b`: an absolute path loses its
+  /// root, as in the system's tools, so a backup made with full paths comes
+  /// out inside the extraction folder. Nil for anything that could leave that
+  /// folder or cannot be a file name: `..` components, NUL, empty.
   public static func normalize(_ raw: String) -> String? {
     if raw.contains("\0") { return nil }
     let slashed = raw.replacingOccurrences(of: "\\", with: "/")
-    if slashed.hasPrefix("/") { return nil }
     var components: [Substring] = []
     for component in slashed.split(separator: "/", omittingEmptySubsequences: true) {
       if component == "." { continue }

@@ -116,8 +116,14 @@ struct TarReader: ArchiveReader {
     var entry = ArchiveEntry(
       path: path, isDirectory: isDirectory, size: isDirectory ? 0 : size, modified: mtime,
       isExtractable: isFile || isDirectory, locator: .tar(dataOffset: dataOffset))
+    if !isFile, !isDirectory { entry.special = Self.special(header.typeFlag) }
     entry.isExecutable = isFile && !isDirectory && header.mode & Self.ownerExecute != 0
     return (entry, size)
+  }
+
+  /// "1" is a hard link and "2" a symbolic one; the others are devices and pipes.
+  private static func special(_ typeFlag: Character) -> ArchiveEntry.Special {
+    typeFlag == "1" || typeFlag == "2" ? .link : .device
   }
 
   /// Only sizes that passed `isPlausibleSize`: the rounding cannot overflow then.

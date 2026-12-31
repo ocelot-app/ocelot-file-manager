@@ -71764,6 +71764,612 @@
         }
       }
     },
+    "Items whose names lead out of the archive were not extracted (%lld):": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم استخراج العناصر التي تشير أسماؤها إلى خارج الأرشيف (%lld):"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Els ítems amb noms que porten fora de l’arxiu comprimit no s’han extret (%lld):"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položky, jejichž názvy vedou mimo archiv, nebyly rozbaleny (%lld):"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Emner med navne, der fører ud af det komprimerede arkiv, blev ikke udpakket (%lld):"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Objekte, deren Namen aus dem Archiv hinausführen, wurden nicht entpackt (%lld):"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Τα στοιχεία με ονόματα που οδηγούν εκτός της αρχειοθήκης δεν αποσυμπιέστηκαν (%lld):"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los ítems cuyos nombres llevan fuera del archivo comprimido no se han extraído (%lld):"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los elementos cuyos nombres llevan fuera del archivo comprimido no se extrajeron (%lld):"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kohteita, joiden nimet johtavat arkiston ulkopuolelle, ei purettu (%lld):"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les éléments dont le nom mène hors de l’archive n’ont pas été extraits (%lld) :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "פריטים ששמותיהם מובילים אל מחוץ לארכיון לא חולצו (%lld):"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "जिन आइटम के नाम आर्काइव से बाहर ले जाते हैं, वे नहीं निकाले गए (%lld):"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stavke čiji nazivi vode izvan arhive nisu izvučene (%lld):"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívumból kivezető nevű elemek nem lettek kibontva (%lld):"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item yang namanya mengarah ke luar arsip tidak diekstrak (%lld):"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gli elementi con nomi che portano fuori dall’archivio non sono stati estratti (%lld):"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "名前がアーカイブの外を指す項目は展開されませんでした（%lld）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "이름이 아카이브 바깥을 가리키는 항목은 추출되지 않았습니다(%lld):"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Item dengan nama yang menuju ke luar arkib tidak diekstrak (%lld):"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Objekter med navn som fører ut av arkivet, ble ikke pakket ut (%lld):"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Onderdelen met een naam die buiten het archief leidt, zijn niet uitgepakt (%lld):"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rzeczy, których nazwy prowadzą poza archiwum, nie zostały rozpakowane (%lld):"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os itens cujos nomes levam para fora do arquivo comprimido não foram extraídos (%lld):"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Articolele ale căror nume duc în afara arhivei nu au fost extrase (%lld):"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Объекты, имена которых ведут за пределы архива, не извлечены (%lld):"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Položky, ktorých názvy vedú mimo archívu, neboli rozbalené (%lld):"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Objekt vars namn leder ut ur arkivet packades inte upp (%lld):"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "รายการที่มีชื่อชี้ออกนอกไฟล์เก็บถาวรไม่ได้ถูกแตกออกมา (%lld):"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adları arşivin dışına çıkan öğeler çıkarılmadı (%lld):"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Обʼєкти, назви яких ведуть за межі архіву, не видобуто (%lld):"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Các mục có tên dẫn ra ngoài tệp lưu trữ không được giải nén (%lld):"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "名称指向归档之外的项目未解压缩（%lld）："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "名稱指向封存檔之外的項目未解壓縮（%lld）："
+          }
+        }
+      }
+    },
+    "Links in the archive were not extracted (%lld):": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم استخراج الروابط الموجودة في الأرشيف (%lld):"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Els enllaços de l’arxiu comprimit no s’han extret (%lld):"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odkazy v archivu nebyly rozbaleny (%lld):"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Links i det komprimerede arkiv blev ikke udpakket (%lld):"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Links im Archiv wurden nicht entpackt (%lld):"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Οι σύνδεσμοι της αρχειοθήκης δεν αποσυμπιέστηκαν (%lld):"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los enlaces del archivo comprimido no se han extraído (%lld):"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los enlaces del archivo comprimido no se extrajeron (%lld):"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkiston linkkejä ei purettu (%lld):"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les liens de l’archive n’ont pas été extraits (%lld) :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "קישורים בארכיון לא חולצו (%lld):"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव में मौजूद लिंक नहीं निकाले गए (%lld):"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Linkovi iz arhive nisu izvučeni (%lld):"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívumban lévő hivatkozások nem lettek kibontva (%lld):"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tautan di arsip tidak diekstrak (%lld):"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "I link nell’archivio non sono stati estratti (%lld):"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブ内のリンクは展開されませんでした（%lld）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브에 있는 링크는 추출되지 않았습니다(%lld):"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pautan dalam arkib tidak diekstrak (%lld):"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lenker i arkivet ble ikke pakket ut (%lld):"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Koppelingen in het archief zijn niet uitgepakt (%lld):"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Łącza w archiwum nie zostały rozpakowane (%lld):"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os links do arquivo comprimido não foram extraídos (%lld):"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Linkurile din arhivă nu au fost extrase (%lld):"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ссылки из архива не извлечены (%lld):"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odkazy v archíve neboli rozbalené (%lld):"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Länkar i arkivet packades inte upp (%lld):"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ลิงก์ในไฟล์เก็บถาวรไม่ได้ถูกแตกออกมา (%lld):"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşivdeki bağlantılar çıkarılmadı (%lld):"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Посилання з архіву не видобуто (%lld):"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Các liên kết trong tệp lưu trữ không được giải nén (%lld):"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档中的链接未解压缩（%lld）："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔中的連結未解壓縮（%lld）："
+          }
+        }
+      }
+    },
+    "Pipes and devices in the archive were not extracted (%lld):": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم استخراج الأنابيب والأجهزة الموجودة في الأرشيف (%lld):"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Els conductes i dispositius de l’arxiu comprimit no s’han extret (%lld):"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Roury a zařízení v archivu nebyly rozbaleny (%lld):"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pipes og enheder i det komprimerede arkiv blev ikke udpakket (%lld):"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pipes und Geräte im Archiv wurden nicht entpackt (%lld):"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Οι διοχετεύσεις και οι συσκευές της αρχειοθήκης δεν αποσυμπιέστηκαν (%lld):"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las tuberías y los dispositivos del archivo comprimido no se han extraído (%lld):"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las tuberías y los dispositivos del archivo comprimido no se extrajeron (%lld):"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arkiston putkia ja laitteita ei purettu (%lld):"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les tubes et périphériques de l’archive n’ont pas été extraits (%lld) :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "צינורות והתקנים בארכיון לא חולצו (%lld):"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "आर्काइव में मौजूद पाइप और डिवाइस नहीं निकाले गए (%lld):"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cijevi i uređaji iz arhive nisu izvučeni (%lld):"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Az archívumban lévő csővezetékek és eszközök nem lettek kibontva (%lld):"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pipe dan perangkat di arsip tidak diekstrak (%lld):"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le pipe e i dispositivi nell’archivio non sono stati estratti (%lld):"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アーカイブ内のパイプとデバイスは展開されませんでした（%lld）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "아카이브에 있는 파이프와 기기는 추출되지 않았습니다(%lld):"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Paip dan peranti dalam arkib tidak diekstrak (%lld):"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datakanaler og enheter i arkivet ble ikke pakket ut (%lld):"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pipes en apparaten in het archief zijn niet uitgepakt (%lld):"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Potoki i urządzenia w archiwum nie zostały rozpakowane (%lld):"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os pipes e dispositivos do arquivo comprimido não foram extraídos (%lld):"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conductele și dispozitivele din arhivă nu au fost extrase (%lld):"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Каналы и устройства из архива не извлечены (%lld):"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rúry a zariadenia v archíve neboli rozbalené (%lld):"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rör och enheter i arkivet packades inte upp (%lld):"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ไปป์และอุปกรณ์ในไฟล์เก็บถาวรไม่ได้ถูกแตกออกมา (%lld):"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arşivdeki kanallar ve aygıtlar çıkarılmadı (%lld):"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Канали та пристрої з архіву не видобуто (%lld):"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Các pipe và thiết bị trong tệp lưu trữ không được giải nén (%lld):"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "归档中的管道和设备未解压缩（%lld）："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "封存檔中的管道和裝置未解壓縮（%lld）："
+          }
+        }
+      }
+    },
     "“%@” asks for a user name and password. Edit the server to enter them.": {
       "localizations": {
         "ar": {

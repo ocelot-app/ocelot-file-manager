@@ -14,6 +14,12 @@ extension ProcessArchiveReader {
     return Self.parseTable(table, names: names, now: Date())
   }
 
+  /// Every entry's name as the archive has it.
+  func readNames() throws -> [String] {
+    try list(["-t", "-f", fileURL.path]).split(separator: UInt8(ascii: "\n"))
+      .map { Self.unescapeTable(String(decoding: $0, as: UTF8.self)) }
+  }
+
   private func list(_ arguments: [String]) throws -> Data {
     let command = try ArchiveToolSandbox.command(Self.tool, arguments: arguments)
     let result = try ToolRunner.run(
@@ -25,7 +31,7 @@ extension ProcessArchiveReader {
   }
 
   /// `-rw-r--r--  0 0      0      117760 Jul  1  2021 dir/a b.txt`, one line per
-  /// entry. Only files and folders are kept, as in the exact listing.
+  /// entry.
   static func parseTable(
     _ table: Data, names: Data, now: Date, calendar: Calendar = Calendar(identifier: .gregorian)
   ) -> [ArchiveEntry] {
@@ -46,20 +52,30 @@ extension ProcessArchiveReader {
     let columns = line.split(
       separator: UInt8(ascii: " "), maxSplits: columnsBeforeName, omittingEmptySubsequences: true
     ).map { String(decoding: $0, as: UTF8.self) }
-    guard columns.count >= columnsBeforeName, let type = columns[0].first,
-      type == "-" || type == "d"
-    else { return nil }
-    let isDirectory = type == "d"
-    guard let size = Int64(columns[4]), isDirectory || TarReader.isPlausibleSize(size) else {
-      return nil
+    guard columns.count >= columnsBeforeName, let type = columns[0].first else { return nil }
+    let kind = kind(ofMode: type)
+    // The column holds "major,minor" for a device: only a file's size counts.
+    var size: Int64 = 0
+    if case .file = kind {
+      guard let listed = Int64(columns[4]), TarReader.isPlausibleSize(listed) else { return nil }
+      size = listed
     }
     let path = unescapeTable(String(decoding: name, as: UTF8.self))
     if path.isEmpty || path == "." || path == "./" { return nil }
-    return ArchiveEntry(
-      path: path, isDirectory: isDirectory, size: isDirectory ? 0 : size,
+    return Self.entry(
+      path, kind: kind, size: size,
       modified: date(
-        month: columns[5], day: columns[6], yearOrTime: columns[7], now: now, calendar: calendar),
-      locator: .tool(rawName: path))
+        month: columns[5], day: columns[6], yearOrTime: columns[7], now: now, calendar: calendar))
+  }
+
+  /// The first letter of the mode column; "h" is a hard link.
+  private static func kind(ofMode type: Character) -> Kind {
+    switch type {
+    case "-": return .file
+    case "d": return .folder
+    case "l", "h": return .special(.link)
+    default: return .special(.device)
+    }
   }
 
   private static let months = [

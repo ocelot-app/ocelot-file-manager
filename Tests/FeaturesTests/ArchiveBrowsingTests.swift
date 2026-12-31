@@ -128,6 +128,45 @@ final class ArchiveBrowsingTests: XCTestCase {
       PaneModel.extractionFolderName(for: URL(fileURLWithPath: "/a/photos.zip")), "photos")
   }
 
+  /// A link is not extracted, and the user hears it from every way out of
+  /// the archive: Extract to Here, Copy, a drag.
+  func testWhatStaysInTheArchiveIsSaid() async throws {
+    let source = try harness.dir("link-src")
+    let docs = try harness.dir("docs", in: source)
+    try harness.file("a.txt", in: docs, bytes: 5)
+    try FileManager.default.createSymbolicLink(
+      atPath: docs.appendingPathComponent("link").path, withDestinationPath: "a.txt")
+    let archive = try harness.zip(source, as: "links.zip")
+    let pane = await harness.pane()
+    pane.selection = [archive.path]
+    pane.extractSelectionHere()
+    let said = await waitUntil { pane.alertMessage != nil && !pane.isMutating }
+    XCTAssertTrue(said)
+    XCTAssertTrue(pane.alertMessage?.contains("docs/link") ?? false, pane.alertMessage ?? "")
+    XCTAssertTrue(
+      FileManager.default.fileExists(
+        atPath: harness.root.appendingPathComponent("links/docs/a.txt").path))
+    XCTAssertTrue(harness.undo.canUndo)
+
+    let folder = ArchiveURL.url(archiveFile: archive, innerPath: "docs")
+    pane.alertMessage = nil
+    _ = try await pane.localURLs(for: [folder], retry: {})
+    let saidForACopy = await waitUntil { pane.alertMessage?.contains("docs/link") ?? false }
+    XCTAssertTrue(saidForACopy)
+    pane.alertMessage = nil
+    _ = try await pane.localCopyForDrag(folder)
+    XCTAssertTrue(pane.alertMessage?.contains("docs/link") ?? false)
+  }
+
+  func testTheTextAboutLeftOutItemsNamesAFewOfThem() throws {
+    XCTAssertNil(PaneModel.leftOutMessage(LeftOutItems()))
+    var left = LeftOutItems()
+    left.links = (1...7).map { "link\($0)" }
+    let text = try XCTUnwrap(PaneModel.leftOutMessage(left))
+    XCTAssertTrue(text.contains("(7)") && text.contains("link5") && text.hasSuffix("…"), text)
+    XCTAssertFalse(text.contains("link6") || text.contains("devices"), text)
+  }
+
   /// The folder was made for the archive's files; without them there is
   /// nothing the user would want to find, here or in the Trash.
   func testAFailedExtractHereLeavesNoFolder() async throws {

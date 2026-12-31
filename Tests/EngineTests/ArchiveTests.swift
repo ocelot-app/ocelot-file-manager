@@ -81,7 +81,10 @@ final class ArchiveTests: XCTestCase {
   func testIndexNormalizesAndRejectsHostilePaths() {
     XCTAssertEqual(ArchiveIndex.normalize("./a//b\\c/"), "a/b/c")
     XCTAssertEqual(ArchiveIndex.normalize("a/./b"), "a/b")
-    for hostile in ["../x", "a/../../x", "/etc/passwd", "a\0b", "", ".", "./", "..\\x"] {
+    XCTAssertEqual(
+      ArchiveIndex.normalize("/etc/passwd"), "etc/passwd", "a full path loses its root")
+    XCTAssertEqual(ArchiveIndex.normalize("\\\\host\\a"), "host/a")
+    for hostile in ["../x", "/../x", "a/../../x", "/", "a\0b", "", ".", "./", "..\\x"] {
       XCTAssertNil(
         ArchiveIndex.normalize(hostile), "'\(hostile.debugDescription)' must be rejected")
     }
@@ -97,7 +100,7 @@ final class ArchiveTests: XCTestCase {
       ArchiveEntry(
         path: "dup/", isDirectory: true, size: 0, modified: nil, locator: .tar(dataOffset: 0)),
     ])
-    XCTAssertEqual(index.rejectedCount, 1)
+    XCTAssertEqual(index.rejectedNames, ["../evil"])
     XCTAssertEqual(
       index.list("")?.map(\.path), ["a", "dup"],
       "implied 'a' exists; the directory wins over the file 'dup'")
@@ -117,15 +120,15 @@ final class ArchiveTests: XCTestCase {
         ("ok/fine.txt", Data("fine".utf8), nil, nil),
       ])
     let opened = try ArchiveIndexCache(capacity: 1).open(zip)
-    XCTAssertEqual(opened.index.entries.map(\.path), ["ok", "ok/fine.txt"])
-    XCTAssertEqual(opened.index.rejectedCount, 2)
+    XCTAssertEqual(opened.index.entries.map(\.path), ["abs.txt", "ok", "ok/fine.txt"])
+    XCTAssertEqual(opened.index.rejectedNames, ["../../escape.txt"])
     let out = sandbox.root.appendingPathComponent("out")
     let materializer = ArchiveMaterializer(root: out)
     let urls = try materializer.materialize(opened.index.entries, from: opened, password: nil)
     XCTAssertTrue(
       urls.allSatisfy { FSIdentity.path($0.path, isInside: out.path) },
       "nothing lands outside the extraction root")
-    XCTAssertEqual(try String(contentsOf: urls[1], encoding: .utf8), "fine")
+    XCTAssertEqual(try String(contentsOf: urls[2], encoding: .utf8), "fine")
   }
 
   func testDeclaredSizeLiesAndBadCRCAreRefused() throws {
@@ -698,6 +701,7 @@ final class ArchiveTests: XCTestCase {
         let same = try XCTUnwrap(quick.first { $0.path == entry.path }, "\(format) \(entry.path)")
         XCTAssertEqual(same.isDirectory, entry.isDirectory, "\(format) \(entry.path)")
         XCTAssertEqual(same.size, entry.size, "\(format) \(entry.path)")
+        XCTAssertEqual(same.special, entry.special, "\(format) \(entry.path)")
         guard let exactDate = entry.modified else { continue }  // a folder the format left out
         let quickDate = try XCTUnwrap(same.modified, "\(format) \(entry.path)")
         let off = abs(quickDate.timeIntervalSince(exactDate))
@@ -750,7 +754,7 @@ final class ArchiveTests: XCTestCase {
 
   /// The table is the tool's word about a hostile file: what does not read as
   /// a file or a folder is no entry.
-  func testATableThatDoesNotAddUpGivesNoEntries() {
+  func testATableThatDoesNotAddUpGivesNoFiles() {
     let names = Data("a\nb\nc\n".utf8)
     let table = Data(
       """
@@ -759,7 +763,9 @@ final class ArchiveTests: XCTestCase {
       -rw-r--r--
 
       """.utf8)
-    XCTAssertEqual(ProcessArchiveReader.parseTable(table, names: names, now: Date()).count, 0)
+    let entries = ProcessArchiveReader.parseTable(table, names: names, now: Date())
+    XCTAssertEqual(entries.map(\.path), ["b"], "a device is listed, a broken line is not")
+    XCTAssertEqual(entries.first?.special, .device)
     XCTAssertEqual(
       ProcessArchiveReader.parseTable(table, names: Data("a\n".utf8), now: Date()).count, 0)
   }

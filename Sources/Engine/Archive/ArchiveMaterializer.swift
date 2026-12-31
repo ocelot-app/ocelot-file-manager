@@ -47,18 +47,27 @@ public struct ArchiveMaterializer: Sendable {
 
   /// Extracts what is missing and returns the local URLs in the same order.
   /// Directories are created, their subtree extracted. `keptEdit` hears
-  /// where each changed extraction went before a fresh one took its place.
+  /// where each changed extraction went before a fresh one took its place,
+  /// `leftOut` what a folder holds and its extraction does not.
   /// Runs on one archive take turns (Quick Look, a drag and Extract Here may
   /// ask at once): each would take the other's file in progress for an edit.
   public func materialize(
     _ entries: [ArchiveEntry], from opened: ArchiveIndexCache.Opened, password: String?,
     progress: (_ done: Int64, _ total: Int64) -> Void = { _, _ in },
-    keptEdit: (URL) -> Void = { _ in }
+    keptEdit: (URL) -> Void = { _ in },
+    leftOut: (LeftOutItems) -> Void = { _ in }
   ) throws -> [URL] {
-    try Self.runs.serially(folder(for: opened).path) {
+    let locals = try Self.runs.serially(folder(for: opened).path) {
       try materializeAlone(
         entries, from: opened, password: password, progress: progress, keptEdit: keptEdit)
     }
+    var left = LeftOutItems()
+    for entry in entries where entry.isDirectory {
+      left.add(LeftOutItems(among: opened.index.subtree(of: entry.path)))
+      if entry.path.isEmpty { left.unsafeNames += opened.index.rejectedNames }
+    }
+    if !left.isEmpty { leftOut(left) }
+    return locals
   }
 
   static let runs = KeyedSerialRuns()
@@ -72,7 +81,11 @@ public struct ArchiveMaterializer: Sendable {
     var files: [ArchiveEntry] = []
     var seen = Set<String>()
     for entry in entries {
-      let members = entry.isDirectory ? opened.index.subtree(of: entry.path) : [entry]
+      // A link asked for by itself is refused by the reader; inside a folder
+      // it is left out, and the caller hears of it.
+      let members =
+        entry.isDirectory
+        ? opened.index.subtree(of: entry.path).filter { $0.special == nil } : [entry]
       for member in members where !member.isDirectory && seen.insert(member.path).inserted {
         files.append(member)
       }

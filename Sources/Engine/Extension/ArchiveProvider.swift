@@ -76,17 +76,21 @@ public struct ArchiveProvider: FileSystemProvider {
   // MARK: Materializing
 
   public func localCopy(_ url: URL) async throws -> LocalCopy {
-    LocalCopy(url: try await materialize([url]).first ?? url)
+    let left = LeftOutBox()
+    let local = try await materialize([url], leftOut: { left.items = $0 }).first ?? url
+    return LocalCopy(url: local, leftOut: left.items)
   }
 
   /// Extracts entries (subtrees for directories) into the temp folder and
   /// returns the local URLs. Throws `.passwordRequired` for a protected zip
   /// without a stored password and `.encryptedUnsupported` for 7z/rar.
   /// `keptEdits` hears, once, where extractions an app had changed were
-  /// moved (ArchiveMaterializer); it is not called when there were none.
+  /// moved (ArchiveMaterializer), and `leftOut` what the folders among
+  /// `urls` hold that could not be extracted; neither is called for nothing.
   public func materialize(
     _ urls: [URL], progress: @escaping @Sendable (Int64, Int64) -> Void = { _, _ in },
-    keptEdits: @escaping @Sendable ([URL]) -> Void = { _ in }
+    keptEdits: @escaping @Sendable ([URL]) -> Void = { _ in },
+    leftOut: @escaping @Sendable (LeftOutItems) -> Void = { _ in }
   ) async throws -> [URL] {
     guard let first = urls.first else { return [] }
     let archive = try Self.location(first).archiveFile
@@ -110,7 +114,7 @@ public struct ArchiveProvider: FileSystemProvider {
       return try Self.reportingPasswords(of: archive) {
         try materializer.materialize(
           entries, from: opened, password: password, progress: progress,
-          keptEdit: { kept.append($0) })
+          keptEdit: { kept.append($0) }, leftOut: leftOut)
       }
     }
   }
@@ -130,14 +134,16 @@ public struct ArchiveProvider: FileSystemProvider {
 
   /// The whole archive into `folder`, a new empty folder on any disk
   /// (ArchiveMaterializer+Extract); what a failed run wrote is removed.
+  /// Returns what stayed in the archive.
+  @discardableResult
   public func extractAll(
     _ archiveFile: URL, into folder: URL,
     progress: @escaping @Sendable (Int64, Int64) -> Void = { _, _ in }
-  ) async throws {
+  ) async throws -> LeftOutItems {
     let password = passwords.password(for: archiveFile)
-    try await Self.offMain {
+    return try await Self.offMain {
       let opened = try cache.open(archiveFile)
-      try Self.reportingPasswords(of: archiveFile) {
+      return try Self.reportingPasswords(of: archiveFile) {
         try materializer.extractAll(
           from: opened, into: folder, password: password, progress: progress)
       }
@@ -205,6 +211,26 @@ public struct ArchiveProvider: FileSystemProvider {
       try await task.value
     } onCancel: {
       task.cancel()
+    }
+  }
+}
+
+/// Carries what `materialize` left out to its caller: written before the
+/// call returns, read after it.
+private final class LeftOutBox: @unchecked Sendable {
+  private let lock = NSLock()
+  // Guarded by `lock`.
+  private var value = LeftOutItems()
+  var items: LeftOutItems {
+    get {
+      lock.lock()
+      defer { lock.unlock() }
+      return value
+    }
+    set {
+      lock.lock()
+      defer { lock.unlock() }
+      value = newValue
     }
   }
 }

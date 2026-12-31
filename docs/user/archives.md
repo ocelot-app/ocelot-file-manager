@@ -102,7 +102,8 @@ drag again.
 Archives made to escape their folder or to lie about their contents are
 refused entry by entry, never extracted outside the destination:
 
-- names with `../` or an absolute path;
+- names with `../`; a full path (`/Users/…`) loses its first `/` and is
+  extracted inside the destination;
 - entries whose declared size disagrees with their data, or whose checksum
   fails;
 - truncated archives, and archives whose directory sits past the 64-bit
@@ -112,7 +113,11 @@ refused entry by entry, never extracted outside the destination:
 - a file that has the name of a folder in the same archive ("docs" beside
   "Docs/guide.txt"): the archive is not extracted, and the message has both
   names;
-- symbolic links inside a zip: listed, but not extracted as files.
+- links, pipes and devices: listed, but not extracted.
+
+Links, pipes, devices and names with `../` stay in the archive while the
+other items are extracted. A message names what was left out, so that you
+do not delete the archive too early.
 
 A zip holding a file larger than 4 GB, made without the ZIP64 extension
 as the system's own Compress makes it, lists that file smaller than it is. Such a file is

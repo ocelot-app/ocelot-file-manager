@@ -94,6 +94,71 @@ final class ArchiveExtractAllTests: XCTestCase {
     }
   }
 
+  /// Links and pipes are not made again, and whoever extracts hears which:
+  /// the archive may be deleted next.
+  func testLinksAndPipesAreLeftOutAndNamedInEveryFormat() throws {
+    try FileManager.default.createSymbolicLink(
+      atPath: tree.appendingPathComponent("inner/link").path, withDestinationPath: "../a.txt")
+    XCTAssertEqual(mkfifo(tree.appendingPathComponent("pipe").path, 0o600), 0)
+    for (name, flags) in [
+      ("l.tar", ["-cf"]), ("l.tar.gz", ["-czf"]), ("l.tar.bz2", ["-cjf"]),
+      ("l.7z", ["--format", "7zip", "-cf"]), ("l.zip", ["--format", "zip", "-cf"]),
+    ] {
+      let url = sandbox.root.appendingPathComponent(name)
+      // 7z and zip keep no pipes.
+      let items = name.contains(".tar") ? ["a.txt", "inner", "pipe"] : ["a.txt", "inner"]
+      try runTool("/usr/bin/tar", flags + [url.path, "-C", tree.path] + items)
+      let opened = try ArchiveIndexCache(capacity: 1).open(url)
+      let folder = try sandbox.dir("out-\(name)")
+      let materializer = ArchiveMaterializer(root: cache)
+      let left = try materializer.extractAll(from: opened, into: folder, password: nil)
+      XCTAssertEqual(left.links, ["inner/link"], name)
+      XCTAssertEqual(left.devices, items.contains("pipe") ? ["pipe"] : [], name)
+      XCTAssertEqual(
+        try names(in: folder), ["a.txt", "inner", "inner/deeper", "inner/deeper/b.txt"], name)
+
+      // One folder out of the archive (Copy, a drag) says the same about itself.
+      var fromFolder = LeftOutItems()
+      let inner = try XCTUnwrap(opened.index.entry(at: "inner"), name)
+      let local = try materializer.materialize(
+        [inner], from: opened, password: nil, leftOut: { fromFolder = $0 })
+      XCTAssertEqual(fromFolder.links, ["inner/link"], name)
+      XCTAssertEqual(try names(in: local[0]), ["deeper", "deeper/b.txt"], name)
+    }
+  }
+
+  /// A backup made with full paths comes out whole, under the new folder.
+  func testFullPathsLoseTheirRoot() throws {
+    let expected = String(tree.path.dropFirst()) + "/inner/deeper/b.txt"
+    for (name, flags) in [
+      ("p.tar", ["-cPf"]), ("p.tar.bz2", ["-cPjf"]), ("p.zip", ["--format", "zip", "-cPf"]),
+    ] {
+      let url = sandbox.root.appendingPathComponent(name)
+      try runTool("/usr/bin/tar", flags + [url.path, tree.path])
+      let opened = try ArchiveIndexCache(capacity: 1).open(url)
+      let folder = try sandbox.dir("out-\(name)")
+      let left = try ArchiveMaterializer(root: cache).extractAll(
+        from: opened, into: folder, password: nil)
+      XCTAssertTrue(left.isEmpty, name)
+      XCTAssertEqual(
+        try String(contentsOf: folder.appendingPathComponent(expected), encoding: .utf8),
+        "nested", name)
+    }
+  }
+
+  func testANameThatLeadsOutIsNamedAsLeftOut() throws {
+    let zip = try sandbox.craftZip(
+      "out.zip",
+      entries: [
+        ("../escape.txt", Data("x".utf8), nil, nil), ("fine.txt", Data("fine".utf8), nil, nil),
+      ])
+    let folder = try sandbox.dir("out")
+    let left = try ArchiveMaterializer(root: cache).extractAll(
+      from: try ArchiveIndexCache(capacity: 1).open(zip), into: folder, password: nil)
+    XCTAssertEqual(left.unsafeNames, ["../escape.txt"])
+    XCTAssertEqual(try names(in: folder), ["fine.txt"])
+  }
+
   /// The tool writes straight into the new folder, so a run cut short at any
   /// point, a crash included, leaves no hidden folder among the items.
   func testTheToolWritesIntoTheFolderWithNoHiddenStaging() throws {

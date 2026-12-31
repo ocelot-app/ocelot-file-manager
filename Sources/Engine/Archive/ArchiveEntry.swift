@@ -17,6 +17,13 @@ public struct ArchiveEntry: Hashable, Sendable {
     case tool(rawName: String)
   }
 
+  public enum Special: Hashable, Sendable {
+    /// A symbolic or a hard link.
+    case link
+    /// A pipe, a socket or a device.
+    case device
+  }
+
   public let path: String
   public let isDirectory: Bool
   public let size: Int64
@@ -43,6 +50,9 @@ public struct ArchiveEntry: Hashable, Sendable {
   public var aesStrength: UInt8?
   /// A symbolic link (zip entries made on Unix or macOS); never extracted.
   public var isSymbolicLink = false
+  /// What the entry is when it is neither a file nor a folder: listed, but
+  /// with nothing in it to extract as a file.
+  public var special: Special?
   /// A file its owner may execute, as the archive records it (zip, Unix or macOS hosts).
   public var isExecutable = false
 
@@ -60,12 +70,16 @@ public struct ArchiveEntry: Hashable, Sendable {
     }
   }
 
-  public func with(path: String, isDirectory: Bool? = nil) -> ArchiveEntry {
+  public func with(
+    path: String? = nil, isDirectory: Bool? = nil, locator: Locator? = nil
+  ) -> ArchiveEntry {
     var copy = ArchiveEntry(
-      path: path, isDirectory: isDirectory ?? self.isDirectory, size: size, modified: modified,
-      isEncrypted: isEncrypted, isExtractable: isExtractable, locator: locator)
+      path: path ?? self.path, isDirectory: isDirectory ?? self.isDirectory, size: size,
+      modified: modified, isEncrypted: isEncrypted, isExtractable: isExtractable,
+      locator: locator ?? self.locator)
     copy.aesStrength = aesStrength
     copy.isSymbolicLink = isSymbolicLink
+    copy.special = special
     copy.isExecutable = isExecutable
     return copy
   }

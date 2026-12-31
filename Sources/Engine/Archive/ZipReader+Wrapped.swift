@@ -131,6 +131,7 @@ extension ZipReader {
         compressedSize: compressed, dosTime: dosTime))
     copy.aesStrength = entry.aesStrength
     copy.isSymbolicLink = entry.isSymbolicLink
+    copy.special = entry.special
     copy.isExecutable = entry.isExecutable
     return copy
   }
