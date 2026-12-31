@@ -7,6 +7,10 @@ import Foundation
 /// those changes exist until they are uploaded, and the system empties
 /// temporary folders on its own schedule.
 ///
+/// A file the server changed since gets a new copy in a folder of its own:
+/// an app may still have the old one open, and what it saves there was made
+/// from the old version. Both copies are followed, each with its own origin.
+///
 /// A changed copy is never deleted here: it stays until it is uploaded, and
 /// discarding it moves it to the Trash.
 struct RemoteEditStore: Sendable {
@@ -16,6 +20,8 @@ struct RemoteEditStore: Sendable {
 
   /// A record is a few hundred bytes; anything larger is not one of ours.
   static let maxRecordBytes = 64 * 1_024
+  /// More copies of one file than versions anyone opens in a month.
+  private static let maxCopies = 1_000_000
   private static let recordExtension = "json"
   private static let snapshotExtension = "upload"
 
@@ -47,6 +53,10 @@ struct RemoteEditStore: Sendable {
     var baseline: Stamp
     /// The last time the file was opened from the server.
     var opened: Date
+    /// Which copy of the file this is; nil for the first.
+    var number: Int?
+
+    var key: String { RemoteEditStore.key(for: remote, number: number) }
   }
 
   enum CopyState: Equatable {
@@ -82,7 +92,11 @@ struct RemoteEditStore: Sendable {
     }
   }
 
-  static func key(for remote: URL) -> String { TemporaryFolders.hashName(remote.absoluteString) }
+  /// The separator cannot be part of an address.
+  static func key(for remote: URL, number: Int? = nil) -> String {
+    let suffix = number.map { "\0\($0)" } ?? ""
+    return TemporaryFolders.hashName(remote.absoluteString + suffix)
+  }
 
   /// The copy's name: the remote file's own, so apps show the name the user
   /// knows. A name that would lead out of the copy's folder is not used.
@@ -96,8 +110,17 @@ struct RemoteEditStore: Sendable {
   /// The one file the system itself adds to a folder that was looked at.
   private static let folderViewFile = ".DS_Store"
 
+  private func folder(forKey key: String) -> URL {
+    root.appendingPathComponent(key, isDirectory: true)
+  }
+
+  func fileURL(for record: Record) -> URL {
+    folder(forKey: record.key).appendingPathComponent(Self.fileName(for: record.remote))
+  }
+
+  /// The folder of the newest copy, or of the first one to come.
   func folder(for remote: URL) -> URL {
-    root.appendingPathComponent(Self.key(for: remote), isDirectory: true)
+    folder(forKey: record(for: remote)?.key ?? Self.key(for: remote))
   }
 
   func fileURL(for remote: URL) -> URL {
@@ -108,12 +131,19 @@ struct RemoteEditStore: Sendable {
     root.appendingPathComponent(key).appendingPathExtension(Self.recordExtension)
   }
 
-  private func snapshotFolder(for remote: URL) -> URL {
-    root.appendingPathComponent(Self.key(for: remote))
-      .appendingPathExtension(Self.snapshotExtension)
+  private func snapshotFolder(for record: Record) -> URL {
+    root.appendingPathComponent(record.key).appendingPathExtension(Self.snapshotExtension)
   }
 
-  func record(for remote: URL) -> Record? { record(at: recordURL(forKey: Self.key(for: remote))) }
+  func record(forKey key: String) -> Record? { record(at: recordURL(forKey: key)) }
+
+  /// The newest copy's record.
+  func record(for remote: URL) -> Record? { records(of: remote).first }
+
+  /// The records of every copy of one file, the newest first.
+  func records(of remote: URL) -> [Record] {
+    records().filter { $0.remote == remote }.sorted { ($0.number ?? 0) > ($1.number ?? 0) }
+  }
 
   /// Every record that reads as one of ours.
   func records() -> [Record] {
@@ -137,7 +167,8 @@ struct RemoteEditStore: Sendable {
       data.count <= Self.maxRecordBytes,
       let record = try? JSONDecoder().decode(Record.self, from: data),
       !record.remote.isFileURL,
-      Self.key(for: record.remote) == file.deletingPathExtension().lastPathComponent
+      record.number.map({ (1...Self.maxCopies).contains($0) }) ?? true,
+      record.key == file.deletingPathExtension().lastPathComponent
     else { return nil }
     return record
   }
@@ -145,7 +176,7 @@ struct RemoteEditStore: Sendable {
   func save(_ record: Record) throws {
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     let data = try JSONEncoder().encode(record)
-    try data.write(to: recordURL(forKey: Self.key(for: record.remote)), options: .atomic)
+    try data.write(to: recordURL(forKey: record.key), options: .atomic)
   }
 
   // MARK: State
@@ -160,7 +191,7 @@ struct RemoteEditStore: Sendable {
   }
 
   func state(of record: Record) -> CopyState {
-    let file = fileURL(for: record.remote)
+    let file = fileURL(for: record)
     guard FSIdentity.exists(file) else { return .missing }
     guard let stamp = Self.stamp(of: file) else { return .changed(nil) }
     return stamp == record.baseline ? .unchanged : .changed(stamp)
@@ -191,15 +222,24 @@ struct RemoteEditStore: Sendable {
   // MARK: Downloads
 
   /// Takes a fresh download in as the copy of `remote` and records it. A
-  /// copy that holds changes is never replaced (`Failure.hasChanges`); one
-  /// that stands there without a record may hold some, and goes to the Trash.
+  /// copy of an older version stays where it is, with its record: an app
+  /// that still has it open must not have the origin moved under its next
+  /// save, which would then replace the newer version unasked. A copy that
+  /// holds changes is never replaced (`Failure.hasChanges`); one that
+  /// stands there without a record may hold some, and goes to the Trash.
   func adopt(_ download: URL, of remote: URL, version: RemoteVersion, now: Date = Date()) throws
     -> Record
   {
     let fm = FileManager.default
-    let target = fileURL(for: remote)
-    try fm.createDirectory(at: folder(for: remote), withIntermediateDirectories: true)
-    if let known = record(for: remote) {
+    let known = record(for: remote)
+    let isNewer = known.map { version.differs(from: $0.server) } ?? false
+    var record = Record(
+      remote: remote, server: version, baseline: Stamp(size: 0, seconds: 0, nanoseconds: 0),
+      opened: now, number: known?.number)
+    if isNewer { record.number = (known?.number ?? 0) + 1 }
+    let target = fileURL(for: record)
+    try fm.createDirectory(at: folder(forKey: record.key), withIntermediateDirectories: true)
+    if let known, !isNewer {
       if case .changed = state(of: known) {
         throw Failure.hasChanges(Self.fileName(for: remote))
       }
@@ -213,7 +253,7 @@ struct RemoteEditStore: Sendable {
     guard let stamp = Self.stamp(of: target) else {
       throw Failure.notAFile(Self.fileName(for: remote))
     }
-    let record = Record(remote: remote, server: version, baseline: stamp, opened: now)
+    record.baseline = stamp
     try save(record)
     return record
   }
@@ -227,9 +267,9 @@ struct RemoteEditStore: Sendable {
   func snapshot(of record: Record) throws -> (file: URL, stamp: Stamp) {
     let fm = FileManager.default
     let name = Self.fileName(for: record.remote)
-    let source = fileURL(for: record.remote)
+    let source = fileURL(for: record)
     guard let before = Self.stamp(of: source) else { throw Failure.notAFile(name) }
-    let folder = snapshotFolder(for: record.remote)
+    let folder = snapshotFolder(for: record)
     try? fm.removeItem(at: folder)
     try fm.createDirectory(at: folder, withIntermediateDirectories: true)
     let copy = folder.appendingPathComponent(name)
@@ -248,7 +288,7 @@ struct RemoteEditStore: Sendable {
   }
 
   func removeSnapshot(of record: Record) {
-    try? FileManager.default.removeItem(at: snapshotFolder(for: record.remote))
+    try? FileManager.default.removeItem(at: snapshotFolder(for: record))
   }
 
   // MARK: Letting go
@@ -256,7 +296,7 @@ struct RemoteEditStore: Sendable {
   /// The copy and its folder go to the Trash, where the changes can still
   /// be had back; the record goes.
   func discard(_ record: Record) throws {
-    let folder = folder(for: record.remote)
+    let folder = folder(forKey: record.key)
     if FSIdentity.exists(folder) {
       try Self.trash(folder)
     }
@@ -271,7 +311,7 @@ struct RemoteEditStore: Sendable {
 
   private func forget(_ record: Record) {
     let fm = FileManager.default
-    try? fm.removeItem(at: recordURL(forKey: Self.key(for: record.remote)))
+    try? fm.removeItem(at: recordURL(forKey: record.key))
     removeSnapshot(of: record)
   }
 
@@ -279,7 +319,7 @@ struct RemoteEditStore: Sendable {
   /// its folder (an export beside the original, a save made this moment) are
   /// the user's: then the folder goes to the Trash.
   private func retire(_ record: Record) {
-    removeOrTrash(folder(for: record.remote))
+    removeOrTrash(folder(forKey: record.key))
     forget(record)
   }
 
@@ -322,14 +362,14 @@ struct RemoteEditStore: Sendable {
       let idle = now.timeIntervalSince(lastUse(of: record))
       if state == .missing || state == .unchanged, idle > Self.recordKept {
         // Kept when a save landed since the state was read.
-        if Self.removeUnchanged(fileURL(for: record.remote), since: record.baseline) {
+        if Self.removeUnchanged(fileURL(for: record), since: record.baseline) {
           retire(record)
           continue
         }
       } else if state == .unchanged, idle > age {
-        Self.removeUnchanged(fileURL(for: record.remote), since: record.baseline)
+        Self.removeUnchanged(fileURL(for: record), since: record.baseline)
       }
-      kept.insert(Self.key(for: record.remote))
+      kept.insert(record.key)
     }
     let entries =
       (try? fm.contentsOfDirectory(

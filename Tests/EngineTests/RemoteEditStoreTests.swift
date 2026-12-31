@@ -99,13 +99,26 @@ final class RemoteEditStoreTests: XCTestCase {
     XCTAssertEqual(text(at: store.fileURL(for: remote)), "my edit")
   }
 
-  func testAFreshDownloadReplacesAnUnchangedCopy() throws {
-    _ = try store.adopt(try download("hello"), of: remote, version: version)
+  func testANewerVersionGetsACopyOfItsOwn() throws {
+    let old = try store.adopt(try download("hello"), of: remote, version: version)
     let newer = RemoteVersion(etag: "\"v2\"", size: 3, modified: nil)
     let record = try store.adopt(try download("new"), of: remote, version: newer)
     XCTAssertEqual(text(at: store.fileURL(for: remote)), "new")
     XCTAssertEqual(record.server, newer)
     XCTAssertEqual(store.state(of: record), .unchanged)
+    XCTAssertEqual(text(at: store.fileURL(for: old)), "hello")
+    XCTAssertEqual(store.record(forKey: old.key), old, "its origin stays the version it is")
+    XCTAssertEqual(store.records(of: remote), [record, old])
+
+    // The same version once more takes the place of its unchanged copy.
+    let same = try store.adopt(try download("new"), of: remote, version: newer)
+    XCTAssertEqual(same.key, record.key)
+
+    // Both go when nobody uses them.
+    store.sweep(now: Date().addingTimeInterval(2 * 24 * 60 * 60))
+    XCTAssertFalse(sandbox.exists(store.fileURL(for: old)))
+    XCTAssertFalse(sandbox.exists(store.fileURL(for: record)))
+    XCTAssertEqual(store.records(of: remote).count, 2, "a late save is still known")
   }
 
   /// Without its record nobody can say whether the file holds changes.

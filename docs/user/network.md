@@ -131,6 +131,11 @@ watches the copy and never sends or drops a change without your word:
   file is left alone.
 - **Opening the file again** while its changes are not on the server opens
   your changed copy, not a new download, and shows the list.
+- **A newer version opens as a copy of its own.** When someone changed the
+  file on the server since you opened it, Open gives a second copy with the
+  new version, and the first stays as it was. If you still have the first
+  one open in an app and save it, Ocelot says that the server's file is
+  newer and asks, as above.
 - **Quitting** with changes that were not uploaded asks first (Review
   Changes… or Quit Anyway). The copies stay, and the next launch lists
   them again, as it does changes saved while Ocelot was not running.

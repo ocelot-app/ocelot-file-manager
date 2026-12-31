@@ -6,11 +6,12 @@ extension RemoteEdits {
   /// Nil when the changes are on the server; the server's version when it
   /// is not the one they may replace (nothing was sent).
   func send(
-    _ remote: URL, after status: Status, to provider: any RemoteEditingProvider
+    _ item: Item, after status: Status, to provider: any RemoteEditingProvider
   ) async throws -> RemoteVersion? {
     let store = store
-    guard let record = await Self.offMain({ store.record(for: remote) }) else {
-      throw RemoteEditStore.Failure.notAFile(RemoteEditStore.fileName(for: remote))
+    let remote = item.remote
+    guard let record = await Self.offMain({ store.record(forKey: item.id) }) else {
+      throw RemoteEditStore.Failure.notAFile(item.name)
     }
     let condition: RemoteWriteCondition
     switch try await permission(for: record, after: status, from: provider) {

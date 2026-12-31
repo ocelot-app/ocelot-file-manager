@@ -146,6 +146,9 @@ final class RemoteEditsTests: XCTestCase {
     harness.tearDown()
   }
 
+  /// The list's id of the first copy of `remote`.
+  private var firstCopy: String { RemoteEditStore.key(for: remote) }
+
   /// A fresh model on the same folder: what a relaunch finds.
   private func makeEdits() -> RemoteEdits {
     let provider = provider
@@ -201,11 +204,49 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertEqual(edits.items, [])
   }
 
-  func testAnUnchangedCopyIsRefreshedWhenTheServerHasANewVersion() async throws {
-    let local = try await edits.localCopy(of: remote)
+  /// The editor may still have the old copy open, so the new version does
+  /// not take its place.
+  func testANewerVersionOpensAsACopyOfItsOwn() async throws {
+    let old = try await edits.localCopy(of: remote)
     server.write("newer on the server")
-    _ = try await edits.localCopy(of: remote)
-    XCTAssertEqual(text(at: local), "newer on the server")
+    let new = try await edits.localCopy(of: remote)
+    XCTAssertNotEqual(new, old)
+    XCTAssertEqual(new.lastPathComponent, "report.txt")
+    XCTAssertEqual(text(at: new), "newer on the server")
+    XCTAssertEqual(text(at: old), "hello")
+    let again = try await edits.localCopy(of: remote)
+    XCTAssertEqual(again, new, "the newest copy is reused")
+    XCTAssertEqual(requests("GET").count, 2)
+  }
+
+  /// The user types into the old version, a colleague writes the file, and
+  /// the user opens it again: a save of the old copy must meet the conflict,
+  /// not replace the colleague's change.
+  func testASaveOfTheOlderCopyNeverReplacesTheNewerVersion() async throws {
+    let old = try await edits.localCopy(of: remote)
+    server.write("the colleague's change")
+    let new = try await edits.localCopy(of: remote)
+    try save("typed into the old version", to: old)
+    await edits.check(settled: true)
+    XCTAssertEqual(edits.items.map(\.local), [old])
+    let id = try XCTUnwrap(edits.items.first?.id)
+    await edits.upload(id)
+    XCTAssertEqual(server.text, "the colleague's change")
+    guard case .conflict = edits.items.first?.status else {
+      return XCTFail("the user must be asked: \(edits.items)")
+    }
+    // Opened once more: the copy with the changes, not a fresh download.
+    let opened = try await edits.localCopy(of: remote)
+    XCTAssertEqual(opened, old)
+
+    // Both copies changed: two rows, and each keeps its own answer.
+    try save("typed into the new version", to: new)
+    await edits.check(settled: true)
+    XCTAssertEqual(Set(edits.items.map(\.local)), [old, new])
+    let newID = try XCTUnwrap(edits.items.first { $0.local == new }?.id)
+    await edits.upload(newID)
+    XCTAssertEqual(server.text, "typed into the new version")
+    XCTAssertEqual(edits.items.map(\.local), [old])
   }
 
   func testOpeningAgainNeverDownloadsOverChangesThatWereNotUploaded() async throws {
@@ -254,7 +295,7 @@ final class RemoteEditsTests: XCTestCase {
 
   func testUploadSendsTheSaveOnlyWhileTheServerHasTheVersionOpened() async throws {
     let local = try await openAndSave("my edit")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "my edit")
     XCTAssertEqual(requests("PUT").map { $0.headers["if-match"] }, ["\"v1\""])
     XCTAssertEqual(edits.items, [])
@@ -265,7 +306,7 @@ final class RemoteEditsTests: XCTestCase {
     // The copy is now the server's new version: a second save goes up against it.
     try save("second edit", to: local)
     await edits.check(settled: true)
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "second edit")
     XCTAssertEqual(requests("PUT").map { $0.headers["if-match"] }, ["\"v1\"", "\"v2\""])
   }
@@ -273,7 +314,7 @@ final class RemoteEditsTests: XCTestCase {
   func testAFileChangedOnTheServerIsNotReplacedUntilTheUserSaysSo() async throws {
     try await openAndSave("my edit")
     server.write("their edit")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "their edit")
     XCTAssertEqual(requests("PUT").count, 0)
     guard case .conflict(let found) = edits.items.first?.status else {
@@ -282,7 +323,7 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertEqual(found.etag, "\"v2\"")
 
     // Replace: the version the user was shown, and no later one.
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "my edit")
     XCTAssertEqual(requests("PUT").map { $0.headers["if-match"] }, ["\"v2\""])
     XCTAssertEqual(edits.items, [])
@@ -291,9 +332,9 @@ final class RemoteEditsTests: XCTestCase {
   func testReplaceDoesNotOverwriteAWriteMadeAfterTheConflictWasShown() async throws {
     try await openAndSave("my edit")
     server.write("their edit")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     server.write("their second edit")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "their second edit")
     guard case .conflict(let found) = edits.items.first?.status else {
       return XCTFail("the newer write is a conflict of its own")
@@ -306,9 +347,9 @@ final class RemoteEditsTests: XCTestCase {
     server.ignoreConditions()
     try await openAndSave("my edit")
     server.write("their edit")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     server.write("their second edit")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "their second edit")
     XCTAssertEqual(requests("PUT").count, 0)
     guard case .conflict(let found) = edits.items.first?.status else {
@@ -316,7 +357,7 @@ final class RemoteEditsTests: XCTestCase {
     }
     XCTAssertEqual(found.etag, "\"v3\"")
     // Shown now, and nothing newer came: the user's word counts.
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "my edit")
     XCTAssertEqual(edits.items, [])
   }
@@ -325,10 +366,10 @@ final class RemoteEditsTests: XCTestCase {
     server.ignoreConditions()
     try await openAndSave("my edit")
     server.delete()
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(edits.items.map(\.status), [.gone])
     server.write("put back by them")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "put back by them")
     guard case .conflict = edits.items.first?.status else {
       return XCTFail("the file is there again: a conflict")
@@ -346,13 +387,13 @@ final class RemoteEditsTests: XCTestCase {
       if request.method == "PUT" { file.write("MY EDIT") }
       return reply
     }
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(edits.items, [], "the upload itself went well")
     StubURLProtocol.install { file.answer($0) }
 
     try save("my second edit", to: local)
     await edits.check(settled: true)
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "MY EDIT")
     guard case .conflict = edits.items.first?.status else {
       return XCTFail("their write is a conflict")
@@ -362,8 +403,8 @@ final class RemoteEditsTests: XCTestCase {
   func testUploadAsCopyKeepsBothVersions() async throws {
     let local = try await openAndSave("my edit")
     server.write("their edit")
-    await edits.upload(remote.absoluteString)
-    await edits.uploadAsCopy(remote.absoluteString)
+    await edits.upload(firstCopy)
+    await edits.uploadAsCopy(firstCopy)
     XCTAssertEqual(server.text, "their edit")
     let put = try XCTUnwrap(requests("PUT").first)
     XCTAssertEqual(put.path, "/dav/files/me/report 2.txt")
@@ -377,10 +418,10 @@ final class RemoteEditsTests: XCTestCase {
   func testAFileGoneFromTheServerIsPutBackOnlyAsANewFile() async throws {
     try await openAndSave("my edit")
     server.delete()
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(edits.items.map(\.status), [.gone])
     XCTAssertEqual(requests("PUT").count, 0)
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "my edit")
     XCTAssertEqual(requests("PUT").map { $0.headers["if-none-match"] }, ["*"])
     XCTAssertEqual(edits.items, [])
@@ -395,7 +436,7 @@ final class RemoteEditsTests: XCTestCase {
       if request.method == "PUT" { file.write("their edit") }
       return file.answer(request)
     }
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "their edit")
     guard case .conflict = edits.items.first?.status else {
       return XCTFail("a refused upload is a conflict, not a failure")
@@ -408,7 +449,7 @@ final class RemoteEditsTests: XCTestCase {
     StubURLProtocol.install { request in
       request.method == "PUT" ? StubURLProtocol.Reply(507) : file.answer(request)
     }
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     guard case .failed(let reason) = edits.items.first?.status else {
       return XCTFail("the user must learn the upload failed")
     }
@@ -420,7 +461,7 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertEqual(snapshots(), [], "the snapshot is gone once the upload returns")
 
     StubURLProtocol.install { file.answer($0) }
-    await edits.upload(remote.absoluteString)  // Try Again
+    await edits.upload(firstCopy)  // Try Again
     XCTAssertEqual(server.text, "my edit")
     XCTAssertEqual(edits.items, [])
   }
@@ -434,7 +475,7 @@ final class RemoteEditsTests: XCTestCase {
       }
       return file.answer(request)
     }
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "my edit", "one whole save went up")
     let listed = await waitUntil { self.edits.items.map(\.status) == [.changed] }
     XCTAssertTrue(listed, "the later save still waits")
@@ -483,7 +524,7 @@ final class RemoteEditsTests: XCTestCase {
 
   func testDiscardMovesTheCopyToTheTrashAndTheNextOpenDownloads() async throws {
     try await openAndSave("my edit")
-    await edits.discard(remote.absoluteString)
+    await edits.discard(firstCopy)
     XCTAssertEqual(edits.items, [])
     XCTAssertEqual(server.text, "hello")
     let key = RemoteEditStore.key(for: remote)
@@ -537,7 +578,7 @@ final class RemoteEditsTests: XCTestCase {
     XCTAssertNil(edits.quitWarning)
     try await openAndSave("my edit")
     XCTAssertNotNil(edits.quitWarning)
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertNil(edits.quitWarning)
   }
 
@@ -570,7 +611,7 @@ final class RemoteEditsTests: XCTestCase {
     server.ignoreConditions()
     try await openAndSave("my edit")
     server.write("their edit")
-    await edits.upload(remote.absoluteString)
+    await edits.upload(firstCopy)
     XCTAssertEqual(server.text, "their edit", "the version is read before anything is sent")
     XCTAssertEqual(requests("PUT").count, 0)
   }

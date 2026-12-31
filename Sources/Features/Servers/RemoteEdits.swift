@@ -10,11 +10,12 @@ import Observation
 @Observable
 final class RemoteEdits {
   struct Item: Identifiable, Equatable {
+    /// The copy's key in the store: one file can have two changed copies.
+    let id: String
     let remote: URL
     let local: URL
     var status: Status
 
-    var id: String { remote.absoluteString }
     var name: String { RemoteEditStore.fileName(for: remote) }
   }
 
@@ -107,6 +108,7 @@ final class RemoteEdits {
   /// A real file for `remote` to hand to another app. A copy that holds
   /// changes is handed out as it is, never downloaded over; an unchanged one
   /// is reused while the server still has the version it was made from.
+  /// A newer version gets a copy of its own (`RemoteEditStore.adopt`).
   /// Two requests for one file share one download.
   func localCopy(of remote: URL) async throws -> URL {
     let key = remote.absoluteString
@@ -123,9 +125,12 @@ final class RemoteEdits {
     }
     await cleanedUp()
     let store = store
-    let local = store.fileURL(for: remote)
-    let known = await Self.offMain { store.record(for: remote).map { ($0, store.state(of: $0)) } }
-    if let (record, state) = known {
+    let copies = await Self.offMain { store.records(of: remote).map { ($0, store.state(of: $0)) } }
+    let withChanges = copies.first { _, state in
+      if case .changed = state { return true } else { return false }
+    }
+    if let (record, state) = withChanges ?? copies.first {
+      let local = store.fileURL(for: record)
       switch state {
       case .changed(let stamp):
         list(record, stamp: stamp)
@@ -156,8 +161,9 @@ final class RemoteEdits {
   ) async throws -> URL {
     let copy = try await provider.localCopy(remote)
     let store = store
-    try await Self.offMain { _ = try store.adopt(copy.url, of: remote, version: version) }
-    return store.fileURL(for: remote)
+    return try await Self.offMain {
+      store.fileURL(for: try store.adopt(copy.url, of: remote, version: version))
+    }
   }
 
   // MARK: Watching
@@ -170,7 +176,7 @@ final class RemoteEdits {
     let now = ContinuousClock.now
     var waiting = false
     for (record, state) in found {
-      let key = record.remote.absoluteString
+      let key = record.key
       guard case .changed(let stamp) = state else {
         sightings[key] = nil
         items.removeAll { $0.id == key && $0.status != .uploading }
@@ -190,7 +196,7 @@ final class RemoteEdits {
         waiting = true
       }
     }
-    let live = Set(found.map(\.0.remote.absoluteString))
+    let live = Set(found.map(\.0.key))
     items.removeAll { !live.contains($0.id) && $0.status != .uploading }
     if waiting { scheduleRecheck() }
   }
@@ -207,7 +213,7 @@ final class RemoteEdits {
   /// Puts a changed copy on the list (a new save of a listed one starts
   /// over as "changed"), then uploads it or asks.
   private func list(_ record: RemoteEditStore.Record, stamp: RemoteEditStore.Stamp?) {
-    let key = record.remote.absoluteString
+    let key = record.key
     let known = sightings[key]
     sightings[key] = Sighting(stamp: stamp, since: known?.since ?? .now, listed: true)
     if let index = items.firstIndex(where: { $0.id == key }) {
@@ -217,7 +223,8 @@ final class RemoteEdits {
       items[index].status = .changed
     } else {
       items.append(
-        Item(remote: record.remote, local: store.fileURL(for: record.remote), status: .changed))
+        Item(
+          id: key, remote: record.remote, local: store.fileURL(for: record), status: .changed))
     }
     if uploadsWithoutAsking() {
       Task { await self.upload(key) }
@@ -242,7 +249,7 @@ final class RemoteEdits {
     let was = item.status
     setStatus(.uploading, id)
     do {
-      if let found = try await send(item.remote, after: was, to: provider) {
+      if let found = try await send(item, after: was, to: provider) {
         setStatus(.conflict(found), id)
         present?()
         return
@@ -277,7 +284,7 @@ final class RemoteEdits {
     setStatus(.uploading, id)
     let store = store
     do {
-      guard let record = await Self.offMain({ store.record(for: item.remote) }) else {
+      guard let record = await Self.offMain({ store.record(forKey: id) }) else {
         throw RemoteEditStore.Failure.notAFile(item.name)
       }
       let (landed, sent) = try await withSnapshot(of: record) { file, stamp in
@@ -305,7 +312,7 @@ final class RemoteEdits {
     let store = store
     do {
       try await Self.offMain {
-        guard let record = store.record(for: item.remote) else { return }
+        guard let record = store.record(forKey: id) else { return }
         try store.discard(record)
       }
       finish(id)
