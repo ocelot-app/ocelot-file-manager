@@ -289,4 +289,19 @@ final class PermissionsTests: XCTestCase {
     XCTAssertEqual(PrincipalNames.user(me), NSUserName())
     XCTAssertNil(PrincipalNames.user(4_000_000_000), "an unknown id stays unknown")
   }
+
+  /// An item of a server has a path as well; the file at that path on this
+  /// Mac is another one, and "Unlock and Continue" must not reach it.
+  func testAServerItemIsNeverTakenForTheLocalFileAtItsPath() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try Data("x".utf8).write(to: file)
+    defer {
+      lchflags(file.path, 0)
+      try? FileManager.default.removeItem(at: file)
+    }
+    XCTAssertEqual(lchflags(file.path, UInt32(UF_IMMUTABLE)), 0)
+    let remote = try XCTUnwrap(URL(string: "davs://cloud.example.com" + file.path))
+    XCTAssertEqual(remote.path, file.path)
+    XCTAssertEqual(PermissionService.lockedItems(among: [remote, file]), [file])
+  }
 }

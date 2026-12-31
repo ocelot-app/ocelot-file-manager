@@ -67,9 +67,12 @@ public struct PermissionService: Sendable {
       canRead: Darwin.access(path, R_OK) == 0, canWrite: Darwin.access(path, W_OK) == 0)
   }
 
-  /// Locked (`uchg`) items among `urls`: these refuse rename, move and deletion.
+  /// Locked (`uchg`) items among `urls`: these refuse rename, move and
+  /// deletion. An item of a server or an archive has a path too, and what
+  /// lies at that path on this Mac is another file.
   public static func lockedItems(among urls: [URL]) -> [URL] {
     urls.filter { url in
+      guard url.isFileURL else { return false }
       var info = stat()
       return lstat(url.path, &info) == 0 && FileFlags(rawValue: info.st_flags).contains(.locked)
     }
