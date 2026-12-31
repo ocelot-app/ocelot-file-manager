@@ -59,7 +59,10 @@ public struct ArchiveService: Sendable {
       if let special = try SpecialFile.first(in: sources) {
         throw ArchiveError.specialFile(name: special.lastPathComponent)
       }
+      let wide = ZipWideRecords()
+      let survey = try wide.survey(sources)
       try await Self.archive(sources, in: dir, to: output)
+      try wide.add(to: output, survey: survey)
       return try Self.renameIntoPlace(output, wanted: wanted, in: dir)
     }
     return try await withTaskCancellationHandler {

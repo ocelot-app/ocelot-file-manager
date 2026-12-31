@@ -90,6 +90,7 @@ TIMING_TESTS := FeaturesTests/FileSystemEventsTests FeaturesTests/BusyFolderSize
 # parallel batch and say nothing about whether a feature works. Every class
 # named `…LoadTests` belongs here (`make lint` checks); `make test-highload` runs them.
 HIGHLOAD_TESTS := OcelotTests/EngineLoadTests OcelotTests/ArchiveUpdateLoadTests \
+  OcelotTests/ZipWideRecordsLoadTests \
   FeaturesTests/PaneLoadTests
 # Random copies and moves over random trees, checked for lost files
 # (OperationFuzzTests). Not part of `make test` / `make check`: each run

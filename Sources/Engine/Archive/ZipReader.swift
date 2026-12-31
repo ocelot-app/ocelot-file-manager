@@ -7,7 +7,7 @@ import Foundation
 /// CP437 / Latin-1 names, ZipCrypto and WinZip AES decryption.
 struct ZipReader: ArchiveReader {
   private let fileURL: URL
-  private let fileSize: UInt64
+  let fileSize: UInt64
   /// Whether a deflate entry may come out larger than declared by whole
   /// multiples of 4 GB (see `makeSink`). Off where the declared sizes must be
   /// a hard bound, as when a whole archive is unpacked under a size limit.
@@ -83,7 +83,7 @@ struct ZipReader: ArchiveReader {
   /// a hostile claim in full would allocate before a single entry is read.
   private static let maxReservedEntries = 100_000
 
-  private struct CentralDirectory {
+  struct CentralDirectory {
     let offset: UInt64
     let size: UInt64
     let entryCount: Int
@@ -92,7 +92,7 @@ struct ZipReader: ArchiveReader {
   }
 
   /// EOCD is within the last 64 KB + 22 bytes (the comment is at most 65 535 bytes).
-  private func locateCentralDirectory(_ handle: FileHandle) throws -> CentralDirectory {
+  func locateCentralDirectory(_ handle: FileHandle) throws -> CentralDirectory {
     let tailLength = min(fileSize, 65_557)
     try handle.seek(toOffset: fileSize - tailLength)
     guard let tail = try handle.read(upToCount: Int(tailLength)), tail.count >= 22 else {

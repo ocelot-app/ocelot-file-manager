@@ -120,8 +120,8 @@ other items are extracted. A message names what was left out, so that you
 do not delete the archive too early.
 
 A zip holding a file larger than 4 GB, made without the ZIP64 extension
-as the system's own Compress makes it, lists that file smaller than it is. Such a file is
-extracted whole; but if it keeps growing until only 1 GB is left on the
+as the system's own archiver makes it, lists that file smaller than it is.
+Such a file is extracted whole; but if it keeps growing until only 1 GB is left on the
 startup disk, the extraction stops and what it wrote is removed, so an
 archive made to fill the disk cannot. On another disk it stops when that
 disk is full.
@@ -131,4 +131,6 @@ disk is full.
 "Compress" in the context menu makes a zip archive beside the selection:
 "name.zip" for one item (the name without its extension), "Archive.zip"
 for several; a name already taken gets a number. Cancelling leaves no
-half-written archive. The app writes zip only.
+half-written archive. The app writes zip only. An archive larger than 4 GB
+or with more than 65,535 items has the ZIP64 records that other programs
+need to open it.

@@ -17,32 +17,39 @@ extension ZipUpdater {
         : try movedRecord(record, to: offsets[index])
       try output.write(bytes)
     }
-    let directorySize = output.position - directoryAt
-    let count = UInt64(layout.records.count)
-    let needsWide =
-      layout.wideEnd != nil || count >= UInt64(ZipLayout.Field.wide16) || directorySize >= wideFrom
-      || directoryAt >= wideFrom
-    if needsWide {
-      try output.write(
-        Self.wideEnd(
-          layout.wideEnd, count: count, size: directorySize, offset: directoryAt,
-          at: output.position))
-    }
+    let end = Self.endRecords(
+      count: UInt64(layout.records.count), directoryAt: directoryAt,
+      directoryEnd: output.position, old: layout.wideEnd, comment: layout.comment,
+      wideFrom: wideFrom)
+    try output.write(end)
+  }
+
+  /// What follows the directory: the ZIP64 records where a number does not
+  /// fit its field (or the archive had them before), then the end record.
+  static func endRecords(
+    count: UInt64, directoryAt: UInt64, directoryEnd: UInt64, old: ZipLayout.WideEnd?,
+    comment: Data, wideFrom: UInt64
+  ) -> Data {
+    let size = directoryEnd - directoryAt
+    let wideCountFrom = min(wideFrom, UInt64(ZipLayout.Field.wide16))
     var end = Data()
+    if old != nil || count >= wideCountFrom || size >= wideFrom || directoryAt >= wideFrom {
+      end = wideEnd(old, count: count, size: size, offset: directoryAt, at: directoryEnd)
+    }
     end.appendLE(ZipReader.Signature.endOfCentralDirectory)
     end.appendLE(UInt16(0))
     end.appendLE(UInt16(0))
-    let count16 = count >= UInt64(ZipLayout.Field.wide16) ? ZipLayout.Field.wide16 : UInt16(count)
+    let count16 = count >= wideCountFrom ? ZipLayout.Field.wide16 : UInt16(count)
     end.appendLE(count16)
     end.appendLE(count16)
-    end.appendLE(narrow(directorySize))
-    end.appendLE(narrow(directoryAt))
-    end.appendLE(UInt16(layout.comment.count))
-    try output.write(end + layout.comment)
+    end.appendLE(narrow(size, wideFrom: wideFrom))
+    end.appendLE(narrow(directoryAt, wideFrom: wideFrom))
+    end.appendLE(UInt16(comment.count))
+    return end + comment
   }
 
   /// The 32-bit field for `value`: all ones when it goes into a ZIP64 field.
-  private func narrow(_ value: UInt64) -> UInt32 {
+  static func narrow(_ value: UInt64, wideFrom: UInt64) -> UInt32 {
     value >= wideFrom ? ZipLayout.Field.wide32 : UInt32(truncatingIfNeeded: value)
   }
 
@@ -117,8 +124,9 @@ extension ZipUpdater {
     if sizeIsWide { wide.appendLE(entry.size) }
     if compressedIsWide { wide.appendLE(entry.compressedSize) }
     if offsetIsWide { wide.appendLE(offset) }
-    header.putLE(narrow(entry.size), at: ZipLayout.Field.size)
-    header.putLE(narrow(entry.compressedSize), at: ZipLayout.Field.compressedSize)
+    header.putLE(Self.narrow(entry.size, wideFrom: wideFrom), at: ZipLayout.Field.size)
+    header.putLE(
+      Self.narrow(entry.compressedSize, wideFrom: wideFrom), at: ZipLayout.Field.compressedSize)
     var extra = ZipExtra(fields: Self.carried(ZipExtra(record.extra).fields, time: entry.unixTime))
     if !wide.isEmpty {
       extra.fields.insert(.init(id: ZipLayout.Field.zip64ExtraID, data: wide), at: 0)
@@ -129,7 +137,7 @@ extension ZipUpdater {
       header, record: record, extra: extra, offsetIsWide: offsetIsWide, offset: offset)
   }
 
-  private static func assembled(
+  static func assembled(
     _ header: Data, record: ZipLayout.Record, extra: ZipExtra, offsetIsWide: Bool, offset: UInt64
   ) throws -> Data {
     guard let extraBytes = extra.serialized else {

@@ -182,6 +182,15 @@ struct ZipLayout {
     return nil
   }
 
+  /// Every record of `directory`, however many the end record says there
+  /// are: a count past 65 535 wraps without ZIP64.
+  static func records(in directory: Data) throws -> [Record] {
+    var cursor = ByteCursor(directory)
+    var records: [Record] = []
+    while cursor.remaining > 0 { records.append(try readRecord(&cursor)) }
+    return records
+  }
+
   private static func readRecord(_ cursor: inout ByteCursor) throws -> Record {
     let header = try cursor.bytes(Field.headerSize)
     var fixed = ByteCursor(header)
