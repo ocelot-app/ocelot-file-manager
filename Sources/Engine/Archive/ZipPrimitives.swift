@@ -82,7 +82,7 @@ struct BoundedReader {
 }
 
 protocol Decryptor {
-  mutating func decrypt(_ data: Data) -> Data
+  mutating func decrypt(_ data: Data) throws -> Data
   /// Called after the last chunk; false means authentication failed.
   func finishAndAuthenticate() throws -> Bool
   /// ZipCrypto entries still carry a CRC; AES entries are authenticated instead.

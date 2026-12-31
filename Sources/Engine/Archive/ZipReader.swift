@@ -398,13 +398,13 @@ struct ZipReader: ArchiveReader {
     case .stored:
       while let chunk = try input.next() {
         try Task.checkCancellation()
-        try consume(decryptor?.decrypt(chunk) ?? chunk)
+        try consume(try decryptor?.decrypt(chunk) ?? chunk)
       }
     case .deflate:
       var reader = input
       let filter = try InputFilter(.decompress, using: .zlib) { (length: Int) -> Data? in
         guard let chunk = try reader.next(min(length, BoundedReader.chunk)) else { return nil }
-        return decryptor?.decrypt(chunk) ?? chunk
+        return try decryptor?.decrypt(chunk) ?? chunk
       }
       while let piece = try filter.readData(ofLength: BoundedReader.chunk), !piece.isEmpty {
         try Task.checkCancellation()

@@ -260,6 +260,13 @@ final class ArchiveTests: XCTestCase {
     throw ArchiveReadError.corrupt("no colliding password among 100 000 candidates")
   }
 
+  /// The authentication code says nothing about the decrypted bytes.
+  func testADecryptionThatFailsIsAnError() throws {
+    XCTAssertEqual(
+      try ZipAESDecryptor.keystreamBlock(key: Data(count: 16), counter: 1).count, 16)
+    XCTAssertThrowsError(try ZipAESDecryptor.keystreamBlock(key: Data(count: 5), counter: 1))
+  }
+
   func testZipPasswordsZipCryptoAndAES() throws {
     let traditional = sandbox.root.appendingPathComponent("zc.zip")
     try runTool(

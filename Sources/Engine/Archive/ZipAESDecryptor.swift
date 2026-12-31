@@ -54,7 +54,7 @@ final class ZipAESDecryptor: Decryptor {
 
   /// The last 10 bytes of the range are the auth code, not ciphertext: they are
   /// held back until the stream ends.
-  func decrypt(_ data: Data) -> Data {
+  func decrypt(_ data: Data) throws -> Data {
     var buffer = pendingTail + data
     let cipherLeft = totalCiphertext - consumed
     let take = Int(min(UInt64(max(buffer.count - 10, 0)), cipherLeft))
@@ -64,7 +64,7 @@ final class ZipAESDecryptor: Decryptor {
     consumed += UInt64(take)
     guard !cipher.isEmpty else { return Data() }
     cipher.withUnsafeBytes { CCHmacUpdate(&hmac, $0.baseAddress, cipher.count) }
-    return xorKeystream(Data(cipher))
+    return try xorKeystream(Data(cipher))
   }
 
   func finishAndAuthenticate() throws -> Bool {
@@ -74,11 +74,14 @@ final class ZipAESDecryptor: Decryptor {
     return Data(digest.prefix(10)) == pendingTail
   }
 
-  private func xorKeystream(_ cipher: Data) -> Data {
+  private func xorKeystream(_ cipher: Data) throws -> Data {
     var out = Data(capacity: cipher.count)
     var index = 0
     while index < cipher.count {
-      if keystream.isEmpty { keystream = nextKeystreamBlock() }
+      if keystream.isEmpty {
+        keystream = try Self.keystreamBlock(key: key, counter: counter)
+        counter += 1
+      }
       let take = min(keystream.count, cipher.count - index)
       for offset in 0..<take {
         out.append(
@@ -90,14 +93,16 @@ final class ZipAESDecryptor: Decryptor {
     return out
   }
 
-  private func nextKeystreamBlock() -> Data {
+  /// The authentication code covers the encrypted bytes only: a block that
+  /// could not be made must stop the extraction, or the file is garbage
+  /// that passed the check.
+  static func keystreamBlock(key: Data, counter: UInt64) throws -> Data {
     var block = [UInt8](repeating: 0, count: 16)
     var value = counter
     for position in 0..<8 {
       block[position] = UInt8(value & 0xFF)
       value >>= 8
     }  // little-endian counter
-    counter += 1
     var out = [UInt8](repeating: 0, count: 16)
     var moved = 0
     let status = key.withUnsafeBytes { keyBytes in
@@ -105,7 +110,10 @@ final class ZipAESDecryptor: Decryptor {
         CCOperation(kCCEncrypt), CCAlgorithm(kCCAlgorithmAES), CCOptions(kCCOptionECBMode),
         keyBytes.baseAddress, key.count, nil, block, 16, &out, 16, &moved)
     }
-    return status == kCCSuccess ? Data(out) : Data(repeating: 0, count: 16)
+    guard status == kCCSuccess, moved == out.count else {
+      throw ArchiveReadError.integrity("decryption failed")
+    }
+    return Data(out)
   }
 
   // MARK: Parameters
