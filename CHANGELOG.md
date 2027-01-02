@@ -2,6 +2,26 @@
 
 User-visible changes, newest first.
 
+## 0.3.2 — 2027-01-02
+
+- A disk connected while Ocelot is open appears in the sidebar.
+- Changes in a folder show up sooner, also while many files change.
+- Big RAR and 7z archives open much faster.
+- Extracting an archive keeps files stored with full paths, and Ocelot
+  names the links and other items it leaves out.
+- Archives larger than 4 GB made with Compress open in other programs.
+- Changes saved after "Don't Update" are kept, and Ocelot asks about them
+  later.
+- Files on servers: Ocelot takes more care not to replace someone else's
+  changes, and reports a download that is not complete.
+- Merging folders with Replace keeps both files when two of them differ
+  only in upper and lower case.
+- A new window opens your last folders when no other window is open.
+- Clearer messages when a file or folder cannot be opened, copied or
+  deleted.
+- The default file manager setting explains what macOS allows.
+- A blue frame no longer stays around the files after a drag.
+
 ## 0.3.1 — 2026-12-28
 
 - After an update Ocelot says which version you now have.
