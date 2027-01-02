@@ -113,10 +113,12 @@ final class S3ConditionsTests: XCTestCase {
   }
 
   /// Storage that does not know the condition answers 501: the write goes
-  /// again without it, and later writes do not ask again.
+  /// again without it, and later writes do not ask again. Each looks first
+  /// whether the key is free.
   func testStorageWithoutConditionalWritesStillTakesUploads() async throws {
     StubURLProtocol.install { request in
       if request.method == "GET" { return StubURLProtocol.Reply(200, xml: Self.emptyFolder) }
+      if request.method == "HEAD" { return StubURLProtocol.Reply(404) }
       return request.headers["if-none-match"] == nil
         ? StubURLProtocol.Reply(200) : StubURLProtocol.Reply(501)
     }
@@ -125,6 +127,106 @@ final class S3ConditionsTests: XCTestCase {
     XCTAssertEqual(
       writes.map { "\($0.path) \($0.headers["if-none-match"] ?? "-")" },
       ["/photos/one.txt *", "/photos/one.txt -", "/photos/two.txt -"])
+    XCTAssertEqual(
+      StubURLProtocol.requests.filter { $0.method == "HEAD" }.map(\.path),
+      ["/photos/one.txt", "/photos/two.txt"])
+  }
+
+  /// Storage that knows no conditions, where somebody uploads the same name
+  /// after the folder was listed: the look before the write finds it.
+  func testWithoutConditionalWritesAKeyTakenMeanwhileIsNotReplaced() async throws {
+    StubURLProtocol.install { request in
+      switch request.method {
+      case "GET": return StubURLProtocol.Reply(200, xml: Self.emptyFolder)
+      case "HEAD": return StubURLProtocol.Reply(request.path.hasSuffix("taken.txt") ? 200 : 404)
+      default:
+        return StubURLProtocol.Reply(request.headers["if-none-match"] == nil ? 200 : 501)
+      }
+    }
+    _ = try await provider.createFile(in: root, name: "free.txt", contents: Data())
+    do {
+      _ = try await provider.createFile(in: root, name: "taken.txt", contents: Data())
+      XCTFail("the other upload would have been replaced")
+    } catch RemoteError.exists(let name) {
+      XCTAssertEqual(name, "taken.txt")
+    }
+    XCTAssertFalse(writes.contains { $0.path.hasSuffix("taken.txt") })
+  }
+
+  /// The same for a file written back from an editor: another version, an
+  /// object that is gone and one that cannot be looked at are not written.
+  func testWithoutConditionalWritesOnlyTheVersionNamedIsReplaced() async throws {
+    let local = try harness.file("notes.txt", bytes: 7)
+    let url = root.appendingPathComponent("notes.txt")
+    func store(whenHeadAnswers head: StubURLProtocol.Reply) async throws {
+      StubURLProtocol.install { request in
+        if request.method == "HEAD" { return head }
+        return StubURLProtocol.Reply(request.headers["if-match"] == nil ? 200 : 501)
+      }
+      try await provider.store(
+        local, at: url, when: .unchanged(RemoteVersion(etag: "\"e1\"")))
+    }
+    var unguarded: Int { writes.filter { $0.headers["if-match"] == nil }.count }
+
+    try await store(whenHeadAnswers: StubURLProtocol.Reply(200, headers: ["ETag": "\"e1\""]))
+    XCTAssertEqual(unguarded, 1)
+    do {
+      try await store(whenHeadAnswers: StubURLProtocol.Reply(200, headers: ["ETag": "\"e2\""]))
+      XCTFail("the other write would have been replaced")
+    } catch RemoteError.changedMeanwhile {
+    }
+    XCTAssertEqual(unguarded, 0)
+    do {
+      try await store(whenHeadAnswers: StubURLProtocol.Reply(404))
+      XCTFail("nothing is there to replace")
+    } catch RemoteError.notFound {
+    }
+    XCTAssertEqual(unguarded, 0)
+    do {
+      try await store(whenHeadAnswers: StubURLProtocol.Reply(403))
+      XCTFail("nobody knows what would be replaced")
+    } catch RemoteError.forbidden {
+    }
+    XCTAssertEqual(unguarded, 0)
+  }
+
+  func testWithoutConditionalDeletesAnObjectGoneAlreadyIsNoError() async throws {
+    StubURLProtocol.install { request in
+      switch request.method {
+      case "HEAD": return StubURLProtocol.Reply(404)
+      default: return StubURLProtocol.Reply(request.headers["if-match"] == nil ? 204 : 501)
+      }
+    }
+    let client = try provider.location(of: root.appendingPathComponent("a.txt")).client
+    let isDeleted = try await client.delete(bucket: "photos", key: "a.txt", etag: "\"ea\"")
+    XCTAssertTrue(isDeleted)
+  }
+
+  /// A move on such storage: the object written again after its copy stays.
+  func testWithoutConditionalDeletesAnObjectWrittenInBetweenStays() async throws {
+    StubURLProtocol.install { request in
+      switch request.method {
+      case "GET":
+        return StubURLProtocol.Reply(
+          200, xml: request.query.contains("delimiter") ? Self.emptyFolder : Self.trip)
+      case "HEAD":
+        if request.path.contains("Journey") { return StubURLProtocol.Reply(404) }
+        let etag = request.path.hasSuffix("b.jpg") ? "\"new\"" : "\"ea\""
+        return StubURLProtocol.Reply(200, headers: ["ETag": etag])
+      default:
+        let isGuarded =
+          request.headers["if-none-match"] != nil || request.headers["if-match"] != nil
+        return StubURLProtocol.Reply(isGuarded ? 501 : 200)
+      }
+    }
+    do {
+      _ = try await provider.rename(
+        root.appendingPathComponent("Trip", isDirectory: true), to: "Journey")
+      XCTFail("the changed object must be reported")
+    } catch RemoteError.changedMeanwhile {
+    }
+    let deleted = writes.filter { $0.method == "DELETE" && $0.headers["if-match"] == nil }
+    XCTAssertEqual(deleted.map(\.path), ["/photos/Trip/a.jpg"])
   }
 
   /// b.jpg is written again between its copy and its delete: the delete

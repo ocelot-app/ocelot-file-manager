@@ -7,10 +7,10 @@ extension S3Provider: RemoteEditingProvider {
     return try await location.client.version(bucket: try needBucket(location), key: location.key)
   }
 
-  /// Storage that turns the condition down (501) is written without it, as
-  /// every other write of this client is, and so is a version that came
-  /// without an ETag: the caller's own check of the version just before is
-  /// then the only guard.
+  /// Storage that turns the condition down (501) is asked for the object's
+  /// version right before the write (`S3Client.send`). A version that came
+  /// without an ETag is written without a condition: the caller's own check
+  /// of the version just before is then the only guard.
   @discardableResult
   func store(_ local: URL, at url: URL, when condition: RemoteWriteCondition) async throws
     -> String?

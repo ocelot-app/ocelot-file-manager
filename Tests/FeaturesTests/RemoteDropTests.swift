@@ -58,7 +58,11 @@ final class RemoteDropTests: XCTestCase {
     let done = await waitUntil {
       FileManager.default.fileExists(atPath: landed.path) && !self.harness.operations.isRunning
     }
-    XCTAssertTrue(done, pane.alertMessage ?? "")
+    let requests = StubURLProtocol.requests.map { "\($0.method) \($0.path)" }
+    XCTAssertTrue(
+      done,
+      "running: \(harness.operations.isRunning), alert: \(pane.alertMessage ?? "none"), \(requests)"
+    )
     XCTAssertEqual(try String(contentsOf: landed, encoding: .utf8), "downloaded")
     XCTAssertFalse(StubURLProtocol.requests.contains { ["DELETE", "MOVE"].contains($0.method) })
     XCTAssertTrue(harness.undo.canUndo)

@@ -3,8 +3,8 @@ import Foundation
 /// Conditional writes: a PUT or copy that must not replace an object that
 /// appeared under its key, a DELETE that must not remove an object written
 /// since it was listed. Storage that does not know a condition answers 501
-/// (NotImplemented); from then on this client sends that request without
-/// it, as before, rather than failing every upload.
+/// (NotImplemented); from then on this client looks at the object itself
+/// right before each such write, and refuses as the storage would have.
 extension S3Client {
   enum Precondition: Sendable {
     /// `If-None-Match: *`: only while nothing is at the key.
@@ -32,21 +32,46 @@ extension S3Client {
     headers: [String: String] = [:], body: Data? = nil, bodyFile: URL? = nil,
     precondition: Precondition?
   ) async throws -> Response {
-    guard let precondition, conditions.allows(precondition.kind) else {
-      return try await request(
-        method, bucket: bucket, key: key, query: query, headers: headers, body: body,
-        bodyFile: bodyFile)
+    if let precondition {
+      if conditions.allows(precondition.kind) {
+        var guarded = headers
+        guarded[precondition.header.name] = precondition.header.value
+        let response = try await request(
+          method, bucket: bucket, key: key, query: query, headers: guarded, body: body,
+          bodyFile: bodyFile)
+        guard Self.isNotImplemented(response) else { return response }
+        conditions.refuse(precondition.kind)
+      }
+      if let refusal = try await refusal(
+        of: precondition, method: method, bucket: bucket, key: key)
+      {
+        return refusal
+      }
     }
-    var guarded = headers
-    guarded[precondition.header.name] = precondition.header.value
-    let response = try await request(
-      method, bucket: bucket, key: key, query: query, headers: guarded, body: body,
-      bodyFile: bodyFile)
-    guard Self.isNotImplemented(response) else { return response }
-    conditions.refuse(precondition.kind)
     return try await request(
       method, bucket: bucket, key: key, query: query, headers: headers, body: body,
       bodyFile: bodyFile)
+  }
+
+  /// The storage's part of a conditional write, done here: nil when the
+  /// object is as the condition wants it, else the answer the write would
+  /// have got. An object that cannot be looked at is not written over. A
+  /// write in the moment between this look and ours is not seen.
+  private func refusal(
+    of precondition: Precondition, method: String, bucket: String, key: String
+  ) async throws -> Response? {
+    let found = try await request("HEAD", bucket: bucket, key: key)
+    let failed = Response(status: 412, headers: [:], body: Data())
+    switch (precondition, found.status) {
+    case (.absent, 404): return nil
+    // Gone already is what a delete wants.
+    case (.unchanged, 404) where method == "DELETE": return nil
+    case (.absent, 200..<300): return failed
+    case (.unchanged(let etag), 200..<300):
+      let current = RemoteVersion(etag: found.headers["etag"])
+      return current.differs(from: RemoteVersion(etag: etag)) ? failed : nil
+    default: return found
+    }
   }
 
   static func isNotImplemented(_ response: Response) -> Bool {
